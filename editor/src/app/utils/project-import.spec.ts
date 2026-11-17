@@ -1,13 +1,19 @@
-import { type Node } from '@ramen-suite/core/model';
-import { RamenModel } from '@ramen-suite/core/ramen';
+import { DataTypes, type Node } from '@ramen-suite/core/model';
+import { RAMEN_ELEMENT, RamenModel, type RamenFile } from '@ramen-suite/core/ramen';
 import { describe, expect, it } from 'vitest';
-import validFile from '../../../../examples/import-models/01-valid.json';
-import duplicateProperty from '../../../../examples/import-models/02-duplicate-property.json';
-import malformedFile from '../../../../examples/import-models/06-malformed-document.json';
 import { readProjectForEditing, type ImportedProject } from './project-import';
+
+function makeImportFile(): RamenFile {
+  const model: RamenModel = RamenModel.create('Letter Edition');
+  const text: Node = model.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  model.createAttribute(text, { name: 'source', typeId: DataTypes.String });
+  model.createAttribute(text, { name: 'sourceUrl', typeId: DataTypes.String });
+  return model.export({ name: 'Test project', description: 'A project for import tests.' });
+}
 
 describe('Project import', (): void => {
   it('preserves the model and project metadata on a valid round trip', (): void => {
+    const validFile: RamenFile = makeImportFile();
     const project: ImportedProject = readProjectForEditing(validFile);
     const model: RamenModel = RamenModel.load(
       project.root,
@@ -17,6 +23,12 @@ describe('Project import', (): void => {
   });
 
   it('opens semantic errors for repair without changing the source file', (): void => {
+    const duplicateProperty: RamenFile = makeImportFile();
+    const textEntry: RamenFile['classifiers'][number] | undefined = duplicateProperty.classifiers.find(
+      (entry): boolean => entry.modelId === duplicateProperty.id && entry.name === 'Text',
+    );
+    if (textEntry?.kind !== 'Node' || !textEntry.attributes[1]) throw new Error('Expected two properties on Text.');
+    textEntry.attributes[1].name = 'source';
     const before: unknown = structuredClone(duplicateProperty);
     const project: ImportedProject = readProjectForEditing(duplicateProperty);
     const model: RamenModel = RamenModel.load(
@@ -35,6 +47,6 @@ describe('Project import', (): void => {
   });
 
   it('rejects a structurally invalid file', (): void => {
-    expect((): ImportedProject => readProjectForEditing(malformedFile)).toThrow(/array/);
+    expect((): ImportedProject => readProjectForEditing({ ...makeImportFile(), classifiers: null })).toThrow(/array/);
   });
 });
