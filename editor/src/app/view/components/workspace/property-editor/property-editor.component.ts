@@ -154,9 +154,12 @@ export class PropertyEditorComponent {
   }
 
   protected propertyRules(property: Attribute): void {
+    const editable: boolean = this.workspace.queries.isNodeEditable();
     this.dialogs.open(PropertyDetailsDialog, {
-      header: property.name,
-      inputValues: { attribute: property, editable: this.workspace.queries.isNodeEditable() },
+      header: this.translations.translate(editable ? 'editor.propertyList.details' : 'editor.propertyList.view', {
+        name: property.name,
+      }),
+      inputValues: { attribute: property, editable },
     });
   }
 

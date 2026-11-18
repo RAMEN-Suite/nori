@@ -209,6 +209,10 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
   font-weight: var(--font-weight-medium);
   line-height: 1.5;
 }
+
+.nori-data-type-search input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
 .nori-field-optional {
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   font-size: inherit;

@@ -123,7 +123,7 @@
   },
   "editor": {
     "searchDataTypes": "Search data types",
-    "noMatchingDataTypes": "No matching data types.",
+    "noMatchingDataTypes": "No matches",
     "increasePropertyCount": "Increase {{name}}",
     "decreasePropertyCount": "Decrease {{name}}",
     "propertyOrder": {

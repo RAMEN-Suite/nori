@@ -123,7 +123,7 @@
   },
   "editor": {
     "searchDataTypes": "Cerca tipi di dato",
-    "noMatchingDataTypes": "Nessun tipo di dato corrispondente.",
+    "noMatchingDataTypes": "Nessun risultato",
     "increasePropertyCount": "Aumenta {{name}}",
     "decreasePropertyCount": "Diminuisci {{name}}",
     "propertyOrder": {
