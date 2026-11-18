@@ -1,0 +1,150 @@
+<div *transloco="let t" class="relationship-fields">
+  @for (end of ends; track end) {
+    @let node = nodeInfo(end);
+    @let name = node.name;
+    @let bounds = relation()[end].bounds;
+    @let range = rangeLabel(bounds);
+    @let endLabel = t(end === 'from' ? 'editor.relationSourceLabel' : 'editor.relationTargetLabel');
+    <div
+      class="row-start-1 flex min-w-0 items-center gap-3"
+      [class.col-start-1]="$first"
+      [class.col-start-3]="!$first"
+      [class.justify-end]="!$first"
+    >
+      @if ($first) {
+        <ng-container [ngTemplateOutlet]="cardinality" />
+      }
+      @if ($first !== isIncoming() || isSelfRelation()) {
+        <span class="node-chip" [style.--chip-colour]="node.colour" aria-current="true">
+          <span class="truncate">{{ name }}</span>
+        </span>
+      } @else {
+        <div class="min-w-0">
+          <button
+            suiButton
+            type="button"
+            size="xs"
+            severity="neutral"
+            variant="text"
+            class="node-chip"
+            [style.--chip-colour]="node.colour"
+            [disabled]="isDisabled()"
+            (click)="inspect.emit()"
+          >
+            <span class="truncate">{{ name }}</span>
+          </button>
+        </div>
+      }
+      @if (!$first) {
+        <ng-container [ngTemplateOutlet]="cardinality" />
+      }
+    </div>
+    <ng-template #cardinality>
+      @let accessibleRange = t('editor.relationCardinality', { value: range });
+      @if (isReadOnly()) {
+        <span
+          class="text-base-content/75 w-18 max-w-[55%] shrink-0 truncate px-1.5 text-center text-xs tabular-nums"
+          [attr.aria-label]="endLabel + ' · ' + accessibleRange"
+          role="img"
+          >{{ range }}</span
+        >
+      } @else {
+        <button
+          suiButton
+          type="button"
+          size="sm"
+          severity="neutral"
+          variant="outlined"
+          class="cardinality-control w-18 max-w-[55%] min-w-0 shrink-0 px-1.5 font-normal tabular-nums"
+          [suiPopoverTrigger]="editor"
+          [disabled]="isDisabled()"
+          [attr.aria-label]="endLabel + ' · ' + name + ' · ' + accessibleRange"
+        >
+          <span class="truncate">{{ range }}</span>
+        </button>
+        <sui-popover #editor="suiPopover" class="contents" [ariaLabel]="endLabel + ' · ' + name">
+          @if (editor.open()) {
+            <div class="nori-cardinality-options grid gap-0.5" [attr.aria-busy]="isSaving()">
+              <div class="grid grid-cols-2 gap-2">
+                <label suiInputGroup class="min-w-0">
+                  <span suiInputGroupAddon class="min-h-0! px-2! text-xs">{{ t('editor.relationMin') }}</span>
+                  <input
+                    #minimum
+                    suiInput
+                    suiJoinItem
+                    class="w-13 min-w-0 grow"
+                    size="xs"
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="bounds.lowerBound"
+                    [readOnly]="isLocked()"
+                    (change)="saveCustom(end, minimum, maximum)"
+                    (keydown.enter)="$event.preventDefault(); saveCustom(end, minimum, maximum)"
+                  />
+                </label>
+                <label suiInputGroup class="min-w-0">
+                  <span suiInputGroupAddon class="min-h-0! px-2! text-xs">{{ t('editor.relationMax') }}</span>
+                  <input
+                    #maximum
+                    suiInput
+                    suiJoinItem
+                    class="w-13 min-w-0 grow"
+                    size="xs"
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="∞"
+                    [value]="bounds.upperBound === -1 ? '' : bounds.upperBound"
+                    [readOnly]="isLocked()"
+                    (change)="saveCustom(end, minimum, maximum)"
+                    (keydown.enter)="$event.preventDefault(); saveCustom(end, minimum, maximum)"
+                  />
+                </label>
+              </div>
+              <div suiDivider style="--sui-divider-margin: 0.375rem 0"></div>
+              @for (preset of presets; track preset.key) {
+                <button
+                  suiButton
+                  type="button"
+                  size="sm"
+                  severity="neutral"
+                  variant="text"
+                  class="nori-panel-toggle nori-soft-hover justify-between gap-2"
+                  [attr.aria-pressed]="sameBounds(bounds, preset.bounds)"
+                  [disabled]="isDisabled()"
+                  (click)="selectPreset(end, preset.bounds, editor)"
+                >
+                  <span class="min-w-0 truncate">{{ t(preset.key) }}</span>
+                  <span class="shrink-0 text-xs font-normal tabular-nums opacity-75">{{ rangeLabel(preset.bounds) }}</span>
+                </button>
+              }
+            </div>
+          }
+        </sui-popover>
+      }
+    </ng-template>
+  }
+  <span class="relationship-direction col-start-2 row-start-1 flex min-w-0 items-center gap-1.5 text-xs font-medium">
+    <span class="relationship-line" aria-hidden="true"></span>
+    <span class="min-w-0 truncate">{{ relation().name }}</span>
+    <span class="relationship-line relationship-line-end" aria-hidden="true"></span>
+    <span class="sr-only">{{ t(isIncoming() ? 'editor.incomingRelationship' : 'editor.outgoingRelationship') }}</span>
+  </span>
+  @if (!isReadOnly()) {
+    <button
+      suiButton
+      type="button"
+      size="sm"
+      severity="error"
+      variant="text"
+      shape="circle"
+      class="relationship-remove col-start-4 row-start-1"
+      [attr.aria-label]="t('editor.removeConnection')"
+      [disabled]="isDisabled() || isSaving()"
+      (click)="remove.emit()"
+    >
+      <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+    </button>
+  }
+</div>

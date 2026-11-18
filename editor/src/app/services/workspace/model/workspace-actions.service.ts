@@ -6,6 +6,7 @@ import {
   type CreateNodeInput,
   type CreateAttributeInput,
   type Diagnostic,
+  DiagnosticPath,
   ModelFactory,
   type Model,
   type ModelChange,
@@ -31,7 +32,7 @@ import {
 import { FieldValidationError } from '../../../models/FieldValidationError';
 import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/ModelRecord';
 import { ProjectService } from '../../projects/project.service';
-import { ModelHistoryService, type HistorySnapshot } from './model-history.service';
+import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
@@ -292,19 +293,19 @@ export class WorkspaceActionsService {
     await this.persistValidatedChange((draft: RamenModel): ModelChange<Relation> => draft.updateRelation(relationId, patch));
   }
 
-  public undo(currentNodeOnly: boolean = false): Promise<void> {
-    return this.restoreHistory('undo', currentNodeOnly);
+  public undo(currentNodeOnly: boolean = false, section?: NodeHistorySection): Promise<void> {
+    return this.restoreHistory('undo', currentNodeOnly, section);
   }
 
-  public redo(currentNodeOnly: boolean = false): Promise<void> {
-    return this.restoreHistory('redo', currentNodeOnly);
+  public redo(currentNodeOnly: boolean = false, section?: NodeHistorySection): Promise<void> {
+    return this.restoreHistory('redo', currentNodeOnly, section);
   }
 
-  private restoreHistory(direction: 'undo' | 'redo', currentNodeOnly: boolean): Promise<void> {
+  private restoreHistory(direction: 'undo' | 'redo', currentNodeOnly: boolean, section?: NodeHistorySection): Promise<void> {
     const projectId: string | null = this.projects.selectedProjectId();
     if (!projectId) return Promise.resolve();
     return this.interactions.mutate(projectId, (): Promise<void> =>
-      this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly),
+      this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly, section),
     );
   }
 
@@ -503,10 +504,20 @@ export class WorkspaceActionsService {
     );
     if (!issue) return;
 
-    throw this.validationError(issue);
+    throw this.validationError(issue, trial.getModels());
   }
 
-  private validationError(issue: Diagnostic): Error {
+  private validationError(issue: Diagnostic, models: readonly Model[]): Error {
+    if (issue.code === 'RAMEN_ANNOTATION_BOUNDS_INVALID') {
+      const shape: AnnotationShape | undefined = this.findAnnotationForRelationshipDiagnostic(issue, models);
+      if (shape) {
+        return new FieldValidationError(
+          'maximum',
+          this.translations.translate('editor.annotationRelationshipLimitsConflict', { name: shape.type }),
+        );
+      }
+    }
+
     const messageKeys: Record<string, string> = {
       RAMEN_ANNOTATION_TYPE_DUPLICATE: 'editor.shapes.nameTaken',
       ATTRIBUTE_NAME_DUPLICATE: 'editor.propertyNameTaken',
@@ -530,6 +541,26 @@ export class WorkspaceActionsService {
     };
     const field: string | undefined = fields[issue.code];
     return field ? new FieldValidationError(field, message) : new Error(message);
+  }
+
+  private findAnnotationForRelationshipDiagnostic(
+    { ref, path }: Diagnostic,
+    models: readonly Model[],
+  ): AnnotationShape | undefined {
+    if (!ref) return undefined;
+    const model: Model | undefined = models.find(
+      (entry: Model): boolean =>
+        DiagnosticPath.root()
+          .property('models')
+          .property(entry.id)
+          .property('annotations')
+          .property(ref)
+          .property('relations')
+          .toString() === path,
+    );
+    return RamenModelFormat.isDocument(model)
+      ? model.annotations.find((entry: AnnotationShape): boolean => entry.id === ref)
+      : undefined;
   }
 
   private requireAvailableNodeName(name: string, excludedId?: string): void {

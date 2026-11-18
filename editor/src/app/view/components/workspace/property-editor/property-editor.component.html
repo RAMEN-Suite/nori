@@ -55,7 +55,7 @@
       <aside class="property-sidebar flex min-h-0 min-w-0 flex-col">
         <nori-node-neighbourhood
           class="property-neighbourhood min-h-0 flex-1"
-          [highlightedRelations]="shapeEditor()?.highlightedRelations() ?? noRelations"
+          [highlightedRelations]="highlightedRelations()"
           [disabled]="areControlsUnavailable()"
           (inspectSearchResult)="inspectRefinement($event)"
           (inspect)="inspectNode($event)"
@@ -90,25 +90,52 @@
           }
           @case ('relationships') {
             <section
-              class="property-surface bg-base-100 h-full min-h-0 overflow-auto rounded-[var(--nori-radius)] border border-[var(--nori-border)] p-5"
+              class="property-surface property-list-window nori-scroll-frame bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
               [attr.aria-label]="t('editor.nodeWorkspace.relationships')"
             >
-              @if (relationships().length) {
-                <ul class="divide-y divide-[var(--nori-border)]">
-                  @for (relation of relationships(); track relation.id) {
-                    <li class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
-                      <span class="font-medium">{{ relation.name }}</span>
-                      <span class="text-base-content/60">
-                        {{ workspace.queries.resolveNodeLabel(relation.from.nodeId) }}
-                        <span aria-hidden="true">→</span>
-                        {{ workspace.queries.resolveNodeLabel(relation.to.nodeId) }}
+              <div noriScrollOverflow #relationshipScroll="scrollOverflow" class="editor-panel-scroll min-h-0 overflow-auto px-5.5 py-4">
+                @if (workspace.store.currentModel(); as model) {
+                  <sui-accordion class="relationship-groups" size="sm" variant="separated" multiple [(value)]="expandedRelationshipGroups">
+                    <ng-template suiAccordionHeader let-item>
+                      <span class="text-base-content/60 flex min-w-0 items-center gap-3 text-sm font-medium select-none">
+                        <span class="truncate">{{ item.label }}</span>
+                        <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
                       </span>
-                    </li>
-                  }
-                </ul>
-              } @else {
-                <p class="text-base-content/60 text-sm">{{ t('editor.nodeWorkspace.noRelationships') }}</p>
-              }
+                    </ng-template>
+                    <ng-template
+                      suiAccordionItem
+                      value="own"
+                      [label]="t('editor.propertySource', { name: model.name })"
+                      [preserveContent]="true"
+                    >
+                      <ul>
+                        @for (row of relationships(); track row.key) {
+                          <li
+                            class="relationship-row"
+                            [class.is-active]="relationshipRow.hasOpenCardinality()"
+                            (mouseenter)="hoveredRelationship.set(row.relation.id)"
+                            (mouseleave)="hoveredRelationship.set(null)"
+                          >
+                            <nori-relationship-row
+                              #relationshipRow
+                              [relation]="row.relation"
+                              [isIncoming]="row.isIncoming"
+                              [isSelfRelation]="row.isSelfRelation"
+                              [isReadOnly]="!workspace.queries.isEditable()"
+                              [isDisabled]="isActionPending()"
+                              (inspect)="inspectRelationshipEndpoint(row.endpoint.nodeId)"
+                              (remove)="removeRelationship(row.relation.id)"
+                            />
+                          </li>
+                        } @empty {
+                          <li class="text-base-content/60 text-sm">{{ t('editor.nodeWorkspace.noRelationships') }}</li>
+                        }
+                      </ul>
+                    </ng-template>
+                  </sui-accordion>
+                }
+              </div>
+              <nori-scroll-hints [up]="relationshipScroll.canScrollUp()" [down]="relationshipScroll.canScrollDown()" />
             </section>
           }
           @case ('constraints') {

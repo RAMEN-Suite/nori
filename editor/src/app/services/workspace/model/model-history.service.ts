@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ModelRef, type Model } from '@ramen-suite/core/model';
+import { ModelRef, type Model, type Node, type Relation } from '@ramen-suite/core/model';
 import { RamenModelFormat, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { type ModelRecord, type ViewSettings } from '../../../models/ModelRecord';
 import { WorkspaceStore } from '../../../states/workspace.store';
@@ -21,6 +21,8 @@ interface ModelEdit {
   readonly before: HistorySnapshot;
   readonly after: HistorySnapshot;
 }
+export type NodeHistorySection = 'properties' | 'shapes' | 'constraints' | 'relationships';
+
 type SaveHistory = (views: ReadonlyMap<string, ViewSettings>) => Promise<void>;
 
 /** Session-local model history. One successful command, including cascaded removals, is one step. */
@@ -53,12 +55,29 @@ export class ModelHistoryService {
     (): boolean => this.canRedo() && this.affectsCurrentNode(this.future().at(-1)),
   );
 
-  private affectsCurrentNode(edit: ModelEdit | undefined): boolean {
+  public canRestoreCurrentNode(direction: 'undo' | 'redo', section?: NodeHistorySection): boolean {
+    return direction === 'undo'
+      ? this.canUndo() && this.affectsCurrentNode(this.past().at(-1), section)
+      : this.canRedo() && this.affectsCurrentNode(this.future().at(-1), section);
+  }
+
+  private affectsCurrentNode(edit: ModelEdit | undefined, section?: NodeHistorySection): boolean {
     const modelId: string | undefined = this.store.currentModel()?.id;
     const nodeId: string | null = this.store.currentNodeId();
     if (!edit || !modelId || !nodeId) return false;
     const ownerId: string = ModelRef.isQualified(nodeId) ? ModelRef.splitQualified(nodeId).modelId : modelId;
     const id: string = ModelRef.localId(nodeId);
+    if (section === 'relationships') {
+      const current: string = ModelRef.qualify(ownerId, id);
+      return (
+        JSON.stringify(this.incidentRelations(edit.before, modelId, current)) !==
+        JSON.stringify(this.incidentRelations(edit.after, modelId, current))
+      );
+    }
+    return this.nodeDefinitionChanged(edit, ownerId, id, section);
+  }
+
+  private nodeDefinitionChanged(edit: ModelEdit, ownerId: string, id: string, section?: NodeHistorySection): boolean {
     const before: Model | undefined = edit.before.models.find((model): boolean => model.id === ownerId);
     const after: Model | undefined = edit.after.models.find((model): boolean => model.id === ownerId);
     if (!before || !after) return false;
@@ -68,11 +87,33 @@ export class ModelHistoryService {
     const afterNode: Model['classifiers'][number] | undefined = after.classifiers.find(
       (item): boolean => item.kind === 'Node' && item.id === id,
     );
-    if (!beforeNode || !afterNode) return false;
+    if (beforeNode?.kind !== 'Node' || afterNode?.kind !== 'Node') return false;
+    return this.nodeSectionChanged(beforeNode, afterNode, before, after, section);
+  }
+
+  private incidentRelations(snapshot: HistorySnapshot, modelId: string, current: string): readonly Relation[] {
+    const relations: readonly Relation[] = snapshot.models.find((model): boolean => model.id === modelId)?.relations ?? [];
+    return relations.filter((relation): boolean =>
+      [relation.from.nodeId, relation.to.nodeId].some(
+        (ref): boolean => (ModelRef.isQualified(ref) ? ref : ModelRef.qualify(modelId, ref)) === current,
+      ),
+    );
+  }
+
+  private nodeSectionChanged(
+    beforeNode: Node,
+    afterNode: Node,
+    before: Model,
+    after: Model,
+    section?: NodeHistorySection,
+  ): boolean {
+    if (section === 'properties') return JSON.stringify(beforeNode.attributes) !== JSON.stringify(afterNode.attributes);
+    if (section === 'constraints') return JSON.stringify(beforeNode.constraints) !== JSON.stringify(afterNode.constraints);
     const shapes: (model: Model) => readonly AnnotationShape[] = (model: Model): readonly AnnotationShape[] =>
       RamenModelFormat.isDocument(model)
-        ? model.annotations.filter((shape: AnnotationShape): boolean => shape.annotationId === id)
+        ? model.annotations.filter((shape: AnnotationShape): boolean => shape.annotationId === beforeNode.id)
         : [];
+    if (section === 'shapes') return JSON.stringify(shapes(before)) !== JSON.stringify(shapes(after));
     return JSON.stringify([beforeNode, shapes(before)]) !== JSON.stringify([afterNode, shapes(after)]);
   }
 
@@ -126,12 +167,12 @@ export class ModelHistoryService {
     if (this.isCurrent(snapshot)) this.store.restoreModels(snapshot.models);
   }
 
-  public async undo(save: SaveHistory, currentNodeOnly: boolean = false): Promise<void> {
-    if (currentNodeOnly ? this.canUndoCurrentNode() : this.canUndo())
+  public async undo(save: SaveHistory, currentNodeOnly: boolean = false, section?: NodeHistorySection): Promise<void> {
+    if (currentNodeOnly ? this.canRestoreCurrentNode('undo', section) : this.canUndo())
       await this.restore(this.past, this.future, 'before', save, currentNodeOnly);
   }
-  public async redo(save: SaveHistory, currentNodeOnly: boolean = false): Promise<void> {
-    if (currentNodeOnly ? this.canRedoCurrentNode() : this.canRedo())
+  public async redo(save: SaveHistory, currentNodeOnly: boolean = false, section?: NodeHistorySection): Promise<void> {
+    if (currentNodeOnly ? this.canRestoreCurrentNode('redo', section) : this.canRedo())
       await this.restore(this.future, this.past, 'after', save, currentNodeOnly);
   }
 

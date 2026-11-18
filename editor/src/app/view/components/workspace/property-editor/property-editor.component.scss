@@ -1,4 +1,5 @@
 @use "./property-panels";
+@use "../../../../../styles/surface-list";
 
 :host {
   display: block;
@@ -120,4 +121,15 @@
 .property-screen-close:focus-visible {
   outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
   outline-offset: var(--sui-focus-ring-offset);
+}
+
+.relationship-groups {
+  @include surface-list.editor-fields-accordion;
+}
+
+.relationship-row {
+  padding-inline: 0.875rem;
+}
+.relationship-row:is(:hover, :focus-within, .is-active) {
+  background: var(--sui-color-hover);
 }

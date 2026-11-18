@@ -85,9 +85,13 @@ export class WorkspaceQueriesService {
   );
 
   public resolveNodeLabel(reference: string): string {
+    return this.resolveNode(reference)?.name ?? reference;
+  }
+
+  public resolveNode(reference: string): Node | undefined {
     const reader: RamenModel | null = this.isEditable() ? this.store.getDraft() : null;
     const local: Node | undefined = ModelRef.isQualified(reference) ? undefined : this.currentNodesById().get(reference);
-    return reader?.getNode(reference)?.name ?? local?.name ?? reference;
+    return reader?.getNode(reference) ?? local;
   }
 
   public resolveNodeBase(node: Node, ownerId: string | undefined = this.store.currentModel()?.id): NodeDefinition | null {

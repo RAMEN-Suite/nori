@@ -9,15 +9,25 @@ import {
   ElementRef,
   Injector,
   inject,
+  linkedSignal,
   signal,
   viewChild,
+  viewChildren,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideList, LucideSpline, LucideShieldCheck, LucideTags, LucideX } from '@lucide/angular';
-import { type Attribute, type Constraint, type Relation } from '@ramen-suite/core/model';
-import { Button, Card, type MenuItem } from '@sushi-kit/angular';
+import { ModelRef, type Attribute, type Constraint, type Relation } from '@ramen-suite/core/model';
+import {
+  Accordion,
+  AccordionHeaderTemplate,
+  AccordionItem,
+  Button,
+  Card,
+  type AccordionValue,
+  type MenuItem,
+} from '@sushi-kit/angular';
 import type { InheritedAttribute, NodeDefinition } from '../../../../models/WorkspaceDetails';
 import type { WorkspaceLocation } from '../../../../models/WorkspaceLocation';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
@@ -26,6 +36,9 @@ import { ShortcutService } from '../../../../services/interaction/shortcut.servi
 import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
+import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
+import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
+import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
@@ -37,6 +50,15 @@ import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourh
 import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
 import { PropertyDetailsDialog } from '../../dialogs/property-details/property-details.dialog';
 import { PropertyListComponent } from './property-list/property-list.component';
+import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
+
+interface RelationshipRow {
+  readonly relation: Relation;
+  readonly key: string;
+  readonly endpoint: Relation['from'];
+  readonly isIncoming: boolean;
+  readonly isSelfRelation: boolean;
+}
 
 type NodeSelection = NonNullable<ReturnType<PropertyEditingService['current']>>;
 
@@ -64,13 +86,19 @@ interface NodeChangeOptions {
   imports: [
     LucideX,
     TranslocoDirective,
+    Accordion,
+    AccordionHeaderTemplate,
+    AccordionItem,
     Button,
     Card,
+    ScrollOverflowDirective,
+    ScrollHintsComponent,
     LucideList,
     LucideSpline,
     LucideShieldCheck,
     LucideTags,
     PropertyListComponent,
+    RelationshipRowComponent,
     ShapeEditorComponent,
     NodeContextPanelComponent,
     NodeNeighbourhoodComponent,
@@ -85,6 +113,7 @@ export class PropertyEditorComponent {
   protected readonly editing: PropertyEditingService = inject(PropertyEditingService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly sourceReturn: WritableSignal<SourceReturn | null> = signal(null);
+  protected readonly relationEditing: RelationEditingService = inject(RelationEditingService);
   private readonly shortcuts: ShortcutService = inject(ShortcutService);
   private readonly modelHistory: ModelHistoryService = inject(ModelHistoryService);
   private readonly feedback: ActionFeedbackService = inject(ActionFeedbackService);
@@ -109,7 +138,11 @@ export class PropertyEditorComponent {
     (): boolean => this.editing.isChangingNode() || this.isSwitchingNode(),
   );
   protected readonly isActionPending: Signal<boolean> = computed(
-    (): boolean => this.areControlsUnavailable() || this.dialogs.isPending() || !!this.propertyList()?.isBusy(),
+    (): boolean =>
+      this.areControlsUnavailable() ||
+      this.dialogs.isPending() ||
+      this.relationEditing.isPending() ||
+      !!this.propertyList()?.isBusy(),
   );
 
   protected readonly areAnnotationsVisible: Signal<boolean> = this.editing.canEditAnnotations;
@@ -126,20 +159,55 @@ export class PropertyEditorComponent {
         label: this.propertiesLabel(),
         value: 'properties',
       },
+      { label: this.relationshipsLabel(), value: 'relationships' },
     ];
     if (this.areAnnotationsVisible()) {
       items.push({ label: this.annotationsLabel(), value: 'shapes' });
     }
-    items.push({ label: this.relationshipsLabel(), value: 'relationships' });
     items.push({ label: this.constraintsLabel(), value: 'constraints' });
     return items;
   });
-  protected readonly relationships: Signal<readonly Relation[]> = computed((): Relation[] => {
-    const id: string | null = this.workspace.store.currentNodeId();
-    return this.workspace.queries
-      .currentRelations()
-      .filter((relation: Relation): boolean => relation.from.nodeId === id || relation.to.nodeId === id);
+  protected readonly expandedRelationshipGroups: WritableSignal<readonly AccordionValue[]> = signal(['own']);
+  protected readonly relationships: Signal<readonly RelationshipRow[]> = computed((): RelationshipRow[] => {
+    const reference: string | null = this.workspace.store.currentNodeId();
+    const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+    if (!reference || !modelId) return [];
+
+    const qualify: (id: string) => string = (id): string => (ModelRef.isQualified(id) ? id : ModelRef.qualify(modelId, id));
+    const current: string = qualify(reference);
+    const rows: RelationshipRow[] = [];
+    for (const relation of this.workspace.queries.currentRelations()) {
+      const isSource: boolean = qualify(relation.from.nodeId) === current;
+      const isTarget: boolean = qualify(relation.to.nodeId) === current;
+      if (!isSource && !isTarget) continue;
+      rows.push({
+        relation,
+        key: current + '/' + relation.id,
+        endpoint: isSource ? relation.to : relation.from,
+        isIncoming: !isSource,
+        isSelfRelation: isSource && isTarget,
+      });
+    }
+    const collator: Intl.Collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+    const label: (id: string) => string = (id): string => this.workspace.queries.resolveNodeLabel(id);
+    return rows.sort(
+      (left, right): number =>
+        collator.compare(left.relation.name, right.relation.name) ||
+        collator.compare(label(left.relation.from.nodeId), label(right.relation.from.nodeId)),
+    );
   });
+
+  protected inspectRelationshipEndpoint(nodeId: string): void {
+    const context: WorkspaceContext | null = this.workspace.context();
+    if (context && nodeId !== this.workspace.store.currentNodeId()) {
+      this.inspectNode({ projectId: context.projectId, levelIndex: this.workspace.store.currentLevelIndex(), nodeId });
+    }
+  }
+
+  protected removeRelationship(relationId: string): void {
+    this.runWithCleanDraft((): void => this.relationEditing.remove(relationId));
+  }
+
   protected readonly nodeConstraints: Signal<readonly Constraint[]> = computed((): Constraint[] => [
     ...this.workspace.queries.currentNodeChain().flatMap((base): Constraint[] => base.node.constraints ?? []),
     ...(this.workspace.queries.currentNode()?.constraints ?? []),
@@ -150,6 +218,7 @@ export class PropertyEditorComponent {
     if (value !== 'properties' && value !== 'shapes' && value !== 'constraints' && value !== 'relationships') return;
     if (value === 'shapes' && !this.areAnnotationsVisible()) return;
     if (!this.canRunAction()) return;
+    this.hoveredRelationship.set(null);
     this.editing.setSection(value);
   }
 
@@ -163,7 +232,20 @@ export class PropertyEditorComponent {
     });
   }
 
-  protected readonly noRelations: ReadonlySet<string> = new Set();
+  protected readonly hoveredRelationship: WritableSignal<string | null> = linkedSignal({
+    source: (): string | null => this.workspace.store.currentNodeId(),
+    computation: (): null => null,
+  });
+  private readonly relationshipRows: Signal<readonly RelationshipRowComponent[]> = viewChildren(RelationshipRowComponent);
+  protected readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
+    if (this.editing.section() !== 'relationships') return this.shapeEditor()?.highlightedRelations() ?? new Set();
+    const activeRow: RelationshipRowComponent | undefined = this.relationshipRows().find(
+      (row: RelationshipRowComponent): boolean => row.isFocusedOrOpen(),
+    );
+    const relationId: string | null = activeRow?.relation().id ?? this.hoveredRelationship();
+    return relationId ? new Set([relationId]) : new Set();
+  });
+
   protected readonly guardProperties: () => boolean = (): boolean => this.canRunAction();
 
   public constructor() {
@@ -212,10 +294,10 @@ export class PropertyEditorComponent {
   }
 
   protected restoreModelHistory(direction: 'undo' | 'redo'): void {
-    const available: boolean =
-      direction === 'undo' ? this.modelHistory.canUndoCurrentNode() : this.modelHistory.canRedoCurrentNode();
+    const section: ReturnType<PropertyEditingService['section']> = this.editing.section();
+    const available: boolean = this.modelHistory.canRestoreCurrentNode(direction, section);
     if (!available || this.dialogs.current()) return;
-    this.runWithCleanDraft((): Promise<void> => this.workspace.actions[direction](true));
+    this.runWithCleanDraft((): Promise<void> => this.workspace.actions[direction](true, section));
   }
 
   public handleEscape(event: Event): void {

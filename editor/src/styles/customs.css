@@ -243,6 +243,10 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
   background-color: var(--nori-selection-hover-background);
 }
 
+.sui-popover:has(> .nori-cardinality-options) {
+  padding: 0.75rem;
+}
+
 .neighbourhood-search [role="listbox"] > [role="option"] {
   padding-block: 0.375rem;
 }

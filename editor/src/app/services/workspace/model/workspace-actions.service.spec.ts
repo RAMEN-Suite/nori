@@ -1,10 +1,10 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { DataTypes, type Model, type Node } from '@ramen-suite/core/model';
+import { DataTypes, type Model, type Node, type Relation } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { firstValueFrom, ReplaySubject, Subject } from 'rxjs';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi, type MockInstance } from 'vitest';
 import { type ModelRecord } from '../../../models/ModelRecord';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
@@ -175,4 +175,50 @@ it('does not replay redo after the model changes outside history', async (): Pro
   await actions.redo();
   expect(store.getDraft().getNode(node.id)).toBeUndefined();
   expect(store.getDraft().getNode(external.id)?.name).toBe('Place');
+});
+
+it('undoes and redoes relationship cardinality changes in the Relationships tab', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const history: ModelHistoryService = TestBed.inject(ModelHistoryService);
+  const draft: RamenModel = store.getDraft();
+  const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const relation: Relation = draft.hasAnnotation(text, note).element;
+  store.notifyChange();
+  store.setCurrentNodeId(text.id);
+
+  await actions.updateRelation(relation.id, { to: { ...relation.to, bounds: { lowerBound: 1, upperBound: 2 } } });
+  expect(history.canRestoreCurrentNode('undo', 'properties')).toBe(false);
+  await actions.undo(true, 'properties');
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 1, upperBound: 2 });
+
+  expect(history.canRestoreCurrentNode('undo', 'relationships')).toBe(true);
+  await actions.undo(true, 'relationships');
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual(relation.to.bounds);
+  await actions.redo(true, 'relationships');
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 1, upperBound: 2 });
+});
+
+it('names the annotation rule that blocks a narrower relationship limit', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const translate: MockInstance<TranslocoService['translate']> = vi.spyOn(TestBed.inject(TranslocoService), 'translate');
+  const draft: RamenModel = store.getDraft();
+  const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const relation: Relation = draft.hasAnnotation(text, note).element;
+  draft.createAnnotationShape({
+    node: note,
+    type: 'p',
+    relations: [{ relation, direction: 'incoming', bounds: { lowerBound: 0, upperBound: -1 } }],
+  });
+  store.notifyChange();
+
+  await expect(
+    actions.updateRelation(relation.id, { from: { ...relation.from, bounds: { lowerBound: 0, upperBound: 1 } } }),
+  ).rejects.toThrow('editor.annotationRelationshipLimitsConflict');
+  expect(translate).toHaveBeenCalledWith('editor.annotationRelationshipLimitsConflict', { name: 'p' });
+  expect(store.getDraft().getRelation(relation.id)?.from.bounds).toEqual(relation.from.bounds);
+  expect(saveModels).not.toHaveBeenCalled();
 });
