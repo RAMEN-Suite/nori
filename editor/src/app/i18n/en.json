@@ -60,6 +60,10 @@
       "dark": {
         "name": "Dark",
         "description": "Muted surfaces for a softer workspace."
+      },
+      "nord": {
+        "name": "Nord",
+        "description": "Cool blues with gentle contrasts."
       }
     },
     "languageOptions": {

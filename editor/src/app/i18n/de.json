@@ -60,6 +60,10 @@
       "dark": {
         "name": "Dunkel",
         "description": "Gedämpfte Flächen für ruhiges Arbeiten."
+      },
+      "nord": {
+        "name": "Nord",
+        "description": "Kühle Blautöne mit sanften Kontrasten."
       }
     },
     "languageOptions": {

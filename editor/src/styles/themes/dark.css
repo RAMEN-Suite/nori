@@ -1,0 +1,11 @@
+@layer base {
+  [data-theme="nori-nord"] {
+    color-scheme: dark;
+    --sui-color-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+    --sui-color-muted: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    --sui-color-subtle: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+    --sui-color-hover: color-mix(in oklab, var(--color-base-content) 7%, transparent);
+    --sui-color-overlay: var(--color-base-100);
+    --sui-shadow-overlay: 0 0.75rem 2rem rgb(0 0 0 / 28%);
+  }
+}

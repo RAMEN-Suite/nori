@@ -25,6 +25,6 @@ video {
   }
 }
 
-:host-context([data-theme="sushi-dark"]) video {
+:host-context(.dark) video {
   filter: invert(1);
 }

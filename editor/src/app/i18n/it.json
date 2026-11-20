@@ -60,6 +60,10 @@
       "dark": {
         "name": "Scuro",
         "description": "Toni tenui per un ambiente di lavoro più riposante."
+      },
+      "nord": {
+        "name": "Nord",
+        "description": "Toni blu freddi con contrasti delicati."
       }
     },
     "languageOptions": {
