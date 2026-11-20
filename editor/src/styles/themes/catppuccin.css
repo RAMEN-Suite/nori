@@ -1,0 +1,25 @@
+/* Official Mocha palette: https://catppuccin.com/palette/ */
+@layer base {
+  [data-theme="nori-catppuccin"] {
+    --color-base-100: #1e1e2e;
+    --color-base-200: #181825;
+    --color-base-300: #313244;
+    --color-base-content: #cdd6f4;
+    --color-primary: #cba6f7;
+    --color-primary-content: #1e1e2e;
+    --color-secondary: #f5c2e7;
+    --color-secondary-content: #1e1e2e;
+    --color-accent: #fab387;
+    --color-accent-content: #1e1e2e;
+    --color-neutral: #bac2de;
+    --color-neutral-content: #1e1e2e;
+    --color-info: #89b4fa;
+    --color-info-content: #1e1e2e;
+    --color-success: #a6e3a1;
+    --color-success-content: #1e1e2e;
+    --color-warning: #f9e2af;
+    --color-warning-content: #1e1e2e;
+    --color-error: #f38ba8;
+    --color-error-content: #1e1e2e;
+  }
+}

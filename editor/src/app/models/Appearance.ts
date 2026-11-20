@@ -3,6 +3,7 @@ export enum APP_THEME {
   LIGHT = 'light',
   DARK = 'dark',
   NORD = 'nord',
+  CATPPUCCIN = 'catppuccin',
 }
 
 export interface AppTheme {
@@ -32,6 +33,11 @@ export const APP_THEMES: readonly AppTheme[] = [
   {
     id: APP_THEME.NORD,
     sushiTheme: 'nori-nord',
+    colourScheme: 'dark',
+  },
+  {
+    id: APP_THEME.CATPPUCCIN,
+    sushiTheme: 'nori-catppuccin',
     colourScheme: 'dark',
   },
 ];

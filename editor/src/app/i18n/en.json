@@ -64,6 +64,10 @@
       "nord": {
         "name": "Nord",
         "description": "Cool blues with gentle contrasts."
+      },
+      "catppuccin": {
+        "name": "Catppuccin Mocha",
+        "description": "Dark surfaces with soft pastel accents."
       }
     },
     "languageOptions": {

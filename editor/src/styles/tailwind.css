@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "@sushi-kit/angular/styles.css";
 @import "./themes/nord.css";
+@import "./themes/catppuccin.css";
 @import "./themes/dark.css";
 
-@custom-variant dark (&:where([data-theme="sushi-dark"], [data-theme="sushi-dark"] *, [data-theme="nori-nord"], [data-theme="nori-nord"] *));
+@custom-variant dark (&:where([data-theme="sushi-dark"], [data-theme="sushi-dark"] *, [data-theme="nori-nord"], [data-theme="nori-nord"] *, [data-theme="nori-catppuccin"], [data-theme="nori-catppuccin"] *));
 
 @theme static {
   --text-xs: 0.75rem;

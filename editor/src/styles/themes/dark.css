@@ -1,5 +1,6 @@
 @layer base {
-  [data-theme="nori-nord"] {
+  [data-theme="nori-nord"],
+  [data-theme="nori-catppuccin"] {
     color-scheme: dark;
     --sui-color-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
     --sui-color-muted: color-mix(in oklab, var(--color-base-content) 65%, transparent);
