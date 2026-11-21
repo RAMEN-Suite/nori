@@ -334,6 +334,7 @@ export class PropertyListComponent {
         ? (this.properties().find((item): boolean => item.id === attribute.id) ?? attribute)
         : undefined;
       this.dialogs.open(PropertyDetailsDialog, {
+        size: 'settings',
         header: current
           ? this.translations.translate(editable ? 'editor.propertyList.details' : 'editor.propertyList.view', {
               name: current.name,

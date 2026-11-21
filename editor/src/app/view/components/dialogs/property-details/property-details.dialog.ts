@@ -13,8 +13,6 @@ import { Button } from '@sushi-kit/angular';
 import type { Attribute } from '@ramen-suite/core/model';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
-import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { NotificationService } from '../../../../services/interaction/notification.service';
 import { NotificationsComponent } from '../../shell/notifications/notifications.component';
 import { PropertyFormComponent } from '../../workspace/property-editor/property-form/property-form.component';
@@ -23,14 +21,7 @@ import { PropertyFormComponent } from '../../workspace/property-editor/property-
   selector: 'nori-property-details-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [NotificationService],
-  imports: [
-    TranslocoDirective,
-    Button,
-    PropertyFormComponent,
-    ScrollOverflowDirective,
-    ScrollHintsComponent,
-    NotificationsComponent,
-  ],
+  imports: [TranslocoDirective, Button, PropertyFormComponent, NotificationsComponent],
   templateUrl: './property-details.dialog.html',
 })
 export class PropertyDetailsDialog {

@@ -1,7 +1,52 @@
 <form *transloco="let t" class="property-form" [inert]="isSaving() && !autoSave()" (ngSubmit)="submitRequested.emit()">
   <button type="submit" hidden [disabled]="!editable() || isSaving()">{{ t('common.save') }}</button>
-  <fieldset class="property-fields" [disabled]="!editable()">
+  <fieldset class="property-fields" [disabled]="!editable() && !tabbed()">
     <legend class="sr-only">{{ t('editor.properties') }}</legend>
+    @if (tabbed()) {
+      <sui-tabs
+        class="settings-tabs"
+        data-settings-menu="property"
+        [attr.data-list-settings]="hasListSettings()"
+        [attr.data-validation-rules]="hasValidation()"
+        style="--sui-tabs-panel-padding: 0"
+        value="general"
+        orientation="vertical"
+        variant="plain"
+        size="md"
+        [ariaLabel]="t('editor.properties')"
+      >
+        <ng-template suiTab value="general" [label]="t('editor.propertySettings.general')" preserveContent>
+          <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: generalFields }" />
+        </ng-template>
+        @if (hasListSettings()) {
+          <ng-template suiTab value="values" [label]="t('editor.propertySettings.list')" preserveContent>
+            <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: valuesFields }" />
+          </ng-template>
+        }
+        @if (hasValidation()) {
+          <ng-template suiTab value="validation" [label]="t('editor.propertySettings.validation')" preserveContent>
+            <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: validationFields }" />
+          </ng-template>
+        }
+      </sui-tabs>
+    } @else {
+      <ng-container [ngTemplateOutlet]="generalFields" />
+      <ng-container [ngTemplateOutlet]="valuesFields" />
+      <ng-container [ngTemplateOutlet]="validationFields" />
+      <ng-container [ngTemplateOutlet]="descriptionFields" />
+    }
+  </fieldset>
+  <ng-template #settingsPage let-content>
+    <div class="settings-page">
+      <div class="nori-scroll-frame flex-1">
+        <div noriScrollOverflow #scroll="scrollOverflow" class="settings-scroll editor-panel-scroll flex min-w-0 flex-col gap-7">
+          <ng-container [ngTemplateOutlet]="content" />
+        </div>
+        <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
+      </div>
+    </div>
+  </ng-template>
+  <ng-template #generalFields>
     @if (!hideDefinition()) {
       <fieldset class="property-basics">
         <legend class="sr-only">{{ t('editor.propertyDefinition') }}</legend>
@@ -12,6 +57,7 @@
             fluid
             size="sm"
             name="name"
+            [disabled]="!editable()"
             [maxlength]="nameMaxLength"
             [ngModel]="name()"
             (ngModelChange)="handleName($event)"
@@ -55,7 +101,12 @@
         [ngTemplateOutletContext]="{ $implicit: usageOptions(), label: t('editor.propertyBehaviour') }"
       />
     </fieldset>
-    @if (hasMultipleValues() || (!hideDefinition() && editable())) {
+    @if (tabbed()) {
+      <ng-container [ngTemplateOutlet]="descriptionFields" />
+    }
+  </ng-template>
+  <ng-template #valuesFields>
+    @if (hasListSettings()) {
       <fieldset class="property-option-group">
         <legend class="property-group-title">{{ t('editor.propertyValues') }}</legend>
         <ng-container
@@ -64,13 +115,24 @@
         />
       </fieldset>
     }
+  </ng-template>
+  <ng-template #descriptionFields>
     <nori-description-field
       inputId="property-description"
       [value]="description()"
       (valueChange)="updateDraft('description', $event)"
       [disabled]="!editable()"
     />
-  </fieldset>
+  </ng-template>
+  <ng-template #validationFields>
+    <nori-value-rules
+      inputId="property-value-rules"
+      [baseType]="baseType()"
+      [rules]="valueRules() ?? []"
+      [disabled]="!editable()"
+      (rulesChange)="updateDraft('constraints', $event)"
+    />
+  </ng-template>
   <ng-template #optionList let-options let-label="label">
     @let optionItems = options === usageOptions() ? usageOptions() : boundOptions();
     <sui-card size="xs" variant="border">

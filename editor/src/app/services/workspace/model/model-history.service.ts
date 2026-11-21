@@ -21,7 +21,7 @@ interface ModelEdit {
   readonly before: HistorySnapshot;
   readonly after: HistorySnapshot;
 }
-export type NodeHistorySection = 'properties' | 'shapes' | 'constraints' | 'relationships';
+export type NodeHistorySection = 'properties' | 'shapes' | 'relationships' | 'constraints';
 
 type SaveHistory = (views: ReadonlyMap<string, ViewSettings>) => Promise<void>;
 

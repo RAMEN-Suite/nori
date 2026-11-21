@@ -13,6 +13,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
   type OutputEmitterRef,
   type InputSignal,
   type Signal,
@@ -21,8 +22,16 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { type Attribute, type AttributeInput, DataTypes, type DataTypeSuggestion } from '@ramen-suite/core/model';
 import {
+  type Attribute,
+  type AttributeInput,
+  type BuiltinType,
+  DataTypes,
+  type DataTypeSuggestion,
+} from '@ramen-suite/core/model';
+import {
+  Tabs,
+  Tab,
   Card,
   Input,
   InputNumber,
@@ -40,6 +49,10 @@ import { WorkspaceService, type WorkspaceContext } from '../../../../../services
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
+import { builtinType } from '../../../../../utils/value-rules';
+import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
+import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
+import { ValueRulesComponent } from '../../../shared/value-rules/value-rules.component';
 
 type PropertyToggleOption = 'multiple' | 'required' | 'ordered' | 'duplicates' | 'readonly' | 'key';
 type PropertyOption = PropertyToggleOption | 'minimum' | 'maximum';
@@ -78,6 +91,11 @@ interface PropertyDraft {
     ListItemTemplate,
     Autocomplete,
     Toggle,
+    ValueRulesComponent,
+    Tabs,
+    Tab,
+    ScrollOverflowDirective,
+    ScrollHintsComponent,
   ],
   templateUrl: './property-form.component.html',
   styleUrl: './property-form.component.scss',
@@ -95,6 +113,7 @@ export class PropertyFormComponent {
   public readonly shapeId: InputSignal<string | null> = input<string | null>(null);
   public readonly statusErrors: InputSignal<boolean> = input(false);
   public readonly autoSave: InputSignal<boolean> = input(false);
+  public readonly tabbed: InputSignal<boolean> = input(false);
   public readonly hideDefinition: InputSignal<boolean> = input(false);
   public readonly editable: InputSignal<boolean> = input(true);
   public readonly saved: OutputEmitterRef<string> = output();
@@ -134,6 +153,22 @@ export class PropertyFormComponent {
   protected readonly description: Signal<string> = computed((): string => this.draft().values.description);
   public readonly isDescriptionValid: Signal<boolean> = computed(() => isDescriptionValid(this.description()));
   protected readonly typeId: Signal<string> = computed((): string => this.draft().values.typeId);
+  protected readonly valueRules: Signal<PropertyDraftValues['constraints']> = computed(
+    (): PropertyDraftValues['constraints'] => this.draft().values.constraints,
+  );
+  protected readonly valueRulesEditor: Signal<ValueRulesComponent | undefined> = viewChild(ValueRulesComponent);
+  protected readonly baseType: Signal<BuiltinType> = computed((): BuiltinType => {
+    const reference: string = this.typeId();
+    return (
+      builtinType(reference) ??
+      this.workspace.queries.dataTypeSuggestions().find((type: DataTypeSuggestion): boolean => type.ref === reference)
+        ?.baseType ??
+      'String'
+    );
+  });
+  protected readonly hasValidation: Signal<boolean> = computed(
+    (): boolean => ['String', 'Integer', 'Float'].includes(this.baseType()) || !!this.valueRules()?.length,
+  );
   protected readonly lowerBound: Signal<number> = computed((): number => this.draft().values.lowerBound);
   protected readonly upperBound: Signal<number> = computed((): number => this.draft().values.upperBound);
   protected readonly isKey: Signal<boolean> = computed((): boolean => this.draft().values.isKey);
@@ -153,7 +188,7 @@ export class PropertyFormComponent {
       name: input.name || attribute.name,
       typeId: input.typeId ?? attribute.typeId,
       bounds: input.bounds ?? attribute.bounds,
-      constraints: attribute.constraints,
+      constraints: input.constraints ? [...input.constraints] : undefined,
     };
   });
   protected readonly typeOptions: Signal<readonly AutocompleteOption[]> = computed((): readonly AutocompleteOption[] => {
@@ -184,7 +219,8 @@ export class PropertyFormComponent {
 
   public constructor() {
     effect((): void => {
-      if (!this.autoSave() || this.isSaving() || !this.isDescriptionValid()) return;
+      if (!this.autoSave() || this.isSaving() || !this.isDescriptionValid() || this.valueRulesEditor()?.isValid() === false)
+        return;
       const snapshot: string = this.snapshot(this.values());
       if (snapshot === this.draft().baseline) {
         this.autoSaveAttempt = null;
@@ -216,6 +252,10 @@ export class PropertyFormComponent {
   }
 
   protected readonly hasMultipleValues: Signal<boolean> = computed(() => this.upperBound() === -1 || this.upperBound() > 1);
+
+  protected readonly hasListSettings: Signal<boolean> = computed(
+    (): boolean => this.hasMultipleValues() || (!this.hideDefinition() && this.editable()),
+  );
 
   protected readonly boundOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
     if (!this.hasMultipleValues()) return this.singleOptions;
@@ -319,7 +359,8 @@ export class PropertyFormComponent {
 
   private async saveDraft(): Promise<void> {
     const nodeId: string | null = this.workspace.store.currentNodeId();
-    if (!nodeId || !this.editable() || this.isSaving() || !this.hasChanges()) return;
+    if (!nodeId || !this.editable() || this.isSaving() || !this.hasChanges() || this.valueRulesEditor()?.isValid() === false)
+      return;
     this.fieldErrors.set({});
     if (!this.isDescriptionValid()) {
       this.element.nativeElement.querySelector<HTMLTextAreaElement>('textarea')?.focus();
@@ -437,7 +478,7 @@ export class PropertyFormComponent {
   }
 
   private snapshot(input: AttributeInput): string {
-    return JSON.stringify({ ...input, constraints: undefined });
+    return JSON.stringify(input);
   }
 
   private values(form: PropertyDraftValues = this.draft().values): AttributeInput {

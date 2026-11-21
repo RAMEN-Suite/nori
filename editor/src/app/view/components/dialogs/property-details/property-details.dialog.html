@@ -1,20 +1,16 @@
 <div *transloco="let t" class="nori-dialog-content">
   <nori-notifications context="dialog" />
-  <div class="nori-scroll-frame -me-(--sui-dialog-padding)">
-    <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll min-w-0 overflow-y-auto py-1 pe-4">
-      <nori-property-form
-        [currentAttribute]="attribute()"
-        [hideDefinition]="!!attribute()"
-        [editable]="editable()"
-        [autoSave]="isAutoSaveEnabled()"
-        [statusErrors]="true"
-        [modelLevelIndex]="levelIndex()"
-        (saved)="created($event)"
-        (submitRequested)="save()"
-      />
-    </div>
-    <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
-  </div>
+  <nori-property-form
+    [tabbed]="true"
+    [currentAttribute]="attribute()"
+    [hideDefinition]="!!attribute()"
+    [editable]="editable()"
+    [autoSave]="isAutoSaveEnabled()"
+    [statusErrors]="true"
+    [modelLevelIndex]="levelIndex()"
+    (saved)="created($event)"
+    (submitRequested)="save()"
+  />
   @if (editable() && !isAutoSaveEnabled()) {
     <footer class="nori-dialog-actions -me-2">
       <button suiButton size="sm" severity="neutral" variant="text" [disabled]="dialogs.isPending()" (click)="dialogs.close()">

@@ -17,8 +17,8 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideList, LucideSpline, LucideShieldCheck, LucideTags, LucideX } from '@lucide/angular';
-import { ModelRef, type Attribute, type Constraint, type Relation } from '@ramen-suite/core/model';
+import { LucideList, LucideSpline, LucideTags, LucideX, LucideShieldCheck } from '@lucide/angular';
+import { ModelRef, type Attribute, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
   AccordionHeaderTemplate,
@@ -48,8 +48,8 @@ import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.compone
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
 import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
-import { PropertyDetailsDialog } from '../../dialogs/property-details/property-details.dialog';
 import { PropertyListComponent } from './property-list/property-list.component';
+import { NodeRulesComponent } from './node-rules/node-rules.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
 
 interface RelationshipRow {
@@ -95,10 +95,11 @@ interface NodeChangeOptions {
     ScrollHintsComponent,
     LucideList,
     LucideSpline,
-    LucideShieldCheck,
     LucideTags,
     PropertyListComponent,
     RelationshipRowComponent,
+    NodeRulesComponent,
+    LucideShieldCheck,
     ShapeEditorComponent,
     NodeContextPanelComponent,
     NodeNeighbourhoodComponent,
@@ -208,28 +209,13 @@ export class PropertyEditorComponent {
     this.runWithCleanDraft((): void => this.relationEditing.remove(relationId));
   }
 
-  protected readonly nodeConstraints: Signal<readonly Constraint[]> = computed((): Constraint[] => [
-    ...this.workspace.queries.currentNodeChain().flatMap((base): Constraint[] => base.node.constraints ?? []),
-    ...(this.workspace.queries.currentNode()?.constraints ?? []),
-  ]);
-
   protected switchSection(value: unknown): void {
     if (value === this.editing.section()) return;
-    if (value !== 'properties' && value !== 'shapes' && value !== 'constraints' && value !== 'relationships') return;
+    if (value !== 'properties' && value !== 'shapes' && value !== 'relationships' && value !== 'constraints') return;
     if (value === 'shapes' && !this.areAnnotationsVisible()) return;
     if (!this.canRunAction()) return;
     this.hoveredRelationship.set(null);
     this.editing.setSection(value);
-  }
-
-  protected propertyRules(property: Attribute): void {
-    const editable: boolean = this.workspace.queries.isNodeEditable();
-    this.dialogs.open(PropertyDetailsDialog, {
-      header: this.translations.translate(editable ? 'editor.propertyList.details' : 'editor.propertyList.view', {
-        name: property.name,
-      }),
-      inputValues: { attribute: property, editable },
-    });
   }
 
   protected readonly hoveredRelationship: WritableSignal<string | null> = linkedSignal({

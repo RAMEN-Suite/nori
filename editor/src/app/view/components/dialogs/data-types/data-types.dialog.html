@@ -1,0 +1,147 @@
+<form *transloco="let t" class="nori-dialog-content" (ngSubmit)="save()">
+  <nori-notifications context="dialog" />
+  <div class="nori-scroll-frame -me-(--sui-dialog-padding)">
+    <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll flex min-w-0 flex-col gap-6 overflow-y-auto py-1 pe-4">
+      @if (isListing()) {
+        <p class="text-base-content/60 text-xs">{{ t('editor.dataTypes.scope') }}</p>
+        @for (group of groups(); track group.label) {
+          <section class="flex flex-col gap-2">
+            <h3 class="text-base-content/60 flex items-center gap-3 text-sm font-medium">
+              <span>{{ group.label }}</span
+              ><span class="flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+            </h3>
+            @for (type of group.types; track type.ref) {
+              <button
+                type="button"
+                suiButton
+                severity="neutral"
+                variant="text"
+                size="sm"
+                class="nori-soft-hover w-full justify-between"
+                (click)="choose(type)"
+              >
+                <span>{{ type.name }}</span
+                ><span class="text-base-content/60 text-xs">{{ type.name === type.baseType ? '' : type.baseType }}</span>
+              </button>
+            }
+          </section>
+        }
+      } @else {
+        <button
+          type="button"
+          suiButton
+          severity="neutral"
+          variant="text"
+          size="sm"
+          class="self-start"
+          [disabled]="dialogs.isPending()"
+          (click)="isListing.set(true)"
+        >
+          <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ t('common.back') }}
+        </button>
+        <div class="flex flex-col gap-6">
+          <fieldset class="flex flex-col gap-6" [disabled]="!canEdit() || dialogs.isPending()">
+            <label class="flex flex-col gap-2"
+              ><span class="nori-field-label">{{ t('editor.dataTypes.name') }}</span
+              ><input
+                suiInput
+                fluid
+                size="sm"
+                name="typeName"
+                required
+                maxlength="70"
+                [invalid]="hasNameConflict()"
+                [attr.aria-invalid]="hasNameConflict() ? 'true' : null"
+                [ngModel]="draft().name"
+                (ngModelChange)="update({ name: $event })"
+              />
+              @if (hasNameConflict()) {
+                <span class="text-error text-xs" role="alert">{{ t('editor.dataTypes.nameTaken') }}</span>
+              }
+            </label>
+            <div class="flex flex-col gap-2">
+              <span class="nori-field-label">{{ t('editor.dataTypes.baseType') }}</span
+              ><sui-autocomplete
+                fluid
+                size="sm"
+                forceSelection
+                openOnFocus
+                [minQueryLength]="0"
+                [delay]="0"
+                [disabled]="!canEdit() || !!selection()"
+                [ariaLabel]="t('editor.dataTypes.baseType')"
+                [options]="baseTypes"
+                [value]="draft().baseType"
+                (valueChange)="changeBase($event)"
+              />
+            </div>
+            <nori-value-rules
+              inputId="data-type-rules"
+              [baseType]="draft().baseType"
+              [rules]="draft().constraints"
+              [disabled]="!canEdit() || dialogs.isPending()"
+              (rulesChange)="update({ constraints: $event })"
+            />
+            @if (selectedType()?.literals; as literals) {
+              <div class="flex flex-col gap-2">
+                <span class="nori-field-label">{{ t('editor.valueRules.allowedValues') }}</span>
+                <p class="text-sm">
+                  @for (literal of literals; track literal.id; let last = $last) {
+                    {{ literal.literal ?? literal.value ?? literal.name }}{{ last ? '' : ', ' }}
+                  }
+                </p>
+              </div>
+            }
+            <nori-description-field
+              inputId="data-type-description"
+              [value]="draft().description"
+              [disabled]="!canEdit() || dialogs.isPending()"
+              (valueChange)="update({ description: $event })"
+            />
+          </fieldset>
+        </div>
+      }
+    </div>
+    <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
+  </div>
+  @if (isListing() && workspace.queries.isEditable()) {
+    <footer class="nori-dialog-actions">
+      <button suiButton type="button" size="sm" (click)="choose(null)">
+        <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.create') }}
+      </button>
+    </footer>
+  }
+  @if (!isListing() && canEdit()) {
+    <footer class="nori-dialog-actions">
+      @if (selection()) {
+        <button
+          type="button"
+          suiButton
+          type="button"
+          size="sm"
+          severity="error"
+          variant="text"
+          class="me-auto"
+          [disabled]="dialogs.isPending()"
+          (click)="remove()"
+        >
+          <svg lucideTrash class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.remove') }}
+        </button>
+      }
+      <button
+        suiButton
+        type="button"
+        size="sm"
+        severity="neutral"
+        variant="text"
+        [disabled]="dialogs.isPending()"
+        (click)="isListing.set(true)"
+      >
+        {{ t('common.cancel') }}
+      </button>
+      <button suiButton type="submit" size="sm" [disabled]="!isValid() || dialogs.isPending()" [loading]="dialogs.isPending()">
+        <svg lucideSave class="size-4" aria-hidden="true"></svg>{{ t('common.save') }}
+      </button>
+    </footer>
+  }
+</form>

@@ -9,7 +9,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { LucidePencil, LucidePlus, LucideTrash, LucideShapes } from '@lucide/angular';
 import { type ModelRemovalPreview } from '@ramen-suite/core/model';
 import { Button, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
 import { getRemovedModelImpact } from '../../../../utils/removal-summary';
@@ -25,6 +25,7 @@ import { WorkspaceService } from '../../../../services/workspace/workspace.servi
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { CreateModelDialog } from '../../dialogs/create-model/create-model.dialog';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
+import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
 
 @Component({
   selector: 'nori-model-levels',
@@ -41,6 +42,7 @@ import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.com
     LucidePencil,
     LucideTrash,
     LucidePlus,
+    LucideShapes,
   ],
   templateUrl: './model-levels.component.html',
   styleUrl: './model-levels.component.scss',
@@ -124,6 +126,13 @@ export class ModelLevelsComponent {
 
   protected handleCreate(): void {
     this.dialogs.open(CreateModelDialog, { headerKey: 'editor.createLevel', width: 'var(--nori-dialog-width-edit)' });
+  }
+
+  protected manageDataTypes(): void {
+    this.dialogs.open(DataTypesDialog, {
+      header: this.translations.translate('editor.dataTypes.title', { name: this.workspace.store.currentModel()?.name ?? '' }),
+      size: 'form',
+    });
   }
 
   protected handleEdit(record: ModelRecord): void {

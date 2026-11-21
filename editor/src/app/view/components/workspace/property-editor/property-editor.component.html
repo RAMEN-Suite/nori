@@ -33,7 +33,7 @@
                     <svg lucideTags class="size-4" aria-hidden="true"></svg>
                   } @else if (item.value === 'relationships') {
                     <svg lucideSpline class="size-4" aria-hidden="true"></svg>
-                  } @else {
+                  } @else if (item.value === 'constraints') {
                     <svg lucideShieldCheck class="size-4" aria-hidden="true"></svg>
                   }
                   {{ item.label }}
@@ -88,6 +88,14 @@
               </div>
             }
           }
+          @case ('constraints') {
+            <section
+              class="property-surface property-list-window bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+              [attr.aria-label]="t('editor.constraints')"
+            >
+              <nori-node-rules />
+            </section>
+          }
           @case ('relationships') {
             <section
               class="property-surface property-list-window nori-scroll-frame bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
@@ -136,43 +144,6 @@
                 }
               </div>
               <nori-scroll-hints [up]="relationshipScroll.canScrollUp()" [down]="relationshipScroll.canScrollDown()" />
-            </section>
-          }
-          @case ('constraints') {
-            <section
-              class="property-surface bg-base-100 flex h-full min-h-0 flex-col overflow-auto rounded-[var(--nori-radius)] border border-[var(--nori-border)] p-5"
-              [attr.aria-label]="t('editor.constraints')"
-            >
-              <p class="text-base-content/60 text-sm">{{ t('editor.nodeWorkspace.rulesHint') }}</p>
-              <div class="mt-5 flex flex-col gap-2">
-                @for (property of properties(); track property.id) {
-                  <button
-                    suiButton
-                    type="button"
-                    severity="neutral"
-                    variant="text"
-                    class="w-full justify-between"
-                    (click)="propertyRules(property)"
-                  >
-                    <span class="truncate">{{ property.name }}</span>
-                    <span class="text-base-content/60 text-xs">{{ t('editor.nodeWorkspace.editRules') }}</span>
-                  </button>
-                } @empty {
-                  <p class="text-base-content/60 text-sm">{{ t('editor.noProperties') }}</p>
-                }
-              </div>
-              <h2 class="mt-6 text-sm font-semibold">{{ t('editor.nodeWorkspace.modelConstraints') }}</h2>
-              <p class="text-base-content/60 mt-2 text-sm">{{ t('editor.nodeWorkspace.constraintsHint') }}</p>
-              @for (rule of nodeConstraints(); track $index) {
-                <div class="mt-3 rounded-[var(--radius-field)] border border-[var(--nori-border)] p-3">
-                  <h3 class="text-sm font-medium">{{ rule.name }}</h3>
-                  @if (rule.description || rule.message) {
-                    <p class="text-base-content/60 mt-1 text-sm">{{ rule.description || rule.message }}</p>
-                  }
-                </div>
-              } @empty {
-                <p class="text-base-content/60 mt-3 text-sm">{{ t('editor.nodeWorkspace.noConstraints') }}</p>
-              }
             </section>
           }
           @default {

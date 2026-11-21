@@ -1,0 +1,24 @@
+@mixin frame {
+  .settings-tabs {
+    // Compensate the tab label inset and the dialog body's wider padding.
+    margin-left: -1.25rem;
+    margin-inline-end: calc(-1 * var(--sui-dialog-padding));
+  }
+
+  .settings-page {
+    height: min(32rem, calc(100dvh - 12rem));
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .settings-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.625rem 1rem 0.25rem 0.25rem;
+
+    @media (width < 40rem) {
+      padding-inline: 1rem;
+    }
+  }
+}

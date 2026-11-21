@@ -284,7 +284,12 @@
     "propertyKeyBounds": "Eine Schlüsseleigenschaft muss genau einen Wert haben. Setze Minimum und Maximum auf 1.",
     "propertyChangeInvalid": "Diese Änderung würde das Modell ungültig machen: {{reason}}",
     "annotationRelationshipLimitsConflict": "Änderung nicht gespeichert. Eine Regel für die Annotation {{name}} erlaubt eine Anzahl von Verknüpfungen, die außerhalb der Beziehungsgrenzen liegt. Passe die Regel oder die Beziehungsgrenzen an.",
-    "propertyValues": "Listeneinstellungen",
+    "propertyValues": "Listenverhalten",
+    "propertySettings": {
+      "general": "Allgemein",
+      "validation": "Validierungsregeln",
+      "list": "Listenverhalten"
+    },
     "propertyBehaviour": "Verwendung",
     "propertyName": "Name der Eigenschaft",
     "dataType": "Datentyp",
@@ -341,35 +346,35 @@
     "propertyOptions": {
       "required": {
         "label": "Wert erforderlich",
-        "hint": "Mindestens ein Wert muss angegeben werden."
+        "hint": "Mindestens ein Wert."
       },
       "multiple": {
         "label": "Mehrere Werte erlauben",
-        "hint": "In dieser Eigenschaft können mehrere Werte gespeichert werden."
+        "hint": "Mehrere Werte speichern."
       },
       "ordered": {
         "label": "Reihenfolge beibehalten",
-        "hint": "Die Position der einzelnen Werte ist von Bedeutung."
+        "hint": "Reihenfolge beibehalten."
       },
       "duplicates": {
         "label": "Wiederholte Werte erlauben",
-        "hint": "Derselbe Wert darf mehrfach vorkommen."
+        "hint": "Gleiche Werte mehrfach erlauben."
       },
       "readonly": {
         "label": "Werte schreibschützen",
-        "hint": "Einmal gesetzte Werte sollen unverändert bleiben."
+        "hint": "Nach dem Setzen unveränderbar."
       },
       "key": {
         "label": "Als Kennung verwenden",
-        "hint": "Identifiziere ein Objekt über diesen erforderlichen Einzelwert."
+        "hint": "Identifiziert jedes Objekt."
       },
       "minimum": {
         "label": "Mindestanzahl",
-        "hint": "Mindestens so viele Werte müssen angegeben werden."
+        "hint": "Mindestens so viele Werte."
       },
       "maximum": {
         "label": "Höchstanzahl",
-        "hint": "Lass das Feld leer, um beliebig viele Werte zu erlauben."
+        "hint": "Leer bedeutet unbegrenzt."
       }
     },
     "unlimitedValues": "Unbegrenzt",
@@ -494,13 +499,58 @@
       "relationships": "Beziehungen",
       "noRelationships": "Dieser Knoten hat keine Beziehungen.",
       "forwardTo": "Vorwärts zu {{name}}",
-      "rulesHint": "Pflichtwerte, Grenzen und Nutzungsregeln lassen sich in den Einstellungen der jeweiligen Eigenschaft bearbeiten.",
-      "editRules": "Regeln bearbeiten",
-      "modelConstraints": "Modell-Constraints",
-      "constraintsHint": "Hier stehen vorhandene Regeln einschließlich geerbter Regeln. Eigene Constraint-Ausdrücke lassen sich hier noch nicht bearbeiten.",
-      "noConstraints": "Keine Modell-Constraints definiert.",
       "forward": "Vorwärts"
     },
-    "connectSelfHint": "Doppelklicke auf einen Knoten, um ihn mit sich selbst zu verbinden."
+    "connectSelfHint": "Doppelklicke auf einen Knoten, um ihn mit sich selbst zu verbinden.",
+    "valueRules": {
+      "minimumLength": "Minimale Textlänge",
+      "maximumLength": "Maximale Textlänge",
+      "minimumValue": "Minimaler Wert",
+      "maximumValue": "Maximaler Wert",
+      "minimumLengthHint": "Mindestanzahl an Zeichen.",
+      "maximumLengthHint": "Höchstanzahl an Zeichen.",
+      "minimumValueHint": "Kleinste erlaubte Zahl.",
+      "maximumValueHint": "Größte erlaubte Zahl.",
+      "title": "Wertregeln",
+      "minimum": "Minimum",
+      "maximum": "Maximum",
+      "noLimit": "Keine Grenze",
+      "allowedValues": "Erlaubte Werte",
+      "rangeError": "Verwende gültige Grenzen. Das Minimum darf nicht größer als das Maximum sein.",
+      "choicesError": "Gib mindestens einen gültigen Wert innerhalb der Grenzen ein.",
+      "imported": "{{count}} vorhandene Regeln bleiben erhalten.",
+      "changeType": "Entferne die Wertregeln dieser Eigenschaft, bevor du einen anderen Grundtyp wählst.",
+      "allowedValuesHint": "Ein Wert pro Zeile; leer erlaubt alle Werte."
+    },
+    "dataTypes": {
+      "title": "Datentypen · {{name}}",
+      "label": "Datentypen",
+      "builtins": "Grundtypen",
+      "scope": "Datentypen gehören zu dieser Modellebene. Importierte Typen sind hier nutzbar, aber nicht bearbeitbar.",
+      "create": "Datentyp erstellen",
+      "name": "Name des Datentyps",
+      "baseType": "Grundtyp",
+      "remove": "Datentyp entfernen",
+      "confirmRemove": "{{name}} entfernen? Im Projekt verwendete Datentypen können nicht entfernt werden.",
+      "nameTaken": "Dieser Datentypname wird bereits verwendet."
+    },
+    "nodeRules": {
+      "hint": "Hier stehen Regeln, die mehrere Eigenschaften betreffen.",
+      "empty": "Keine zusätzlichen Knotenregeln.",
+      "add": "Weitere Eigenschaft voraussetzen",
+      "createTitle": "Knotenregel hinzufügen",
+      "editTitle": "Knotenregel bearbeiten",
+      "when": "Wenn diese Eigenschaft angegeben ist",
+      "then": "Auch diese Eigenschaft voraussetzen",
+      "summary": "Wenn {{from}} angegeben ist, ist {{to}} erforderlich",
+      "inherited": "Geerbte Regeln",
+      "own": "Regeln dieses Knotens",
+      "remove": "Regel entfernen",
+      "confirmRemove": "{{name}} entfernen?",
+      "edit": "Regel bearbeiten",
+      "usedProperty": "Diese Eigenschaft wird von einer Knotenregel verwendet. Entferne zuerst die Regel.",
+      "unavailable": "Eine Eigenschaft dieser Regel ist nicht mehr verfügbar.",
+      "needProperties": "Füge mindestens zwei Eigenschaften hinzu, um eine Abhängigkeit festzulegen."
+    }
   }
 }

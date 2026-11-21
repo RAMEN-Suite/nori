@@ -73,7 +73,7 @@
       "it": "Italiano"
     },
     "appearance": "Aspetto",
-    "shortcuts": "Scorciatoie da tastiera",
+    "shortcuts": "Scorciatoie",
     "recordShortcut": "Premi i tasti…",
     "unassignedShortcut": "Non assegnata",
     "reassignShortcutTitle": "Riassegnare la scorciatoia?",
@@ -284,7 +284,12 @@
     "propertyKeyBounds": "Una proprietà chiave deve avere esattamente un valore. Imposta sia il minimo sia il massimo su 1.",
     "propertyChangeInvalid": "Questa modifica renderebbe il modello non valido: {{reason}}",
     "annotationRelationshipLimitsConflict": "Modifica non salvata. Una regola per l’annotazione {{name}} ammette un numero di collegamenti al di fuori dei limiti della relazione. Modifica la regola o i limiti della relazione.",
-    "propertyValues": "Impostazioni elenco",
+    "propertyValues": "Comportamento elenco",
+    "propertySettings": {
+      "general": "Generale",
+      "validation": "Regole di validazione",
+      "list": "Comportamento elenco"
+    },
     "propertyBehaviour": "Utilizzo",
     "propertyName": "Nome della proprietà",
     "dataType": "Tipo di dato",
@@ -341,35 +346,35 @@
     "propertyOptions": {
       "required": {
         "label": "Richiedi un valore",
-        "hint": "Deve essere indicato almeno un valore."
+        "hint": "Almeno un valore."
       },
       "multiple": {
         "label": "Consenti più valori",
-        "hint": "Questa proprietà può contenere più di un valore."
+        "hint": "Memorizza più valori."
       },
       "ordered": {
         "label": "Mantieni l’ordine dei valori",
-        "hint": "La posizione di ogni valore è significativa."
+        "hint": "Mantieni l’ordine dei valori."
       },
       "duplicates": {
         "label": "Consenti valori ripetuti",
-        "hint": "Lo stesso valore può comparire più volte."
+        "hint": "Consenti valori ripetuti."
       },
       "readonly": {
         "label": "Valori di sola lettura",
-        "hint": "I valori impostati sono destinati a rimanere invariati."
+        "hint": "Non modificabile dopo l’inserimento."
       },
       "key": {
         "label": "Usa come identificatore",
-        "hint": "Identifica un oggetto tramite questo valore singolo obbligatorio."
+        "hint": "Identifica ogni oggetto."
       },
       "minimum": {
         "label": "Numero minimo",
-        "hint": "Deve essere specificato almeno questo numero di valori."
+        "hint": "Almeno questo numero di valori."
       },
       "maximum": {
         "label": "Numero massimo",
-        "hint": "Lascia vuoto per consentire un numero illimitato di valori."
+        "hint": "Vuoto significa illimitato."
       }
     },
     "unlimitedValues": "Illimitato",
@@ -494,13 +499,58 @@
       "relationships": "Relazioni",
       "noRelationships": "Questo nodo non ha relazioni.",
       "forwardTo": "Avanti a {{name}}",
-      "rulesHint": "Modifica requisiti, limiti e regole di utilizzo nelle impostazioni di ogni proprietà.",
-      "editRules": "Modifica regole",
-      "modelConstraints": "Vincoli del modello",
-      "constraintsHint": "Qui sono mostrate le regole esistenti, incluse quelle ereditate. La modifica delle espressioni dei vincoli non è ancora disponibile.",
-      "noConstraints": "Nessun vincolo del modello definito.",
       "forward": "Avanti"
     },
-    "connectSelfHint": "Fai doppio clic su un nodo per collegarlo a sé stesso."
+    "connectSelfHint": "Fai doppio clic su un nodo per collegarlo a sé stesso.",
+    "valueRules": {
+      "minimumLength": "Lunghezza minima",
+      "maximumLength": "Lunghezza massima",
+      "minimumValue": "Valore minimo",
+      "maximumValue": "Valore massimo",
+      "minimumLengthHint": "Numero minimo di caratteri.",
+      "maximumLengthHint": "Numero massimo di caratteri.",
+      "minimumValueHint": "Numero più basso consentito.",
+      "maximumValueHint": "Numero più alto consentito.",
+      "title": "Regole dei valori",
+      "minimum": "Minimo",
+      "maximum": "Massimo",
+      "noLimit": "Nessun limite",
+      "allowedValues": "Valori consentiti",
+      "rangeError": "Usa limiti validi con il minimo non superiore al massimo.",
+      "choicesError": "Inserisci almeno un valore valido entro i limiti.",
+      "imported": "{{count}} regole esistenti vengono conservate.",
+      "changeType": "Rimuovi le regole dei valori di questa proprietà prima di scegliere un altro tipo di base.",
+      "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."
+    },
+    "dataTypes": {
+      "title": "Tipi di dato · {{name}}",
+      "label": "Tipi di dato",
+      "builtins": "Tipi di base",
+      "scope": "I tipi appartengono a questo livello del modello. I tipi importati sono utilizzabili, ma non modificabili.",
+      "create": "Crea tipo di dato",
+      "name": "Nome del tipo",
+      "baseType": "Tipo di base",
+      "remove": "Rimuovi tipo di dato",
+      "confirmRemove": "Rimuovere {{name}}? I tipi usati nel progetto non possono essere rimossi.",
+      "nameTaken": "Questo nome di tipo è già in uso."
+    },
+    "nodeRules": {
+      "hint": "Qui si definiscono regole che coinvolgono più proprietà.",
+      "empty": "Nessuna regola aggiuntiva del nodo.",
+      "add": "Richiedi un’altra proprietà",
+      "createTitle": "Aggiungi regola del nodo",
+      "editTitle": "Modifica regola del nodo",
+      "when": "Quando questa proprietà è presente",
+      "then": "Richiedi anche questa proprietà",
+      "summary": "Quando {{from}} è presente, {{to}} è obbligatoria",
+      "inherited": "Regole ereditate",
+      "own": "Regole di questo nodo",
+      "remove": "Rimuovi regola",
+      "confirmRemove": "Rimuovere {{name}}?",
+      "edit": "Modifica regola",
+      "usedProperty": "Questa proprietà è usata da una regola del nodo. Rimuovi prima la regola.",
+      "unavailable": "Una proprietà usata da questa regola non è più disponibile.",
+      "needProperties": "Aggiungi almeno due proprietà per definire una dipendenza."
+    }
   }
 }

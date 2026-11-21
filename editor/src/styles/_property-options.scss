@@ -1,0 +1,51 @@
+@use "surface-list";
+
+@mixin fields {
+  .property-option-row {
+    @include surface-list.row;
+    padding-inline: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    border-radius: var(--nori-radius-input);
+    cursor: pointer;
+    transition: background-color var(--nori-motion-quick) ease-out;
+  }
+  .property-option-row-stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  .property-option-text {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    transition: opacity var(--nori-motion-quick) ease-out;
+  }
+  .property-option-row[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .property-option-row:not([aria-disabled="true"]):hover {
+    background: var(--sui-color-hover);
+  }
+  .property-option-row[aria-disabled="true"] .property-option-text {
+    opacity: var(--sui-disabled-opacity);
+  }
+  .property-option-label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-sm--line-height);
+  }
+  .property-hint {
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-normal);
+    line-height: var(--text-xs--line-height);
+  }
+  .property-count-input {
+    width: 9.5rem;
+    flex-shrink: 0;
+    text-align: right;
+  }
+}

@@ -1,0 +1,80 @@
+<section *transloco="let t" class="flex min-w-0 flex-col gap-3" [attr.aria-labelledby]="inputId() + '-heading'">
+  <h3 class="nori-field-label" [id]="inputId() + '-heading'">{{ t('editor.valueRules.title') }}</h3>
+  @if (isSupported()) {
+    <sui-card size="xs" variant="border">
+      <sui-list
+        size="xs"
+        [items]="options"
+        [trackBy]="trackOption"
+        [ariaLabel]="t('editor.valueRules.title')"
+        [dividers]="false"
+        [rowHover]="false"
+      >
+        <ng-template [suiListItem]="options" let-option>
+          <div class="col-span-full flex min-w-0 flex-col gap-3">
+            @if (option !== 'choices') {
+              @let label = baseType() === 'String' ? option + 'Length' : option + 'Value';
+              <label class="property-option-row" [for]="inputId() + '-' + option" [attr.aria-disabled]="disabled() ? 'true' : null">
+                <span class="property-option-text">
+                  <span class="property-option-label">{{ t('editor.valueRules.' + label) }}</span>
+                  <span class="property-hint" [id]="inputId() + '-' + option + '-hint'">{{
+                    t('editor.valueRules.' + label + 'Hint')
+                  }}</span>
+                </span>
+                <div class="property-count-input">
+                  <sui-input-number
+                    fluid
+                    size="sm"
+                    [id]="inputId() + '-' + option"
+                    [showButtons]="true"
+                    [ariaLabel]="t('editor.valueRules.' + option)"
+                    [ariaDescribedby]="inputId() + '-' + option + '-hint'"
+                    [value]="option === 'minimum' ? draft().minimum : draft().maximum"
+                    [min]="baseType() === 'String' ? 0 : undefined"
+                    [maxFractionDigits]="baseType() === 'Float' ? 10 : 0"
+                    [disabled]="disabled()"
+                    [invalid]="error() === 'range'"
+                    [placeholder]="t('editor.valueRules.noLimit')"
+                    (valueChange)="update(option === 'minimum' ? { minimum: $event } : { maximum: $event })"
+                  />
+                </div>
+              </label>
+            } @else {
+              <label
+                class="property-option-row property-option-row-stacked"
+                [for]="inputId() + '-choices'"
+                [attr.aria-disabled]="disabled() ? 'true' : null"
+              >
+                <span class="property-option-text">
+                  <span class="property-option-label">{{ t('editor.valueRules.allowedValues') }}</span>
+                  <span class="property-hint" [id]="inputId() + '-choices-hint'">{{ t('editor.valueRules.allowedValuesHint') }}</span>
+                </span>
+                <textarea
+                  suiTextarea
+                  fluid
+                  size="sm"
+                  rows="3"
+                  [id]="inputId() + '-choices'"
+                  [attr.aria-label]="t('editor.valueRules.allowedValues')"
+                  [attr.aria-describedby]="inputId() + '-choices-hint'"
+                  [disabled]="disabled()"
+                  [invalid]="error() === 'choices'"
+                  [ngModelOptions]="{ standalone: true }"
+                  [ngModel]="draft().choices"
+                  (ngModelChange)="update({ choices: $event }, false)"
+                  (blur)="commit()"
+                ></textarea>
+              </label>
+            }
+          </div>
+        </ng-template>
+      </sui-list>
+      @if (error(); as reason) {
+        <p class="text-error px-3 text-xs" role="alert">{{ t('editor.valueRules.' + reason + 'Error') }}</p>
+      }
+    </sui-card>
+  }
+  @if (importedCount()) {
+    <p class="property-hint">{{ t('editor.valueRules.imported', { count: importedCount() }) }}</p>
+  }
+</section>

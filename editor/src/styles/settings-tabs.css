@@ -1,0 +1,39 @@
+/* Sushi's text-only labels retain their names and keyboard handling; icons are decorative. */
+.settings-tabs[data-settings-menu] [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.settings-tabs[data-settings-menu] [role="tab"]::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  background: currentColor;
+  mask: var(--nori-settings-tab-icon) center / contain no-repeat;
+}
+
+.settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(1) {
+  --nori-settings-tab-icon: url("../../public/icons/settings/palette.svg");
+}
+
+.settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(2) {
+  --nori-settings-tab-icon: url("../../public/icons/settings/keyboard.svg");
+}
+
+.settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(3) {
+  --nori-settings-tab-icon: url("../../public/icons/settings/life-buoy.svg");
+}
+
+.settings-tabs[data-settings-menu="property"] [role="tab"]:first-child {
+  --nori-settings-tab-icon: url("../../public/icons/settings/sliders-horizontal.svg");
+}
+
+.settings-tabs[data-settings-menu="property"][data-list-settings="true"] [role="tab"]:nth-child(2) {
+  --nori-settings-tab-icon: url("../../public/icons/settings/list-ordered.svg");
+}
+
+.settings-tabs[data-settings-menu="property"][data-validation-rules="true"] [role="tab"]:last-child {
+  --nori-settings-tab-icon: url("../../public/icons/settings/shield-check.svg");
+}

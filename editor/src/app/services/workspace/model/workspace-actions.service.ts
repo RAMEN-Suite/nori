@@ -3,11 +3,16 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   type Attribute,
   type AttributeInput,
+  type AttributeInfo,
+  type Constraint,
   type CreateNodeInput,
   type CreateAttributeInput,
+  type CreateDataTypeInput,
+  type DataType,
   type Diagnostic,
   DiagnosticPath,
   ModelFactory,
+  ModelRef,
   type Model,
   type ModelChange,
   type ModelInput,
@@ -18,6 +23,7 @@ import {
   type RelationInput,
   type RelationRemovalPreview,
   type UpdateAttributeInput,
+  type UpdateDataTypeInput,
   type UpdateNodeInput,
   type UpdateRelationInput,
   type WorkspaceElement,
@@ -36,6 +42,8 @@ import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } fr
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
+import { dependencyRule, propertyDependency, propertyReference, type PropertyDependency } from '../../../utils/node-rules';
+import { builtinType, isValueRule } from '../../../utils/value-rules';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
 export type UpdateLevelInput = CreateLevelInput;
@@ -123,17 +131,43 @@ export class WorkspaceActionsService {
     return this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input));
   }
 
+  public async createDataType(input: CreateDataTypeInput): Promise<DataType> {
+    this.interactions.assertCanMutate();
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.createDataType(input));
+  }
+
+  public async updateDataType(id: string, input: UpdateDataTypeInput): Promise<void> {
+    this.interactions.assertCanMutate();
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.updateDataType(id, input));
+  }
+
+  public async removeDataType(id: string): Promise<void> {
+    this.interactions.assertCanMutate();
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.removeDataType(id));
+  }
+
   public async updateAttribute(nodeId: string, attributeId: string, patch: UpdateAttributeInput): Promise<void> {
     this.interactions.assertCanMutate();
 
-    const currentName: string | undefined = this.store
+    const current: Attribute | undefined = this.store
       .getDraft()
       .getNode(nodeId)
-      ?.attributes.find((attribute: Attribute): boolean => attribute.id === attributeId)?.name;
+      ?.attributes.find((attribute: Attribute): boolean => attribute.id === attributeId);
+    const currentName: string | undefined = current?.name;
+    if (current && patch.typeId && current.constraints?.some(isValueRule)) {
+      const base: (reference: string) => string | undefined = (reference: string): string | undefined =>
+        builtinType(reference) ?? this.store.getDraft().getDataType(reference)?.baseType;
+      if (base(current.typeId) !== base(patch.typeId)) {
+        throw new FieldValidationError('typeId', this.translations.translate('editor.valueRules.changeType'));
+      }
+    }
     if (patch.name !== undefined && patch.name !== currentName) this.requirePropertyNameLength(patch.name);
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> =>
-      draft.updateAttribute(nodeId, attributeId, patch),
-    );
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => {
+      const change: ModelChange<Attribute> = draft.updateAttribute(nodeId, attributeId, patch);
+      if (change.validation.valid && patch.name !== undefined && patch.name !== currentName)
+        this.refreshPropertyDependencies(draft);
+      return { ...change, validation: draft.validate() };
+    });
   }
 
   public async duplicateAttribute(nodeId: string, attributeId: string): Promise<Attribute> {
@@ -187,9 +221,54 @@ export class WorkspaceActionsService {
 
   public async removeAttribute(nodeId: string, attributeId: string): Promise<void> {
     return this.mutate(async (): Promise<void> => {
+      const modelId: string | undefined = this.store.currentModel()?.id;
+      const reference: string | undefined = modelId ? ModelRef.qualify(modelId, attributeId) : undefined;
+      if (
+        reference &&
+        this.store.getModels().some((model: Model): boolean =>
+          model.classifiers.some(
+            (item): boolean =>
+              item.kind === 'Node' &&
+              (item.constraints ?? []).some((rule: Constraint): boolean => {
+                const dependency: PropertyDependency | null = propertyDependency(rule);
+                return dependency?.from === reference || dependency?.to === reference;
+              }),
+          ),
+        )
+      ) {
+        throw new Error(this.translations.translate('editor.nodeRules.usedProperty'));
+      }
       this.store.getDraft().removeAttribute(nodeId, attributeId);
       await this.saveWorkspace();
     });
+  }
+
+  private refreshPropertyDependencies(draft: RamenModel): void {
+    for (const model of this.store.getModels().filter(RamenModelFormat.isDocument)) {
+      const level: RamenModel = draft.openLevel(model.id);
+      for (const node of level.getModel().classifiers) {
+        if (node.kind !== 'Node' || !node.constraints?.some((rule: Constraint): boolean => !!propertyDependency(rule))) continue;
+        const properties: readonly AttributeInfo[] = level.getAttributes(node.id);
+        const constraints: Constraint[] = node.constraints.map((rule: Constraint): Constraint => {
+          const dependency: PropertyDependency | null = propertyDependency(rule);
+          if (!dependency) return rule;
+          const from: AttributeInfo | undefined = properties.find(
+            (property: AttributeInfo): boolean => propertyReference(property) === dependency.from,
+          );
+          const to: AttributeInfo | undefined = properties.find(
+            (property: AttributeInfo): boolean => propertyReference(property) === dependency.to,
+          );
+          if (!from || !to) throw new Error(this.translations.translate('editor.nodeRules.unavailable'));
+          return dependencyRule(
+            from,
+            to,
+            this.translations.translate('editor.nodeRules.summary', { from: from.name, to: to.name }),
+            rule,
+          );
+        });
+        level.updateNode(node.id, { constraints });
+      }
+    }
   }
 
   public async createAnnotationShape(input: AnnotationShapeInput): Promise<AnnotationShape> {

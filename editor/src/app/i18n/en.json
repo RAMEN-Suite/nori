@@ -38,7 +38,7 @@
     "ramenDescription": "Explore the schema behind your models and the tools in the RAMEN ecosystem.",
     "development": "Concept & development",
     "support": "Get in touch",
-    "help": "Help & support",
+    "help": "Help & Support",
     "credits": "Credits",
     "logoMotion": "Logo, motion design & visual design",
     "contact": "Contact",
@@ -73,7 +73,7 @@
       "it": "Italiano"
     },
     "appearance": "Appearance",
-    "shortcuts": "Keyboard shortcuts",
+    "shortcuts": "Shortcuts",
     "recordShortcut": "Press keys…",
     "unassignedShortcut": "Unassigned",
     "reassignShortcutTitle": "Reassign shortcut?",
@@ -284,7 +284,12 @@
     "propertyKeyBounds": "A key property must have exactly one value. Set both minimum and maximum to 1.",
     "propertyChangeInvalid": "This change would make the model invalid: {{reason}}",
     "annotationRelationshipLimitsConflict": "Change not saved. A rule for the annotation {{name}} allows a number of links outside the relationship limits. Adjust the rule or the relationship limits.",
-    "propertyValues": "List settings",
+    "propertyValues": "List behaviour",
+    "propertySettings": {
+      "general": "General",
+      "validation": "Validation Rules",
+      "list": "List Behaviour"
+    },
     "propertyBehaviour": "Usage",
     "propertyName": "Property name",
     "dataType": "Data type",
@@ -341,35 +346,35 @@
     "propertyOptions": {
       "required": {
         "label": "Require a value",
-        "hint": "At least one value must be provided."
+        "hint": "At least one value."
       },
       "multiple": {
         "label": "Allow multiple values",
-        "hint": "Store more than one value in this property."
+        "hint": "Store several values."
       },
       "ordered": {
         "label": "Preserve value order",
-        "hint": "The position of each value matters."
+        "hint": "Keep the values in order."
       },
       "duplicates": {
         "label": "Allow repeated values",
-        "hint": "The same value may appear more than once."
+        "hint": "Allow the same value again."
       },
       "readonly": {
         "label": "Read-only values",
-        "hint": "Values are intended to remain unchanged after they are set."
+        "hint": "Cannot change once set."
       },
       "key": {
         "label": "Use as an identifier",
-        "hint": "Identify an object by this required, single value."
+        "hint": "Identifies each object."
       },
       "minimum": {
         "label": "Minimum count",
-        "hint": "At least this many values must be provided."
+        "hint": "At least this many values."
       },
       "maximum": {
         "label": "Maximum count",
-        "hint": "Leave empty to allow any number of values."
+        "hint": "Empty means unlimited."
       }
     },
     "unlimitedValues": "Unlimited",
@@ -494,13 +499,58 @@
       "relationships": "Relationships",
       "noRelationships": "This node has no relationships.",
       "forwardTo": "Forward to {{name}}",
-      "rulesHint": "Set value requirements, limits and usage rules in each property’s settings.",
-      "editRules": "Edit rules",
-      "modelConstraints": "Model constraints",
-      "constraintsHint": "Existing rules, including inherited rules, are shown here. Editing custom constraint expressions is not available yet.",
-      "noConstraints": "No model constraints defined.",
       "forward": "Forward"
     },
-    "connectSelfHint": "Double-click a node to connect it to itself."
+    "connectSelfHint": "Double-click a node to connect it to itself.",
+    "valueRules": {
+      "minimumLength": "Minimum text length",
+      "maximumLength": "Maximum text length",
+      "minimumValue": "Minimum value",
+      "maximumValue": "Maximum value",
+      "minimumLengthHint": "Minimum characters per value.",
+      "maximumLengthHint": "Maximum characters per value.",
+      "minimumValueHint": "Lowest allowed number.",
+      "maximumValueHint": "Highest allowed number.",
+      "title": "Value rules",
+      "minimum": "Minimum",
+      "maximum": "Maximum",
+      "noLimit": "No limit",
+      "allowedValues": "Allowed values",
+      "rangeError": "Use valid limits with the minimum no greater than the maximum.",
+      "choicesError": "Enter at least one valid value within the limits.",
+      "imported": "{{count}} existing rules are preserved.",
+      "changeType": "Remove this property’s value rules before choosing a different base type.",
+      "allowedValuesHint": "One per line; empty allows any value."
+    },
+    "dataTypes": {
+      "title": "Data types · {{name}}",
+      "label": "Data types",
+      "builtins": "Built-in types",
+      "scope": "Types belong to this model level. Imported types remain read-only and can be used here.",
+      "create": "Create data type",
+      "name": "Type name",
+      "baseType": "Base type",
+      "remove": "Remove data type",
+      "confirmRemove": "Remove {{name}}? Types still used in the project cannot be removed.",
+      "nameTaken": "This type name is already in use."
+    },
+    "nodeRules": {
+      "hint": "Rules that involve more than one property belong here.",
+      "empty": "No additional node rules.",
+      "add": "Require another property",
+      "createTitle": "Add node rule",
+      "editTitle": "Edit node rule",
+      "when": "When this property is provided",
+      "then": "Also require this property",
+      "summary": "When {{from}} is provided, {{to}} is required",
+      "inherited": "Inherited rules",
+      "own": "Rules on this node",
+      "remove": "Remove rule",
+      "confirmRemove": "Remove {{name}}?",
+      "edit": "Edit rule",
+      "usedProperty": "This property is used by a node rule. Remove that rule before removing the property.",
+      "unavailable": "A property used by this rule is no longer available.",
+      "needProperties": "Add at least two properties to define a dependency."
+    }
   }
 }
