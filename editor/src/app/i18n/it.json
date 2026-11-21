@@ -61,10 +61,6 @@
         "name": "Scuro",
         "description": "Toni tenui per un ambiente di lavoro più riposante."
       },
-      "nord": {
-        "name": "Nord",
-        "description": "Toni blu freddi con contrasti delicati."
-      },
       "catppuccin": {
         "name": "Catppuccin Mocha",
         "description": "Superfici scure con delicati accenti pastello."

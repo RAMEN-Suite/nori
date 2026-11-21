@@ -2,7 +2,6 @@ export enum APP_THEME {
   SYSTEM = 'system',
   LIGHT = 'light',
   DARK = 'dark',
-  NORD = 'nord',
   CATPPUCCIN = 'catppuccin',
 }
 
@@ -28,11 +27,6 @@ export const APP_THEMES: readonly AppTheme[] = [
   {
     id: APP_THEME.DARK,
     sushiTheme: 'sushi-dark',
-    colourScheme: 'dark',
-  },
-  {
-    id: APP_THEME.NORD,
-    sushiTheme: 'nori-nord',
     colourScheme: 'dark',
   },
   {

@@ -61,10 +61,6 @@
         "name": "Dunkel",
         "description": "Gedämpfte Flächen für ruhiges Arbeiten."
       },
-      "nord": {
-        "name": "Nord",
-        "description": "Kühle Blautöne mit sanften Kontrasten."
-      },
       "catppuccin": {
         "name": "Catppuccin Mocha",
         "description": "Dunkle Flächen mit weichen Pastellakzenten."
