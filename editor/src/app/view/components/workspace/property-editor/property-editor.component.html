@@ -33,8 +33,6 @@
                     <svg lucideTags class="size-4" aria-hidden="true"></svg>
                   } @else if (item.value === 'relationships') {
                     <svg lucideSpline class="size-4" aria-hidden="true"></svg>
-                  } @else if (item.value === 'constraints') {
-                    <svg lucideShieldCheck class="size-4" aria-hidden="true"></svg>
                   }
                   {{ item.label }}
                 </button>
@@ -87,14 +85,6 @@
                 />
               </div>
             }
-          }
-          @case ('constraints') {
-            <section
-              class="property-surface property-list-window bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
-              [attr.aria-label]="t('editor.constraints')"
-            >
-              <nori-node-rules />
-            </section>
           }
           @case ('relationships') {
             <section

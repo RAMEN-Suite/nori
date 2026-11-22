@@ -17,7 +17,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideList, LucideSpline, LucideTags, LucideX, LucideShieldCheck } from '@lucide/angular';
+import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
 import { ModelRef, type Attribute, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -49,7 +49,6 @@ import { NodeContextPanelComponent } from './node-context-panel/node-context-pan
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
 import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
 import { PropertyListComponent } from './property-list/property-list.component';
-import { NodeRulesComponent } from './node-rules/node-rules.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
 
 interface RelationshipRow {
@@ -98,8 +97,6 @@ interface NodeChangeOptions {
     LucideTags,
     PropertyListComponent,
     RelationshipRowComponent,
-    NodeRulesComponent,
-    LucideShieldCheck,
     ShapeEditorComponent,
     NodeContextPanelComponent,
     NodeNeighbourhoodComponent,
@@ -153,7 +150,6 @@ export class PropertyEditorComponent {
   private readonly propertiesLabel: Signal<string> = translateSignal('editor.properties');
   private readonly annotationsLabel: Signal<string> = translateSignal('editor.annotations');
   private readonly relationshipsLabel: Signal<string> = translateSignal('editor.nodeWorkspace.relationships');
-  private readonly constraintsLabel: Signal<string> = translateSignal('editor.constraints');
   protected readonly navigationItems: Signal<readonly MenuItem[]> = computed((): readonly MenuItem[] => {
     const items: MenuItem[] = [
       {
@@ -165,7 +161,6 @@ export class PropertyEditorComponent {
     if (this.areAnnotationsVisible()) {
       items.push({ label: this.annotationsLabel(), value: 'shapes' });
     }
-    items.push({ label: this.constraintsLabel(), value: 'constraints' });
     return items;
   });
   protected readonly expandedRelationshipGroups: WritableSignal<readonly AccordionValue[]> = signal(['own']);
@@ -211,7 +206,7 @@ export class PropertyEditorComponent {
 
   protected switchSection(value: unknown): void {
     if (value === this.editing.section()) return;
-    if (value !== 'properties' && value !== 'shapes' && value !== 'relationships' && value !== 'constraints') return;
+    if (value !== 'properties' && value !== 'shapes' && value !== 'relationships') return;
     if (value === 'shapes' && !this.areAnnotationsVisible()) return;
     if (!this.canRunAction()) return;
     this.hoveredRelationship.set(null);

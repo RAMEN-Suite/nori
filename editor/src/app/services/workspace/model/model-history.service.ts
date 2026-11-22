@@ -21,7 +21,7 @@ interface ModelEdit {
   readonly before: HistorySnapshot;
   readonly after: HistorySnapshot;
 }
-export type NodeHistorySection = 'properties' | 'shapes' | 'relationships' | 'constraints';
+export type NodeHistorySection = 'properties' | 'shapes' | 'relationships';
 
 type SaveHistory = (views: ReadonlyMap<string, ViewSettings>) => Promise<void>;
 
@@ -108,7 +108,6 @@ export class ModelHistoryService {
     section?: NodeHistorySection,
   ): boolean {
     if (section === 'properties') return JSON.stringify(beforeNode.attributes) !== JSON.stringify(afterNode.attributes);
-    if (section === 'constraints') return JSON.stringify(beforeNode.constraints) !== JSON.stringify(afterNode.constraints);
     const shapes: (model: Model) => readonly AnnotationShape[] = (model: Model): readonly AnnotationShape[] =>
       RamenModelFormat.isDocument(model)
         ? model.annotations.filter((shape: AnnotationShape): boolean => shape.annotationId === beforeNode.id)

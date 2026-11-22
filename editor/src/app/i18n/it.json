@@ -536,24 +536,6 @@
       "remove": "Rimuovi tipo di dato",
       "confirmRemove": "Rimuovere {{name}}? I tipi usati nel progetto non possono essere rimossi.",
       "nameTaken": "Questo nome di tipo è già in uso."
-    },
-    "nodeRules": {
-      "hint": "Qui si definiscono regole che coinvolgono più proprietà.",
-      "empty": "Nessuna regola aggiuntiva del nodo.",
-      "add": "Richiedi un’altra proprietà",
-      "createTitle": "Aggiungi regola del nodo",
-      "editTitle": "Modifica regola del nodo",
-      "when": "Quando questa proprietà è presente",
-      "then": "Richiedi anche questa proprietà",
-      "summary": "Quando {{from}} è presente, {{to}} è obbligatoria",
-      "inherited": "Regole ereditate",
-      "own": "Regole di questo nodo",
-      "remove": "Rimuovi regola",
-      "confirmRemove": "Rimuovere {{name}}?",
-      "edit": "Modifica regola",
-      "usedProperty": "Questa proprietà è usata da una regola del nodo. Rimuovi prima la regola.",
-      "unavailable": "Una proprietà usata da questa regola non è più disponibile.",
-      "needProperties": "Aggiungi almeno due proprietà per definire una dipendenza."
     }
   }
 }

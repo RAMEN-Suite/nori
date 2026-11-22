@@ -19,7 +19,7 @@ import { ProjectService } from '../../projects/project.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { WorkspaceService } from '../workspace.service';
 
-type PropertySection = 'properties' | 'shapes' | 'relationships' | 'constraints';
+type PropertySection = 'properties' | 'shapes' | 'relationships';
 
 interface PropertySelection {
   readonly modelId: string;

@@ -536,24 +536,6 @@
       "remove": "Datentyp entfernen",
       "confirmRemove": "{{name}} entfernen? Im Projekt verwendete Datentypen können nicht entfernt werden.",
       "nameTaken": "Dieser Datentypname wird bereits verwendet."
-    },
-    "nodeRules": {
-      "hint": "Hier stehen Regeln, die mehrere Eigenschaften betreffen.",
-      "empty": "Keine zusätzlichen Knotenregeln.",
-      "add": "Weitere Eigenschaft voraussetzen",
-      "createTitle": "Knotenregel hinzufügen",
-      "editTitle": "Knotenregel bearbeiten",
-      "when": "Wenn diese Eigenschaft angegeben ist",
-      "then": "Auch diese Eigenschaft voraussetzen",
-      "summary": "Wenn {{from}} angegeben ist, ist {{to}} erforderlich",
-      "inherited": "Geerbte Regeln",
-      "own": "Regeln dieses Knotens",
-      "remove": "Regel entfernen",
-      "confirmRemove": "{{name}} entfernen?",
-      "edit": "Regel bearbeiten",
-      "usedProperty": "Diese Eigenschaft wird von einer Knotenregel verwendet. Entferne zuerst die Regel.",
-      "unavailable": "Eine Eigenschaft dieser Regel ist nicht mehr verfügbar.",
-      "needProperties": "Füge mindestens zwei Eigenschaften hinzu, um eine Abhängigkeit festzulegen."
     }
   }
 }

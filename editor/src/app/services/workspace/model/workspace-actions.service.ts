@@ -3,8 +3,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import {
   type Attribute,
   type AttributeInput,
-  type AttributeInfo,
-  type Constraint,
   type CreateNodeInput,
   type CreateAttributeInput,
   type CreateDataTypeInput,
@@ -12,7 +10,6 @@ import {
   type Diagnostic,
   DiagnosticPath,
   ModelFactory,
-  ModelRef,
   type Model,
   type ModelChange,
   type ModelInput,
@@ -42,7 +39,6 @@ import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } fr
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
-import { dependencyRule, propertyDependency, propertyReference, type PropertyDependency } from '../../../utils/node-rules';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
@@ -162,12 +158,9 @@ export class WorkspaceActionsService {
       }
     }
     if (patch.name !== undefined && patch.name !== currentName) this.requirePropertyNameLength(patch.name);
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => {
-      const change: ModelChange<Attribute> = draft.updateAttribute(nodeId, attributeId, patch);
-      if (change.validation.valid && patch.name !== undefined && patch.name !== currentName)
-        this.refreshPropertyDependencies(draft);
-      return { ...change, validation: draft.validate() };
-    });
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> =>
+      draft.updateAttribute(nodeId, attributeId, patch),
+    );
   }
 
   public async duplicateAttribute(nodeId: string, attributeId: string): Promise<Attribute> {
@@ -221,54 +214,9 @@ export class WorkspaceActionsService {
 
   public async removeAttribute(nodeId: string, attributeId: string): Promise<void> {
     return this.mutate(async (): Promise<void> => {
-      const modelId: string | undefined = this.store.currentModel()?.id;
-      const reference: string | undefined = modelId ? ModelRef.qualify(modelId, attributeId) : undefined;
-      if (
-        reference &&
-        this.store.getModels().some((model: Model): boolean =>
-          model.classifiers.some(
-            (item): boolean =>
-              item.kind === 'Node' &&
-              (item.constraints ?? []).some((rule: Constraint): boolean => {
-                const dependency: PropertyDependency | null = propertyDependency(rule);
-                return dependency?.from === reference || dependency?.to === reference;
-              }),
-          ),
-        )
-      ) {
-        throw new Error(this.translations.translate('editor.nodeRules.usedProperty'));
-      }
       this.store.getDraft().removeAttribute(nodeId, attributeId);
       await this.saveWorkspace();
     });
-  }
-
-  private refreshPropertyDependencies(draft: RamenModel): void {
-    for (const model of this.store.getModels().filter(RamenModelFormat.isDocument)) {
-      const level: RamenModel = draft.openLevel(model.id);
-      for (const node of level.getModel().classifiers) {
-        if (node.kind !== 'Node' || !node.constraints?.some((rule: Constraint): boolean => !!propertyDependency(rule))) continue;
-        const properties: readonly AttributeInfo[] = level.getAttributes(node.id);
-        const constraints: Constraint[] = node.constraints.map((rule: Constraint): Constraint => {
-          const dependency: PropertyDependency | null = propertyDependency(rule);
-          if (!dependency) return rule;
-          const from: AttributeInfo | undefined = properties.find(
-            (property: AttributeInfo): boolean => propertyReference(property) === dependency.from,
-          );
-          const to: AttributeInfo | undefined = properties.find(
-            (property: AttributeInfo): boolean => propertyReference(property) === dependency.to,
-          );
-          if (!from || !to) throw new Error(this.translations.translate('editor.nodeRules.unavailable'));
-          return dependencyRule(
-            from,
-            to,
-            this.translations.translate('editor.nodeRules.summary', { from: from.name, to: to.name }),
-            rule,
-          );
-        });
-        level.updateNode(node.id, { constraints });
-      }
-    }
   }
 
   public async createAnnotationShape(input: AnnotationShapeInput): Promise<AnnotationShape> {

@@ -536,24 +536,6 @@
       "remove": "Remove data type",
       "confirmRemove": "Remove {{name}}? Types still used in the project cannot be removed.",
       "nameTaken": "This type name is already in use."
-    },
-    "nodeRules": {
-      "hint": "Rules that involve more than one property belong here.",
-      "empty": "No additional node rules.",
-      "add": "Require another property",
-      "createTitle": "Add node rule",
-      "editTitle": "Edit node rule",
-      "when": "When this property is provided",
-      "then": "Also require this property",
-      "summary": "When {{from}} is provided, {{to}} is required",
-      "inherited": "Inherited rules",
-      "own": "Rules on this node",
-      "remove": "Remove rule",
-      "confirmRemove": "Remove {{name}}?",
-      "edit": "Edit rule",
-      "usedProperty": "This property is used by a node rule. Remove that rule before removing the property.",
-      "unavailable": "A property used by this rule is no longer available.",
-      "needProperties": "Add at least two properties to define a dependency."
     }
   }
 }

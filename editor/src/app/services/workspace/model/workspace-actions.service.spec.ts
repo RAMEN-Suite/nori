@@ -2,14 +2,9 @@ import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import {
-  ConstraintRegistry,
-  DiagnosticPath,
   DataTypes,
   ModelRef,
-  type AttributeInfo,
   type Attribute,
-  type Diagnostic,
-  type Constraint,
   type DataType,
   type Model,
   type Node,
@@ -25,7 +20,6 @@ import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService } from './model-history.service';
 import { WorkspaceActionsService } from './workspace-actions.service';
-import { dependencyRule } from '../../../utils/node-rules';
 import { EMPTY_VALUE_RULES, writeValueRules } from '../../../utils/value-rules';
 
 const projectId: WritableSignal<string | null> = signal('project');
@@ -267,75 +261,4 @@ it('does not silently lose text rules when the property changes to a numeric typ
     'editor.valueRules.changeType',
   );
   expect(store.getDraft().getNode(node.id)?.attributes[0]?.typeId).toBe(DataTypes.String);
-});
-
-interface DependencyFixture {
-  readonly actions: WorkspaceActionsService;
-  readonly store: WorkspaceStore;
-  readonly node: Node;
-  readonly source: Attribute;
-  readonly from: AttributeInfo;
-  readonly to: AttributeInfo;
-  readonly rule: Constraint;
-}
-
-async function createDependencyFixture(): Promise<DependencyFixture> {
-  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
-  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
-  const node: Node = await actions.createNode({ name: 'Image', baseNodeId: RAMEN_ELEMENT.CONTENT });
-  const image: Attribute = await actions.createAttribute(node.id, { name: 'imageUrl', typeId: DataTypes.String });
-  const source: Attribute = await actions.createAttribute(node.id, { name: 'source', typeId: DataTypes.String });
-  const properties: readonly AttributeInfo[] = store.getDraft().getAttributes(node.id);
-  const from: AttributeInfo | undefined = properties.find((item): boolean => item.attributeId === image.id);
-  const to: AttributeInfo | undefined = properties.find((item): boolean => item.attributeId === source.id);
-  if (!from || !to) throw new Error('Missing fixture properties.');
-  const rule: Constraint = dependencyRule(from, to, 'Image source');
-  store.setCurrentNodeId(node.id);
-  await actions.updateNode(node.id, { constraints: [rule] });
-  return { actions, store, node, source, from, to, rule };
-}
-
-it('undoes and redoes node rules only from the Constraints tab', async (): Promise<void> => {
-  const { actions, store, node, rule } = await createDependencyFixture();
-  const history: ModelHistoryService = TestBed.inject(ModelHistoryService);
-  expect(history.canRestoreCurrentNode('undo', 'constraints')).toBe(true);
-  expect(history.canRestoreCurrentNode('undo', 'properties')).toBe(false);
-  await actions.undo(true, 'constraints');
-  expect(store.getDraft().getNode(node.id)?.constraints ?? []).toHaveLength(0);
-  await actions.redo(true, 'constraints');
-  expect(store.getDraft().getNode(node.id)?.constraints).toEqual([rule]);
-});
-
-it('updates dependencies on importing levels after renaming and blocks removal of referenced properties', async (): Promise<void> => {
-  const { actions, store, node, source, from, to, rule } = await createDependencyFixture();
-  const base: RamenModel = store.getDraft();
-  const child: RamenModel = base.createNextLevel('Edition');
-  const specialised: Node = child.createNode({
-    name: 'Portrait',
-    refines: ModelRef.qualify(base.getModel().id, node.id),
-  }).element;
-  child.updateNode(specialised.id, { constraints: [dependencyRule(from, to, 'Portrait source')] });
-  store.addLevel(child);
-  store.notifyChange();
-  await actions.updateAttribute(node.id, source.id, { name: 'imageSource' });
-  const updated: Constraint | undefined = store.getDraft().getNode(node.id)?.constraints?.[0];
-  if (!updated) throw new Error('Missing updated dependency.');
-  expect(updated.id).toBe(rule.id);
-  expect(updated.expression).toEqual({ dependentRequired: { imageUrl: ['imageSource'] } });
-  expect(store.getDraft(child.getModel().id).getNode(specialised.id)?.constraints?.[0]?.expression).toEqual(updated.expression);
-  const result: readonly Diagnostic[] = ConstraintRegistry.createDefault().evaluate(updated, {
-    modelId: store.getDraft().getModel().id,
-    ownerId: node.id,
-    target: 'node',
-    value: { imageUrl: 'https://example.com/a.jpg' },
-    path: DiagnosticPath.root(),
-  });
-  expect(result).toHaveLength(1);
-  await expect(actions.removeAttribute(node.id, source.id)).rejects.toThrow('editor.nodeRules.usedProperty');
-  expect(
-    store
-      .getDraft()
-      .getNode(node.id)
-      ?.attributes.some((item): boolean => item.id === source.id),
-  ).toBe(true);
 });
