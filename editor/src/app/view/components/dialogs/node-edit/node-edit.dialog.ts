@@ -12,11 +12,11 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideSave, LucideX } from '@lucide/angular';
 import { type Node } from '@ramen-suite/core/model';
-import { Button, Input } from '@sushi-kit/angular';
-import { DialogService } from '../../../../services/interaction/dialog.service';
+import { Input } from '@sushi-kit/angular';
+import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
+import { ProjectService } from '../../../../services/projects/project.service';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { toPascalName } from '../../../../utils/model-names';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
@@ -24,7 +24,7 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
 @Component({
   selector: 'nori-node-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, LucideSave, LucideX, Button, Input, DescriptionFieldComponent],
+  imports: [FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {
@@ -44,31 +44,50 @@ export class NodeEditDialog implements OnInit {
       .currentNodes()
       .some((entry: Node): boolean => entry.id !== this.node().id && entry.name === name);
   });
-  protected readonly canSave: Signal<boolean> = computed(
-    () =>
-      this.editable() &&
-      !this.dialogs.isPending() &&
-      !!this.draftName().trim() &&
-      this.draftName().length <= 40 &&
-      !this.hasDuplicateName() &&
-      isDescriptionValid(this.draftDescription()) &&
-      (toPascalName(this.draftName().trim()) !== this.node().name ||
-        descriptionValue(this.draftDescription()) !== (this.node().description ?? '')),
-  );
+  private readonly projects: ProjectService = inject(ProjectService);
+  private saveQueue: Promise<void> = Promise.resolve();
+  private lastSaved: string = '';
+  private latestDraft: string = '';
 
   public ngOnInit(): void {
     this.draftName.set(this.node().name);
     this.draftDescription.set(this.node().description ?? '');
+    this.lastSaved = JSON.stringify({ name: this.node().name, description: this.node().description ?? '' });
   }
 
-  protected async save(): Promise<void> {
+  protected updateName(value: string): void {
+    this.draftName.set(value);
+    this.saveChanges();
+  }
+
+  protected updateDescription(value: string): void {
+    this.draftDescription.set(value);
+    this.saveChanges();
+  }
+
+  private saveChanges(): void {
     const context: WorkspaceContext | null = this.context;
-    if (!context || !this.workspace.isCurrent(context) || !this.canSave()) return;
-    await this.dialogs.run((): Promise<void> =>
-      this.workspace.actions.updateNode(this.reference(), {
-        name: toPascalName(this.draftName().trim()),
-        description: descriptionValue(this.draftDescription()),
-      }),
-    );
+    if (!context || !this.editable() || !this.workspace.isCurrent(context) || !isDescriptionValid(this.draftDescription()))
+      return;
+    if (!this.draftName().trim() || this.draftName().length > 40 || this.hasDuplicateName()) return;
+    const patch: { name: string; description: string } = {
+      name: toPascalName(this.draftName().trim()),
+      description: descriptionValue(this.draftDescription()),
+    };
+    const snapshot: string = JSON.stringify(patch);
+    const reference: string = this.reference();
+    const dialog: OpenDialog | null = this.dialogs.current();
+    this.latestDraft = snapshot;
+    this.saveQueue = this.saveQueue.then(async (): Promise<void> => {
+      if (snapshot !== this.latestDraft || snapshot === this.lastSaved || !this.workspace.isCurrent(context)) return;
+      try {
+        await this.workspace.actions.updateNode(reference, patch);
+        this.lastSaved = snapshot;
+        if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
+      } catch (error: unknown) {
+        if (this.dialogs.current() === dialog) this.dialogs.error.set(error instanceof Error ? error.message : String(error));
+        else this.projects.reportError(error);
+      }
+    });
   }
 }

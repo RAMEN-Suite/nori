@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { LucideInfo } from '@lucide/angular';
+import { Button } from '@sushi-kit/angular';
+import { type Node } from '@ramen-suite/core/model';
+import { DialogService } from '../../../../../services/interaction/dialog.service';
+import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NodeAttributesComponent } from './node-attributes/node-attributes.component';
 import { NodeBasicsComponent } from './node-basics/node-basics.component';
@@ -6,8 +12,24 @@ import { NodeBasicsComponent } from './node-basics/node-basics.component';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-view',
-  imports: [TranslocoDirective, NodeBasicsComponent, NodeAttributesComponent],
+  imports: [LucideInfo, Button, TranslocoDirective, NodeBasicsComponent, NodeAttributesComponent],
   templateUrl: './node-view.component.html',
   styleUrl: './node-view.component.scss',
 })
-export class NodeViewComponent {}
+export class NodeViewComponent {
+  protected readonly workspace: WorkspaceService = inject(WorkspaceService);
+  private readonly dialogs: DialogService = inject(DialogService);
+
+  protected openDetails(): void {
+    const node: Node | null = this.workspace.queries.currentNode();
+    const reference: string | null = this.workspace.store.currentNodeId();
+    if (!node || !reference) return;
+    const editable: boolean = this.workspace.queries.isNodeEditable();
+    this.dialogs.open(NodeEditDialog, {
+      width: 'var(--nori-dialog-width-edit)',
+      closeOnBackdrop: true,
+      headerKey: editable ? 'editor.editNode' : 'editor.nodeDetails',
+      inputValues: { node, reference, editable },
+    });
+  }
+}

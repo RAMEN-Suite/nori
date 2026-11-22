@@ -53,6 +53,7 @@ export class NodeContextPanelComponent {
     const editable: boolean = this.workspace.queries.isNodeEditable();
     this.dialogs.open(NodeEditDialog, {
       width: 'var(--nori-dialog-width-edit)',
+      closeOnBackdrop: true,
       headerKey: editable ? 'editor.editNode' : 'editor.nodeDetails',
       inputValues: { node, reference, editable },
     });

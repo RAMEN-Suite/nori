@@ -173,6 +173,7 @@
     "colours": "Knotenfarben",
     "adjustNodeColours": "Knotenfarben anpassen",
     "levelName": "Ebenenname",
+    "relationDetails": "Beziehungsdetails",
     "relationActions": "Beziehungsaktionen",
     "nodeNameRequired": "Gib einen Knotennamen ein.",
     "nodeName": "Knotenname",

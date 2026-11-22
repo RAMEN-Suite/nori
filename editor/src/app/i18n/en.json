@@ -173,6 +173,7 @@
     "colours": "Node colours",
     "adjustNodeColours": "Adjust node colours",
     "levelName": "Level name",
+    "relationDetails": "Relationship details",
     "relationActions": "Relation actions",
     "nodeNameRequired": "Enter a node name.",
     "nodeName": "Node name",

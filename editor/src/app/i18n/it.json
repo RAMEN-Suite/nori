@@ -173,6 +173,7 @@
     "colours": "Colori dei nodi",
     "adjustNodeColours": "Modifica colori dei nodi",
     "levelName": "Nome del livello",
+    "relationDetails": "Dettagli della relazione",
     "relationActions": "Azioni della relazione",
     "nodeNameRequired": "Inserisci un nome del nodo.",
     "nodeName": "Nome del nodo",

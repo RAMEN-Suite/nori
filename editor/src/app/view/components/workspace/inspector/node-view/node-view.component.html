@@ -1,4 +1,18 @@
 <section *transloco="let t" class="flex h-full min-h-0 flex-col gap-2 px-3.5 pt-2 pb-3" [attr.aria-label]="t('editor.inspector')">
-  <nori-node-basics />
+  <nori-node-basics>
+    <button
+      suiButton
+      type="button"
+      severity="neutral"
+      variant="text"
+      size="xs"
+      shape="circle"
+      class="nori-soft-hover shrink-0"
+      [attr.aria-label]="t(workspace.queries.isNodeEditable() ? 'editor.editNode' : 'editor.nodeDetails')"
+      (click)="openDetails()"
+    >
+      <svg lucideInfo class="size-3.5" aria-hidden="true"></svg>
+    </button>
+  </nori-node-basics>
   <nori-node-attributes class="min-h-0 flex-1" />
 </section>
