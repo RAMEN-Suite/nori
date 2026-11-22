@@ -503,6 +503,9 @@
     },
     "connectSelfHint": "Fai doppio clic su un nodo per collegarlo a sé stesso.",
     "valueRules": {
+      "pattern": "Pattern di testo",
+      "patternHint": "Regex; vuoto consente ogni testo.",
+      "patternError": "Inserisci un’espressione regolare valida.",
       "minimumLength": "Lunghezza minima",
       "maximumLength": "Lunghezza massima",
       "minimumValue": "Valore minimo",
@@ -517,7 +520,7 @@
       "noLimit": "Nessun limite",
       "allowedValues": "Valori consentiti",
       "rangeError": "Usa limiti validi con il minimo non superiore al massimo.",
-      "choicesError": "Inserisci almeno un valore valido entro i limiti.",
+      "choicesError": "Inserisci valori conformi alle regole.",
       "imported": "{{count}} regole esistenti vengono conservate.",
       "changeType": "Rimuovi le regole dei valori di questa proprietà prima di scegliere un altro tipo di base.",
       "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."

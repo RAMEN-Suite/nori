@@ -14,15 +14,22 @@ import {
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { type BuiltinType, type Constraint } from '@ramen-suite/core/model';
-import { Card, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
-import { isValueRule, readValueRules, valueRulesError, writeValueRules, type ValueRules } from '../../../../utils/value-rules';
+import { Card, Input, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
+import {
+  isValueRule,
+  readValueRules,
+  valueRulesError,
+  writeValueRules,
+  type ValueRules,
+  type ValueRulesError,
+} from '../../../../utils/value-rules';
 
 /** Guided value constraints shared by properties and named data types. */
 @Component({
   selector: 'nori-value-rules',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[hidden]': '!isSupported() && !importedCount()' },
-  imports: [FormsModule, TranslocoDirective, Card, InputNumber, List, ListItemTemplate, Textarea],
+  imports: [FormsModule, TranslocoDirective, Card, Input, InputNumber, List, ListItemTemplate, Textarea],
   templateUrl: './value-rules.component.html',
   styleUrl: './value-rules.component.scss',
 })
@@ -32,7 +39,9 @@ export class ValueRulesComponent {
   public readonly rules: ModelSignal<readonly Constraint[]> = model<readonly Constraint[]>([]);
   public readonly disabled: InputSignal<boolean> = input(false);
   public readonly inputId: InputSignal<string> = input('value-rules');
-  protected readonly options: readonly string[] = ['minimum', 'maximum', 'choices'];
+  protected readonly options: Signal<readonly string[]> = computed((): readonly string[] =>
+    this.baseType() === 'String' ? ['minimum', 'maximum', 'pattern', 'choices'] : ['minimum', 'maximum', 'choices'],
+  );
   protected readonly trackOption: ListTrackBy<string> = (_index: number, option: string): string => option;
   protected readonly draft: WritableSignal<ValueRules> = linkedSignal({ source: this.rules, computation: readValueRules });
   protected readonly isSupported: Signal<boolean> = computed((): boolean =>
@@ -41,7 +50,7 @@ export class ValueRulesComponent {
   protected readonly importedCount: Signal<number> = computed(
     (): number => this.rules().filter((rule: Constraint): boolean => !isValueRule(rule)).length,
   );
-  protected readonly error: Signal<'range' | 'choices' | null> = computed((): 'range' | 'choices' | null =>
+  protected readonly error: Signal<ValueRulesError | null> = computed((): ValueRulesError | null =>
     valueRulesError(this.draft(), this.baseType()),
   );
   public readonly isValid: Signal<boolean> = computed((): boolean => !this.error());

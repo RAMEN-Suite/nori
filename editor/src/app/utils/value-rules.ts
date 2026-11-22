@@ -1,4 +1,4 @@
-import { DataTypes, ModelFactory, type BuiltinType, type Constraint } from '@ramen-suite/core/model';
+import { DataTypes, ModelFactory, RegexEvaluator, type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 
 export interface ValueRules {
   readonly hasRange: boolean;
@@ -6,6 +6,7 @@ export interface ValueRules {
   readonly maximum: number | null;
   readonly hasChoices: boolean;
   readonly choices: string;
+  readonly pattern: string;
 }
 
 export const EMPTY_VALUE_RULES: ValueRules = {
@@ -14,7 +15,12 @@ export const EMPTY_VALUE_RULES: ValueRules = {
   maximum: null,
   hasChoices: false,
   choices: '',
+  pattern: '',
 };
+
+export type ValueRulesError = 'range' | 'choices' | 'pattern';
+
+const regexEvaluator: RegexEvaluator = new RegexEvaluator();
 
 export function builtinType(reference: string): BuiltinType | undefined {
   return Object.values(DataTypes).find((type: BuiltinType): boolean => type === reference);
@@ -37,6 +43,7 @@ export function readValueRules(rules: readonly Constraint[]): ValueRules {
     maximum: typeof maximum === 'number' ? maximum : null,
     hasChoices: Array.isArray(choices),
     choices: Array.isArray(choices) ? choices.map(String).join('\n') : '',
+    pattern: typeof expression['pattern'] === 'string' ? expression['pattern'] : '',
   };
 }
 
@@ -70,13 +77,24 @@ function validRange(values: ValueRules, type: BuiltinType): boolean {
   return values.minimum === null || values.maximum === null || values.maximum >= values.minimum;
 }
 
-export function valueRulesError(values: ValueRules, type: BuiltinType): 'range' | 'choices' | null {
+function validPattern(values: ValueRules, type: BuiltinType): boolean {
+  return !values.pattern || (type === 'String' && regexEvaluator.validateExpression(values.pattern) === undefined);
+}
+
+function validChoices(values: ValueRules, type: BuiltinType): boolean {
+  const choices: readonly (string | number)[] = choiceValues(values, type);
+  if (!['String', 'Integer', 'Float'].includes(type) || !choices.length) return false;
+  if (choices.some((value): boolean => !validChoice(value, type))) return false;
+  if (values.hasRange && choices.some((value): boolean => !withinRange(value, values))) return false;
+  const pattern: RegExp | null = values.pattern ? new RegExp(values.pattern, 'u') : null;
+  return !pattern || choices.every((value): boolean => pattern.test(String(value)));
+}
+
+export function valueRulesError(values: ValueRules, type: BuiltinType): ValueRulesError | null {
   const supported: boolean = ['String', 'Integer', 'Float'].includes(type);
   if (values.hasRange && (!supported || !validRange(values, type))) return 'range';
-  if (!values.hasChoices) return null;
-  const choices: readonly (string | number)[] = choiceValues(values, type);
-  if (!supported || !choices.length || choices.some((value): boolean => !validChoice(value, type))) return 'choices';
-  if (values.hasRange && choices.some((value): boolean => !withinRange(value, values))) return 'choices';
+  if (!validPattern(values, type)) return 'pattern';
+  if (values.hasChoices && !validChoices(values, type)) return 'choices';
   return null;
 }
 
@@ -87,6 +105,7 @@ function valueSchema(values: ValueRules, type: BuiltinType): Record<string, unkn
     if (values.maximum !== null) expression[type === 'String' ? 'maxLength' : 'maximum'] = values.maximum;
   }
   if (values.hasChoices) expression['enum'] = choiceValues(values, type);
+  if (values.pattern && type === 'String') expression['pattern'] = values.pattern;
   return expression;
 }
 

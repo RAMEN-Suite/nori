@@ -503,6 +503,9 @@
     },
     "connectSelfHint": "Double-click a node to connect it to itself.",
     "valueRules": {
+      "pattern": "Text pattern",
+      "patternHint": "Regex; empty allows any text.",
+      "patternError": "Enter a valid regular expression.",
       "minimumLength": "Minimum text length",
       "maximumLength": "Maximum text length",
       "minimumValue": "Minimum value",
@@ -517,7 +520,7 @@
       "noLimit": "No limit",
       "allowedValues": "Allowed values",
       "rangeError": "Use valid limits with the minimum no greater than the maximum.",
-      "choicesError": "Enter at least one valid value within the limits.",
+      "choicesError": "Enter valid values matching these rules.",
       "imported": "{{count}} existing rules are preserved.",
       "changeType": "Remove this property’s value rules before choosing a different base type.",
       "allowedValuesHint": "One per line; empty allows any value."

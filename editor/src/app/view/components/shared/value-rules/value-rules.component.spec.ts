@@ -63,3 +63,35 @@ function fill(input: HTMLInputElement | HTMLTextAreaElement, value: string): voi
   input.value = value;
   input.dispatchEvent(new Event('input', { bubbles: true }));
 }
+
+it('saves patterns on blur, keeps the last valid rule on errors and removes cleared patterns', async (): Promise<void> => {
+  const pattern: HTMLInputElement | null = host.querySelector('input[aria-label="Text pattern"]');
+  if (!pattern) throw new Error('Missing pattern input');
+  fill(pattern, '^[A-Z]{2}-[0-9]+$');
+  pattern.dispatchEvent(new FocusEvent('blur'));
+  await fixture.whenStable();
+  const saved: readonly Constraint[] = fixture.componentInstance.rules();
+  expect(saved[1]?.expression).toEqual({ pattern: '^[A-Z]{2}-[0-9]+$' });
+  expect(saved[0]).toEqual(imported);
+  fill(pattern, '[');
+  pattern.dispatchEvent(new FocusEvent('blur'));
+  await fixture.whenStable();
+  expect(fixture.componentInstance.isValid()).toBe(false);
+  expect(pattern.getAttribute('aria-invalid')).toBe('true');
+  expect(fixture.componentInstance.rules()).toEqual(saved);
+  fill(pattern, '');
+  pattern.dispatchEvent(new FocusEvent('blur'));
+  await fixture.whenStable();
+  expect(fixture.componentInstance.rules()).toEqual([imported]);
+  expect(fixture.componentInstance.isValid()).toBe(true);
+});
+
+it('does not offer a pattern input for numeric or Boolean values', async (): Promise<void> => {
+  fixture.componentRef.setInput('baseType', 'Integer');
+  await fixture.whenStable();
+  expect(host.querySelector('input[aria-label="Text pattern"]')).toBeNull();
+  expect(host.querySelector('input[aria-label="Minimum"]')).not.toBeNull();
+  fixture.componentRef.setInput('baseType', 'Boolean');
+  await fixture.whenStable();
+  expect(host.querySelector('input[aria-label="Text pattern"]')).toBeNull();
+});

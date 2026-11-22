@@ -64,3 +64,31 @@ it('enforces allowed values on a reusable type in an importing level', (): void 
   expect(edition.validateValue(suggestion?.ref ?? '', 'unknown').hasErrors).toBe(true);
   expect(base.suggestDataTypes().some((item): boolean => item.name === 'EditorialStatus')).toBe(true);
 });
+
+it('enforces patterns per list entry and preserves their text and rule identity', (): void => {
+  const rules: Constraint[] = writeValueRules([], { ...EMPTY_VALUE_RULES, pattern: '^[A-Z]{2}-[0-9]+$' }, 'String', 'Pattern');
+  const model: RamenModel = RamenModel.create('Patterns');
+  const node: Node = model.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  model.createAttribute(node, {
+    name: 'signatures',
+    typeId: DataTypes.String,
+    bounds: { lowerBound: 0, upperBound: -1 },
+    constraints: rules,
+  });
+  expect(model.validateAttributeValue(node, 'signatures', ['AB-12', 'CD-3']).hasErrors).toBe(false);
+  expect(model.validateAttributeValue(node, 'signatures', ['AB-12', 'invalid']).hasErrors).toBe(true);
+  const updated: Constraint[] = writeValueRules(rules, { ...readValueRules(rules), maximum: 20 }, 'String', 'Pattern');
+  expect(updated[0]?.id).toBe(rules[0]?.id);
+  expect(readValueRules(updated).pattern).toBe('^[A-Z]{2}-[0-9]+$');
+  expect(writeValueRules(rules, { ...readValueRules(rules), pattern: '' }, 'String', 'Pattern')).toEqual([]);
+  const spaces: Constraint[] = writeValueRules([], { ...EMPTY_VALUE_RULES, pattern: ' ' }, 'String', 'Space');
+  expect(readValueRules(spaces).pattern).toBe(' ');
+});
+
+it('rejects malformed patterns, non-text patterns and allowed values that violate the pattern', (): void => {
+  expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '[' }, 'String')).toBe('pattern');
+  expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^a$' }, 'Integer')).toBe('pattern');
+  expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^a$', hasChoices: true, choices: 'b' }, 'String')).toBe('choices');
+  expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^a$', hasChoices: true, choices: 'a' }, 'String')).toBeNull();
+  expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^\\p{L}+$' }, 'String')).toBeNull();
+});

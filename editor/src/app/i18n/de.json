@@ -503,6 +503,9 @@
     },
     "connectSelfHint": "Doppelklicke auf einen Knoten, um ihn mit sich selbst zu verbinden.",
     "valueRules": {
+      "pattern": "Textmuster",
+      "patternHint": "Regex; leer erlaubt jeden Text.",
+      "patternError": "Gib einen gültigen regulären Ausdruck ein.",
       "minimumLength": "Minimale Textlänge",
       "maximumLength": "Maximale Textlänge",
       "minimumValue": "Minimaler Wert",
@@ -517,7 +520,7 @@
       "noLimit": "Keine Grenze",
       "allowedValues": "Erlaubte Werte",
       "rangeError": "Verwende gültige Grenzen. Das Minimum darf nicht größer als das Maximum sein.",
-      "choicesError": "Gib mindestens einen gültigen Wert innerhalb der Grenzen ein.",
+      "choicesError": "Erlaubte Werte müssen die Regeln erfüllen.",
       "imported": "{{count}} vorhandene Regeln bleiben erhalten.",
       "changeType": "Entferne die Wertregeln dieser Eigenschaft, bevor du einen anderen Grundtyp wählst.",
       "allowedValuesHint": "Ein Wert pro Zeile; leer erlaubt alle Werte."
