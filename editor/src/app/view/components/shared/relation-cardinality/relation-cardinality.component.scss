@@ -1,0 +1,13 @@
+@use "../../../../../styles/relationship-chips";
+
+@include relationship-chips.cardinality-chip;
+
+.cardinality-control:not(:hover, :focus-visible) {
+  border-color: var(--nori-border);
+}
+
+.cardinality-control[aria-disabled="true"] {
+  border-color: var(--nori-border);
+  background-color: transparent;
+  color: var(--color-neutral);
+}

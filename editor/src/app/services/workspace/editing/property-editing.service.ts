@@ -21,6 +21,10 @@ import { WorkspaceService } from '../workspace.service';
 
 type PropertySection = 'properties' | 'shapes' | 'relationships';
 
+export interface RelationshipFocus {
+  readonly relationId: string;
+}
+
 interface PropertySelection {
   readonly modelId: string;
   readonly nodeId: string;
@@ -93,7 +97,7 @@ export class PropertyEditingService {
     return selection;
   });
 
-  public open(attributeId?: string | null, section: 'properties' | 'shapes' = 'properties'): void {
+  public open(attributeId?: string | null, section: PropertySection = 'properties'): void {
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
     const nodeId: string | null = this.workspace.store.currentNodeId();
     if (!modelId || !nodeId || !this.workspace.queries.currentNode()) return;
@@ -104,6 +108,22 @@ export class PropertyEditingService {
     this.select(attributeId);
     this.setSection(section);
     this.dialogs.error.set(null);
+  }
+
+  public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
+
+  public async openRelationship(reference: string, relationId: string): Promise<void> {
+    const context: ReturnType<WorkspaceService['context']> = this.workspace.context();
+    if (!context || this.isOpen()) return;
+    const levelIndex: number = this.workspace.store.currentLevelIndex();
+    const navigated: boolean = await this.navigation.navigateToLocation({
+      projectId: context.projectId,
+      levelIndex,
+      nodeId: reference,
+    });
+    if (!navigated || !this.workspace.isCurrent(context) || this.workspace.store.currentNodeId() !== reference) return;
+    this.relationshipFocus.set({ relationId });
+    this.open(null, 'relationships');
   }
 
   public setSection(section: PropertySection): void {
@@ -138,6 +158,7 @@ export class PropertyEditingService {
     this.isLeaving.set(false);
     this.session++;
     this.selection.set(null);
+    this.relationshipFocus.set(null);
     this.history.set([]);
     this.future.set([]);
     this.dialogs.error.set(null);
