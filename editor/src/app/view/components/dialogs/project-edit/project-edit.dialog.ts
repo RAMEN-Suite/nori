@@ -8,12 +8,11 @@ import {
   type InputSignal,
   type OnInit,
 } from '@angular/core';
-import { FormsModule, type NgForm } from '@angular/forms';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideSave, LucideX } from '@lucide/angular';
-import { Button, Input } from '@sushi-kit/angular';
+import { FormsModule } from '@angular/forms';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { Input } from '@sushi-kit/angular';
 import { type Manifest, type UpdateManifest } from '../../../../models/Manifest';
-import { DialogService } from '../../../../services/interaction/dialog.service';
+import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
@@ -21,12 +20,16 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
 @Component({
   selector: 'nori-project-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [LucideSave, LucideX, FormsModule, TranslocoDirective, Button, Input, DescriptionFieldComponent],
+  imports: [FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
   templateUrl: './project-edit.dialog.html',
 })
 export class ProjectEditDialog implements OnInit {
   private readonly projects: ProjectService = inject(ProjectService);
-  protected readonly dialogs: DialogService = inject(DialogService);
+  private readonly translations: TranslocoService = inject(TranslocoService);
+  private saveQueue: Promise<void> = Promise.resolve();
+  private lastSaved: string = '';
+  private latestDraft: string = '';
+  private readonly dialogs: DialogService = inject(DialogService);
 
   public readonly project: InputSignal<Manifest> = input.required();
 
@@ -36,25 +39,40 @@ export class ProjectEditDialog implements OnInit {
   public ngOnInit(): void {
     this.name.set(this.project().name);
     this.description.set(this.project().description);
+    this.lastSaved = this.snapshot(this.project().projectId, this.project());
   }
 
-  protected isDescriptionValid(): boolean {
-    return isDescriptionValid(this.description());
+  protected update(field: keyof UpdateManifest, value: string): void {
+    this[field].set(value);
+    this.saveChanges();
   }
 
-  protected hasChanges(): boolean {
-    const project: Manifest = this.project();
-    return this.name().trim() !== project.name || this.description().trim() !== project.description;
+  protected saveChanges(): void {
+    const projectId: string = this.project().projectId;
+    const draft: UpdateManifest = { name: this.name().trim(), description: this.description().trim() };
+    if (draft.name.length < 3 || draft.name.length > 70 || !isDescriptionValid(this.description())) return;
+    const snapshot: string = this.snapshot(projectId, draft);
+    const dialog: OpenDialog | null = this.dialogs.current();
+    this.latestDraft = snapshot;
+    this.saveQueue = this.saveQueue.then(async (): Promise<void> => {
+      if (snapshot !== this.latestDraft || snapshot === this.lastSaved) return;
+      try {
+        await this.projects.updateProject(projectId, draft);
+        this.lastSaved = snapshot;
+        if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
+      } catch (error: unknown) {
+        if (this.dialogs.current() === dialog) {
+          this.dialogs.error.set(
+            error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'),
+          );
+        } else {
+          this.projects.reportError(error);
+        }
+      }
+    });
   }
 
-  protected async handleSave(form: NgForm): Promise<void> {
-    const draft: UpdateManifest = { name: this.name(), description: this.description() };
-    if (form.invalid || draft.name.trim().length < 3 || !this.isDescriptionValid() || !this.hasChanges()) return;
-    await this.dialogs.run((): Promise<void> =>
-      this.projects.updateProject(this.project().projectId, {
-        name: draft.name.trim(),
-        description: draft.description.trim(),
-      }),
-    );
+  private snapshot(projectId: string, draft: UpdateManifest): string {
+    return JSON.stringify([projectId, draft.name.trim(), draft.description.trim()]);
   }
 }

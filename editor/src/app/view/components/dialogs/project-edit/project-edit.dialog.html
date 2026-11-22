@@ -1,4 +1,4 @@
-<form *transloco="let t" #form="ngForm" class="nori-dialog-content" (ngSubmit)="handleSave(form)">
+<form *transloco="let t" class="nori-dialog-content" (ngSubmit)="saveChanges()">
   <div class="nori-dialog-scroll min-w-0">
     <div class="flex min-w-0 flex-col gap-5">
       <label class="flex flex-col gap-2">
@@ -11,9 +11,9 @@
           required
           minlength="3"
           maxlength="70"
-          [(ngModel)]="name"
+          [ngModel]="name()"
+          (ngModelChange)="update('name', $event)"
           [invalid]="nameField.touched && name().trim().length < 3"
-          [disabled]="dialogs.isPending()"
           aria-describedby="edit-project-name-hint"
         />
         <span id="edit-project-name-hint" class="text-xs">
@@ -24,23 +24,7 @@
           }
         </span>
       </label>
-      <nori-description-field inputId="edit-project-description" [(value)]="description" [disabled]="dialogs.isPending()" />
+      <nori-description-field inputId="edit-project-description" [value]="description()" (valueChange)="update('description', $event)" />
     </div>
   </div>
-  <footer class="nori-dialog-actions shrink-0">
-    <button suiButton type="button" severity="neutral" variant="text" size="sm" [disabled]="dialogs.isPending()" (click)="dialogs.close()">
-      <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>
-      {{ t('common.cancel') }}
-    </button>
-    <button
-      suiButton
-      type="submit"
-      size="sm"
-      [loading]="dialogs.isPending()"
-      [disabled]="!form.valid || name().trim().length < 3 || !isDescriptionValid() || !hasChanges() || dialogs.isPending()"
-    >
-      <svg lucideSave class="size-4 shrink-0" aria-hidden="true"></svg>
-      {{ t('editor.saveProject') }}
-    </button>
-  </footer>
 </form>

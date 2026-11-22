@@ -138,6 +138,7 @@ export class ModelLevelsComponent {
   protected handleEdit(record: ModelRecord): void {
     this.dialogs.open(CreateModelDialog, {
       headerKey: 'editor.editLevel',
+      closeOnBackdrop: true,
       width: 'var(--nori-dialog-width-edit)',
       inputValues: { currentLevelIndex: record.levelIndex },
     });

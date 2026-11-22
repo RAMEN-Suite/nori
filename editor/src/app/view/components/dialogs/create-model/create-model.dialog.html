@@ -89,19 +89,16 @@
       </p>
     </div>
   </div>
-  <footer class="nori-dialog-actions">
-    <button suiButton type="button" size="sm" severity="neutral" variant="text" [disabled]="dialogs.isPending()" (click)="handleClose()">
-      <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>
-      {{ t('common.cancel') }}
-    </button>
-    <button suiButton type="submit" size="sm" [loading]="dialogs.isPending()" [disabled]="!isFormValid() || dialogs.isPending()">
-      @if (currentLevelIndex() === undefined) {
+  @if (currentLevelIndex() === undefined) {
+    <footer class="nori-dialog-actions">
+      <button suiButton type="button" size="sm" severity="neutral" variant="text" [disabled]="dialogs.isPending()" (click)="handleClose()">
+        <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>
+        {{ t('common.cancel') }}
+      </button>
+      <button suiButton type="submit" size="sm" [loading]="dialogs.isPending()" [disabled]="!isFormValid() || dialogs.isPending()">
         <svg lucidePlus class="size-4 shrink-0" aria-hidden="true"></svg>
         {{ t('editor.createLevel') }}
-      } @else {
-        <svg lucideSave class="size-4 shrink-0" aria-hidden="true"></svg>
-        {{ t('common.save') }}
-      }
-    </button>
-  </footer>
+      </button>
+    </footer>
+  }
 </form>
