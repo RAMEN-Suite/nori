@@ -16,7 +16,7 @@ import {
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideTrash } from '@lucide/angular';
 import { ModelRef, type Bounds, type Node, type Relation } from '@ramen-suite/core/model';
-import { Button, Divider, Input, InputGroup, InputGroupAddon, JoinItem, Popover, PopoverTrigger } from '@sushi-kit/angular';
+import { Button, Divider, InputNumber, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 
@@ -25,19 +25,7 @@ type RelationEnd = 'from' | 'to';
 @Component({
   selector: 'nori-relationship-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    Button,
-    Divider,
-    Input,
-    InputGroup,
-    InputGroupAddon,
-    JoinItem,
-    Popover,
-    PopoverTrigger,
-    LucideTrash,
-    TranslocoDirective,
-    NgTemplateOutlet,
-  ],
+  imports: [Button, Divider, InputNumber, Popover, PopoverTrigger, LucideTrash, TranslocoDirective, NgTemplateOutlet],
   templateUrl: './relationship-row.component.html',
   styleUrl: './relationship-row.component.scss',
   host: {
@@ -64,6 +52,7 @@ export class RelationshipRowComponent {
 
   protected readonly ends: readonly RelationEnd[] = ['from', 'to'];
   protected readonly isSaving: WritableSignal<boolean> = signal(false);
+  private pendingBounds: Promise<boolean> = Promise.resolve(true);
   protected readonly isLocked: Signal<boolean> = computed(
     (): boolean => this.isReadOnly() || this.isDisabled() || this.isSaving(),
   );
@@ -103,28 +92,40 @@ export class RelationshipRowComponent {
     if (await this.updateBounds(end, bounds)) editor.hide(true);
   }
 
-  protected async saveCustom(end: RelationEnd, minimum: HTMLInputElement, maximum: HTMLInputElement): Promise<void> {
-    if (this.isLocked()) return;
+  protected async saveCustom(end: RelationEnd, minimum: InputNumber, maximum: InputNumber): Promise<void> {
+    if (this.isReadOnly() || this.isDisabled()) return;
 
     const previous: Bounds = this.relation()[end].bounds;
-    const lowerBound: number = this.readCount(minimum, 0, previous.lowerBound);
-    const maximumValue: number = this.readCount(maximum, -1, previous.upperBound);
-    const upperBound: number = maximumValue === -1 ? -1 : Math.max(lowerBound, maximumValue);
+    const minimumValue: number | null = minimum.value();
+    const maximumValue: number | null = maximum.value();
+    const lowerBound: number = this.readCount(minimumValue, 0, previous.lowerBound);
+    const upperValue: number = this.readCount(maximumValue, -1, previous.upperBound);
+    const upperBound: number = upperValue === -1 ? -1 : Math.max(lowerBound, upperValue);
     const bounds: Bounds = { lowerBound, upperBound };
     const saved: boolean = await this.updateBounds(end, bounds);
-    const displayed: Bounds = saved ? bounds : previous;
-    minimum.value = String(displayed.lowerBound);
-    maximum.value = displayed.upperBound === -1 ? '' : String(displayed.upperBound);
+    if (minimum.value() !== minimumValue || maximum.value() !== maximumValue) return;
+    const displayed: Bounds = saved ? bounds : this.relation()[end].bounds;
+    minimum.value.set(displayed.lowerBound);
+    maximum.value.set(displayed.upperBound === -1 ? null : displayed.upperBound);
   }
 
-  private readCount(input: HTMLInputElement, emptyValue: number, previous: number): number {
-    if (input.validity.badInput) return previous;
-    if (!input.value) return emptyValue;
-    const value: number = input.valueAsNumber;
+  private readCount(value: number | null, emptyValue: number, previous: number): number {
+    if (value === null) return emptyValue;
     return Number.isFinite(value) ? Math.max(0, Math.round(value)) : previous;
   }
 
-  private async updateBounds(end: RelationEnd, bounds: Bounds): Promise<boolean> {
+  private updateBounds(end: RelationEnd, bounds: Bounds): Promise<boolean> {
+    const context: ReturnType<WorkspaceService['context']> = this.workspace.context();
+    const id: string = this.relation().id;
+    const save: Promise<boolean> = this.pendingBounds.then((): Promise<boolean> => {
+      if (!context || !this.workspace.isCurrent(context) || this.relation().id !== id) return Promise.resolve(false);
+      return this.persistBounds(end, bounds);
+    });
+    this.pendingBounds = save.catch((): boolean => false);
+    return save;
+  }
+
+  private async persistBounds(end: RelationEnd, bounds: Bounds): Promise<boolean> {
     if (this.isLocked()) return false;
 
     const relation: Relation = this.relation();
