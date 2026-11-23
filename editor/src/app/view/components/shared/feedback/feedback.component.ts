@@ -4,7 +4,7 @@ import {
   LucideCircleX,
   LucideDynamicIcon,
   LucideInfo,
-  LucideTriangleAlert,
+  LucideTriangleExclamationPoint,
   type LucideIconData,
 } from '@lucide/angular';
 import { type FeedbackKind, type FeedbackSeverity } from '../../../../models/Feedback';
@@ -56,7 +56,7 @@ export class FeedbackComponent {
   public readonly icon: InputSignal<LucideIconData | undefined> = input<LucideIconData>();
   private readonly statusIcons: Readonly<Record<FeedbackSeverity, LucideIconData>> = {
     error: LucideCircleX.icon,
-    warning: LucideTriangleAlert.icon,
+    warning: LucideTriangleExclamationPoint.icon,
     info: LucideInfo.icon,
     success: LucideCircleCheck.icon,
   };

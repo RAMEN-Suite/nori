@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { LucideCircleAlert } from '@lucide/angular';
+import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { Dialog, DialogHeader, DialogBody, Message, type DialogPosition, type DialogCoordinates } from '@sushi-kit/angular';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ApplicationState } from '../../../../states/application.state';
@@ -28,7 +28,7 @@ import { ConfirmationDialog } from '../../dialogs/confirmation/confirmation.dial
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-dialog-host',
-  imports: [TranslocoPipe, NgComponentOutlet, Dialog, DialogHeader, DialogBody, Message, LucideCircleAlert],
+  imports: [TranslocoPipe, NgComponentOutlet, Dialog, DialogHeader, DialogBody, Message, LucideCircleExclamationPoint],
   template: `
     @for (frame of frames(); track frame.component) {
       <sui-dialog
@@ -60,7 +60,7 @@ import { ConfirmationDialog } from '../../dialogs/confirmation/confirmation.dial
           @if (content(); as current) {
             @if (dialogs.error(); as error) {
               <div suiMessage severity="error" variant="soft" class="mb-4 flex items-center gap-3" role="alert">
-                <svg lucideCircleAlert class="size-5 shrink-0" aria-hidden="true"></svg>
+                <svg lucideCircleExclamationPoint class="size-5 shrink-0" aria-hidden="true"></svg>
                 <p class="text-sm leading-relaxed">{{ error }}</p>
               </div>
             }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, type Signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideShieldAlert, LucideShieldCheck } from '@lucide/angular';
+import { LucideShieldExclamationPoint, LucideShieldCheck } from '@lucide/angular';
 import { type Diagnostic } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
@@ -10,7 +10,7 @@ import { ModelValidationFeedbackService } from '../../../../services/workspace/m
 @Component({
   selector: 'nori-model-validation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, TooltipDirective, LucideShieldCheck, LucideShieldAlert],
+  imports: [TranslocoDirective, Button, TooltipDirective, LucideShieldCheck, LucideShieldExclamationPoint],
   templateUrl: './model-validation.component.html',
 })
 export class ModelValidationComponent {

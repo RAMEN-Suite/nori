@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal, untracked, type Signal, type WritableSignal } from '@angular/core';
 import { translateSignal } from '@jsverse/transloco';
-import { LucideShieldAlert } from '@lucide/angular';
+import { LucideShieldExclamationPoint } from '@lucide/angular';
 import { type Diagnostic } from '@ramen-suite/core/model';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { ModelDiagnosticsDialog } from '../../../view/components/dialogs/model-diagnostics/model-diagnostics.dialog';
@@ -65,7 +65,7 @@ export class ModelValidationFeedbackService {
     this.actionId.set(
       this.actions.publish({
         owner: 'model-validation',
-        icon: LucideShieldAlert.icon,
+        icon: LucideShieldExclamationPoint.icon,
         severity: findings.some((finding) => finding.severity === 'error') ? 'error' : 'warning',
         ...copy,
         run: (): void => this.showDetails(),
