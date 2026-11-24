@@ -78,17 +78,44 @@ export class ShortcutBindings {
     if (!stored || typeof stored !== 'object') return {};
     const overrides: ShortcutOverrides = {};
     const used: Set<string> = new Set();
+    const explicitBindings: ReadonlySet<unknown> = this.explicitBindings(stored, definitions);
     for (const shortcut of definitions) {
       const storedId: string | undefined = [shortcut.id, ...(shortcut.legacyIds ?? [])].find((id: string): boolean =>
         Object.hasOwn(stored, id),
       );
-      const candidate: unknown = storedId ? Reflect.get(stored, storedId) : shortcut.key;
-      const binding: string = candidate === '' || ShortcutBindings.isValid(candidate) ? candidate : shortcut.key;
+      const binding: string = this.restoredBinding(
+        storedId ? Reflect.get(stored, storedId) : shortcut.key,
+        shortcut.key,
+        storedId !== undefined,
+        explicitBindings,
+      );
       if (used.has(binding)) return {};
       if (binding) used.add(binding);
       if (binding !== shortcut.key) overrides[shortcut.id] = binding;
     }
     return overrides;
+  }
+
+  private static restoredBinding(
+    candidate: unknown,
+    fallback: string,
+    explicit: boolean,
+    reserved: ReadonlySet<unknown>,
+  ): string {
+    const binding: string = candidate === '' || this.isValid(candidate) ? candidate : fallback;
+    // Newly added defaults must not replace existing custom bindings.
+    return !explicit && reserved.has(binding) ? '' : binding;
+  }
+
+  private static explicitBindings(stored: object, definitions: readonly ShortcutDefinition[]): ReadonlySet<unknown> {
+    return new Set(
+      definitions.flatMap((shortcut: ShortcutDefinition): unknown[] => {
+        const id: string | undefined = [shortcut.id, ...(shortcut.legacyIds ?? [])].find((key: string): boolean =>
+          Object.hasOwn(stored, key),
+        );
+        return id ? [Reflect.get(stored, id)] : [];
+      }),
+    );
   }
 
   private static keyLabel(key: string): string {

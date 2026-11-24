@@ -77,7 +77,7 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
   });
 
   protected readonly levelsHeight: Signal<string> = computed(
-    (): string => `calc(8.5rem + ${Math.min(6, Math.max(2, this.projects.records().length))} * 2.25rem)`,
+    (): string => `calc(8rem + ${Math.min(6, Math.max(2, this.projects.records().length))} * 2.25rem)`,
   );
   protected readonly graphPadding: Signal<GraphPadding> = computed((): GraphPadding => ({
     top: 100,

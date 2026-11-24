@@ -333,6 +333,7 @@
     "relationMax": "Max",
     "incomingRelationship": "In entrata",
     "outgoingRelationship": "In uscita",
+    "relationCardinalityLabel": "Cardinalità",
     "relationCardinality": "Cardinalità: {{value}}",
     "constraints": "Vincoli",
     "relationUnavailable": "Questa relazione non è più disponibile.",
@@ -527,6 +528,7 @@
       "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."
     },
     "dataTypes": {
+      "edit": "Modifica tipi di dati",
       "title": "Tipi di dato · {{name}}",
       "label": "Tipi di dato",
       "builtins": "Tipi di base",

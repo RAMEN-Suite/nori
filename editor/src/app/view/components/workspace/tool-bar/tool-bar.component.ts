@@ -38,6 +38,7 @@ import { Button, Card, Divider, Menu, MenuTrigger, MenuItemTemplate, type MenuIt
 import { toCamelName } from '../../../../utils/model-names';
 import { IconTooltipDirective, TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type Manifest } from '../../../../models/Manifest';
+import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { type ShortcutAction } from '../../../../utils/shortcuts/definitions';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
@@ -150,7 +151,7 @@ export class ToolBarComponent {
 
   protected readonly isExporting: WritableSignal<boolean> = signal(false);
 
-  private readonly actions: Readonly<Record<ShortcutAction, () => void>> = {
+  private readonly actions: Readonly<Record<Exclude<ShortcutAction, 'fullGraph'>, () => void>> = {
     connect: (): void => this.graphTools.toggle('connect'),
     select: (): void => this.graphTools.exit(),
     erase: (): void => this.graphTools.toggle('erase'),
@@ -191,12 +192,14 @@ export class ToolBarComponent {
     if (this.isShortcutBlocked(event)) return;
 
     if (event.key === 'Escape') {
+      if (this.propertyEditing.current()) return;
       event.preventDefault();
       this.handleEscape(event);
       return;
     }
     const action: ShortcutAction | null = this.shortcuts.resolve(event);
-    if (!action) return;
+    if (!action || action === 'fullGraph') return;
+    if (this.propertyEditing.current() && !['project', 'validation', 'export', 'settings'].includes(action)) return;
 
     event.preventDefault();
     this.actions[action]();
@@ -265,24 +268,6 @@ export class ToolBarComponent {
   }
 
   private isShortcutBlocked(event: KeyboardEvent): boolean {
-    return (
-      event.defaultPrevented ||
-      event.repeat ||
-      event.isComposing ||
-      !!this.dialogs.current() ||
-      !!this.propertyEditing.current() ||
-      this.isTextInput(event.target) ||
-      (event.target instanceof Element &&
-        !!event.target.closest(
-          '[role="menu"], [role="listbox"], [role="tree"], [role="grid"], [role="tablist"], [role="slider"], [role="spinbutton"], [role="radiogroup"]',
-        ))
-    );
-  }
-
-  private isTextInput(target: EventTarget | null): boolean {
-    return (
-      target instanceof Element &&
-      !!target.closest('input, textarea, select, [contenteditable], [role="textbox"], [role="combobox"]')
-    );
+    return isShortcutEventBlocked(event) || !!this.dialogs.current();
   }
 }

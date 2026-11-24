@@ -9,7 +9,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucidePencil, LucidePlus, LucideTrash, LucideShapes } from '@lucide/angular';
+import { LucidePencil, LucidePlus, LucideTrash, LucideBookOpen } from '@lucide/angular';
 import { type ModelRemovalPreview } from '@ramen-suite/core/model';
 import { Button, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
 import { getRemovedModelImpact } from '../../../../utils/removal-summary';
@@ -24,8 +24,8 @@ import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { CreateModelDialog } from '../../dialogs/create-model/create-model.dialog';
-import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
+import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 
 @Component({
   selector: 'nori-model-levels',
@@ -42,7 +42,7 @@ import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
     LucidePencil,
     LucideTrash,
     LucidePlus,
-    LucideShapes,
+    LucideBookOpen,
   ],
   templateUrl: './model-levels.component.html',
   styleUrl: './model-levels.component.scss',
@@ -129,9 +129,12 @@ export class ModelLevelsComponent {
   }
 
   protected manageDataTypes(): void {
+    const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+    if (!modelId || !this.workspace.queries.isEditable()) return;
     this.dialogs.open(DataTypesDialog, {
-      header: this.translations.translate('editor.dataTypes.title', { name: this.workspace.store.currentModel()?.name ?? '' }),
-      size: 'form',
+      headerKey: 'editor.dataTypes.edit',
+      size: 'settings',
+      inputValues: { modelId },
     });
   }
 

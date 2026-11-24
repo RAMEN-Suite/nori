@@ -95,7 +95,9 @@
       </fieldset>
     }
     <fieldset class="property-option-group">
-      <legend class="property-group-title">{{ t('editor.propertyBehaviour') }}</legend>
+      <legend class="property-group-title">
+        <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertyBehaviour') }}
+      </legend>
       <ng-container
         [ngTemplateOutlet]="optionList"
         [ngTemplateOutletContext]="{ $implicit: usageOptions(), label: t('editor.propertyBehaviour') }"
@@ -108,7 +110,9 @@
   <ng-template #valuesFields>
     @if (hasListSettings()) {
       <fieldset class="property-option-group">
-        <legend class="property-group-title">{{ t('editor.propertyValues') }}</legend>
+        <legend class="property-group-title">
+          <svg lucideListOrdered class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertyValues') }}
+        </legend>
         <ng-container
           [ngTemplateOutlet]="optionList"
           [ngTemplateOutletContext]="{ $implicit: boundOptions(), label: t('editor.propertyValues') }"

@@ -27,3 +27,23 @@ it('requires explicit reassignment and restores the resulting shortcut from stor
   expect(restored.resolve(new KeyboardEvent('keydown', { key: 'r' }))).toBe('settings');
   expect(restored.binding('refinements')).toBe('');
 });
+
+it('provides a configurable full graph shortcut', (): void => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: LocalStorageService, useValue: { get: (): null => null, set: (): void => undefined } }],
+  });
+  const shortcuts: ShortcutService = TestBed.inject(ShortcutService);
+  expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g' }))).toBe('fullGraph');
+  expect(shortcuts.assign('fullGraph', 'shift+g')).toBeNull();
+  expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g', shiftKey: true }))).toBe('fullGraph');
+  expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g' }))).toBeNull();
+});
+
+it('keeps existing custom bindings when a new default uses their key', (): void => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: LocalStorageService, useValue: { get: (): object => ({ fit: 'g' }), set: (): void => undefined } }],
+  });
+  const shortcuts: ShortcutService = TestBed.inject(ShortcutService);
+  expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g' }))).toBe('fit');
+  expect(shortcuts.binding('fullGraph')).toBe('');
+});

@@ -12,6 +12,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LucideShieldCheck } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Card, Input, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
@@ -29,7 +30,7 @@ import {
   selector: 'nori-value-rules',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[hidden]': '!isSupported() && !importedCount()' },
-  imports: [FormsModule, TranslocoDirective, Card, Input, InputNumber, List, ListItemTemplate, Textarea],
+  imports: [LucideShieldCheck, FormsModule, TranslocoDirective, Card, Input, InputNumber, List, ListItemTemplate, Textarea],
   templateUrl: './value-rules.component.html',
   styleUrl: './value-rules.component.scss',
 })

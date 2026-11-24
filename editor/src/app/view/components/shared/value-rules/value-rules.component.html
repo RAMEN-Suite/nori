@@ -1,5 +1,7 @@
 <section *transloco="let t" class="flex min-w-0 flex-col gap-3" [attr.aria-labelledby]="inputId() + '-heading'">
-  <h3 class="nori-field-label" [id]="inputId() + '-heading'">{{ t('editor.valueRules.title') }}</h3>
+  <h3 class="nori-field-label flex items-center gap-2" [id]="inputId() + '-heading'">
+    <svg lucideShieldCheck class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.valueRules.title') }}
+  </h3>
   @if (isSupported()) {
     <sui-card size="xs" variant="border">
       <sui-list

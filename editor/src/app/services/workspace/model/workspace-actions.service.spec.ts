@@ -262,3 +262,35 @@ it('does not silently lose text rules when the property changes to a numeric typ
   );
   expect(store.getDraft().getNode(node.id)?.attributes[0]?.typeId).toBe(DataTypes.String);
 });
+
+it('edits data types in the requested level without changing the active level', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const base: RamenModel = store.getDraft();
+  const child: RamenModel = base.createNextLevel('Edition');
+  const childId: string = child.getModel().id;
+  const activeId: string = base.getModel().id;
+  store.addLevel(child);
+  store.notifyChange();
+
+  const type: DataType = await actions.createDataType({ name: 'EditionCode', baseType: 'String' }, childId);
+  expect(store.currentModel()?.id).toBe(activeId);
+  expect(
+    store
+      .getDraft(childId)
+      .getModel()
+      .classifiers.some((item): boolean => item.id === type.id),
+  ).toBe(true);
+  expect(
+    store
+      .getDraft(activeId)
+      .getModel()
+      .classifiers.some((item): boolean => item.id === type.id),
+  ).toBe(false);
+
+  await actions.updateDataType(type.id, { name: 'EditionIdentifier' }, childId);
+  expect(store.getDraft(childId).getDataType(type.id)?.name).toBe('EditionIdentifier');
+  await actions.removeDataType(type.id, childId);
+  expect(store.getDraft(childId).getDataType(type.id)).toBeUndefined();
+  expect(store.currentModel()?.id).toBe(activeId);
+});

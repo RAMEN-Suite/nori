@@ -127,19 +127,25 @@ export class WorkspaceActionsService {
     return this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input));
   }
 
-  public async createDataType(input: CreateDataTypeInput): Promise<DataType> {
+  public async createDataType(input: CreateDataTypeInput, modelId?: string): Promise<DataType> {
     this.interactions.assertCanMutate();
-    return this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.createDataType(input));
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
+      (modelId ? draft.openLevel(modelId) : draft).createDataType(input),
+    );
   }
 
-  public async updateDataType(id: string, input: UpdateDataTypeInput): Promise<void> {
+  public async updateDataType(id: string, input: UpdateDataTypeInput, modelId?: string): Promise<void> {
     this.interactions.assertCanMutate();
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.updateDataType(id, input));
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
+      (modelId ? draft.openLevel(modelId) : draft).updateDataType(id, input),
+    );
   }
 
-  public async removeDataType(id: string): Promise<void> {
+  public async removeDataType(id: string, modelId?: string): Promise<void> {
     this.interactions.assertCanMutate();
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.removeDataType(id));
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
+      (modelId ? draft.openLevel(modelId) : draft).removeDataType(id),
+    );
   }
 
   public async updateAttribute(nodeId: string, attributeId: string, patch: UpdateAttributeInput): Promise<void> {

@@ -18,6 +18,14 @@
     </header>
     <div class="nori-scroll-frame flex-1">
       <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll -mx-2 min-h-0 flex-1 overflow-y-auto">
+        <div
+          suiDivider
+          placement="start"
+          class="text-base-content/60 text-xs"
+          style="--sui-divider-margin: 0.75rem 0.5rem; margin-bottom: 0.25rem"
+        >
+          {{ t('editor.propertySource', { name: workspace.store.currentModel()?.name }) }}
+        </div>
         <div class="px-1">
           <sui-list
             class="editor-list"
@@ -32,7 +40,13 @@
               <button
                 type="button"
                 class="relation-entry col-span-full"
-                [attr.aria-label]="endpoint.name + ' · ' + t('editor.relationCardinality', { value: endpoint.cardinality })"
+                [attr.aria-label]="
+                  endpoint.name +
+                  ' · ' +
+                  t(endpoint.key === 'from' ? 'editor.outgoingRelationship' : 'editor.incomingRelationship') +
+                  ' · ' +
+                  t('editor.relationCardinality', { value: endpoint.cardinality })
+                "
                 (click)="inspectNode(endpoint)"
               >
                 <span class="node-chip" [style.--chip-colour]="endpoint.colour"
@@ -40,26 +54,23 @@
                 >
                 <span
                   class="cardinality-chip inline-flex w-14 shrink-0 items-center justify-center truncate text-xs font-normal tabular-nums"
+                  [noriTooltip]="t('editor.relationCardinalityLabel')"
+                  placement="bottom"
+                  [offset]="12"
+                  [showDelay]="600"
                   >{{ endpoint.cardinality }}</span
                 >
-                <span class="relation-direction" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    class="size-6"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    @if (endpoint.key === 'from') {
-                      <circle cx="5" cy="12" r="3" />
-                      <path d="M8 12h14m-4-4 4 4-4 4" />
-                    } @else {
-                      <path d="M2 12h14m-4-4 4 4-4 4" />
-                      <circle cx="19" cy="12" r="3" />
-                    }
-                  </svg>
+                <span
+                  class="relation-direction"
+                  [class.relation-direction-target]="endpoint.key === 'to'"
+                  aria-hidden="true"
+                  [noriTooltip]="t(endpoint.key === 'from' ? 'editor.outgoingRelationship' : 'editor.incomingRelationship')"
+                  placement="bottom"
+                  [offset]="12"
+                  [showDelay]="600"
+                >
+                  <svg lucideMoveRight class="relation-direction-arrow" [strokeWidth]="2"></svg>
+                  <svg lucideCircleSmall class="relation-direction-circle" [strokeWidth]="3"></svg>
                 </span>
               </button>
             </ng-template>

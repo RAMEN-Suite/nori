@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { LucideSlidersHorizontal, LucideListOrdered } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   type Attribute,
@@ -80,6 +81,8 @@ interface PropertyDraft {
   selector: 'nori-property-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LucideSlidersHorizontal,
+    LucideListOrdered,
     DescriptionFieldComponent,
     NgTemplateOutlet,
     TranslocoDirective,

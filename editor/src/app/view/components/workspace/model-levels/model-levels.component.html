@@ -1,9 +1,4 @@
 <section *transloco="let t" class="flex h-full min-h-0 flex-col">
-  <div class="px-3 pt-2 pb-3">
-    <button suiButton severity="neutral" variant="text" size="sm" class="nori-soft-hover w-full justify-start" (click)="manageDataTypes()">
-      <svg lucideShapes class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.label') }}
-    </button>
-  </div>
   <div class="nori-scroll-frame flex-1">
     <div noriScrollOverflow #scroll="scrollOverflow" class="editor-list-content editor-panel-scroll min-h-0 flex-1 overflow-y-auto">
       <sui-list
@@ -83,9 +78,25 @@
     </div>
     <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
   </div>
-  <footer class="flex flex-col gap-3 p-3">
-    <button suiButton severity="primary" size="sm" class="w-full" (click)="handleCreate()">
+  <footer class="flex items-center gap-2 p-3">
+    <button suiButton severity="primary" size="sm" class="min-w-0 flex-1" (click)="handleCreate()">
       <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.createLevel') }}
+    </button>
+    <button
+      suiButton
+      type="button"
+      severity="primary"
+      size="sm"
+      shape="square"
+      class="shrink-0"
+      [attr.aria-label]="t('editor.dataTypes.edit')"
+      [noriTooltip]="t('editor.dataTypes.edit')"
+      placement="top"
+      [showDelay]="600"
+      [disabled]="!workspace.queries.isEditable()"
+      (click)="manageDataTypes()"
+    >
+      <svg lucideBookOpen class="size-4" aria-hidden="true"></svg>
     </button>
   </footer>
 </section>

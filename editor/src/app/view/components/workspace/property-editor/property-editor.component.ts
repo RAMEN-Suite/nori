@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
+import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { ModelRef, type Attribute, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -81,7 +82,7 @@ interface NodeChangeOptions {
 @Component({
   selector: 'nori-property-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(keydown.escape)': 'handleEscape($event)', '(document:keydown)': 'handleHistoryShortcut($event)' },
+  host: { '(keydown.escape)': 'handleEscape($event)', '(document:keydown)': 'handleShortcut($event)' },
   imports: [
     LucideX,
     TranslocoDirective,
@@ -124,6 +125,7 @@ export class PropertyEditorComponent {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   protected readonly shapeEditor: Signal<ShapeEditorComponent | undefined> = viewChild(ShapeEditorComponent);
+  private readonly neighbourhood: Signal<NodeNeighbourhoodComponent | undefined> = viewChild(NodeNeighbourhoodComponent);
   private readonly propertyList: Signal<PropertyListComponent | undefined> = viewChild(PropertyListComponent);
   protected readonly isSwitchingNode: WritableSignal<boolean> = signal(false);
   protected readonly isDetailVisible: WritableSignal<boolean> = signal(true);
@@ -269,17 +271,15 @@ export class PropertyEditorComponent {
     this.runWithCleanDraft((): void => this.editing.close());
   }
 
-  protected handleHistoryShortcut(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.repeat || event.isComposing || !this.editing.isOpen() || this.dialogs.current()) return;
-    if (
-      event.target instanceof Element &&
-      event.target.closest('input, textarea, select, [contenteditable], [role="textbox"], [role="combobox"]')
-    )
-      return;
+  protected handleShortcut(event: KeyboardEvent): void {
+    if (isShortcutEventBlocked(event) || !this.editing.isOpen() || this.dialogs.current()) return;
     const action: ReturnType<ShortcutService['resolve']> = this.shortcuts.resolve(event);
-    if (action !== 'undo' && action !== 'redo' && action !== 'redoAlternative') return;
-    event.preventDefault();
-    this.restoreModelHistory(action === 'undo' ? 'undo' : 'redo');
+    if (action === 'undo' || action === 'redo' || action === 'redoAlternative') {
+      event.preventDefault();
+      this.restoreModelHistory(action === 'undo' ? 'undo' : 'redo');
+    } else if (action && this.neighbourhood()?.handleShortcut(action)) {
+      event.preventDefault();
+    }
   }
 
   protected restoreModelHistory(direction: 'undo' | 'redo'): void {

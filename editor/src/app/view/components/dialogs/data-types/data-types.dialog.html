@@ -1,45 +1,65 @@
-<form *transloco="let t" class="nori-dialog-content" (ngSubmit)="save()">
+<form *transloco="let t" class="data-types-form" (ngSubmit)="save()">
   <nori-notifications context="dialog" />
-  <div class="nori-scroll-frame -me-(--sui-dialog-padding)">
-    <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll flex min-w-0 flex-col gap-6 overflow-y-auto py-1 pe-4">
-      @if (isListing()) {
-        <p class="text-base-content/60 text-xs">{{ t('editor.dataTypes.scope') }}</p>
-        @for (group of groups(); track group.label) {
-          <section class="flex flex-col gap-2">
-            <h3 class="text-base-content/60 flex items-center gap-3 text-sm font-medium">
-              <span>{{ group.label }}</span
-              ><span class="flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
-            </h3>
-            @for (type of group.types; track type.ref) {
-              <button
-                type="button"
-                suiButton
-                severity="neutral"
-                variant="text"
-                size="sm"
-                class="nori-soft-hover w-full justify-between"
-                (click)="choose(type)"
+  <div class="settings-tabs settings-page data-types-layout">
+    <aside class="data-types-sidebar" [attr.aria-label]="t('editor.dataTypes.label')">
+      <div class="nori-scroll-frame flex-1">
+        <div noriScrollOverflow #listScroll="scrollOverflow" class="data-types-list editor-panel-scroll">
+          @for (group of groups(); track group.label) {
+            <section class="data-types-group" [attr.aria-label]="group.label">
+              <h3 class="data-types-group-title">{{ group.label }}</h3>
+              <sui-list
+                size="xs"
+                [items]="group.types"
+                [trackBy]="trackType"
+                [ariaLabel]="group.label"
+                [dividers]="false"
+                [rowHover]="false"
               >
-                <span>{{ type.name }}</span
-                ><span class="text-base-content/60 text-xs">{{ type.name === type.baseType ? '' : type.baseType }}</span>
-              </button>
-            }
-          </section>
+                <ng-template [suiListItem]="group.types" let-type>
+                  <button
+                    suiButton
+                    type="button"
+                    severity="neutral"
+                    variant="text"
+                    size="sm"
+                    class="nori-panel-toggle nori-soft-hover col-span-full w-full min-w-0 justify-between gap-2"
+                    [attr.aria-pressed]="selection()?.ref === type.ref"
+                    [disabled]="dialogs.isPending()"
+                    (click)="choose(type)"
+                  >
+                    <span class="truncate">{{ type.name }}</span
+                    ><span class="text-base-content/60 shrink-0 text-xs">{{ type.name === type.baseType ? '' : type.baseType }}</span>
+                  </button>
+                </ng-template>
+              </sui-list>
+            </section>
+          } @empty {
+            <p class="text-base-content/60 px-2 py-3 text-xs">{{ t('editor.noMatchingDataTypes') }}</p>
+          }
+        </div>
+        <nori-scroll-hints [up]="listScroll.canScrollUp()" [down]="listScroll.canScrollDown()" />
+      </div>
+    </aside>
+    <section class="data-types-detail" [attr.aria-label]="selection()?.name ?? t('editor.dataTypes.create')">
+      <header class="data-types-heading">
+        <h2 class="min-w-0 flex-1 truncate text-sm font-semibold">{{ selection()?.name ?? t('editor.dataTypes.create') }}</h2>
+        @if (isModelEditable() && selection()) {
+          <button
+            suiButton
+            type="button"
+            severity="neutral"
+            variant="outlined"
+            size="sm"
+            class="shrink-0"
+            [disabled]="dialogs.isPending()"
+            (click)="choose(null)"
+          >
+            <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.create') }}
+          </button>
         }
-      } @else {
-        <button
-          type="button"
-          suiButton
-          severity="neutral"
-          variant="text"
-          size="sm"
-          class="self-start"
-          [disabled]="dialogs.isPending()"
-          (click)="isListing.set(true)"
-        >
-          <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ t('common.back') }}
-        </button>
-        <div class="flex flex-col gap-6">
+      </header>
+      <div class="nori-scroll-frame flex-1">
+        <div noriScrollOverflow #editorScroll="scrollOverflow" class="settings-scroll editor-panel-scroll data-types-editor">
           <fieldset class="flex flex-col gap-6" [disabled]="!canEdit() || dialogs.isPending()">
             <label class="flex flex-col gap-2"
               ><span class="nori-field-label">{{ t('editor.dataTypes.name') }}</span
@@ -48,6 +68,7 @@
                 fluid
                 size="sm"
                 name="typeName"
+                id="data-type-name"
                 required
                 maxlength="70"
                 [invalid]="hasNameConflict()"
@@ -100,48 +121,42 @@
             />
           </fieldset>
         </div>
+        <nori-scroll-hints [up]="editorScroll.canScrollUp()" [down]="editorScroll.canScrollDown()" />
+      </div>
+      @if (canEdit()) {
+        <footer class="data-types-actions">
+          @if (selection()) {
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              severity="error"
+              variant="text"
+              shape="circle"
+              class="me-auto"
+              [attr.aria-label]="t('editor.dataTypes.remove')"
+              [disabled]="dialogs.isPending()"
+              (click)="remove()"
+            >
+              <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+            </button>
+          }
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            severity="neutral"
+            variant="text"
+            [disabled]="dialogs.isPending()"
+            (click)="resetDraft()"
+          >
+            {{ t('common.cancel') }}
+          </button>
+          <button suiButton type="submit" size="sm" [disabled]="!isValid() || dialogs.isPending()" [loading]="dialogs.isPending()">
+            <svg lucideSave class="size-4" aria-hidden="true"></svg>{{ t('common.save') }}
+          </button>
+        </footer>
       }
-    </div>
-    <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
+    </section>
   </div>
-  @if (isListing() && workspace.queries.isEditable()) {
-    <footer class="nori-dialog-actions">
-      <button suiButton type="button" size="sm" (click)="choose(null)">
-        <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.create') }}
-      </button>
-    </footer>
-  }
-  @if (!isListing() && canEdit()) {
-    <footer class="nori-dialog-actions">
-      @if (selection()) {
-        <button
-          type="button"
-          suiButton
-          type="button"
-          size="sm"
-          severity="error"
-          variant="text"
-          class="me-auto"
-          [disabled]="dialogs.isPending()"
-          (click)="remove()"
-        >
-          <svg lucideTrash class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.remove') }}
-        </button>
-      }
-      <button
-        suiButton
-        type="button"
-        size="sm"
-        severity="neutral"
-        variant="text"
-        [disabled]="dialogs.isPending()"
-        (click)="isListing.set(true)"
-      >
-        {{ t('common.cancel') }}
-      </button>
-      <button suiButton type="submit" size="sm" [disabled]="!isValid() || dialogs.isPending()" [loading]="dialogs.isPending()">
-        <svg lucideSave class="size-4" aria-hidden="true"></svg>{{ t('common.save') }}
-      </button>
-    </footer>
-  }
 </form>

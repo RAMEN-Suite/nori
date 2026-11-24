@@ -14,7 +14,7 @@
 }
 .relation-entry {
   display: grid;
-  grid-template-columns: minmax(0, 10rem) 3.5rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 3.5rem 1.5rem;
   align-items: center;
   gap: 0.5rem;
   width: 100%;
@@ -33,8 +33,36 @@
   outline-offset: calc(-1 * var(--sui-focus-ring-offset));
 }
 .relation-direction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+.relation-direction svg {
+  position: absolute;
+  inset: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+// Offset the 1.5px strokes so their outer edges meet without overlapping.
+.relation-direction-arrow {
+  transform: translateX(3.75px) scale(0.75);
+}
+.relation-direction-circle {
+  transform: translateX(-8.25px) scale(0.5);
+}
+.relation-direction-target .relation-direction-arrow {
+  transform: translateX(-3.75px) scale(0.75);
+}
+.relation-direction-target .relation-direction-circle {
+  transform: translateX(8.25px) scale(0.5);
+}
+
+.relation-entry .node-chip {
+  width: 100%;
+}
+
+.cardinality-chip,
+.relation-direction {
+  cursor: help;
 }

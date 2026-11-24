@@ -65,6 +65,12 @@ import { ModelQueries } from '../../../../../utils/model-queries';
 import { type NodeDefinition } from '../../../../../models/WorkspaceDetails';
 import { type WorkspaceLocation } from '../../../../../models/WorkspaceLocation';
 
+import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
+import { ExportService } from '../../../../../services/persistence/export.service';
+import { type ShortcutAction } from '../../../../../utils/shortcuts/definitions';
+import { toCamelName } from '../../../../../utils/model-names';
+import { GraphImageExport, type GraphImageFormat } from '../../graph-view/graph/graph.image-export';
+
 interface NodeSearchOption extends AutocompleteOption, NodeDefinition {
   readonly value: string;
   readonly modelName: string;
@@ -100,6 +106,8 @@ interface NeighbourhoodPositions {
   styleUrl: './node-neighbourhood.component.scss',
 })
 export class NodeNeighbourhoodComponent {
+  protected readonly shortcuts: ShortcutService = inject(ShortcutService);
+  private readonly export: ExportService = inject(ExportService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly appearance: ApplicationState = inject(ApplicationState);
@@ -337,6 +345,48 @@ export class NodeNeighbourhoodComponent {
         event.preventDefault();
         open(node);
       });
+  }
+
+  /** Route graph shortcuts to this visible graph rather than the main editor behind it. */
+  public handleShortcut(action: ShortcutAction): boolean {
+    if (this.areControlsBusy()) return false;
+    switch (action) {
+      case 'fit':
+        this.fit();
+        break;
+      case 'reset':
+        this.resetLayout();
+        break;
+      case 'colours':
+        this.openColours();
+        break;
+      case 'fullGraph':
+        this.toggleFullGraph();
+        break;
+      case 'exportSvg':
+        void this.exportImage('svg');
+        break;
+      case 'exportPng':
+        void this.exportImage('png');
+        break;
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  private async exportImage(format: GraphImageFormat): Promise<void> {
+    const svg: SVGSVGElement | undefined = this.root?.svg;
+    const root: SVGGElement | null | undefined = this.root?.selection.node();
+    if (!svg || !root || !this.graph().nodes.length) return;
+    const name: string = toCamelName(this.workspace.store.currentModelRecord()?.name ?? 'model').toLowerCase();
+    try {
+      const snapshot: Blob = GraphImageExport.svg(svg, root);
+      const image: Blob = format === 'svg' ? snapshot : await GraphImageExport.png(snapshot);
+      await this.export.exportBlob(image, `${name}.${format}`, format.toUpperCase());
+    } catch (error: unknown) {
+      this.projects.reportError(error);
+    }
   }
 
   protected openColours(): void {

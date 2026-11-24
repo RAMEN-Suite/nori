@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideInfo } from '@lucide/angular';
+import { LucideCircleSmall, LucideInfo, LucideMoveRight } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
-import { Button, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+import { Button, Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+import { TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
@@ -23,7 +24,19 @@ interface RelationEndpoint {
 @Component({
   selector: 'nori-relation-view',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, LucideInfo, List, ListItemTemplate, ScrollOverflowDirective, ScrollHintsComponent],
+  imports: [
+    TranslocoDirective,
+    TooltipDirective,
+    Button,
+    Divider,
+    LucideInfo,
+    LucideCircleSmall,
+    LucideMoveRight,
+    List,
+    ListItemTemplate,
+    ScrollOverflowDirective,
+    ScrollHintsComponent,
+  ],
   templateUrl: './relation-view.component.html',
   styleUrl: './relation-view.component.scss',
 })

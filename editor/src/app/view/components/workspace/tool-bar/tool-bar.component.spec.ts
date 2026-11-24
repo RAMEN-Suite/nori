@@ -66,3 +66,37 @@ it('cancels only the visible action when Escape is pressed', (): void => {
   expect(cancelFindings).not.toHaveBeenCalled();
   expect(feedback.current()?.id).toBe(findings);
 });
+
+it('leaves graph shortcuts to the node editor while it is open', (): void => {
+  TestBed.overrideProvider(PropertyEditingService, { useValue: { current: (): object => ({}) } });
+  TestBed.overrideProvider(ShortcutService, { useValue: { resolve: (): string => 'fit' } });
+  const fixture: ComponentFixture<ToolBarComponent> = TestBed.createComponent(ToolBarComponent);
+  const fit: ReturnType<typeof vi.fn<() => void>> = vi.fn<() => void>();
+  fixture.componentInstance.fitGraph.subscribe(fit);
+  fixture.detectChanges();
+  const event: KeyboardEvent = new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true });
+  document.dispatchEvent(event);
+  expect(fit).not.toHaveBeenCalled();
+  expect(event.defaultPrevented).toBe(false);
+});
+
+it('still fits the main graph when the node editor is closed', (): void => {
+  TestBed.overrideProvider(ShortcutService, { useValue: { resolve: (): string => 'fit' } });
+  const fixture: ComponentFixture<ToolBarComponent> = TestBed.createComponent(ToolBarComponent);
+  const fit: ReturnType<typeof vi.fn<() => void>> = vi.fn<() => void>();
+  fixture.componentInstance.fitGraph.subscribe(fit);
+  fixture.detectChanges();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', bubbles: true, cancelable: true }));
+  expect(fit).toHaveBeenCalledOnce();
+});
+
+it('opens settings from the node editor without consuming its graph shortcuts', (): void => {
+  const open: ReturnType<typeof vi.fn> = vi.fn();
+  TestBed.overrideProvider(DialogService, { useValue: { current: signal(null), open } });
+  TestBed.overrideProvider(PropertyEditingService, { useValue: { current: (): object => ({}) } });
+  TestBed.overrideProvider(ShortcutService, { useValue: { resolve: (): string => 'settings' } });
+  const fixture: ComponentFixture<ToolBarComponent> = TestBed.createComponent(ToolBarComponent);
+  fixture.detectChanges();
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: ',', bubbles: true, cancelable: true }));
+  expect(open).toHaveBeenCalledOnce();
+});

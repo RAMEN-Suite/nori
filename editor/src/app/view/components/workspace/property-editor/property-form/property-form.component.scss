@@ -33,6 +33,10 @@
   min-width: 0;
 }
 .property-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: var(--text-sm--line-height);
   margin-bottom: 0.625rem;
   font-size: var(--text-sm);
   font-weight: var(--font-weight-medium);

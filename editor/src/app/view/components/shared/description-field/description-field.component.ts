@@ -9,6 +9,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { LucideTextAlignStart } from '@lucide/angular';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DESCRIPTION_MAX_LENGTH } from '@ramen-suite/core/model';
 import { Textarea } from '@sushi-kit/angular';
@@ -17,13 +18,16 @@ import { descriptionLength } from '../../../../utils/descriptions';
 @Component({
   selector: 'nori-description-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, Textarea],
+  imports: [FormsModule, TranslocoDirective, Textarea, LucideTextAlignStart],
   host: { class: 'block min-w-0' },
   template: `
     <div *transloco="let t" class="flex min-w-0 flex-col gap-1.5 text-xs">
-      <label [for]="inputId()" class="nori-field-label"
-        >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></label
-      >
+      <label [for]="inputId()" class="nori-field-label flex items-center gap-2">
+        <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
+        <span
+          >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
+        >
+      </label>
       <textarea
         suiTextarea
         fluid

@@ -27,7 +27,8 @@
             variant="text"
             shape="circle"
             class="nori-soft-hover"
-            [noriIconTooltip]="t('editor.fit')"
+            [noriIconTooltip]="t('editor.fit') + shortcuts.hint('fit')"
+            [attr.aria-keyshortcuts]="shortcuts.aria('fit')"
             (click)="!areControlsBusy() && fit()"
           >
             <svg lucideScan class="size-4" aria-hidden="true"></svg>
@@ -40,7 +41,8 @@
             variant="text"
             shape="circle"
             class="nori-soft-hover"
-            [noriIconTooltip]="t('editor.reset')"
+            [noriIconTooltip]="t('editor.reset') + shortcuts.hint('reset')"
+            [attr.aria-keyshortcuts]="shortcuts.aria('reset')"
             (click)="resetLayout()"
           >
             <svg lucideNetwork class="size-4" aria-hidden="true"></svg>
@@ -53,7 +55,8 @@
             variant="text"
             shape="circle"
             class="nori-soft-hover"
-            [noriIconTooltip]="t('editor.colours')"
+            [noriIconTooltip]="t('editor.colours') + shortcuts.hint('colours')"
+            [attr.aria-keyshortcuts]="shortcuts.aria('colours')"
             (click)="openColours()"
           >
             <svg lucidePalette class="size-4" aria-hidden="true"></svg>
@@ -67,7 +70,8 @@
             class="nori-panel-toggle"
             [variant]="isFullGraphVisible() ? 'soft' : 'text'"
             [attr.aria-pressed]="isFullGraphVisible()"
-            [noriIconTooltip]="t('editor.neighbourhood.fullGraph')"
+            [noriIconTooltip]="t('editor.neighbourhood.fullGraph') + shortcuts.hint('fullGraph')"
+            [attr.aria-keyshortcuts]="shortcuts.aria('fullGraph')"
             (click)="toggleFullGraph()"
           >
             <svg lucideWaypoints class="size-4" aria-hidden="true"></svg>

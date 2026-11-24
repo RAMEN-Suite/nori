@@ -9,6 +9,7 @@ export type ShortcutAction =
   | 'fit'
   | 'reset'
   | 'colours'
+  | 'fullGraph'
   | 'project'
   | 'validation'
   | 'export'
@@ -48,6 +49,7 @@ export const SHORTCUT_DEFINITIONS: Readonly<Record<ShortcutAction, Omit<Shortcut
   fit: { category: 'graph', key: 'f', label: 'editor.fit' },
   reset: { category: 'graph', key: 'shift+r', label: 'editor.reset' },
   colours: { category: 'graph', key: 'c', label: 'editor.colours' },
+  fullGraph: { category: 'graph', key: 'g', label: 'editor.neighbourhood.fullGraph' },
   project: { category: 'project', key: 'p', label: 'editor.editProject' },
   validation: { category: 'project', key: 'shift+v', label: 'editor.validationTitle' },
   export: { category: 'project', key: 'mod+shift+e', label: 'editor.export' },

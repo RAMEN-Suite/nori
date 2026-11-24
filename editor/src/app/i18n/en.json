@@ -333,6 +333,7 @@
     "relationMax": "Max",
     "incomingRelationship": "Incoming",
     "outgoingRelationship": "Outgoing",
+    "relationCardinalityLabel": "Cardinality",
     "relationCardinality": "Cardinality: {{value}}",
     "constraints": "Constraints",
     "relationUnavailable": "This relation is no longer available.",
@@ -527,6 +528,7 @@
       "allowedValuesHint": "One per line; empty allows any value."
     },
     "dataTypes": {
+      "edit": "Edit data types",
       "title": "Data types · {{name}}",
       "label": "Data types",
       "builtins": "Built-in types",
