@@ -523,7 +523,6 @@
       "allowedValues": "Erlaubte Werte",
       "rangeError": "Verwende gültige Grenzen. Das Minimum darf nicht größer als das Maximum sein.",
       "choicesError": "Erlaubte Werte müssen die Regeln erfüllen.",
-      "imported": "{{count}} vorhandene Regeln bleiben erhalten.",
       "changeType": "Entferne die Wertregeln dieser Eigenschaft, bevor du einen anderen Grundtyp wählst.",
       "allowedValuesHint": "Ein Wert pro Zeile; leer erlaubt alle Werte."
     },
@@ -538,7 +537,23 @@
       "baseType": "Grundtyp",
       "remove": "Datentyp entfernen",
       "confirmRemove": "{{name}} entfernen? Im Projekt verwendete Datentypen können nicht entfernt werden.",
-      "nameTaken": "Dieser Datentypname wird bereits verwendet."
+      "nameTaken": "Dieser Datentypname wird bereits verwendet.",
+      "formatRules": "Formatregeln",
+      "formatHint": "Erwartetes Wertformat.",
+      "format": "JSON-Format",
+      "noFormat": "Beliebiges Format",
+      "formats": {
+        "email": "E-Mail",
+        "uri": "URI",
+        "uuid": "UUID",
+        "date": "Datum",
+        "date-time": "Datum und Uhrzeit"
+      },
+      "jsonSchema": "JSON Schema",
+      "schemaHint": "Draft 2020-12; leer lassen für kein zusätzliches Schema.",
+      "schemaObject": "Ein JSON-Schema-Objekt eingeben.",
+      "schemaJson": "Gültiges JSON eingeben.",
+      "schemaInvalid": "Ungültiges Schema: {{reason}}"
     }
   }
 }

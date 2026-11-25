@@ -3,32 +3,27 @@
   <fieldset class="property-fields" [disabled]="!editable() && !tabbed()">
     <legend class="sr-only">{{ t('editor.properties') }}</legend>
     @if (tabbed()) {
-      <sui-tabs
-        class="settings-tabs"
-        data-settings-menu="property"
-        [attr.data-list-settings]="hasListSettings()"
-        [attr.data-validation-rules]="hasValidation()"
-        style="--sui-tabs-panel-padding: 0"
+      <nori-settings-layout
+        menu="property"
+        [listSettings]="hasListSettings()"
+        [validationRules]="hasValidation()"
         value="general"
-        orientation="vertical"
-        variant="plain"
-        size="md"
         [ariaLabel]="t('editor.properties')"
       >
-        <ng-template suiTab value="general" [label]="t('editor.propertySettings.general')" preserveContent>
+        <ng-template noriSettingsTab value="general" [label]="t('editor.propertySettings.general')" preserveContent>
           <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: generalFields }" />
         </ng-template>
         @if (hasListSettings()) {
-          <ng-template suiTab value="values" [label]="t('editor.propertySettings.list')" preserveContent>
+          <ng-template noriSettingsTab value="values" [label]="t('editor.propertySettings.list')" preserveContent>
             <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: valuesFields }" />
           </ng-template>
         }
         @if (hasValidation()) {
-          <ng-template suiTab value="validation" [label]="t('editor.propertySettings.validation')" preserveContent>
+          <ng-template noriSettingsTab value="validation" [label]="t('editor.propertySettings.validation')" preserveContent>
             <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: validationFields }" />
           </ng-template>
         }
-      </sui-tabs>
+      </nori-settings-layout>
     } @else {
       <ng-container [ngTemplateOutlet]="generalFields" />
       <ng-container [ngTemplateOutlet]="valuesFields" />
@@ -37,14 +32,9 @@
     }
   </fieldset>
   <ng-template #settingsPage let-content>
-    <div class="settings-page">
-      <div class="nori-scroll-frame flex-1">
-        <div noriScrollOverflow #scroll="scrollOverflow" class="settings-scroll editor-panel-scroll flex min-w-0 flex-col gap-7">
-          <ng-container [ngTemplateOutlet]="content" />
-        </div>
-        <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
-      </div>
-    </div>
+    <nori-settings-page>
+      <ng-container [ngTemplateOutlet]="content" />
+    </nori-settings-page>
   </ng-template>
   <ng-template #generalFields>
     @if (!hideDefinition()) {
@@ -95,7 +85,7 @@
       </fieldset>
     }
     <fieldset class="property-option-group">
-      <legend class="property-group-title">
+      <legend noriSettingsHeading class="property-group-title">
         <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertyBehaviour') }}
       </legend>
       <ng-container
@@ -110,7 +100,7 @@
   <ng-template #valuesFields>
     @if (hasListSettings()) {
       <fieldset class="property-option-group">
-        <legend class="property-group-title">
+        <legend noriSettingsHeading class="property-group-title">
           <svg lucideListOrdered class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertyValues') }}
         </legend>
         <ng-container

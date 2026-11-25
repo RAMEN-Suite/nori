@@ -1,3 +1,4 @@
+import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,12 +19,14 @@ import { descriptionLength } from '../../../../utils/descriptions';
 @Component({
   selector: 'nori-description-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, Textarea, LucideTextAlignStart],
+  imports: [SettingsHeadingDirective, FormsModule, TranslocoDirective, Textarea, LucideTextAlignStart],
   host: { class: 'block min-w-0' },
   template: `
     <div *transloco="let t" class="flex min-w-0 flex-col gap-1.5 text-xs">
-      <label [for]="inputId()" class="nori-field-label flex items-center gap-2">
-        <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
+      <label [for]="inputId()" noriSettingsHeading>
+        @if (showIcon()) {
+          <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
+        }
         <span
           >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
         >
@@ -65,6 +68,7 @@ import { descriptionLength } from '../../../../utils/descriptions';
 export class DescriptionFieldComponent {
   public readonly inputId: InputSignal<string> = input.required();
   public readonly value: ModelSignal<string> = model('');
+  public readonly showIcon: InputSignal<boolean> = input(true);
   public readonly disabled: InputSignal<boolean> = input(false);
   protected readonly limit: number = DESCRIPTION_MAX_LENGTH;
   protected readonly length: Signal<number> = computed(() => descriptionLength(this.value()));

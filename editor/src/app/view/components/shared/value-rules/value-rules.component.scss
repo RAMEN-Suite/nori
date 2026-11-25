@@ -1,7 +1,3 @@
 @use "../../../../../styles/property-options";
 
 @include property-options.fields;
-
-h3.nori-field-label {
-  line-height: var(--text-sm--line-height);
-}

@@ -1,5 +1,5 @@
 <section *transloco="let t" class="flex min-w-0 flex-col gap-3" [attr.aria-labelledby]="inputId() + '-heading'">
-  <h3 class="nori-field-label flex items-center gap-2" [id]="inputId() + '-heading'">
+  <h3 noriSettingsHeading [id]="inputId() + '-heading'">
     <svg lucideShieldCheck class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.valueRules.title') }}
   </h3>
   @if (isSupported()) {
@@ -111,8 +111,5 @@
         <p class="text-error px-3 text-xs" role="alert">{{ t('editor.valueRules.' + reason + 'Error') }}</p>
       }
     </sui-card>
-  }
-  @if (importedCount()) {
-    <p class="property-hint">{{ t('editor.valueRules.imported', { count: importedCount() }) }}</p>
   }
 </section>

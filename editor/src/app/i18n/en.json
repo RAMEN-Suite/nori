@@ -523,7 +523,6 @@
       "allowedValues": "Allowed values",
       "rangeError": "Use valid limits with the minimum no greater than the maximum.",
       "choicesError": "Enter valid values matching these rules.",
-      "imported": "{{count}} existing rules are preserved.",
       "changeType": "Remove this property’s value rules before choosing a different base type.",
       "allowedValuesHint": "One per line; empty allows any value."
     },
@@ -538,7 +537,23 @@
       "baseType": "Base type",
       "remove": "Remove data type",
       "confirmRemove": "Remove {{name}}? Types still used in the project cannot be removed.",
-      "nameTaken": "This type name is already in use."
+      "nameTaken": "This type name is already in use.",
+      "formatRules": "Format rules",
+      "formatHint": "Expected value format.",
+      "format": "JSON format",
+      "noFormat": "Any format",
+      "formats": {
+        "email": "Email",
+        "uri": "URI",
+        "uuid": "UUID",
+        "date": "Date",
+        "date-time": "Date and time"
+      },
+      "jsonSchema": "JSON Schema",
+      "schemaHint": "Draft 2020-12; leave empty for no additional schema.",
+      "schemaObject": "Enter a JSON Schema object.",
+      "schemaJson": "Enter valid JSON.",
+      "schemaInvalid": "Invalid schema: {{reason}}"
     }
   }
 }

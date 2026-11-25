@@ -1,267 +1,237 @@
 <div *transloco="let t">
-  <sui-tabs
-    class="settings-tabs"
-    data-settings-menu="application"
-    style="--sui-tabs-panel-padding: 0"
-    value="appearance"
-    orientation="vertical"
-    variant="plain"
-    size="md"
-    [ariaLabel]="t('common.settings')"
-  >
-    <ng-template suiTab value="appearance" [label]="t('settings.appearance')">
-      <div class="settings-page">
-        <div class="nori-scroll-frame flex-1">
-          <div
-            noriScrollOverflow
-            #appearanceScroll="scrollOverflow"
-            class="settings-scroll editor-panel-scroll flex min-w-0 flex-col gap-7"
-          >
-            <section class="flex min-w-0 flex-col gap-3" aria-labelledby="settings-language">
-              <h3 id="settings-language" class="flex items-center gap-2 text-sm font-medium">
-                <svg lucideLanguages class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.language') }}
-              </h3>
-              <sui-select
-                ariaLabelledby="settings-language"
-                [fluid]="true"
-                [options]="languageOptions()"
-                [value]="appState.state().language"
-                (valueChange)="handleLanguage($event)"
-              />
-            </section>
+  <nori-settings-layout menu="application" value="appearance" [ariaLabel]="t('common.settings')">
+    <ng-template noriSettingsTab value="appearance" [label]="t('settings.appearance')">
+      <nori-settings-page>
+        <section class="flex min-w-0 flex-col gap-3" aria-labelledby="settings-language">
+          <h3 id="settings-language" noriSettingsHeading>
+            <svg lucideLanguages class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.language') }}
+          </h3>
+          <sui-select
+            ariaLabelledby="settings-language"
+            [fluid]="true"
+            [options]="languageOptions()"
+            [value]="appState.state().language"
+            (valueChange)="handleLanguage($event)"
+          />
+        </section>
 
-            <fieldset class="flex min-w-0 flex-col gap-3">
-              <legend class="mb-3 flex items-center gap-2 text-sm font-medium">
-                <svg lucidePalette class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.theme') }}
-              </legend>
-              <sui-card size="xs" variant="border">
-                <sui-list size="xs" [items]="themes" [ariaLabel]="t('settings.theme')" [dividers]="false" [rowHover]="true">
-                  <ng-template [suiListItem]="themes" let-theme>
-                    <label class="settings-row">
-                      <span
-                        class="settings-swatch shrink-0"
-                        aria-hidden="true"
-                        [attr.data-theme]="theme.id === 'system' ? appState.theme().sushiTheme : theme.sushiTheme"
-                      >
-                        <span class="settings-swatch-sidebar"></span>
-                        <span class="settings-swatch-content"><span></span><span></span><span></span></span>
-                      </span>
-                      <span class="flex min-w-0 flex-1 flex-col gap-0">
-                        <span class="text-sm leading-snug font-medium">{{ t('settings.themeOptions.' + theme.id + '.name') }}</span>
-                        <span class="text-xs leading-snug text-(--color-base-content)/65">{{
-                          t('settings.themeOptions.' + theme.id + '.description')
-                        }}</span>
-                      </span>
-                      <span class="settings-control">
-                        <input
-                          suiRadio
-                          type="radio"
-                          name="theme"
-                          severity="neutral"
-                          [value]="theme.id"
-                          [attr.aria-label]="t('settings.themeOptions.' + theme.id + '.name')"
-                          [checked]="appState.state().theme === theme.id"
-                          (change)="appState.setTheme(theme.id)"
-                        />
-                      </span>
-                    </label>
-                  </ng-template>
-                </sui-list>
-              </sui-card>
-            </fieldset>
-            <section class="flex flex-col gap-3" aria-labelledby="settings-behaviour">
-              <h3 id="settings-behaviour" class="flex items-center gap-2 text-sm font-medium">
-                <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.behaviour') }}
-              </h3>
-              <sui-card size="xs" variant="border">
-                <sui-list size="xs" [items]="animationSettings" [ariaLabel]="t('settings.behaviour')" [dividers]="false" [rowHover]="true">
-                  <ng-template [suiListItem]="animationSettings">
-                    <label class="settings-row">
-                      <span class="settings-visual" aria-hidden="true">
-                        <svg lucidePlay class="size-5 opacity-60"></svg>
-                      </span>
-                      <span class="flex min-w-0 flex-1 flex-col gap-0">
-                        <span class="text-sm leading-snug font-medium">{{ t('settings.animations') }}</span>
-                        <span class="text-xs leading-snug text-(--color-base-content)/65">{{ t('settings.animationsDescription') }}</span>
-                      </span>
-                      <span class="settings-control">
-                        <input
-                          suiToggle
-                          type="checkbox"
-                          severity="neutral"
-                          [attr.aria-label]="t('settings.animations')"
-                          [checked]="appState.state().animations"
-                          (change)="appState.setAnimations($event.target.checked)"
-                        />
-                      </span>
-                    </label>
-                  </ng-template>
-                </sui-list>
-              </sui-card>
-            </section>
-          </div>
-          <nori-scroll-hints [up]="appearanceScroll.canScrollUp()" [down]="appearanceScroll.canScrollDown()" />
-        </div>
-      </div>
+        <fieldset class="flex min-w-0 flex-col gap-3">
+          <legend noriSettingsHeading class="mb-3">
+            <svg lucidePalette class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.theme') }}
+          </legend>
+          <sui-card size="xs" variant="border">
+            <sui-list size="xs" [items]="themes" [ariaLabel]="t('settings.theme')" [dividers]="false" [rowHover]="true">
+              <ng-template [suiListItem]="themes" let-theme>
+                <label class="settings-row">
+                  <span
+                    class="settings-swatch shrink-0"
+                    aria-hidden="true"
+                    [attr.data-theme]="theme.id === 'system' ? appState.theme().sushiTheme : theme.sushiTheme"
+                  >
+                    <span class="settings-swatch-sidebar"></span>
+                    <span class="settings-swatch-content"><span></span><span></span><span></span></span>
+                  </span>
+                  <span class="flex min-w-0 flex-1 flex-col gap-0">
+                    <span class="text-sm leading-snug font-medium">{{ t('settings.themeOptions.' + theme.id + '.name') }}</span>
+                    <span class="text-xs leading-snug text-(--color-base-content)/65">{{
+                      t('settings.themeOptions.' + theme.id + '.description')
+                    }}</span>
+                  </span>
+                  <span class="settings-control">
+                    <input
+                      suiRadio
+                      type="radio"
+                      name="theme"
+                      severity="neutral"
+                      [value]="theme.id"
+                      [attr.aria-label]="t('settings.themeOptions.' + theme.id + '.name')"
+                      [checked]="appState.state().theme === theme.id"
+                      (change)="appState.setTheme(theme.id)"
+                    />
+                  </span>
+                </label>
+              </ng-template>
+            </sui-list>
+          </sui-card>
+        </fieldset>
+        <section class="flex flex-col gap-3" aria-labelledby="settings-behaviour">
+          <h3 id="settings-behaviour" noriSettingsHeading>
+            <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.behaviour') }}
+          </h3>
+          <sui-card size="xs" variant="border">
+            <sui-list size="xs" [items]="animationSettings" [ariaLabel]="t('settings.behaviour')" [dividers]="false" [rowHover]="true">
+              <ng-template [suiListItem]="animationSettings">
+                <label class="settings-row">
+                  <span class="settings-visual" aria-hidden="true">
+                    <svg lucidePlay class="size-5 opacity-60"></svg>
+                  </span>
+                  <span class="flex min-w-0 flex-1 flex-col gap-0">
+                    <span class="text-sm leading-snug font-medium">{{ t('settings.animations') }}</span>
+                    <span class="text-xs leading-snug text-(--color-base-content)/65">{{ t('settings.animationsDescription') }}</span>
+                  </span>
+                  <span class="settings-control">
+                    <input
+                      suiToggle
+                      type="checkbox"
+                      severity="neutral"
+                      [attr.aria-label]="t('settings.animations')"
+                      [checked]="appState.state().animations"
+                      (change)="appState.setAnimations($event.target.checked)"
+                    />
+                  </span>
+                </label>
+              </ng-template>
+            </sui-list>
+          </sui-card>
+        </section>
+      </nori-settings-page>
     </ng-template>
-    <ng-template suiTab value="shortcuts" [label]="t('settings.shortcuts')">
-      <div class="settings-page">
-        <div class="nori-scroll-frame flex-1">
-          <div noriScrollOverflow #shortcutScroll="scrollOverflow" class="settings-scroll editor-panel-scroll flex min-w-0 flex-col gap-7">
-            @for (group of shortcutGroups; track group.category) {
-              <section class="flex flex-col gap-3" [attr.aria-labelledby]="'shortcuts-' + group.category">
-                <h3 class="flex items-center gap-2 text-sm font-medium" [id]="'shortcuts-' + group.category">
-                  @switch (group.category) {
-                    @case ('views') {
-                      <svg lucidePanelsTopLeft class="size-4 opacity-60" aria-hidden="true"></svg>
-                    }
-                    @case ('graph') {
-                      <svg lucideNetwork class="size-4 opacity-60" aria-hidden="true"></svg>
-                    }
-                    @case ('project') {
-                      <svg lucideFolder class="size-4 opacity-60" aria-hidden="true"></svg>
-                    }
-                    @case ('navigation') {
-                      <svg lucideNavigation class="size-4 opacity-60" aria-hidden="true"></svg>
-                    }
-                  }
-                  {{ t('settings.shortcutCategories.' + group.category) }}
-                </h3>
-                <sui-card size="xs" variant="border">
-                  <div class="flex flex-col gap-2 p-1">
-                    @for (shortcut of group.shortcuts; track shortcut.id) {
-                      <div class="flex flex-col gap-1">
-                        <label class="shortcut-row">
-                          <span class="text-sm">{{ t(shortcut.label) }}</span>
-                          <input
-                            suiInput
-                            size="sm"
-                            readonly
-                            class="shortcut-input"
-                            [attr.aria-label]="t(shortcut.label)"
-                            [invalid]="shortcutError()?.action === shortcut.id"
-                            [attr.aria-invalid]="shortcutError()?.action === shortcut.id ? true : null"
-                            [attr.aria-describedby]="shortcutError()?.action === shortcut.id ? 'shortcut-error-' + shortcut.id : null"
-                            [value]="
-                              recording() === shortcut.id
-                                ? t('settings.recordShortcut')
-                                : shortcutService.display(shortcut.id) || t('settings.unassignedShortcut')
-                            "
-                            (focus)="startRecording(shortcut.id)"
-                            (click)="startRecording(shortcut.id)"
-                            (blur)="recording.set(null)"
-                            (keydown)="handleShortcut($event, shortcut.id)"
-                          />
-                        </label>
-                        @if (shortcutError(); as error) {
-                          @if (error.action === shortcut.id) {
-                            <p
-                              #shortcutErrorMessage
-                              class="text-error mb-5 scroll-mb-5 px-1 text-xs"
-                              [id]="'shortcut-error-' + shortcut.id"
-                              role="alert"
-                            >
-                              {{ error.message }}
-                            </p>
-                          }
-                        }
-                      </div>
+    <ng-template noriSettingsTab value="shortcuts" [label]="t('settings.shortcuts')">
+      <nori-settings-page>
+        @for (group of shortcutGroups; track group.category) {
+          <section class="flex flex-col gap-3" [attr.aria-labelledby]="'shortcuts-' + group.category">
+            <h3 noriSettingsHeading [id]="'shortcuts-' + group.category">
+              @switch (group.category) {
+                @case ('views') {
+                  <svg lucidePanelsTopLeft class="size-4 opacity-60" aria-hidden="true"></svg>
+                }
+                @case ('graph') {
+                  <svg lucideNetwork class="size-4 opacity-60" aria-hidden="true"></svg>
+                }
+                @case ('project') {
+                  <svg lucideFolder class="size-4 opacity-60" aria-hidden="true"></svg>
+                }
+                @case ('navigation') {
+                  <svg lucideNavigation class="size-4 opacity-60" aria-hidden="true"></svg>
+                }
+              }
+              {{ t('settings.shortcutCategories.' + group.category) }}
+            </h3>
+            <sui-card size="xs" variant="border">
+              <div class="flex flex-col gap-2 p-1">
+                @for (shortcut of group.shortcuts; track shortcut.id) {
+                  <div class="flex flex-col gap-1">
+                    <label class="shortcut-row">
+                      <span class="text-sm">{{ t(shortcut.label) }}</span>
+                      <input
+                        suiInput
+                        size="sm"
+                        readonly
+                        class="shortcut-input"
+                        [attr.aria-label]="t(shortcut.label)"
+                        [invalid]="shortcutError()?.action === shortcut.id"
+                        [attr.aria-invalid]="shortcutError()?.action === shortcut.id ? true : null"
+                        [attr.aria-describedby]="shortcutError()?.action === shortcut.id ? 'shortcut-error-' + shortcut.id : null"
+                        [value]="
+                          recording() === shortcut.id
+                            ? t('settings.recordShortcut')
+                            : shortcutService.display(shortcut.id) || t('settings.unassignedShortcut')
+                        "
+                        (focus)="startRecording(shortcut.id)"
+                        (click)="startRecording(shortcut.id)"
+                        (blur)="recording.set(null)"
+                        (keydown)="handleShortcut($event, shortcut.id)"
+                      />
+                    </label>
+                    @if (shortcutError(); as error) {
+                      @if (error.action === shortcut.id) {
+                        <p
+                          #shortcutErrorMessage
+                          class="text-error mb-5 scroll-mb-5 px-1 text-xs"
+                          [id]="'shortcut-error-' + shortcut.id"
+                          role="alert"
+                        >
+                          {{ error.message }}
+                        </p>
+                      }
                     }
                   </div>
-                </sui-card>
-              </section>
-            }
-          </div>
-          <nori-scroll-hints [up]="shortcutScroll.canScrollUp()" [down]="shortcutScroll.canScrollDown()" />
-        </div>
-        <footer class="nori-dialog-actions settings-actions">
+                }
+              </div>
+            </sui-card>
+          </section>
+        }
+        <footer noriSettingsActions class="nori-dialog-actions settings-actions">
           <button suiButton severity="neutral" variant="soft" size="sm" (click)="handleResetShortcuts()">
             <svg lucideRotateCcw class="size-4 shrink-0" aria-hidden="true"></svg>
             {{ t('settings.resetShortcuts') }}
           </button>
         </footer>
-      </div>
+      </nori-settings-page>
     </ng-template>
-    <ng-template suiTab value="help" [label]="t('settings.help')">
-      <div class="settings-page">
-        <div class="nori-scroll-frame flex-1">
-          <div noriScrollOverflow #helpScroll="scrollOverflow" class="settings-scroll editor-panel-scroll flex min-w-0 flex-col gap-7">
-            <section class="settings-help-section" aria-labelledby="settings-support">
-              <h3 id="settings-support" class="flex items-center gap-2 text-sm font-medium">
-                <svg lucideMail class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.support') }}
-              </h3>
-              <sui-card size="xs" variant="border">
-                <p class="settings-help-description settings-help-introduction">{{ t('settings.contactDescription') }}</p>
-                <ul class="settings-help-list">
-                  <li>
-                    <a class="settings-help-link" noriExternalLink="https://github.com/sebenns/nori/issues"
-                      ><span>{{ t('settings.repository') }}</span
-                      ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                </ul>
-              </sui-card>
-            </section>
-            <section class="settings-help-section" aria-labelledby="settings-ramen">
-              <h3 id="settings-ramen" class="flex items-center gap-2 text-sm font-medium">
-                <svg lucideNetwork class="size-4 opacity-60" aria-hidden="true"></svg>RAMEN
-              </h3>
-              <sui-card size="xs" variant="border">
-                <p class="settings-help-description settings-help-introduction">{{ t('settings.ramenDescription') }}</p>
-                <ul class="settings-help-list">
-                  <li>
-                    <a class="settings-help-link" [noriExternalLink]="schemaURL"
-                      ><span>RAMEN Schema</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                  <li>
-                    <a class="settings-help-link" [noriExternalLink]="repositoryURL"
-                      ><span>RAMEN Suite</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                  <li>
-                    <a class="settings-help-link" [noriExternalLink]="coreURL"
-                      ><span>RAMEN Core</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                </ul>
-              </sui-card>
-            </section>
-            <section class="settings-help-section" aria-labelledby="settings-credits">
-              <h3 id="settings-credits" class="flex items-center gap-2 text-sm font-medium">
-                <svg lucideUsers class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.credits') }}
-              </h3>
-              <sui-card size="xs" variant="border">
-                <ul class="settings-help-list">
-                  <li>
-                    <a class="settings-help-link" noriExternalLink="https://www.sebenns.com"
-                      ><span class="flex min-w-0 flex-col"
-                        ><span class="font-medium">Sebastian Enns</span
-                        ><span class="settings-help-description settings-credit-role">{{ t('settings.development') }}</span></span
-                      ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                  <li>
-                    <a
-                      class="settings-help-link"
-                      noriExternalLink="https://www.linkedin.com/in/anna-carina-kn%C3%B6%C3%9F-52b961186/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      ><span class="flex min-w-0 flex-col"
-                        ><span class="font-medium">Carina Knöß</span
-                        ><span class="settings-help-description settings-credit-role">{{ t('settings.logoMotion') }}</span></span
-                      ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
-                    ></a>
-                  </li>
-                </ul>
-              </sui-card>
-            </section>
-          </div>
-          <nori-scroll-hints [up]="helpScroll.canScrollUp()" [down]="helpScroll.canScrollDown()" />
-        </div>
-      </div>
+    <ng-template noriSettingsTab value="help" [label]="t('settings.help')">
+      <nori-settings-page>
+        <section class="settings-help-section" aria-labelledby="settings-support">
+          <h3 id="settings-support" noriSettingsHeading>
+            <svg lucideMail class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.support') }}
+          </h3>
+          <sui-card size="xs" variant="border">
+            <p class="settings-help-description settings-help-introduction">{{ t('settings.contactDescription') }}</p>
+            <ul class="settings-help-list">
+              <li>
+                <a class="settings-help-link" noriExternalLink="https://github.com/sebenns/nori/issues"
+                  ><span>{{ t('settings.repository') }}</span
+                  ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+            </ul>
+          </sui-card>
+        </section>
+        <section class="settings-help-section" aria-labelledby="settings-ramen">
+          <h3 id="settings-ramen" noriSettingsHeading><svg lucideNetwork class="size-4 opacity-60" aria-hidden="true"></svg>RAMEN</h3>
+          <sui-card size="xs" variant="border">
+            <p class="settings-help-description settings-help-introduction">{{ t('settings.ramenDescription') }}</p>
+            <ul class="settings-help-list">
+              <li>
+                <a class="settings-help-link" [noriExternalLink]="schemaURL"
+                  ><span>RAMEN Schema</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+              <li>
+                <a class="settings-help-link" [noriExternalLink]="repositoryURL"
+                  ><span>RAMEN Suite</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+              <li>
+                <a class="settings-help-link" [noriExternalLink]="coreURL"
+                  ><span>RAMEN Core</span><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+            </ul>
+          </sui-card>
+        </section>
+        <section class="settings-help-section" aria-labelledby="settings-credits">
+          <h3 id="settings-credits" noriSettingsHeading>
+            <svg lucideUsers class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('settings.credits') }}
+          </h3>
+          <sui-card size="xs" variant="border">
+            <ul class="settings-help-list">
+              <li>
+                <a class="settings-help-link" noriExternalLink="https://www.sebenns.com"
+                  ><span class="flex min-w-0 flex-col"
+                    ><span class="font-medium">Sebastian Enns</span
+                    ><span class="settings-help-description settings-credit-role">{{ t('settings.development') }}</span></span
+                  ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+              <li>
+                <a
+                  class="settings-help-link"
+                  noriExternalLink="https://www.linkedin.com/in/anna-carina-kn%C3%B6%C3%9F-52b961186/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><span class="flex min-w-0 flex-col"
+                    ><span class="font-medium">Carina Knöß</span
+                    ><span class="settings-help-description settings-credit-role">{{ t('settings.logoMotion') }}</span></span
+                  ><svg lucideExternalLink class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg
+                ></a>
+              </li>
+            </ul>
+          </sui-card>
+        </section>
+      </nori-settings-page>
     </ng-template>
-  </sui-tabs>
+  </nori-settings-layout>
   <sui-dialog
     [open]="isConflictOpen()"
     [draggable]="false"

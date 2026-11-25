@@ -1,12 +1,16 @@
+import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   linkedSignal,
   model,
+  output,
   type InputSignal,
+  type OutputEmitterRef,
   type ModelSignal,
   type Signal,
   type WritableSignal,
@@ -17,8 +21,8 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Card, Input, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
 import {
-  isValueRule,
   readValueRules,
+  choiceValues,
   valueRulesError,
   writeValueRules,
   type ValueRules,
@@ -29,13 +33,27 @@ import {
 @Component({
   selector: 'nori-value-rules',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[hidden]': '!isSupported() && !importedCount()' },
-  imports: [LucideShieldCheck, FormsModule, TranslocoDirective, Card, Input, InputNumber, List, ListItemTemplate, Textarea],
+  host: { '[hidden]': '!isSupported()' },
+  imports: [
+    SettingsHeadingDirective,
+    LucideShieldCheck,
+    FormsModule,
+    TranslocoDirective,
+    Card,
+    Input,
+    InputNumber,
+    List,
+    ListItemTemplate,
+    Textarea,
+  ],
   templateUrl: './value-rules.component.html',
   styleUrl: './value-rules.component.scss',
 })
 export class ValueRulesComponent {
   private readonly translations: TranslocoService = inject(TranslocoService);
+  public readonly autoCommit: InputSignal<boolean> = input(false);
+  public readonly context: InputSignal<string> = input('');
+  public readonly validityChange: OutputEmitterRef<boolean> = output<boolean>();
   public readonly baseType: InputSignal<BuiltinType> = input.required();
   public readonly rules: ModelSignal<readonly Constraint[]> = model<readonly Constraint[]>([]);
   public readonly disabled: InputSignal<boolean> = input(false);
@@ -44,17 +62,46 @@ export class ValueRulesComponent {
     this.baseType() === 'String' ? ['minimum', 'maximum', 'pattern', 'choices'] : ['minimum', 'maximum', 'choices'],
   );
   protected readonly trackOption: ListTrackBy<string> = (_index: number, option: string): string => option;
-  protected readonly draft: WritableSignal<ValueRules> = linkedSignal({ source: this.rules, computation: readValueRules });
+  protected readonly draft: WritableSignal<ValueRules> = linkedSignal({
+    source: (): { rules: readonly Constraint[]; context: string; baseType: BuiltinType } => ({
+      rules: this.rules(),
+      context: this.context(),
+      baseType: this.baseType(),
+    }),
+    computation: (source, previous): ValueRules => {
+      const next: ValueRules = readValueRules(source.rules);
+      if (
+        this.autoCommit() &&
+        previous?.source.context === source.context &&
+        previous.source.baseType === source.baseType &&
+        this.sameValues(previous.value, next, source.baseType)
+      )
+        return previous.value;
+      return next;
+    },
+  });
   protected readonly isSupported: Signal<boolean> = computed((): boolean =>
     ['String', 'Integer', 'Float'].includes(this.baseType()),
-  );
-  protected readonly importedCount: Signal<number> = computed(
-    (): number => this.rules().filter((rule: Constraint): boolean => !isValueRule(rule)).length,
   );
   protected readonly error: Signal<ValueRulesError | null> = computed((): ValueRulesError | null =>
     valueRulesError(this.draft(), this.baseType()),
   );
   public readonly isValid: Signal<boolean> = computed((): boolean => !this.error());
+
+  public constructor() {
+    effect((): void => this.validityChange.emit(this.isValid()));
+  }
+
+  private sameValues(a: ValueRules, b: ValueRules, type: BuiltinType): boolean {
+    return (
+      a.hasRange === b.hasRange &&
+      a.minimum === b.minimum &&
+      a.maximum === b.maximum &&
+      a.hasChoices === b.hasChoices &&
+      a.pattern === b.pattern &&
+      JSON.stringify(choiceValues(a, type)) === JSON.stringify(choiceValues(b, type))
+    );
+  }
 
   protected update(patch: Partial<ValueRules>, commit: boolean = true): void {
     if (this.disabled()) return;
@@ -66,7 +113,7 @@ export class ValueRulesComponent {
         hasChoices: next.choices.trim().length > 0,
       };
     });
-    if (commit) this.commit();
+    if (commit || this.autoCommit()) this.commit();
   }
 
   protected commit(): void {

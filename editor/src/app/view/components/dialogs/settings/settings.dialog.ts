@@ -1,3 +1,6 @@
+import { SettingsLayoutComponent, SettingsTabDirective } from '../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -38,13 +41,10 @@ import {
   List,
   ListItemTemplate,
   Select,
-  Tabs,
-  Tab,
   Input,
   Button,
 } from '@sushi-kit/angular';
 import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
-import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { APP_THEMES, type AppTheme } from '../../../../models/Appearance';
 import { Languages, type AppLanguage } from '../../../../i18n/languages';
 import {
@@ -58,7 +58,6 @@ import {
 } from '../../../../utils/shortcuts/definitions';
 import { ShortcutBindings } from '../../../../utils/shortcuts/bindings';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
-import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { environment } from '../../../../../environments/environment';
 import { ApplicationState } from '../../../../states/application.state';
@@ -76,6 +75,10 @@ interface ShortcutConflict {
   selector: 'nori-settings-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SettingsLayoutComponent,
+    SettingsTabDirective,
+    SettingsPageComponent,
+    SettingsHeadingDirective,
     AutoFocus,
     ConfirmationContentComponent,
     Dialog,
@@ -89,8 +92,6 @@ interface ShortcutConflict {
     LucideUsers,
     LucideRotateCcw,
     TranslocoDirective,
-    ScrollOverflowDirective,
-    ScrollHintsComponent,
     Card,
     Radio,
     Toggle,
@@ -99,8 +100,6 @@ interface ShortcutConflict {
     Select,
     Input,
     Button,
-    Tabs,
-    Tab,
     LucidePalette,
     LucidePlay,
     LucideSlidersHorizontal,

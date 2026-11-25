@@ -1,3 +1,6 @@
+import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
+import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   afterNextRender,
@@ -31,8 +34,6 @@ import {
   type DataTypeSuggestion,
 } from '@ramen-suite/core/model';
 import {
-  Tabs,
-  Tab,
   Card,
   Input,
   InputNumber,
@@ -51,8 +52,6 @@ import { descriptionValue, isDescriptionValid } from '../../../../../utils/descr
 import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
 import { builtinType } from '../../../../../utils/value-rules';
-import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { ValueRulesComponent } from '../../../shared/value-rules/value-rules.component';
 
 type PropertyToggleOption = 'multiple' | 'required' | 'ordered' | 'duplicates' | 'readonly' | 'key';
@@ -81,6 +80,10 @@ interface PropertyDraft {
   selector: 'nori-property-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    SettingsLayoutComponent,
+    SettingsTabDirective,
+    SettingsPageComponent,
+    SettingsHeadingDirective,
     LucideSlidersHorizontal,
     LucideListOrdered,
     DescriptionFieldComponent,
@@ -95,10 +98,6 @@ interface PropertyDraft {
     Autocomplete,
     Toggle,
     ValueRulesComponent,
-    Tabs,
-    Tab,
-    ScrollOverflowDirective,
-    ScrollHintsComponent,
   ],
   templateUrl: './property-form.component.html',
   styleUrl: './property-form.component.scss',

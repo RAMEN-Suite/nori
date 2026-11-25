@@ -1,0 +1,91 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  contentChildren,
+  contentChild,
+  Directive,
+  effect,
+  inject,
+  input,
+  model,
+  TemplateRef,
+  type InputSignal,
+  type InputSignalWithTransform,
+  type ModelSignal,
+  type Signal,
+} from '@angular/core';
+import { Tab, Tabs } from '@sushi-kit/angular';
+
+/** A settings page definition; Sushi retains tab selection and keyboard navigation. */
+@Directive({ selector: 'ng-template[noriSettingsTab]' })
+export class SettingsTabDirective {
+  public readonly value: InputSignal<string> = input.required<string>();
+  public readonly label: InputSignal<string> = input.required<string>();
+  public readonly preserveContent: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
+  public readonly template: TemplateRef<unknown> = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/** Optional grouped navigation for settings with a master-detail editor. */
+@Directive({ selector: 'ng-template[noriSettingsSidebar]' })
+export class SettingsSidebarDirective {
+  public readonly template: TemplateRef<unknown> = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/** Shared navigation frame for application and property settings. */
+@Component({
+  selector: 'nori-settings-layout',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Tabs, Tab, NgTemplateOutlet],
+  template: `
+    @if (sidebar(); as navigation) {
+      <div class="settings-tabs settings-master-detail">
+        <aside class="settings-sidebar" [attr.aria-label]="ariaLabel()">
+          <ng-container [ngTemplateOutlet]="navigation.template" />
+        </aside>
+        <section class="settings-detail"><ng-content /></section>
+      </div>
+    } @else {
+      <sui-tabs
+        class="settings-tabs"
+        [attr.data-settings-menu]="menu()"
+        [attr.data-list-settings]="listSettings()"
+        [attr.data-validation-rules]="validationRules()"
+        style="--sui-tabs-panel-padding: 0"
+        [(value)]="value"
+        orientation="vertical"
+        variant="plain"
+        size="md"
+        [ariaLabel]="ariaLabel()"
+      >
+        @for (tab of tabs(); track tab.value()) {
+          <ng-template suiTab [value]="tab.value()" [label]="tab.label()" [preserveContent]="tab.preserveContent()">
+            <ng-container [ngTemplateOutlet]="tab.template" />
+          </ng-template>
+        }
+      </sui-tabs>
+    }
+  `,
+  styleUrl: './settings-layout.component.scss',
+})
+export class SettingsLayoutComponent {
+  public readonly menu: InputSignal<'application' | 'property'> = input<'application' | 'property'>('application');
+  public readonly ariaLabel: InputSignal<string> = input.required<string>();
+  public readonly value: ModelSignal<string> = model('');
+  public readonly listSettings: InputSignal<boolean> = input(false);
+  public readonly validationRules: InputSignal<boolean> = input(false);
+  protected readonly tabs: Signal<readonly SettingsTabDirective[]> = contentChildren(SettingsTabDirective);
+
+  protected readonly sidebar: Signal<SettingsSidebarDirective | undefined> = contentChild(SettingsSidebarDirective);
+
+  public constructor() {
+    effect((): void => {
+      const tabs: readonly SettingsTabDirective[] = this.tabs();
+      const first: SettingsTabDirective | undefined = tabs[0];
+      if (first && !tabs.some((tab: SettingsTabDirective): boolean => tab.value() === this.value())) {
+        this.value.set(first.value());
+      }
+    });
+  }
+}

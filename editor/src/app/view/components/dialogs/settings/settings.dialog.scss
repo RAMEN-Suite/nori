@@ -1,7 +1,4 @@
 @use "../../../../../styles/surface-list";
-@use "../../../../../styles/settings-layout";
-
-@include settings-layout.frame;
 
 .settings-swatch {
   display: flex;

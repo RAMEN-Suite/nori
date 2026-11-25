@@ -1,10 +1,12 @@
-@mixin frame {
+@mixin navigation {
   .settings-tabs {
     // Compensate the tab label inset and the dialog body's wider padding.
     margin-left: -1.25rem;
     margin-inline-end: calc(-1 * var(--sui-dialog-padding));
   }
+}
 
+@mixin page {
   .settings-page {
     height: min(32rem, calc(100dvh - 12rem));
     display: flex;
@@ -21,4 +23,10 @@
       padding-inline: 1rem;
     }
   }
+}
+
+// Retain the original frame until the data type editor adopts the shared layout.
+@mixin frame {
+  @include navigation;
+  @include page;
 }

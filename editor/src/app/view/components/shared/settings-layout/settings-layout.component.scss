@@ -1,0 +1,27 @@
+@use "../../../../../styles/settings-layout";
+
+@include settings-layout.navigation;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.settings-master-detail {
+  display: grid;
+  grid-template-columns: var(--nori-settings-sidebar-width, 12rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.settings-sidebar {
+  min-width: 0;
+  border-inline-end: 1px solid var(--nori-border);
+}
+.settings-detail {
+  min-width: 0;
+}
+@media (width < 40rem) {
+  .settings-master-detail {
+    grid-template-columns: minmax(8rem, 35%) minmax(0, 1fr);
+    gap: 0;
+  }
+}
