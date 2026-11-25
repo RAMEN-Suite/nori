@@ -9,14 +9,3 @@
   top: var(--nori-notification-top);
   pointer-events: auto;
 }
-.notification-window.node-editor {
-  position: absolute;
-  top: calc(100% + 1rem);
-}
-
-.notification-window.in-dialog {
-  position: static;
-  width: 100%;
-  translate: none;
-  flex-shrink: 0;
-}

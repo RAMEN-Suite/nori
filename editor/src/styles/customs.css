@@ -415,3 +415,18 @@ html[data-motion="off"] .nori-confirmation-host.nori-dialog-motion dialog[open] 
     opacity: 1;
   }
 }
+
+.nori-feedback-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: none;
+}

@@ -1,5 +1,3 @@
-import { NotificationService } from '../../../../services/interaction/notification.service';
-import { NotificationsComponent } from '../../shell/notifications/notifications.component';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
 import { DIALOG_FRAME_READY } from '../../../../services/interaction/dialog-frame';
@@ -95,7 +93,6 @@ interface DataTypeDraft {
 
 @Component({
   selector: 'nori-data-types-dialog',
-  providers: [NotificationService],
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     Accordion,
@@ -135,7 +132,6 @@ interface DataTypeDraft {
     SettingsHeadingDirective,
     JsonSchemaRulesComponent,
     ConfirmationContentComponent,
-    NotificationsComponent,
   ],
   templateUrl: './data-types.dialog.html',
   styleUrl: './data-types.dialog.scss',

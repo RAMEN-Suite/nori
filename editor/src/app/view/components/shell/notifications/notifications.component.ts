@@ -4,15 +4,14 @@ import {
   DestroyRef,
   effect,
   inject,
-  input,
   signal,
   type WritableSignal,
   untracked,
-  type InputSignal,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
+import { FeedbackOverlayDirective } from '../../../../directives/feedback-overlay.directive';
 import { FeedbackComponent } from '../../shared/feedback/feedback.component';
 import { NotificationService } from '../../../../services/interaction/notification.service';
 import { ApplicationState } from '../../../../states/application.state';
@@ -21,14 +20,13 @@ import { ApplicationState } from '../../../../states/application.state';
   selector: 'nori-notifications',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
-  imports: [FeedbackComponent, Button, TranslocoPipe, LucideX],
+  imports: [FeedbackOverlayDirective, FeedbackComponent, Button, TranslocoPipe, LucideX],
   template: `
     <section class="notification-region" [attr.aria-label]="'common.notifications' | transloco">
       @if (notifications.current(); as notification) {
         <nori-feedback
           class="notification-window"
-          [class.node-editor]="context() === 'node-editor'"
-          [class.in-dialog]="context() === 'dialog'"
+          *noriFeedbackOverlay
           kind="status"
           [severity]="notification.status"
           [title]="notification.title"
@@ -60,9 +58,6 @@ import { ApplicationState } from '../../../../states/application.state';
   styleUrl: './notifications.component.scss',
 })
 export class NotificationsComponent {
-  public readonly context: InputSignal<'workspace' | 'node-editor' | 'dialog'> = input<'workspace' | 'node-editor' | 'dialog'>(
-    'workspace',
-  );
   protected readonly appearance: ApplicationState = inject(ApplicationState);
   protected readonly notifications: NotificationService = inject(NotificationService);
   private readonly interactions: WritableSignal<Readonly<Record<'hover' | 'focus', boolean>>> = signal({

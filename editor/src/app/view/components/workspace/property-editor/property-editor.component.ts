@@ -43,8 +43,6 @@ import { RelationEditingService } from '../../../../services/workspace/editing/r
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
-import { ActionFeedbackComponent } from '../../shell/action-feedback/action-feedback.component';
-import { NotificationsComponent } from '../../shell/notifications/notifications.component';
 import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.component';
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
@@ -101,8 +99,6 @@ interface NodeChangeOptions {
     ShapeEditorComponent,
     NodeContextPanelComponent,
     NodeNeighbourhoodComponent,
-    NotificationsComponent,
-    ActionFeedbackComponent,
     DialogHostComponent,
   ],
   templateUrl: './property-editor.component.html',

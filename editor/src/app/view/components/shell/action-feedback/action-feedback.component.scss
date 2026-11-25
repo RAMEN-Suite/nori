@@ -5,9 +5,6 @@
   @include feedback-surface.window-position;
   bottom: var(--nori-action-bottom);
 }
-.action-window.node-editor {
-  position: absolute;
-}
 
 // Alternate the name to replay attention on another rejected command without timers or remounting the window.
 @each $name in (odd, even) {

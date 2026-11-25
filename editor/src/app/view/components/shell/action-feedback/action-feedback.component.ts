@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, type InputSignal, type Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
+import { FeedbackOverlayDirective } from '../../../../directives/feedback-overlay.directive';
 import { FeedbackComponent } from '../../shared/feedback/feedback.component';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
 import { ApplicationState } from '../../../../states/application.state';
@@ -16,13 +17,13 @@ import {
   selector: 'nori-action-feedback',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
-  imports: [FeedbackComponent, TranslocoPipe, Button, LucideDynamicIcon, LucideX],
+  imports: [FeedbackOverlayDirective, FeedbackComponent, TranslocoPipe, Button, LucideDynamicIcon, LucideX],
   template: `
     @if (actions.current(); as action) {
       @let conflict = attention();
       <nori-feedback
         class="action-window"
-        [class.node-editor]="context() === 'node-editor'"
+        *noriFeedbackOverlay
         [class.attention-odd]="appearance.isMotionEnabled() && conflict !== null && conflict.sequence % 2 === 1"
         [class.attention-even]="appearance.isMotionEnabled() && conflict !== null && conflict.sequence % 2 === 0"
         kind="action"
@@ -67,7 +68,6 @@ import {
   styleUrl: './action-feedback.component.scss',
 })
 export class ActionFeedbackComponent {
-  public readonly context: InputSignal<'workspace' | 'node-editor'> = input<'workspace' | 'node-editor'>('workspace');
   protected readonly actions: ActionFeedbackService = inject(ActionFeedbackService);
   protected readonly appearance: ApplicationState = inject(ApplicationState);
   private readonly interactions: InteractionStateService = inject(InteractionStateService);

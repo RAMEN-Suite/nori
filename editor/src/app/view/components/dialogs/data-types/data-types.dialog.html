@@ -1,5 +1,4 @@
 <form *transloco="let t" class="data-types-form" (submit)="$event.preventDefault()" (focusout)="flushChanges()">
-  <nori-notifications context="dialog" />
   <nori-settings-layout class="data-types-layout" [ariaLabel]="t('editor.dataTypes.label')">
     <ng-template noriSettingsSidebar>
       <nori-settings-page [navigation]="true">

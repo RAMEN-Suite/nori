@@ -58,6 +58,13 @@
 
 @mixin window-position {
   position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  pointer-events: auto;
   z-index: 2000;
   left: 50%;
   translate: -50% 0;
