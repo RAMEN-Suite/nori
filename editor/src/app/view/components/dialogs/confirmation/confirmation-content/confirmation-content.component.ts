@@ -16,8 +16,9 @@ import {
 } from '@angular/core';
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
 import { LucideArrowRight, LucideSearch, LucideX, LucideBox, LucideSpline, LucideLayers } from '@lucide/angular';
-import { Button, List, ListItemTemplate } from '@sushi-kit/angular';
+import { Badge, Button, List, ListItemTemplate } from '@sushi-kit/angular';
 import {
+  type AffectedProperty,
   type AffectedLevel,
   type AffectedModelLevel,
   type AffectedNode,
@@ -40,7 +41,7 @@ interface MessagePart {
   readonly emphasised: boolean;
 }
 
-type AffectedItem = AffectedNode | AffectedRelation | AffectedModelLevel;
+type AffectedItem = AffectedNode | AffectedRelation | AffectedModelLevel | AffectedProperty;
 type ImpactEntry =
   | { readonly kind: 'group'; readonly level: AffectedLevel; readonly subsequent: boolean }
   | { readonly kind: 'item'; readonly item: AffectedItem };
@@ -60,6 +61,7 @@ interface ImpactAction {
     List,
     ListItemTemplate,
     Button,
+    Badge,
     LucideArrowRight,
     LucideX,
     LucideSearch,
@@ -82,6 +84,10 @@ export class ConfirmationContentComponent {
   public readonly affectedRelations: InputSignal<readonly AffectedRelation[]> = input<readonly AffectedRelation[]>([]);
   public readonly affectedLevels: InputSignal<readonly AffectedModelLevel[]> = input<readonly AffectedModelLevel[]>([]);
 
+  public readonly affectedProperties: InputSignal<readonly AffectedProperty[]> = input<readonly AffectedProperty[]>([]);
+
+  public readonly reviewInputs: InputSignal<Record<string, unknown>> = input<Record<string, unknown>>({});
+
   private readonly detailViewport: Signal<ElementRef<HTMLElement> | undefined> =
     viewChild<ElementRef<HTMLElement>>('detailViewport');
 
@@ -100,6 +106,11 @@ export class ConfirmationContentComponent {
   private readonly translatedMessage: Signal<string> = translateSignal(this.messageKey, this.messageTokens);
 
   protected readonly impactLabels: Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>> = {
+    properties: {
+      singular: 'editor.dataTypes.affectedProperty',
+      plural: 'editor.dataTypes.affectedProperties',
+      title: 'editor.dataTypes.changedProperties',
+    },
     nodes: { singular: 'editor.affectedNodeRemoval', plural: 'editor.affectedNodesRemoval', title: 'editor.affectedNodesLabel' },
     relations: {
       singular: 'editor.affectedRelationRemoval',
@@ -115,6 +126,7 @@ export class ConfirmationContentComponent {
 
   protected readonly impactActions: Signal<readonly ImpactAction[]> = computed((): readonly ImpactAction[] =>
     [
+      { kind: 'properties' as const, count: this.affectedProperties().length },
       { kind: 'levels' as const, count: this.affectedLevels().length },
       { kind: 'nodes' as const, count: this.affectedNodes().length },
       { kind: 'relations' as const, count: this.affectedRelations().length },
@@ -126,7 +138,12 @@ export class ConfirmationContentComponent {
         .sort((left, right): number => (left.modelLevelIndex ?? Infinity) - (right.modelLevelIndex ?? Infinity))
         .map((item: AffectedModelLevel): ImpactEntry => ({ kind: 'item', item }));
     }
-    const items: readonly AffectedItem[] = this.selection() === 'nodes' ? this.affectedNodes() : this.affectedRelations();
+    const items: readonly AffectedItem[] =
+      this.selection() === 'properties'
+        ? this.affectedProperties()
+        : this.selection() === 'nodes'
+          ? this.affectedNodes()
+          : this.affectedRelations();
     const groups: Map<string, { level: AffectedLevel; items: AffectedItem[] }> = new Map();
     for (const item of items) {
       const key: string = JSON.stringify([item.modelLevelIndex, item.modelName]);
@@ -180,11 +197,19 @@ export class ConfirmationContentComponent {
   protected async inspect(location: WorkspaceLocation): Promise<void> {
     const selection: ImpactKind | null = this.selection();
     if (!selection) return;
-    await this.review.inspect(location, { selection, scrollTop: this.detailViewport()?.nativeElement.scrollTop ?? 0 });
+    await this.review.inspect(
+      location,
+      { selection, scrollTop: this.detailViewport()?.nativeElement.scrollTop ?? 0 },
+      this.reviewInputs(),
+    );
   }
 
   protected impactName(item: AffectedItem): string {
     return 'name' in item ? item.name : item.modelName;
+  }
+
+  protected isAffectedProperty(item: AffectedItem): item is AffectedProperty {
+    return 'replacementType' in item;
   }
 
   protected isAffectedLevel(item: AffectedItem): item is AffectedModelLevel {
@@ -204,9 +229,13 @@ export class ConfirmationContentComponent {
     return action.count === 1 ? labels.singular : labels.plural;
   }
 
+  protected closeDetails(): void {
+    this.dialogs.isDetailsOpen.set(false);
+  }
+
   protected showDetails(kind: ImpactKind, event: Event): void {
     if (this.selection() === kind) {
-      this.dialogs.isDetailsOpen.set(false);
+      this.closeDetails();
       return;
     }
     this.trigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;

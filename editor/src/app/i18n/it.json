@@ -527,19 +527,28 @@
       "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."
     },
     "dataTypes": {
+      "advanced": "Avanzate",
+      "nameHint": "Nome nelle proprietà.",
+      "baseTypeHint": "Tipo incorporato sottostante.",
+      "formatHint": "Formato dei valori.",
+      "jsonSchema": "JSON Schema",
+      "schemaHint": "Draft 2020-12; lascia vuoto senza schema aggiuntivo.",
+      "schemaObject": "Inserisci un oggetto JSON Schema.",
+      "schemaJson": "Inserisci JSON valido.",
+      "schemaInvalid": "Schema non valido: {{reason}}",
       "edit": "Modifica tipi di dati",
       "title": "Tipi di dato · {{name}}",
       "label": "Tipi di dato",
       "builtins": "Tipi di base",
       "scope": "I tipi appartengono a questo livello del modello. I tipi importati sono utilizzabili, ma non modificabili.",
-      "create": "Crea tipo di dato",
+      "create": "Nuovo tipo di dati",
       "name": "Nome del tipo",
       "baseType": "Tipo di base",
       "remove": "Rimuovi tipo di dato",
       "confirmRemove": "Rimuovere {{name}}? I tipi usati nel progetto non possono essere rimossi.",
       "nameTaken": "Questo nome di tipo è già in uso.",
+      "settings": "Impostazioni dei tipi di dati",
       "formatRules": "Regole di formato",
-      "formatHint": "Formato dei valori.",
       "format": "Formato JSON",
       "noFormat": "Qualsiasi formato",
       "formats": {
@@ -549,11 +558,18 @@
         "date": "Data",
         "date-time": "Data e ora"
       },
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; lascia vuoto senza schema aggiuntivo.",
-      "schemaObject": "Inserisci un oggetto JSON Schema.",
-      "schemaJson": "Inserisci JSON valido.",
-      "schemaInvalid": "Schema non valido: {{reason}}"
-    }
+      "createIn": "Nuovo tipo di dati in {{name}}",
+      "removeNamed": "Rimuovi {{name}}",
+      "inUse": "{{name}} è usato da {{count}} proprietà. Modifica prima i loro tipi di dati. Nessuna proprietà verrà eliminata.",
+      "confirmUnused": "Rimuovere {{name}}? Nessuna proprietà usa questo tipo di dati. Le proprietà e i loro valori rimarranno invariati.",
+      "unnamed": "Senza nome",
+      "confirmReplacement": "Rimuovere {{name}}? Le proprietà vengono riassegnate al tipo incorporato sottostante, se possibile.",
+      "propertyRulesKept": "Le proprietà e le loro regole restano. Le proprietà ereditate seguono il nuovo tipo.",
+      "typeRulesRemoved": "Le regole del tipo eliminato non si applicano più ({{count}}).",
+      "affectedProperty": "1 proprietà cambierà tipo",
+      "affectedProperties": "{{count}} proprietà cambieranno tipo",
+      "changedProperties": "Modifiche alle proprietà"
+    },
+    "inspectRemovalProperty": "Apri {{property}} di {{name}}"
   }
 }

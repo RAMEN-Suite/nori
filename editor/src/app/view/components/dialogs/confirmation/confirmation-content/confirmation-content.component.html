@@ -42,7 +42,7 @@
           shape="square"
           size="sm"
           [attr.aria-label]="t('editor.closeRemovalDetails')"
-          (click)="dialogs.isDetailsOpen.set(false)"
+          (click)="closeDetails()"
         >
           <svg lucideX class="size-4" aria-hidden="true"></svg>
         </button>
@@ -72,15 +72,18 @@
                     variant="text"
                     class="impact-detail-entry col-span-full"
                     [attr.aria-label]="
-                      t(selected === 'levels' ? 'editor.inspectRemovalLevel' : 'editor.inspectRemovalItem', {
-                        name: impactName(item),
-                      })
+                      isAffectedProperty(item)
+                        ? t('editor.inspectRemovalProperty', { name: item.name, property: item.property })
+                        : t(selected === 'levels' ? 'editor.inspectRemovalLevel' : 'editor.inspectRemovalItem', { name: impactName(item) })
                     "
                     [disabled]="dialogs.isPending() || !item.location"
                     (click)="item.location && inspect(item.location)"
                   >
                     <span class="impact-inspect-icon" aria-hidden="true">
                       @switch (selected) {
+                        @case ('properties') {
+                          <svg lucideBox class="size-4 opacity-60"></svg>
+                        }
                         @case ('nodes') {
                           <svg lucideBox class="size-4 opacity-60"></svg>
                         }
@@ -93,7 +96,14 @@
                       }
                     </span>
                     <span class="min-w-0 flex-1 text-left">
-                      @if (isAffectedLevel(item)) {
+                      @if (isAffectedProperty(item)) {
+                        <span class="block text-sm font-medium break-words">{{ item.name }}.{{ item.property }}</span>
+                        <span class="impact-node-meta mt-1 flex flex-wrap items-center gap-1.5 text-xs font-normal">
+                          <span suiBadge size="xs" severity="neutral" variant="soft">{{ item.previousType }}</span>
+                          <svg lucideArrowRight class="size-3.5 shrink-0" aria-hidden="true"></svg>
+                          <span suiBadge size="xs" severity="neutral" variant="soft">{{ item.replacementType }}</span>
+                        </span>
+                      } @else if (isAffectedLevel(item)) {
                         <span class="text-sm font-medium break-words">{{ item.modelName }}</span>
                         <span class="impact-node-meta mt-1 flex flex-wrap gap-x-1 gap-y-0.5 text-xs font-normal">
                           <span

@@ -527,19 +527,28 @@
       "allowedValuesHint": "Ein Wert pro Zeile; leer erlaubt alle Werte."
     },
     "dataTypes": {
+      "advanced": "Erweitert",
+      "nameHint": "Name für Eigenschaften.",
+      "baseTypeHint": "Zugrunde liegender eingebauter Typ.",
+      "formatHint": "Erwartetes Wertformat.",
+      "jsonSchema": "JSON Schema",
+      "schemaHint": "Draft 2020-12; leer lassen für kein zusätzliches Schema.",
+      "schemaObject": "Ein JSON-Schema-Objekt eingeben.",
+      "schemaJson": "Gültiges JSON eingeben.",
+      "schemaInvalid": "Ungültiges Schema: {{reason}}",
       "edit": "Datentypen bearbeiten",
       "title": "Datentypen · {{name}}",
       "label": "Datentypen",
       "builtins": "Grundtypen",
       "scope": "Datentypen gehören zu dieser Modellebene. Importierte Typen sind hier nutzbar, aber nicht bearbeitbar.",
-      "create": "Datentyp erstellen",
+      "create": "Neuer Datentyp",
       "name": "Name des Datentyps",
       "baseType": "Grundtyp",
       "remove": "Datentyp entfernen",
       "confirmRemove": "{{name}} entfernen? Im Projekt verwendete Datentypen können nicht entfernt werden.",
       "nameTaken": "Dieser Datentypname wird bereits verwendet.",
+      "settings": "Datentyp-Einstellungen",
       "formatRules": "Formatregeln",
-      "formatHint": "Erwartetes Wertformat.",
       "format": "JSON-Format",
       "noFormat": "Beliebiges Format",
       "formats": {
@@ -549,11 +558,18 @@
         "date": "Datum",
         "date-time": "Datum und Uhrzeit"
       },
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; leer lassen für kein zusätzliches Schema.",
-      "schemaObject": "Ein JSON-Schema-Objekt eingeben.",
-      "schemaJson": "Gültiges JSON eingeben.",
-      "schemaInvalid": "Ungültiges Schema: {{reason}}"
-    }
+      "createIn": "Neuer Datentyp in {{name}}",
+      "removeNamed": "{{name}} entfernen",
+      "inUse": "{{name}} wird von {{count}} Eigenschaften verwendet. Ändere zuerst deren Datentypen. Es werden keine Eigenschaften gelöscht.",
+      "confirmUnused": "{{name}} entfernen? Keine Eigenschaften verwenden diesen Datentyp. Eigenschaften und ihre Werte bleiben erhalten.",
+      "unnamed": "Unbenannt",
+      "confirmReplacement": "{{name}} entfernen? Eigenschaften werden nach Möglichkeit dem zugrunde liegenden Built-in-Typ zugeordnet.",
+      "propertyRulesKept": "Eigenschaften und ihre eigenen Regeln bleiben erhalten. Geerbte Eigenschaften übernehmen den neuen Typ.",
+      "typeRulesRemoved": "Regeln des gelöschten Datentyps entfallen ({{count}}).",
+      "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
+      "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
+      "changedProperties": "Änderungen an Eigenschaften"
+    },
+    "inspectRemovalProperty": "{{property}} von {{name}} öffnen"
   }
 }

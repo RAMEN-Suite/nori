@@ -6,6 +6,8 @@ import {
   ModelRef,
   type Attribute,
   type DataType,
+  type DataTypeSuggestion,
+  type Constraint,
   type Model,
   type Node,
   type Relation,
@@ -294,3 +296,72 @@ it('edits data types in the requested level without changing the active level', 
   expect(store.getDraft(childId).getDataType(type.id)).toBeUndefined();
   expect(store.currentModel()?.id).toBe(activeId);
 });
+
+it('replaces imported property and annotation types atomically and undoes the whole removal', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const base: RamenModel = store.getDraft();
+  const type: DataType = base.createDataType({ name: 'Code', baseType: 'String' }).element;
+  const child: RamenModel = base.createNextLevel('Edition');
+  const node: Node = child.createNode({ name: 'Witness', refines: RAMEN_ELEMENT.COLLECTION }).element;
+  const reference: string = ModelRef.qualify(base.getModel().id, type.id);
+  const rules: readonly Constraint[] = writeValueRules(
+    [],
+    { ...EMPTY_VALUE_RULES, hasRange: true, maximum: 20 },
+    'String',
+    'Length',
+  );
+  child.createAttribute(node, { name: 'code', typeId: reference, constraints: rules });
+  const note: Node = child.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  child.createAnnotationShape({ node: note, type: 'Comment', properties: [{ name: 'code', typeId: reference }] });
+  store.addLevel(child);
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+  const target: DataTypeSuggestion = removalTarget(base, type);
+  await actions.replaceAndRemoveDataType(target);
+  expect(store.getDraft().getDataType(reference)).toBeUndefined();
+  expect(store.getDraft(child.getModel().id).getNode(node.id)?.attributes[0]).toMatchObject({
+    typeId: 'String',
+    constraints: rules,
+  });
+  expect(store.getDraft(child.getModel().id).getAnnotationShapes()[0]?.properties[0]?.typeId).toBe('String');
+  expect(saveModels).toHaveBeenCalledTimes(1);
+  await actions.undo();
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+  await actions.redo();
+  expect(store.getDraft().getDataType(reference)).toBeUndefined();
+});
+
+it('restores properties and type together if saving their replacement fails', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const type: DataType = draft.createDataType({ name: 'Code', baseType: 'String' }).element;
+  const node: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  draft.createAttribute(node, { name: 'code', typeId: type.id });
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+  saveModels.mockRejectedValueOnce(new Error('Save failed'));
+  await expect(
+    actions.replaceAndRemoveDataType({
+      ref: ModelRef.qualify(draft.getModel().id, type.id),
+      modelId: draft.getModel().id,
+      dataTypeId: type.id,
+      name: type.name,
+      baseType: type.baseType,
+    }),
+  ).rejects.toThrow('Save failed');
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+});
+
+function removalTarget(level: RamenModel, type: DataType): DataTypeSuggestion {
+  return {
+    ref: ModelRef.qualify(level.getModel().id, type.id),
+    modelId: level.getModel().id,
+    dataTypeId: type.id,
+    name: type.name,
+    baseType: type.baseType,
+  };
+}

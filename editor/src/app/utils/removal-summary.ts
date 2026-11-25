@@ -36,6 +36,16 @@ export interface AffectedRelation extends AffectedLevel {
   readonly to: string;
 }
 
+export interface AffectedProperty extends AffectedLevel {
+  readonly name: string;
+  readonly nodeId: string;
+  readonly property: string;
+  readonly attributeId: string;
+  readonly shapeId?: string;
+  readonly previousType: string;
+  readonly replacementType: string;
+}
+
 export function getAffectedNodes(
   models: readonly Model[],
   preview: Pick<NodeRemovalPreview, 'nodes'>,

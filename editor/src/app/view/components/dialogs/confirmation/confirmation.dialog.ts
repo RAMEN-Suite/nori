@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, type InputSignal } from '@angular/core';
 import { LucideCheck, LucideEraser, LucideX } from '@lucide/angular';
 import { Button, type ButtonSeverity } from '@sushi-kit/angular';
-import { type AffectedModelLevel, type AffectedRelation } from '../../../../utils/removal-summary';
+import { type AffectedModelLevel, type AffectedRelation, type AffectedProperty } from '../../../../utils/removal-summary';
 import { type ConfirmationMessage } from '../../../../models/ConfirmationMessage';
 import { type RemovalReviewPosition } from '../../../../services/workspace/workflows/removal-review.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
@@ -15,6 +15,7 @@ export interface ConfirmationOptions {
   affectedNodes?: readonly AffectedNode[];
   affectedRelations?: readonly AffectedRelation[];
   affectedLevels?: readonly AffectedModelLevel[];
+  affectedProperties?: readonly AffectedProperty[];
   buttons: ConfirmationButton[][];
 }
 

@@ -1,162 +1,293 @@
-<form *transloco="let t" class="data-types-form" (ngSubmit)="save()">
+<form *transloco="let t" class="data-types-form" (submit)="$event.preventDefault()" (focusout)="flushChanges()">
   <nori-notifications context="dialog" />
-  <div class="settings-tabs settings-page data-types-layout">
-    <aside class="data-types-sidebar" [attr.aria-label]="t('editor.dataTypes.label')">
-      <div class="nori-scroll-frame flex-1">
-        <div noriScrollOverflow #listScroll="scrollOverflow" class="data-types-list editor-panel-scroll">
-          @for (group of groups(); track group.label) {
-            <section class="data-types-group" [attr.aria-label]="group.label">
-              <h3 class="data-types-group-title">{{ group.label }}</h3>
-              <sui-list
-                size="xs"
-                [items]="group.types"
-                [trackBy]="trackType"
-                [ariaLabel]="group.label"
-                [dividers]="false"
-                [rowHover]="false"
+  <nori-settings-layout class="data-types-layout" [ariaLabel]="t('editor.dataTypes.label')">
+    <ng-template noriSettingsSidebar>
+      <nori-settings-page [navigation]="true">
+        <div class="data-types-list">
+          @for (group of groups(); track group.id) {
+            <section class="node-group data-types-group" [attr.aria-label]="group.label">
+              <sui-accordion
+                class="node-accordion"
+                size="sm"
+                [value]="collapsedGroups().has(group.id) ? [] : [group.id]"
+                (valueChange)="expandGroup(group.id, $event)"
               >
-                <ng-template [suiListItem]="group.types" let-type>
-                  <button
-                    suiButton
-                    type="button"
-                    severity="neutral"
-                    variant="text"
-                    size="sm"
-                    class="nori-panel-toggle nori-soft-hover col-span-full w-full min-w-0 justify-between gap-2"
-                    [attr.aria-pressed]="selection()?.ref === type.ref"
-                    [disabled]="dialogs.isPending()"
-                    (click)="choose(type)"
-                  >
-                    <span class="truncate">{{ type.name }}</span
-                    ><span class="text-base-content/60 shrink-0 text-xs">{{ type.name === type.baseType ? '' : type.baseType }}</span>
-                  </button>
+                <ng-template suiAccordionHeader let-item let-expanded="expanded">
+                  <span class="flex min-w-0 items-center gap-2 text-xs font-semibold opacity-60 select-none">
+                    <span class="shrink-0 transition-transform" [class.rotate-90]="expanded" aria-hidden="true"
+                      ><svg lucideChevronRight class="size-3.5"></svg
+                    ></span>
+                    @if (group.id === 'builtins') {
+                      <svg lucideShapes class="size-3.5 shrink-0" aria-hidden="true"></svg>
+                    } @else {
+                      <svg lucideLayers class="size-3.5 shrink-0" aria-hidden="true"></svg>
+                    }
+                    <span class="truncate">{{ item.label }}</span>
+                  </span>
                 </ng-template>
-              </sui-list>
+                <ng-template suiAccordionActions>
+                  @if (group.editable) {
+                    <button
+                      suiButton
+                      type="button"
+                      severity="success"
+                      variant="text"
+                      size="xs"
+                      shape="circle"
+                      [attr.aria-label]="t('editor.dataTypes.createIn', { name: group.label })"
+                      [attr.data-create-type-level]="group.id"
+                      [disabled]="dialogs.isPending()"
+                      (click)="create(group.id)"
+                    >
+                      <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+                    </button>
+                  }
+                </ng-template>
+                <ng-template suiAccordionIndicator></ng-template>
+                <ng-template suiAccordionItem [value]="group.id" [label]="group.label" [preserveContent]="true">
+                  @if (group.types.length) {
+                    <sui-list
+                      class="editor-list"
+                      size="xs"
+                      [items]="group.types"
+                      [trackBy]="trackType"
+                      [ariaLabel]="group.label"
+                      [dividers]="false"
+                      [rowHover]="false"
+                    >
+                      <ng-template [suiListItem]="group.types" let-type>
+                        <div
+                          class="editor-list-row data-type-row"
+                          [class.selected]="selection()?.ref === type.ref"
+                          [class.readonly-type]="!group.editable"
+                        >
+                          <button
+                            suiButton
+                            type="button"
+                            severity="neutral"
+                            variant="text"
+                            class="editor-list-entry"
+                            [attr.aria-pressed]="selection()?.ref === type.ref"
+                            [disabled]="dialogs.isPending()"
+                            (click)="choose(type)"
+                          >
+                            <nori-data-type-icon class="opacity-45" [baseType]="type.baseType" />
+                            <span class="truncate text-xs font-medium">{{ type.name }}</span>
+                          </button>
+                          @if (group.editable) {
+                            <div class="editor-list-actions flex gap-0.5">
+                              <button
+                                suiButton
+                                type="button"
+                                severity="error"
+                                variant="text"
+                                size="xs"
+                                shape="circle"
+                                [attr.aria-label]="t('editor.dataTypes.removeNamed', { name: type.name })"
+                                [disabled]="dialogs.isPending()"
+                                (click)="remove(type)"
+                              >
+                                <svg lucideTrash class="size-3.5" aria-hidden="true"></svg>
+                              </button>
+                            </div>
+                          }
+                        </div>
+                      </ng-template>
+                    </sui-list>
+                  }
+                </ng-template>
+              </sui-accordion>
             </section>
-          } @empty {
-            <p class="text-base-content/60 px-2 py-3 text-xs">{{ t('editor.noMatchingDataTypes') }}</p>
           }
         </div>
-        <nori-scroll-hints [up]="listScroll.canScrollUp()" [down]="listScroll.canScrollDown()" />
-      </div>
-    </aside>
-    <section class="data-types-detail" [attr.aria-label]="selection()?.name ?? t('editor.dataTypes.create')">
-      <header class="data-types-heading">
-        <h2 class="min-w-0 flex-1 truncate text-sm font-semibold">{{ selection()?.name ?? t('editor.dataTypes.create') }}</h2>
-        @if (isModelEditable() && selection()) {
-          <button
-            suiButton
-            type="button"
-            severity="neutral"
-            variant="outlined"
-            size="sm"
-            class="shrink-0"
-            [disabled]="dialogs.isPending()"
-            (click)="choose(null)"
-          >
-            <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.dataTypes.create') }}
-          </button>
+      </nori-settings-page>
+    </ng-template>
+    <nori-settings-page class="data-types-detail">
+      <fieldset class="flex min-w-0 flex-col gap-7" [disabled]="!canEdit() || dialogs.isPending()">
+        <section class="flex min-w-0 flex-col gap-3">
+          <h3 noriSettingsHeading>
+            <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertySettings.general') }}
+          </h3>
+          <sui-card size="xs" variant="border">
+            <sui-list
+              size="xs"
+              [items]="definitionFields"
+              [ariaLabel]="t('editor.propertySettings.general')"
+              [dividers]="false"
+              [rowHover]="false"
+            >
+              <ng-template [suiListItem]="definitionFields" let-field>
+                <div class="data-types-field-row col-span-full">
+                  @if (field === 'name') {
+                    <label for="data-type-name" class="property-option-text">
+                      <span class="property-option-label">{{ t('editor.dataTypes.name') }}</span>
+                      <span id="data-type-name-hint" class="property-hint">{{ t('editor.dataTypes.nameHint') }}</span>
+                    </label>
+                    <div class="min-w-0">
+                      <input
+                        suiInput
+                        fluid
+                        size="sm"
+                        name="typeName"
+                        #typeName
+                        id="data-type-name"
+                        required
+                        maxlength="70"
+                        aria-describedby="data-type-name-hint"
+                        [invalid]="hasNameConflict()"
+                        [attr.aria-invalid]="hasNameConflict() ? 'true' : null"
+                        [ngModel]="draft().name"
+                        (ngModelChange)="update({ name: $event })"
+                      />
+
+                      @if (hasNameConflict()) {
+                        <span class="text-error text-xs" role="alert">{{ t('editor.dataTypes.nameTaken') }}</span>
+                      }
+                    </div>
+                  } @else if (field === 'baseType') {
+                    <span class="property-option-text">
+                      <span class="property-option-label">{{ t('editor.dataTypes.baseType') }}</span>
+                      <span id="data-type-base-hint" class="property-hint">{{ t('editor.dataTypes.baseTypeHint') }}</span>
+                    </span>
+                    <sui-autocomplete
+                      fluid
+                      size="sm"
+                      forceSelection
+                      openOnFocus
+                      [minQueryLength]="0"
+                      [delay]="0"
+                      [disabled]="!canChangeBase()"
+                      [ariaLabel]="t('editor.dataTypes.baseType')"
+                      ariaDescribedby="data-type-base-hint"
+                      [options]="baseTypes"
+                      [value]="draft().baseType"
+                      (valueChange)="changeBase($event)"
+                    />
+                  } @else {
+                    <nori-description-field
+                      class="col-span-full"
+                      [showIcon]="false"
+                      inputId="data-type-description"
+                      [value]="draft().description"
+                      [disabled]="!canEdit() || dialogs.isPending()"
+                      (valueChange)="update({ description: $event })"
+                    />
+                  }
+                </div>
+              </ng-template>
+            </sui-list>
+          </sui-card>
+        </section>
+        <nori-value-rules
+          inputId="data-type-rules"
+          [autoCommit]="true"
+          [context]="selection()?.ref ?? ''"
+          (validityChange)="setRuleValidity('values', $event)"
+          [baseType]="draft().baseType"
+          [rules]="draft().constraints"
+          [disabled]="!canEdit() || dialogs.isPending()"
+          (rulesChange)="update({ constraints: $event })"
+        />
+        @if (draft().baseType === 'String') {
+          <nori-format-rules
+            [rules]="draft().constraints"
+            [disabled]="!canEdit() || dialogs.isPending()"
+            (rulesChange)="update({ constraints: $event })"
+          />
         }
-      </header>
-      <div class="nori-scroll-frame flex-1">
-        <div noriScrollOverflow #editorScroll="scrollOverflow" class="settings-scroll editor-panel-scroll data-types-editor">
-          <fieldset class="flex flex-col gap-6" [disabled]="!canEdit() || dialogs.isPending()">
-            <label class="flex flex-col gap-2"
-              ><span class="nori-field-label">{{ t('editor.dataTypes.name') }}</span
-              ><input
-                suiInput
-                fluid
-                size="sm"
-                name="typeName"
-                id="data-type-name"
-                required
-                maxlength="70"
-                [invalid]="hasNameConflict()"
-                [attr.aria-invalid]="hasNameConflict() ? 'true' : null"
-                [ngModel]="draft().name"
-                (ngModelChange)="update({ name: $event })"
-              />
-              @if (hasNameConflict()) {
-                <span class="text-error text-xs" role="alert">{{ t('editor.dataTypes.nameTaken') }}</span>
-              }
-            </label>
-            <div class="flex flex-col gap-2">
-              <span class="nori-field-label">{{ t('editor.dataTypes.baseType') }}</span
-              ><sui-autocomplete
-                fluid
-                size="sm"
-                forceSelection
-                openOnFocus
-                [minQueryLength]="0"
-                [delay]="0"
-                [disabled]="!canEdit() || !!selection()"
-                [ariaLabel]="t('editor.dataTypes.baseType')"
-                [options]="baseTypes"
-                [value]="draft().baseType"
-                (valueChange)="changeBase($event)"
+        <section class="flex min-w-0 flex-col gap-3" aria-labelledby="data-type-advanced-heading">
+          <h3 noriSettingsHeading id="data-type-advanced-heading">
+            <svg lucideWrench class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.dataTypes.advanced') }}
+          </h3>
+          <sui-card size="xs" variant="border">
+            <div class="px-3 py-1.5">
+              <nori-json-schema-rules
+                [sectionHeading]="false"
+                [autoCommit]="true"
+                (validityChange)="setRuleValidity('schema', $event)"
+                [context]="selection()?.ref ?? 'new:' + draft().baseType"
+                [rules]="draft().constraints"
+                [disabled]="!canEdit() || dialogs.isPending()"
+                (rulesChange)="update({ constraints: $event })"
               />
             </div>
-            <nori-value-rules
-              inputId="data-type-rules"
-              [baseType]="draft().baseType"
-              [rules]="draft().constraints"
-              [disabled]="!canEdit() || dialogs.isPending()"
-              (rulesChange)="update({ constraints: $event })"
+          </sui-card>
+        </section>
+        @if (selectedType()?.literals; as literals) {
+          <div class="flex flex-col gap-2">
+            <h3 noriSettingsHeading>
+              <svg lucideList class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.valueRules.allowedValues') }}
+            </h3>
+            <p class="text-sm">
+              @for (literal of literals; track literal.id; let last = $last) {
+                {{ literal.literal ?? literal.value ?? literal.name }}{{ last ? '' : ', ' }}
+              }
+            </p>
+          </div>
+        }
+      </fieldset>
+    </nori-settings-page>
+  </nori-settings-layout>
+  <sui-dialog
+    class="nori-confirmation-host"
+    [class.nori-dialog-motion]="appearance.isMotionEnabled()"
+    [class.nori-confirmation-expanded]="removalPositionReady() && dialogs.isDetailsOpen()"
+    [open]="!!removalTarget()"
+    [draggable]="false"
+    [closeOnBackdrop]="true"
+    [ariaLabel]="t('editor.dataTypes.remove')"
+    [closeLabel]="t('common.close')"
+    motion="none"
+    style="
+      --sui-dialog-width: 24rem;
+      --sui-dialog-radius: var(--nori-radius);
+      --sui-dialog-border-color: var(--nori-border);
+      --sui-dialog-shadow: none;
+    "
+    (keydown.escape)="$event.stopPropagation()"
+    (closed)="removalTarget.set(null)"
+  >
+    <header suiDialogHeader class="min-h-14">{{ t('editor.dataTypes.remove') }}</header>
+    <div suiDialogBody>
+      @if (removalTarget(); as target) {
+        <section class="nori-dialog-content">
+          <div class="nori-dialog-scroll">
+            <nori-confirmation-content
+              [message]="
+                removalPlan()?.properties?.length
+                  ? { key: 'editor.dataTypes.confirmReplacement', params: { name: target.name } }
+                  : { key: 'editor.dataTypes.confirmUnused', params: { name: target.name } }
+              "
+              [affectedProperties]="removalPlan()?.properties ?? []"
+              [reviewPosition]="options().reviewPosition ?? null"
+              [reviewInputs]="{ options: { removalRef: target.ref } }"
             />
-            @if (selectedType()?.literals; as literals) {
-              <div class="flex flex-col gap-2">
-                <span class="nori-field-label">{{ t('editor.valueRules.allowedValues') }}</span>
-                <p class="text-sm">
-                  @for (literal of literals; track literal.id; let last = $last) {
-                    {{ literal.literal ?? literal.value ?? literal.name }}{{ last ? '' : ', ' }}
-                  }
-                </p>
-              </div>
+            @for (error of removalPlan()?.errors ?? []; track $index) {
+              <p class="text-error text-sm">{{ error }}</p>
             }
-            <nori-description-field
-              inputId="data-type-description"
-              [value]="draft().description"
-              [disabled]="!canEdit() || dialogs.isPending()"
-              (valueChange)="update({ description: $event })"
-            />
-          </fieldset>
-        </div>
-        <nori-scroll-hints [up]="editorScroll.canScrollUp()" [down]="editorScroll.canScrollDown()" />
-      </div>
-      @if (canEdit()) {
-        <footer class="data-types-actions">
-          @if (selection()) {
-            <button
-              suiButton
-              type="button"
-              size="sm"
-              severity="error"
-              variant="text"
-              shape="circle"
-              class="me-auto"
-              [attr.aria-label]="t('editor.dataTypes.remove')"
-              [disabled]="dialogs.isPending()"
-              (click)="remove()"
-            >
-              <svg lucideTrash class="size-4" aria-hidden="true"></svg>
-            </button>
-          }
+          </div>
+        </section>
+      }
+    </div>
+    <footer suiDialogFooter class="nori-dialog-actions">
+      @if (removalTarget()) {
+        <button suiButton type="button" severity="neutral" variant="text" size="sm" (click)="removalTarget.set(null)">
+          <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('common.cancel') }}
+        </button>
+        @if (!removalPlan()?.errors?.length) {
           <button
             suiButton
             type="button"
+            severity="error"
             size="sm"
-            severity="neutral"
-            variant="text"
             [disabled]="dialogs.isPending()"
-            (click)="resetDraft()"
+            [loading]="dialogs.isPending()"
+            (click)="confirmRemoval()"
           >
-            {{ t('common.cancel') }}
+            <svg lucideEraser class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.dataTypes.remove') }}
           </button>
-          <button suiButton type="submit" size="sm" [disabled]="!isValid() || dialogs.isPending()" [loading]="dialogs.isPending()">
-            <svg lucideSave class="size-4" aria-hidden="true"></svg>{{ t('common.save') }}
-          </button>
-        </footer>
+        }
       }
-    </section>
-  </div>
+    </footer>
+  </sui-dialog>
 </form>

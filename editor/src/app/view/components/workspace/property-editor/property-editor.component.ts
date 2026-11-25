@@ -253,6 +253,11 @@ export class PropertyEditorComponent {
       );
       if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
     });
+    afterEveryRender((): void => {
+      const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
+      if (!target || this.editing.section() !== 'shapes') return;
+      if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
+    });
     this.destroyRef.onDestroy((): void => {
       this.lifetime.abort();
     });

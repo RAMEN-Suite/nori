@@ -40,6 +40,8 @@ import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
+import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
+import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
 export type UpdateLevelInput = CreateLevelInput;
@@ -146,6 +148,16 @@ export class WorkspaceActionsService {
     await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
       (modelId ? draft.openLevel(modelId) : draft).removeDataType(id),
     );
+  }
+
+  public async replaceAndRemoveDataType(target: DataTypeSuggestion): Promise<void> {
+    this.interactions.assertCanMutate();
+    await this.mutate(async (): Promise<void> => {
+      const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.store.getModels(), target);
+      if (plan.errors.length) throw new Error(plan.errors.join('\n'));
+      this.store.restoreModels(plan.models);
+      await this.saveWorkspace();
+    });
   }
 
   public async updateAttribute(nodeId: string, attributeId: string, patch: UpdateAttributeInput): Promise<void> {

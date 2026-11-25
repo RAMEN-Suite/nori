@@ -527,19 +527,28 @@
       "allowedValuesHint": "One per line; empty allows any value."
     },
     "dataTypes": {
+      "advanced": "Advanced",
+      "nameHint": "Used in property lists.",
+      "baseTypeHint": "Underlying built-in type.",
+      "formatHint": "Expected value format.",
+      "jsonSchema": "JSON Schema",
+      "schemaHint": "Draft 2020-12; leave empty for no additional schema.",
+      "schemaObject": "Enter a JSON Schema object.",
+      "schemaJson": "Enter valid JSON.",
+      "schemaInvalid": "Invalid schema: {{reason}}",
       "edit": "Edit data types",
       "title": "Data types · {{name}}",
       "label": "Data types",
       "builtins": "Built-in types",
       "scope": "Types belong to this model level. Imported types remain read-only and can be used here.",
-      "create": "Create data type",
+      "create": "New data type",
       "name": "Type name",
       "baseType": "Base type",
       "remove": "Remove data type",
       "confirmRemove": "Remove {{name}}? Types still used in the project cannot be removed.",
       "nameTaken": "This type name is already in use.",
+      "settings": "Data type settings",
       "formatRules": "Format rules",
-      "formatHint": "Expected value format.",
       "format": "JSON format",
       "noFormat": "Any format",
       "formats": {
@@ -549,11 +558,18 @@
         "date": "Date",
         "date-time": "Date and time"
       },
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; leave empty for no additional schema.",
-      "schemaObject": "Enter a JSON Schema object.",
-      "schemaJson": "Enter valid JSON.",
-      "schemaInvalid": "Invalid schema: {{reason}}"
-    }
+      "createIn": "New data type in {{name}}",
+      "removeNamed": "Remove {{name}}",
+      "inUse": "{{name}} is used by {{count}} properties. Change their data types before removing it. No properties will be deleted.",
+      "confirmUnused": "Remove {{name}}? No properties use this data type. Properties and their values will remain unchanged.",
+      "unnamed": "Unnamed",
+      "confirmReplacement": "Remove {{name}}? Properties are reassigned to the underlying built-in type where possible.",
+      "propertyRulesKept": "Properties and their own rules are kept. Inherited properties follow the new type.",
+      "typeRulesRemoved": "Rules from the deleted data type no longer apply ({{count}}).",
+      "affectedProperty": "1 property will change type",
+      "affectedProperties": "{{count}} properties will change type",
+      "changedProperties": "Property changes"
+    },
+    "inspectRemovalProperty": "Open {{property}} on {{name}}"
   }
 }

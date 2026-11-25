@@ -1,90 +1,29 @@
-@use "../../../../../styles/settings-layout";
+@use "../../../../../styles/property-options";
+@use "../../../../../styles/editor-list";
 
-@include settings-layout.frame;
+@include property-options.fields;
 
 :host {
+  --nori-settings-sidebar-width: 14rem;
   display: block;
   min-width: 0;
 }
-.data-types-layout {
+.data-type-row {
+  --editor-list-action-space: 2.25rem;
+}
+.readonly-type {
+  --editor-list-action-space: 0.75rem;
+}
+.node-accordion {
+  --sui-accordion-trigger-padding-inline: 0.25rem;
+  --sui-accordion-trigger-gap: 0.25rem;
+  --sui-accordion-panel-padding-inline: 0.75rem;
+}
+.data-types-field-row {
   display: grid;
-  grid-template-columns: 12rem minmax(0, 1fr);
-  gap: 0.75rem;
-}
-.data-types-sidebar {
-  --data-types-sidebar-inset: 0.75rem;
-  display: flex;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 0.625rem var(--data-types-sidebar-inset) 0.25rem 0.5rem;
-  border-inline-end: 1px solid var(--nori-border);
-}
-// Let the scrollbar reach the divider; keep the list content at its original inset.
-.data-types-sidebar > .nori-scroll-frame {
-  margin-inline-end: calc(-1 * var(--data-types-sidebar-inset));
-}
-.data-types-list {
-  min-height: 0;
-  flex: 1;
-  overflow-y: auto;
-  padding-block: 0.25rem;
-  padding-inline-end: var(--data-types-sidebar-inset);
-}
-.data-types-group + .data-types-group {
-  margin-top: 1rem;
-}
-.data-types-group-title {
-  padding: 0.375rem 0.5rem;
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-medium);
-  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
-  user-select: none;
-}
-.data-types-detail {
-  display: flex;
-  min-height: 0;
-  min-width: 0;
-  flex-direction: column;
-}
-.data-types-heading {
-  display: flex;
-  min-height: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 1rem 0.75rem 0.25rem;
-}
-.data-types-editor {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 1.375rem;
-}
-.data-types-editor fieldset {
-  min-width: 0;
-}
-.data-types-actions {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem 0.25rem 0.25rem;
-}
-@media (width < 40rem) {
-  .data-types-layout {
-    grid-template-columns: minmax(8rem, 35%) minmax(0, 1fr);
-    gap: 0;
-  }
-  .data-types-sidebar {
-    --data-types-sidebar-inset: 0.5rem;
-    padding-inline-start: 0.25rem;
-  }
-  .data-types-heading {
-    flex-wrap: wrap;
-    padding-inline: 1rem;
-  }
-  .data-types-actions {
-    flex-wrap: wrap;
-  }
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem;
 }

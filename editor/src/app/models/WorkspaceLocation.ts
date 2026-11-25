@@ -3,4 +3,6 @@ export interface WorkspaceLocation {
   readonly levelIndex: number;
   readonly nodeId?: string;
   readonly relationId?: string;
+  readonly attributeId?: string;
+  readonly shapeId?: string;
 }

@@ -24,9 +24,3 @@
     }
   }
 }
-
-// Retain the original frame until the data type editor adopts the shared layout.
-@mixin frame {
-  @include navigation;
-  @include page;
-}

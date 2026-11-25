@@ -436,6 +436,17 @@ export class ShapeEditorComponent {
     else this.inspectSource.emit(source.location);
   }
 
+  public focusProperty(shapeId: string, attributeId: string): boolean {
+    const entry: ShapeEntry | undefined = this.shapes().find(
+      (item): boolean =>
+        item.shape.id === shapeId && item.shape.properties.some((property): boolean => property.id === attributeId),
+    );
+    if (!entry) return false;
+    this.showShape(entry.shape);
+    this.selectProperty(attributeId);
+    return true;
+  }
+
   public captureSourceSelection(): AnnotationSourceSelection | undefined {
     const entry: ShapeEntry | undefined = this.selected();
     if (!entry) return undefined;

@@ -6,10 +6,11 @@ import { NavigationService } from '../../interaction/navigation.service';
 import { DialogService, type OpenDialog } from '../../interaction/dialog.service';
 import { RunningActionService } from './running-action.service';
 import { ProjectService } from '../../projects/project.service';
+import { PropertyEditingService } from '../editing/property-editing.service';
 import { GraphToolsService } from '../editing/graph-tools.service';
 
 export interface RemovalReviewPosition {
-  readonly selection: 'nodes' | 'relations' | 'levels';
+  readonly selection: 'nodes' | 'relations' | 'levels' | 'properties';
   readonly scrollTop: number;
 }
 
@@ -27,16 +28,25 @@ export class RemovalReviewService {
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly actions: RunningActionService = inject(RunningActionService);
   private readonly projects: ProjectService = inject(ProjectService);
+  private readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly tools: GraphToolsService = inject(GraphToolsService);
 
   private readonly isInspecting: WritableSignal<boolean> = signal(false);
 
-  public async inspect(location: WorkspaceLocation, position: RemovalReviewPosition): Promise<void> {
+  public async inspect(
+    location: WorkspaceLocation,
+    position: RemovalReviewPosition,
+    inputs: Record<string, unknown> = {},
+  ): Promise<void> {
     const dialog: OpenDialog | null = this.dialogs.current();
     if (!dialog || this.dialogs.isPending() || this.isInspecting() || this.actions.isPending()) return;
     this.isInspecting.set(true);
     let paused: boolean = false;
-    const review: PausedRemoval = { dialog, position, returnUrl: this.router.url };
+    const review: PausedRemoval = {
+      dialog: { ...dialog, inputs: { ...dialog.inputs, ...inputs } },
+      position,
+      returnUrl: this.router.url,
+    };
     try {
       paused = await this.actions.start({
         icon: LucideEraser.icon,
@@ -49,7 +59,7 @@ export class RemovalReviewService {
       if (!paused) return;
       this.tools.exit();
       this.dialogs.close();
-      if (!(await this.navigation.navigateToLocation(location))) await this.actions.resume();
+      if (!(await this.openInspection(location))) await this.actions.resume();
     } catch (error: unknown) {
       this.projects.reportError(error);
       if (paused) await this.actions.resume();
@@ -58,7 +68,17 @@ export class RemovalReviewService {
     }
   }
 
+  private async openInspection(location: WorkspaceLocation): Promise<boolean> {
+    if (!(await this.navigation.navigateToLocation(location))) return false;
+    if (location.attributeId) {
+      if (location.shapeId) this.editing.shapePropertyFocus.set({ shapeId: location.shapeId, attributeId: location.attributeId });
+      this.editing.open(location.attributeId, location.shapeId ? 'shapes' : 'properties');
+    }
+    return true;
+  }
+
   private async restore(review: PausedRemoval, signal: AbortSignal): Promise<void> {
+    this.editing.closeOnNavigation();
     if (!(await this.navigation.navigateToUrl(review.returnUrl))) throw new Error('The previous view could not be opened.');
     if (signal.aborted) return;
     const options: unknown = review.dialog.inputs['options'];
@@ -68,6 +88,7 @@ export class RemovalReviewService {
       header: review.dialog.title,
       headerKey: review.dialog.titleKey ?? undefined,
       width: review.dialog.width ?? undefined,
+      size: review.dialog.size,
       inputValues: {
         ...review.dialog.inputs,
         options: { ...(options && typeof options === 'object' ? options : {}), reviewPosition: review.position },

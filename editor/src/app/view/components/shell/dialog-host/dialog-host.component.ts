@@ -20,6 +20,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { Dialog, DialogHeader, DialogBody, Message, type DialogPosition, type DialogCoordinates } from '@sushi-kit/angular';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
+import { DIALOG_FRAME_READY } from '../../../../services/interaction/dialog-frame';
 import { ApplicationState } from '../../../../states/application.state';
 import { NodeColoursDialog } from '../../dialogs/node-colors/node-colors.dialog';
 import { ConfirmationDialog } from '../../dialogs/confirmation/confirmation.dialog';
@@ -28,6 +29,7 @@ import { ConfirmationDialog } from '../../dialogs/confirmation/confirmation.dial
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-dialog-host',
+  providers: [{ provide: DIALOG_FRAME_READY, useFactory: (): Signal<boolean> => inject(DialogHostComponent).isPositionReady }],
   imports: [TranslocoPipe, NgComponentOutlet, Dialog, DialogHeader, DialogBody, Message, LucideCircleExclamationPoint],
   template: `
     @for (frame of frames(); track frame.component) {
@@ -104,7 +106,7 @@ export class DialogHostComponent {
   );
 
   protected readonly isContentReady: WritableSignal<boolean> = signal(false);
-  protected readonly isPositionReady: WritableSignal<boolean> = signal(false);
+  public readonly isPositionReady: WritableSignal<boolean> = signal(false);
 
   public constructor() {
     inject(DestroyRef).onDestroy((): void => this.sizeObserver?.disconnect());

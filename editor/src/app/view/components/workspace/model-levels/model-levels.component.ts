@@ -132,7 +132,7 @@ export class ModelLevelsComponent {
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
     if (!modelId || !this.workspace.queries.isEditable()) return;
     this.dialogs.open(DataTypesDialog, {
-      headerKey: 'editor.dataTypes.edit',
+      headerKey: 'editor.dataTypes.settings',
       size: 'settings',
       inputValues: { modelId },
     });

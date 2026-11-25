@@ -110,6 +110,7 @@ export class PropertyEditingService {
     this.dialogs.error.set(null);
   }
 
+  public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
   public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
 
   public async openRelationship(reference: string, relationId: string): Promise<void> {
@@ -159,6 +160,7 @@ export class PropertyEditingService {
     this.session++;
     this.selection.set(null);
     this.relationshipFocus.set(null);
+    this.shapePropertyFocus.set(null);
     this.history.set([]);
     this.future.set([]);
     this.dialogs.error.set(null);
