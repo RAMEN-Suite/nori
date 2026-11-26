@@ -365,3 +365,37 @@ function removalTarget(level: RamenModel, type: DataType): DataTypeSuggestion {
     baseType: type.baseType,
   };
 }
+
+it('keeps a data type review active while properties are changed, copied and deleted', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const type: DataType = draft.createDataType({ name: 'Code', baseType: 'String' }).element;
+  const node: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const property: Attribute = draft.createAttribute(node, { name: 'code', typeId: type.id }).element;
+  store.notifyChange();
+  const gate: InteractionStateService = TestBed.inject(InteractionStateService);
+  const decision: ReturnType<InteractionStateService['beginDecision']> = gate.beginDecision(
+    'removal-review',
+    'project',
+    '1',
+    'property-edit',
+  );
+  await actions.updateAttribute(node.id, property.id, { typeId: 'String', name: 'identifier' });
+  const copy: Attribute = await actions.duplicateAttribute(node.id, property.id);
+  await actions.removeAttribute(node.id, copy.id);
+  await actions.undo();
+  expect(
+    store
+      .getDraft()
+      .getNode(node.id)
+      ?.attributes.some((attribute): boolean => attribute.id === copy.id),
+  ).toBe(true);
+  await actions.redo();
+  const properties: readonly Attribute[] = store.getDraft().getNode(node.id)?.attributes ?? [];
+  expect(properties).toHaveLength(1);
+  expect(properties[0]).toMatchObject({ id: property.id, name: 'identifier', typeId: 'String' });
+  expect(gate.current()).toMatchObject({ phase: 'decision', id: decision.id });
+  await expect(actions.createNode({ name: 'Other', baseNodeId: RAMEN_ELEMENT.CONTENT })).rejects.toThrow();
+  expect(gate.current()).toMatchObject({ phase: 'decision', id: decision.id });
+});

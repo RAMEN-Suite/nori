@@ -570,6 +570,8 @@
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes"
     },
-    "inspectRemovalProperty": "Open {{property}} on {{name}}"
+    "inspectRemovalProperty": "Open {{property}} on {{name}}",
+    "resolvePendingPropertyAction": "Properties can be edited. Resume or cancel before changing nodes or relationships.",
+    "runningDataTypeDeletionHint": "Review or edit properties, then return to remove the data type."
   }
 }

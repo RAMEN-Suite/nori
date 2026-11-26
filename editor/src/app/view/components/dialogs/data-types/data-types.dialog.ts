@@ -1,6 +1,7 @@
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
 import { DIALOG_FRAME_READY } from '../../../../services/interaction/dialog-frame';
+import { InteractionBlockedError } from '../../../../models/InteractionBlockedError';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { type RemovalReviewPosition } from '../../../../services/workspace/workflows/removal-review.service';
 import { ApplicationState } from '../../../../states/application.state';
@@ -464,6 +465,7 @@ export class DataTypesDialog implements OnDestroy {
       );
       if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
     } catch (error: unknown) {
+      if (error instanceof InteractionBlockedError && error.explainedByAction) return;
       if (this.dialogs.current() === dialog) this.dialogs.error.set(error instanceof Error ? error.message : String(error));
       else this.projects.reportError(error);
     }

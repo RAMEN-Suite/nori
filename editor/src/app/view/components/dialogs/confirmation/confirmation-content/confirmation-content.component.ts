@@ -86,6 +86,7 @@ export class ConfirmationContentComponent {
 
   public readonly affectedProperties: InputSignal<readonly AffectedProperty[]> = input<readonly AffectedProperty[]>([]);
 
+  public readonly allowPropertyEdits: InputSignal<boolean> = input(false);
   public readonly reviewInputs: InputSignal<Record<string, unknown>> = input<Record<string, unknown>>({});
 
   private readonly detailViewport: Signal<ElementRef<HTMLElement> | undefined> =
@@ -201,6 +202,7 @@ export class ConfirmationContentComponent {
       location,
       { selection, scrollTop: this.detailViewport()?.nativeElement.scrollTop ?? 0 },
       this.reviewInputs(),
+      this.allowPropertyEdits(),
     );
   }
 

@@ -78,7 +78,5 @@ export class ActionFeedbackComponent {
       ? attention
       : null;
   });
-  protected readonly attentionMessage: Signal<string> = computed(() =>
-    this.interactions.current().phase === 'executing' ? 'editor.operationInProgress' : 'editor.resolvePendingAction',
-  );
+  protected readonly attentionMessage: Signal<string> = this.interactions.blockedMessageKey;
 }

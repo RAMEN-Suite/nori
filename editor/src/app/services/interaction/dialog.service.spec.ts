@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@jsverse/transloco';
+import { beforeEach, expect, it } from 'vitest';
+import { InteractionBlockedError } from '../../models/InteractionBlockedError';
+import { DialogService } from './dialog.service';
+
+beforeEach((): void => {
+  TestBed.configureTestingModule({
+    providers: [{ provide: TranslocoService, useValue: { translate: (key: string): string => key } }],
+  });
+});
+
+it('does not turn an action-owned rejection into a dialog error', async (): Promise<void> => {
+  const dialogs: DialogService = TestBed.inject(DialogService);
+  await expect(
+    dialogs.run((): Promise<void> => Promise.reject(new InteractionBlockedError('Pending action', true))),
+  ).resolves.toBe(false);
+  expect(dialogs.error()).toBeNull();
+  expect(dialogs.isPending()).toBe(false);
+});
+
+it('keeps real failures visible and returns success only for a completed action', async (): Promise<void> => {
+  const dialogs: DialogService = TestBed.inject(DialogService);
+  await expect(dialogs.run((): Promise<void> => Promise.reject(new Error('Save failed')))).resolves.toBe(false);
+  expect(dialogs.error()).toBe('Save failed');
+  await expect(dialogs.run((): Promise<void> => Promise.resolve())).resolves.toBe(true);
+  expect(dialogs.error()).toBeNull();
+});

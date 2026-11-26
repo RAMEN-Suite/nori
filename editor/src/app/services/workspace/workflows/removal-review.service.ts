@@ -37,6 +37,7 @@ export class RemovalReviewService {
     location: WorkspaceLocation,
     position: RemovalReviewPosition,
     inputs: Record<string, unknown> = {},
+    allowPropertyEdits: boolean = false,
   ): Promise<void> {
     const dialog: OpenDialog | null = this.dialogs.current();
     if (!dialog || this.dialogs.isPending() || this.isInspecting() || this.actions.isPending()) return;
@@ -53,7 +54,8 @@ export class RemovalReviewService {
         severity: 'error',
         projectId: location.projectId,
         titleKey: 'editor.runningDeletion',
-        descriptionKey: 'editor.runningDeletionHint',
+        descriptionKey: allowPropertyEdits ? 'editor.runningDataTypeDeletionHint' : 'editor.runningDeletionHint',
+        allowPropertyEdits,
         resume: (signal: AbortSignal): Promise<void> => this.restore(review, signal),
       });
       if (!paused) return;

@@ -68,6 +68,7 @@ import { FieldValidationError } from '../../../../../models/FieldValidationError
 import type { InheritedAttribute } from '../../../../../models/WorkspaceDetails';
 import type { WorkspaceLocation } from '../../../../../models/WorkspaceLocation';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
+import { InteractionStateService } from '../../../../../services/interaction/interaction-state.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { groupBy } from '../../../../../utils/collections';
@@ -161,6 +162,7 @@ export class ShapeEditorComponent {
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly translations: TranslocoService = inject(TranslocoService);
+  private readonly interactions: InteractionStateService = inject(InteractionStateService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector: Injector = inject(Injector);
@@ -570,6 +572,12 @@ export class ShapeEditorComponent {
     const context: WorkspaceContext | null = this.workspace.context();
     const nodeId: string | null = this.workspace.store.currentNodeId();
     if (!shape || !context || !nodeId || !this.canLeave(removal === 'shape' ? 'all' : 'detail')) return;
+    try {
+      this.interactions.assertCanMutate(removal === 'property' ? 'property-edit' : 'workspace-edit');
+    } catch (error: unknown) {
+      this.projects.reportError(error);
+      return;
+    }
     const options: ConfirmationOptions = {
       title: this.translations.translate('editor.shapes.removeAction'),
       message: { key: 'editor.shapes.remove.' + removal, params: {} },

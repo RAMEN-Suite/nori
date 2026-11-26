@@ -259,6 +259,7 @@
               "
               [affectedProperties]="removalPlan()?.properties ?? []"
               [reviewPosition]="options().reviewPosition ?? null"
+              [allowPropertyEdits]="true"
               [reviewInputs]="{ options: { removalRef: target.ref } }"
             />
             @for (error of removalPlan()?.errors ?? []; track $index) {

@@ -570,6 +570,8 @@
       "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
       "changedProperties": "Änderungen an Eigenschaften"
     },
-    "inspectRemovalProperty": "{{property}} von {{name}} öffnen"
+    "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
+    "resolvePendingPropertyAction": "Eigenschaften können bearbeitet werden. Für Änderungen an Knoten oder Beziehungen zuerst fortsetzen oder abbrechen.",
+    "runningDataTypeDeletionHint": "Eigenschaften prüfen oder bearbeiten, dann zur Datentyp-Löschung zurückkehren."
   }
 }

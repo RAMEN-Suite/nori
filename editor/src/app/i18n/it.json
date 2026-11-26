@@ -570,6 +570,8 @@
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà"
     },
-    "inspectRemovalProperty": "Apri {{property}} di {{name}}"
+    "inspectRemovalProperty": "Apri {{property}} di {{name}}",
+    "resolvePendingPropertyAction": "Puoi modificare le proprietà. Riprendi o annulla prima di modificare nodi o relazioni.",
+    "runningDataTypeDeletionHint": "Controlla o modifica le proprietà, poi torna a rimuovere il tipo di dati."
   }
 }

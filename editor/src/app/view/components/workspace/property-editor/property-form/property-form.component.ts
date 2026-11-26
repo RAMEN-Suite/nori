@@ -45,6 +45,7 @@ import {
   type AutocompleteOption,
 } from '@sushi-kit/angular';
 import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { InteractionBlockedError } from '../../../../../models/InteractionBlockedError';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
@@ -434,6 +435,7 @@ export class PropertyFormComponent {
   }
 
   private showError(error: unknown): void {
+    if (error instanceof InteractionBlockedError && error.explainedByAction) return;
     if (error instanceof FieldValidationError && this.hasField(error.field)) {
       this.fieldErrors.set({ [error.field]: error.message });
       afterNextRender(

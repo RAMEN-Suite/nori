@@ -392,6 +392,7 @@ export class PropertyEditorComponent {
 
   protected remove(property: Attribute): void {
     this.runWithCleanDraft((): void => {
+      this.interactions.assertCanMutate('property-edit');
       const nodeId: string | null = this.workspace.store.currentNodeId();
       const context: WorkspaceContext | null = this.workspace.context();
       if (!nodeId || !context) return;
@@ -488,9 +489,9 @@ export class PropertyEditorComponent {
   }
 
   private async runPendingAction(action: () => Promise<void>): Promise<boolean> {
-    await this.dialogs.run(action, { closeOnSuccess: false });
+    const completed: boolean = await this.dialogs.run(action, { closeOnSuccess: false });
     const error: string | null = this.dialogs.error();
-    if (!error) return true;
+    if (!error) return completed;
     this.projects.reportError(new Error(error));
     this.dialogs.error.set(null);
     return false;

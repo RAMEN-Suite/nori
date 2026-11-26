@@ -37,7 +37,7 @@ import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings }
 import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';
-import { InteractionStateService } from '../../interaction/interaction-state.service';
+import { InteractionStateService, type MutationKind } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
@@ -123,10 +123,13 @@ export class WorkspaceActionsService {
   }
 
   public async createAttribute(nodeId: string, input: AttributeInput): Promise<Attribute> {
-    this.interactions.assertCanMutate();
+    this.interactions.assertCanMutate('property-edit');
 
     this.requirePropertyNameLength(input.name);
-    return this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input));
+    return this.persistValidatedChange(
+      (draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input),
+      'property-edit',
+    );
   }
 
   public async createDataType(input: CreateDataTypeInput, modelId?: string): Promise<DataType> {
@@ -161,7 +164,7 @@ export class WorkspaceActionsService {
   }
 
   public async updateAttribute(nodeId: string, attributeId: string, patch: UpdateAttributeInput): Promise<void> {
-    this.interactions.assertCanMutate();
+    this.interactions.assertCanMutate('property-edit');
 
     const current: Attribute | undefined = this.store
       .getDraft()
@@ -176,13 +179,14 @@ export class WorkspaceActionsService {
       }
     }
     if (patch.name !== undefined && patch.name !== currentName) this.requirePropertyNameLength(patch.name);
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> =>
-      draft.updateAttribute(nodeId, attributeId, patch),
+    await this.persistValidatedChange(
+      (draft: RamenModel): ModelChange<Attribute> => draft.updateAttribute(nodeId, attributeId, patch),
+      'property-edit',
     );
   }
 
   public async duplicateAttribute(nodeId: string, attributeId: string): Promise<Attribute> {
-    this.interactions.assertCanMutate();
+    this.interactions.assertCanMutate('property-edit');
 
     const draft: RamenModel = this.store.getDraft();
     const attribute: Attribute | undefined = draft
@@ -227,14 +231,14 @@ export class WorkspaceActionsService {
       };
       this.store.restoreModels(models.map((item: Model): Model => (item.id === modelId ? updated : item)));
       await this.saveWorkspace();
-    });
+    }, 'property-edit');
   }
 
   public async removeAttribute(nodeId: string, attributeId: string): Promise<void> {
     return this.mutate(async (): Promise<void> => {
       this.store.getDraft().removeAttribute(nodeId, attributeId);
       await this.saveWorkspace();
-    });
+    }, 'property-edit');
   }
 
   public async createAnnotationShape(input: AnnotationShapeInput): Promise<AnnotationShape> {
@@ -268,7 +272,8 @@ export class WorkspaceActionsService {
   }
 
   public async saveShapeProperty(shapeId: string, input: AttributeInput, attributeId?: string): Promise<Attribute> {
-    this.interactions.assertCanMutate();
+    const mutation: MutationKind = 'property-edit';
+    this.interactions.assertCanMutate(mutation);
 
     this.requirePropertyNameLength(input.name);
     const shape: AnnotationShape = this.requireShape(shapeId);
@@ -291,17 +296,24 @@ export class WorkspaceActionsService {
     const properties: readonly Attribute[] = current
       ? shape.properties.map((item: Attribute): Attribute => (item.id === current.id ? attribute : item))
       : [...shape.properties, attribute];
-    await this.updateAnnotationShape(shapeId, { properties });
+    await this.persistValidatedChange(
+      (draft: RamenModel): ModelChange<AnnotationShape> => draft.updateAnnotationShape(shapeId, { properties }),
+      mutation,
+    );
     return attribute;
   }
 
   public async removeShapeProperty(shapeId: string, attributeId: string): Promise<void> {
-    this.interactions.assertCanMutate();
+    this.interactions.assertCanMutate('property-edit');
 
     const shape: AnnotationShape = this.requireShape(shapeId);
-    await this.updateAnnotationShape(shapeId, {
-      properties: shape.properties.filter((item: Attribute): boolean => item.id !== attributeId),
-    });
+    await this.persistValidatedChange(
+      (draft: RamenModel): ModelChange<AnnotationShape> =>
+        draft.updateAnnotationShape(shapeId, {
+          properties: shape.properties.filter((item: Attribute): boolean => item.id !== attributeId),
+        }),
+      'property-edit',
+    );
   }
 
   private requireShape(shapeId: string): AnnotationShape {
@@ -313,13 +325,16 @@ export class WorkspaceActionsService {
     return shape;
   }
 
-  private async persistValidatedChange<T>(edit: (draft: RamenModel) => ModelChange<T>): Promise<T> {
+  private async persistValidatedChange<T>(
+    edit: (draft: RamenModel) => ModelChange<T>,
+    kind: MutationKind = 'workspace-edit',
+  ): Promise<T> {
     return this.mutate(async (): Promise<T> => {
       this.requireValidChange(edit);
       const result: T = edit(this.store.getDraft()).element;
       await this.saveWorkspace();
       return result;
-    });
+    }, kind);
   }
 
   public async createRelation(input: RelationInput): Promise<Relation> {
@@ -349,8 +364,10 @@ export class WorkspaceActionsService {
   private restoreHistory(direction: 'undo' | 'redo', currentNodeOnly: boolean, section?: NodeHistorySection): Promise<void> {
     const projectId: string | null = this.projects.selectedProjectId();
     if (!projectId) return Promise.resolve();
-    return this.interactions.mutate(projectId, (): Promise<void> =>
-      this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly, section),
+    return this.interactions.mutate(
+      projectId,
+      (): Promise<void> => this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly, section),
+      this.history.isPropertyChange(direction) ? 'property-edit' : 'workspace-edit',
     );
   }
 
@@ -469,20 +486,24 @@ export class WorkspaceActionsService {
     await this.enqueueSave((): Promise<void> => this.projects.saveModels(projectId, models, recoveredViews));
   }
 
-  private mutate<T>(operation: () => Promise<T>): Promise<T> {
+  private mutate<T>(operation: () => Promise<T>, kind: MutationKind = 'workspace-edit'): Promise<T> {
     const projectId: string | null = this.projects.selectedProjectId();
     if (!projectId) throw new Error('No project is selected.');
-    return this.interactions.mutate(projectId, async (): Promise<T> => {
-      const before: HistorySnapshot = this.history.capture();
-      try {
-        const result: T = await operation();
-        this.history.record(before);
-        return result;
-      } catch (error: unknown) {
-        this.history.rollback(before);
-        throw error;
-      }
-    });
+    return this.interactions.mutate(
+      projectId,
+      async (): Promise<T> => {
+        const before: HistorySnapshot = this.history.capture();
+        try {
+          const result: T = await operation();
+          this.history.record(before);
+          return result;
+        } catch (error: unknown) {
+          this.history.rollback(before);
+          throw error;
+        }
+      },
+      kind,
+    );
   }
 
   private requireModelRecord(levelIndex: number): ModelRecord {
