@@ -568,7 +568,8 @@
       "typeRulesRemoved": "Le regole del tipo eliminato non si applicano più ({{count}}).",
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
-      "changedProperties": "Modifiche alle proprietà"
+      "changedProperties": "Modifiche alle proprietà",
+      "schemaExamples": "Esempi e documentazione"
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
     "resolvePendingPropertyAction": "Puoi modificare le proprietà. Riprendi o annulla prima di modificare nodi o relazioni.",

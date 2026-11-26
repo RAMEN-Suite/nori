@@ -201,6 +201,7 @@
           <sui-card size="xs" variant="border">
             <div class="px-3 py-1.5">
               <nori-json-schema-rules
+                [baseType]="draft().baseType"
                 [sectionHeading]="false"
                 [autoCommit]="true"
                 (validityChange)="setRuleValidity('schema', $event)"

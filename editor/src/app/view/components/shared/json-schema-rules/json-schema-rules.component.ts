@@ -17,8 +17,9 @@ import {
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideBraces } from '@lucide/angular';
-import { JsonSchemaEvaluator, ModelFactory, type Constraint } from '@ramen-suite/core/model';
+import { JsonSchemaEvaluator, ModelFactory, type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Textarea } from '@sushi-kit/angular';
+import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
 import { isValueRule } from '../../../../utils/value-rules';
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 
@@ -37,7 +38,7 @@ const evaluator: JsonSchemaEvaluator = new JsonSchemaEvaluator();
 @Component({
   selector: 'nori-json-schema-rules',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, LucideBraces, Textarea, SettingsHeadingDirective],
+  imports: [FormsModule, TranslocoDirective, LucideBraces, Textarea, SettingsHeadingDirective, ExternalLinkDirective],
   host: { class: 'block min-w-0' },
   template: `
     <section *transloco="let t" class="flex min-w-0 flex-col gap-3">
@@ -69,17 +70,24 @@ const evaluator: JsonSchemaEvaluator = new JsonSchemaEvaluator();
             [invalid]="!!error(draft.text)"
             [attr.aria-invalid]="error(draft.text) ? 'true' : null"
             [ngModelOptions]="{ standalone: true }"
-            [ngModel]="draft.text"
+            [ngModel]="disabled() ? draft.text || '{}' : draft.text"
             (ngModelChange)="update(index, $event)"
             (blur)="commit()"
-            [placeholder]="placeholder"
+            [placeholder]="placeholder()"
           ></textarea>
           @if (error(draft.text); as reason) {
             <p class="text-error text-xs" role="alert" [id]="'data-type-schema-error-' + index">{{ reason }}</p>
           }
         </div>
       }
-      <p id="data-type-schema-hint" class="text-base-content/65 text-xs">{{ t('editor.dataTypes.schemaHint') }}</p>
+      <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+        <p id="data-type-schema-hint" class="text-base-content/65">{{ t('editor.dataTypes.schemaHint') }}</p>
+        <a
+          noriExternalLink="https://json-schema.org/learn/getting-started-step-by-step"
+          class="text-base-content/65 hover:text-base-content underline underline-offset-2"
+          >{{ t('editor.dataTypes.schemaExamples') }}</a
+        >
+      </div>
     </section>
   `,
 })
@@ -91,7 +99,18 @@ export class JsonSchemaRulesComponent {
   public readonly context: InputSignal<string> = input('');
   public readonly sectionHeading: InputSignal<boolean> = input(true);
   public readonly disabled: InputSignal<boolean> = input(false);
-  protected readonly placeholder: string = '{}';
+  public readonly baseType: InputSignal<BuiltinType> = input<BuiltinType>('String');
+  protected readonly placeholder: Signal<string> = computed((): string => {
+    if (this.disabled()) return '';
+    const examples: Readonly<Record<BuiltinType, Record<string, unknown>>> = {
+      String: { minLength: 1, maxLength: 100 },
+      Integer: { minimum: 0, multipleOf: 5 },
+      Float: { minimum: 0, maximum: 100 },
+      Boolean: { const: true },
+      Object: { required: ['label'] },
+    };
+    return JSON.stringify(examples[this.baseType()], null, 2);
+  });
   protected readonly drafts: WritableSignal<readonly SchemaDraft[]> = linkedSignal({
     source: (): SchemaSource => ({
       context: this.context(),

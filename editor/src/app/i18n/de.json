@@ -568,7 +568,8 @@
       "typeRulesRemoved": "Regeln des gelöschten Datentyps entfallen ({{count}}).",
       "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
       "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
-      "changedProperties": "Änderungen an Eigenschaften"
+      "changedProperties": "Änderungen an Eigenschaften",
+      "schemaExamples": "Beispiele und Dokumentation"
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
     "resolvePendingPropertyAction": "Eigenschaften können bearbeitet werden. Für Änderungen an Knoten oder Beziehungen zuerst fortsetzen oder abbrechen.",

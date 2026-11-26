@@ -568,7 +568,8 @@
       "typeRulesRemoved": "Rules from the deleted data type no longer apply ({{count}}).",
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
-      "changedProperties": "Property changes"
+      "changedProperties": "Property changes",
+      "schemaExamples": "Examples and documentation"
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",
     "resolvePendingPropertyAction": "Properties can be edited. Resume or cancel before changing nodes or relationships.",
