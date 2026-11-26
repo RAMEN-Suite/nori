@@ -42,6 +42,7 @@ export interface AffectedProperty extends AffectedLevel {
   readonly property: string;
   readonly attributeId: string;
   readonly shapeId?: string;
+  readonly shapeType?: string;
   readonly previousType: string;
   readonly replacementType: string;
 }

@@ -27,11 +27,12 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
   const changed: readonly Model[] = models.map((model: Model): Model => {
     const result: ProjectValidationResult = validator.validateModels(model.id, models);
     if (!result.valid) throw new Error(result.diagnostics.map((issue): string => issue.message).join('\n'));
-    const replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string) => Attribute = (
+    const replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string, shapeType?: string) => Attribute = (
       attribute: Attribute,
       node: string,
       nodeId: string,
       shapeId?: string,
+      shapeType?: string,
     ): Attribute => {
       const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, attribute.typeId);
       if (!resolved || resolved.modelId !== target.modelId || resolved.element.id !== target.dataTypeId) return attribute;
@@ -42,6 +43,7 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
         property: attribute.name,
         attributeId: attribute.id,
         shapeId,
+        shapeType,
         modelName: model.name,
         modelLevelIndex: models.indexOf(model),
         previousType: type.name,
@@ -78,7 +80,7 @@ function validationErrors(models: readonly Model[]): readonly string[] {
 function replaceProperties(
   model: Model,
   target: DataTypeSuggestion,
-  replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string) => Attribute,
+  replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string, shapeType?: string) => Attribute,
   graph: ProjectGraph,
 ): Model {
   const classifiers: Classifier[] = model.classifiers
@@ -101,6 +103,7 @@ function replaceProperties(
                 graph.resolveNode(model.id, shape.annotationId)?.element.name ?? shape.type,
                 shape.annotationId,
                 shape.id,
+                shape.type,
               ),
             ),
           })),

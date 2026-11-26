@@ -82,7 +82,7 @@
                     <span class="impact-inspect-icon" aria-hidden="true">
                       @switch (selected) {
                         @case ('properties') {
-                          <svg lucideBox class="size-4 opacity-60"></svg>
+                          <svg lucideList class="size-4 opacity-60"></svg>
                         }
                         @case ('nodes') {
                           <svg lucideBox class="size-4 opacity-60"></svg>
@@ -97,12 +97,10 @@
                     </span>
                     <span class="min-w-0 flex-1 text-left">
                       @if (isAffectedProperty(item)) {
-                        <span class="block text-sm font-medium break-words">{{ item.name }}.{{ item.property }}</span>
-                        <span class="impact-node-meta mt-1 flex flex-wrap items-center gap-1.5 text-xs font-normal">
-                          <span suiBadge size="xs" severity="neutral" variant="soft">{{ item.previousType }}</span>
-                          <svg lucideArrowRight class="size-3.5 shrink-0" aria-hidden="true"></svg>
-                          <span suiBadge size="xs" severity="neutral" variant="soft">{{ item.replacementType }}</span>
-                        </span>
+                        <span class="block text-sm font-semibold break-words">{{ item.name }}.{{ item.property }}</span>
+                        @if (item.shapeType) {
+                          <span class="impact-node-meta mt-1 block text-xs font-normal break-words">{{ item.shapeType }}</span>
+                        }
                       } @else if (isAffectedLevel(item)) {
                         <span class="text-sm font-medium break-words">{{ item.modelName }}</span>
                         <span class="impact-node-meta mt-1 flex flex-wrap gap-x-1 gap-y-0.5 text-xs font-normal">
@@ -127,16 +125,9 @@
                               })
                             }},</span
                           >
-                          <span
-                            >{{
-                              t(item.propertyCount === 1 ? 'editor.nodePropertySingle' : 'editor.nodePropertyCount', {
-                                count: item.propertyCount,
-                              })
-                            }},</span
-                          >
                           <span>{{
-                            t(item.constraintCount === 1 ? 'editor.nodeConstraintSingle' : 'editor.nodeConstraintCount', {
-                              count: item.constraintCount,
+                            t(item.propertyCount === 1 ? 'editor.nodePropertySingle' : 'editor.nodePropertyCount', {
+                              count: item.propertyCount,
                             })
                           }}</span>
                         </span>
@@ -147,14 +138,7 @@
                           <span class="sr-only">{{ t('editor.relationTarget') }}</span>
                           <span>{{ item.to }}</span>
                         </span>
-                        <span class="impact-node-meta mt-1 block text-xs font-normal break-words"
-                          >{{ item.name }},
-                          {{
-                            t(item.constraintCount === 1 ? 'editor.nodeConstraintSingle' : 'editor.nodeConstraintCount', {
-                              count: item.constraintCount,
-                            })
-                          }}</span
-                        >
+                        <span class="impact-node-meta mt-1 block text-xs font-normal break-words">{{ item.name }}</span>
                       }
                     </span>
                   </button>

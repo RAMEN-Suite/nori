@@ -15,8 +15,8 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
-import { LucideArrowRight, LucideSearch, LucideX, LucideBox, LucideSpline, LucideLayers } from '@lucide/angular';
-import { Badge, Button, List, ListItemTemplate } from '@sushi-kit/angular';
+import { LucideArrowRight, LucideSearch, LucideX, LucideBox, LucideSpline, LucideLayers, LucideList } from '@lucide/angular';
+import { Button, List, ListItemTemplate } from '@sushi-kit/angular';
 import {
   type AffectedProperty,
   type AffectedLevel,
@@ -61,13 +61,13 @@ interface ImpactAction {
     List,
     ListItemTemplate,
     Button,
-    Badge,
     LucideArrowRight,
     LucideX,
     LucideSearch,
     LucideBox,
     LucideSpline,
     LucideLayers,
+    LucideList,
   ],
   templateUrl: './confirmation-content.component.html',
   styleUrl: './confirmation-content.component.scss',
