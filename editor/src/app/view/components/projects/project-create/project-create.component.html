@@ -14,13 +14,19 @@
       <p class="text-base-content/65 leading-relaxed">{{ t('create.description') }}</p>
     </div>
     <div class="flex flex-col gap-5">
-      <label class="flex flex-col gap-2">
-        <span class="nori-field-label">{{ t('create.name') }}</span>
+      <label class="nori-field-region nori-field-block flex flex-col gap-2">
+        <span noriSettingsHeading>
+          <span>{{ t('create.name') }}</span>
+        </span>
         <input
           suiInput
           fluid
           [fluid]="true"
           name="name"
+          #nameField="ngModel"
+          [invalid]="nameField.touched && !isNameValid()"
+          [touched]="nameField.touched"
+          [attr.aria-invalid]="nameField.touched && !isNameValid() ? 'true' : null"
           maxlength="70"
           [(ngModel)]="name"
           required
@@ -29,9 +35,20 @@
           [placeholder]="t('create.namePlaceholder')"
           aria-describedby="project-name-hint"
         />
-        <span id="project-name-hint" class="text-base-content/55 text-xs">{{ t('create.nameHint') }}</span>
+        <span id="project-name-hint" class="text-xs">
+          @if (nameField.touched && !isNameValid()) {
+            <span class="nori-field-error" role="alert">{{ t('editor.projectNameTooShort') }}</span>
+          } @else {
+            <span class="text-base-content/55">{{ t('create.nameHint') }}</span>
+          }
+        </span>
       </label>
-      <nori-description-field inputId="create-project-description" [(value)]="description" [disabled]="isBusy() || disabled()" />
+      <nori-description-field
+        [showIcon]="false"
+        inputId="create-project-description"
+        [(value)]="description"
+        [disabled]="isBusy() || disabled()"
+      />
       <label class="flex cursor-pointer items-start gap-3 py-2">
         <input
           suiCheckbox

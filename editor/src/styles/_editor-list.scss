@@ -48,7 +48,7 @@
 .editor-name-editor {
   display: flex;
   align-items: center;
-  height: 2rem;
+  min-height: 2rem;
   padding: 0 4.5rem 0 0.75rem;
 
   input {

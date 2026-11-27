@@ -1,8 +1,10 @@
 <form *transloco="let t" class="nori-dialog-content" (ngSubmit)="saveChanges()">
   <div class="nori-dialog-scroll min-w-0">
     <div class="flex min-w-0 flex-col gap-5">
-      <label class="flex flex-col gap-2">
-        <span class="nori-field-label">{{ t('create.name') }}</span>
+      <label class="nori-field-region nori-field-block flex flex-col gap-2">
+        <span noriSettingsHeading>
+          <span>{{ t('create.name') }}</span>
+        </span>
         <input
           suiInput
           fluid
@@ -14,17 +16,24 @@
           [ngModel]="name()"
           (ngModelChange)="update('name', $event)"
           [invalid]="nameField.touched && name().trim().length < 3"
+          [attr.aria-invalid]="nameField.touched && name().trim().length < 3 ? 'true' : null"
+          [touched]="nameField.touched"
           aria-describedby="edit-project-name-hint"
         />
         <span id="edit-project-name-hint" class="text-xs">
           @if (nameField.touched && name().trim().length < 3) {
-            <span class="text-error">{{ t('editor.projectNameTooShort') }}</span>
+            <span class="nori-field-error" role="alert">{{ t('editor.projectNameTooShort') }}</span>
           } @else {
             <span class="text-base-content/50">{{ t('editor.projectNameLength') }}</span>
           }
         </span>
       </label>
-      <nori-description-field inputId="edit-project-description" [value]="description()" (valueChange)="update('description', $event)" />
+      <nori-description-field
+        [showIcon]="false"
+        inputId="edit-project-description"
+        [value]="description()"
+        (valueChange)="update('description', $event)"
+      />
     </div>
   </div>
 </form>

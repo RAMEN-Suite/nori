@@ -110,7 +110,7 @@
             <sui-card size="xs" variant="border">
               <div class="flex flex-col gap-2 p-1">
                 @for (shortcut of group.shortcuts; track shortcut.id) {
-                  <div class="flex flex-col gap-1">
+                  <div class="nori-field-region flex flex-col gap-1" [class.has-field-error]="shortcutError()?.action === shortcut.id">
                     <label class="shortcut-row">
                       <span class="text-sm">{{ t(shortcut.label) }}</span>
                       <input
@@ -120,6 +120,7 @@
                         class="shortcut-input"
                         [attr.aria-label]="t(shortcut.label)"
                         [invalid]="shortcutError()?.action === shortcut.id"
+                        [touched]="shortcutError()?.action === shortcut.id"
                         [attr.aria-invalid]="shortcutError()?.action === shortcut.id ? true : null"
                         [attr.aria-describedby]="shortcutError()?.action === shortcut.id ? 'shortcut-error-' + shortcut.id : null"
                         [value]="
@@ -137,7 +138,7 @@
                       @if (error.action === shortcut.id) {
                         <p
                           #shortcutErrorMessage
-                          class="text-error mb-5 scroll-mb-5 px-1 text-xs"
+                          class="nori-field-error scroll-mb-5 px-1"
                           [id]="'shortcut-error-' + shortcut.id"
                           role="alert"
                         >

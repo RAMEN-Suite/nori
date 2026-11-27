@@ -1,3 +1,6 @@
+import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { NotificationService } from '../../../../../services/interaction/notification.service';
+import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
@@ -116,3 +119,76 @@ function settingsTab(host: HTMLElement, name: string): HTMLElement {
   if (!tab) throw new Error('Missing tab: ' + name);
   return tab;
 }
+
+it('checks identifier conflicts within the annotation shape rather than its node', async (): Promise<void> => {
+  const attribute: Attribute = {
+    id: 'property',
+    name: 'identifier',
+    typeId: DataTypes.String,
+    bounds: { lowerBound: 1, upperBound: 1 },
+  };
+  const shapeProperties: WritableSignal<readonly Attribute[]> = signal([attribute]);
+  Object.assign(TestBed.inject(WorkspaceService), {
+    queries: {
+      dataTypeSuggestions: (): readonly never[] => [],
+      resolveTypeLabel: (): string => 'String',
+      currentNode: () => ({ attributes: [{ ...attribute, id: 'node-key', isKey: true }] }),
+      inheritedAttributes: (): Map<string, never> => new Map<string, never>(),
+    },
+    store: {
+      currentLevelIndex: (): number => 1,
+      getDraft: () => ({
+        getAnnotationShapes: (): readonly { id: string; properties: readonly Attribute[] }[] => [
+          { id: 'shape', properties: shapeProperties() },
+        ],
+      }),
+    },
+  });
+  const fixture: ComponentFixture<PropertyFormComponent> = TestBed.createComponent(PropertyFormComponent);
+  fixture.componentRef.setInput('shapeId', 'shape');
+  fixture.componentRef.setInput('currentAttribute', attribute);
+  fixture.componentRef.setInput('hideDefinition', true);
+  await fixture.whenStable();
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  const identifier: HTMLInputElement | null = host.querySelector('#property-control-key');
+  if (!identifier) throw new Error('Missing identifier control');
+  expect(identifier.disabled).toBe(false);
+  shapeProperties.set([attribute, { ...attribute, id: 'shape-key', name: 'otherIdentifier', isKey: true }]);
+  await fixture.whenStable();
+  expect(identifier.disabled).toBe(true);
+});
+
+it('keeps known field errors inline across the entire option row even in a settings dialog', async (): Promise<void> => {
+  const workspace: WorkspaceService = TestBed.inject(WorkspaceService);
+  Object.assign(workspace, {
+    context: () => ({ projectId: 'project', modelId: 'model' }),
+    isCurrent: (): boolean => true,
+    store: Object.assign(workspace.store, { currentNodeId: (): string => 'node', currentLevelIndex: (): number => 1 }),
+    actions: { updateAttribute: vi.fn().mockRejectedValue(new FieldValidationError('maximum', 'Exceeds inherited limit.')) },
+  });
+  const status: ReturnType<typeof vi.spyOn> = vi.spyOn(TestBed.inject(NotificationService), 'show');
+  const fixture: ComponentFixture<PropertyFormComponent> = TestBed.createComponent(PropertyFormComponent);
+  fixture.componentRef.setInput('currentAttribute', {
+    id: 'property',
+    name: 'references',
+    typeId: DataTypes.String,
+    bounds: { lowerBound: 0, upperBound: -1 },
+  });
+  fixture.componentRef.setInput('hideDefinition', true);
+  fixture.componentRef.setInput('statusErrors', true);
+  await fixture.whenStable();
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  const toggle: HTMLInputElement | null = host.querySelector('#property-control-readonly');
+  if (!toggle) throw new Error('Missing usage toggle');
+  toggle.click();
+  await fixture.whenStable();
+  await fixture.componentInstance.commit();
+  await fixture.whenStable();
+  const error: HTMLElement | null = host.querySelector('#property-error-maximum');
+  expect(error?.textContent).toContain('Exceeds inherited limit.');
+  expect(error?.classList.contains('nori-field-error')).toBe(true);
+  expect(error?.parentElement?.classList.contains('nori-field-row')).toBe(true);
+  expect(error?.parentElement?.classList.contains('has-field-error')).toBe(true);
+  expect(error?.closest('.property-option-text')).toBeNull();
+  expect(status).not.toHaveBeenCalled();
+});

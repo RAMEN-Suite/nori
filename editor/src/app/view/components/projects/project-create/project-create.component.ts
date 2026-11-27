@@ -20,6 +20,7 @@ import { type Manifest, type CreateManifest } from '../../../../models/Manifest'
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { isDescriptionValid } from '../../../../utils/descriptions';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
 
@@ -27,6 +28,7 @@ import { ProjectAlternativeComponent } from '../project-alternative/project-alte
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-project-create',
   imports: [
+    SettingsHeadingDirective,
     FormsModule,
     TranslocoDirective,
     Button,

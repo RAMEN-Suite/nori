@@ -16,7 +16,12 @@
           <div class="col-span-full flex min-w-0 flex-col gap-3">
             @if (option === 'minimum' || option === 'maximum') {
               @let label = baseType() === 'String' ? option + 'Length' : option + 'Value';
-              <label class="property-option-row" [for]="inputId() + '-' + option" [attr.aria-disabled]="disabled() ? 'true' : null">
+              <label
+                class="property-option-row nori-field-region nori-field-row"
+                [class.has-field-error]="error() === 'range'"
+                [for]="inputId() + '-' + option"
+                [attr.aria-disabled]="disabled() ? 'true' : null"
+              >
                 <span class="property-option-text">
                   <span class="property-option-label">{{ t('editor.valueRules.' + label) }}</span>
                   <span class="property-hint" [id]="inputId() + '-' + option + '-hint'">{{
@@ -30,7 +35,7 @@
                     [id]="inputId() + '-' + option"
                     [showButtons]="true"
                     [ariaLabel]="t('editor.valueRules.' + option)"
-                    [ariaDescribedby]="inputId() + '-' + option + '-hint'"
+                    [ariaDescribedby]="inputId() + '-' + option + '-hint' + (error() === 'range' ? ' ' + inputId() + '-range-error' : '')"
                     [value]="option === 'minimum' ? draft().minimum : draft().maximum"
                     [min]="baseType() === 'String' ? 0 : undefined"
                     [maxFractionDigits]="baseType() === 'Float' ? 10 : 0"
@@ -40,10 +45,16 @@
                     (valueChange)="update(option === 'minimum' ? { minimum: $event } : { maximum: $event })"
                   />
                 </div>
+                @if (error() === 'range' && option === 'maximum') {
+                  <span class="nori-field-error" [id]="inputId() + '-range-error'" role="alert">{{
+                    t('editor.valueRules.rangeError')
+                  }}</span>
+                }
               </label>
             } @else if (option === 'pattern') {
               <label
-                class="property-option-row property-option-row-stacked"
+                class="property-option-row property-option-row-stacked nori-field-region"
+                [class.has-field-error]="error() === 'pattern'"
                 [for]="inputId() + '-pattern'"
                 [attr.aria-disabled]="disabled() ? 'true' : null"
               >
@@ -64,6 +75,7 @@
                   [attr.aria-invalid]="error() === 'pattern' ? 'true' : null"
                   [disabled]="disabled()"
                   [invalid]="error() === 'pattern'"
+                  [touched]="error() === 'pattern'"
                   [ngModelOptions]="{ standalone: true }"
                   [ngModel]="draft().pattern"
                   placeholder="^[A-Z]{2}-[0-9]+$"
@@ -71,14 +83,15 @@
                   (blur)="commit()"
                 />
                 @if (error() === 'pattern') {
-                  <span class="text-error text-xs" [id]="inputId() + '-pattern-error'" role="alert">{{
+                  <span class="nori-field-error" [id]="inputId() + '-pattern-error'" role="alert">{{
                     t('editor.valueRules.patternError')
                   }}</span>
                 }
               </label>
             } @else {
               <label
-                class="property-option-row property-option-row-stacked"
+                class="property-option-row property-option-row-stacked nori-field-region"
+                [class.has-field-error]="error() === 'choices'"
                 [for]="inputId() + '-choices'"
                 [attr.aria-disabled]="disabled() ? 'true' : null"
               >
@@ -93,23 +106,25 @@
                   rows="3"
                   [id]="inputId() + '-choices'"
                   [attr.aria-label]="t('editor.valueRules.allowedValues')"
-                  [attr.aria-describedby]="inputId() + '-choices-hint'"
+                  [attr.aria-describedby]="inputId() + '-choices-hint' + (error() === 'choices' ? ' ' + inputId() + '-choices-error' : '')"
                   [disabled]="disabled()"
                   [invalid]="error() === 'choices'"
+                  [touched]="error() === 'choices'"
                   [ngModelOptions]="{ standalone: true }"
                   [ngModel]="draft().choices"
                   (ngModelChange)="update({ choices: $event }, false)"
                   (blur)="commit()"
                 ></textarea>
+                @if (error() === 'choices') {
+                  <span class="nori-field-error" [id]="inputId() + '-choices-error'" role="alert">{{
+                    t('editor.valueRules.choicesError')
+                  }}</span>
+                }
               </label>
             }
           </div>
         </ng-template>
       </sui-list>
-      @if (error() && error() !== 'pattern') {
-        @let reason = error();
-        <p class="text-error px-3 text-xs" role="alert">{{ t('editor.valueRules.' + reason + 'Error') }}</p>
-      }
     </sui-card>
   }
 </section>

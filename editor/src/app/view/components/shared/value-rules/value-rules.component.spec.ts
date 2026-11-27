@@ -78,6 +78,8 @@ it('saves patterns on blur, keeps the last valid rule on errors and removes clea
   await fixture.whenStable();
   expect(fixture.componentInstance.isValid()).toBe(false);
   expect(pattern.getAttribute('aria-invalid')).toBe('true');
+  expect(pattern.closest('.nori-field-region')?.classList.contains('has-field-error')).toBe(true);
+  expect(pattern.closest('.nori-field-region')?.querySelector('.nori-field-error[role=alert]')).not.toBeNull();
   expect(fixture.componentInstance.rules()).toEqual(saved);
   fill(pattern, '');
   pattern.dispatchEvent(new FocusEvent('blur'));

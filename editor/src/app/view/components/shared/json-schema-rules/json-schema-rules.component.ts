@@ -50,7 +50,7 @@ const evaluator: JsonSchemaEvaluator = new JsonSchemaEvaluator();
         <label class="nori-field-label" for="data-type-schema-0">{{ t('editor.dataTypes.jsonSchema') }}</label>
       }
       @for (draft of drafts(); track $index; let index = $index) {
-        <div class="flex min-w-0 flex-col gap-2">
+        <div class="nori-field-region nori-field-block flex min-w-0 flex-col gap-2" [class.has-field-error]="!!error(draft.text)">
           @if (drafts().length > 1) {
             <label class="nori-field-label" [for]="'data-type-schema-' + index">{{ draft.rule?.name }}</label>
           }
@@ -68,6 +68,7 @@ const evaluator: JsonSchemaEvaluator = new JsonSchemaEvaluator();
             [attr.aria-describedby]="'data-type-schema-hint' + (error(draft.text) ? ' data-type-schema-error-' + index : '')"
             [disabled]="disabled()"
             [invalid]="!!error(draft.text)"
+            [touched]="!!error(draft.text)"
             [attr.aria-invalid]="error(draft.text) ? 'true' : null"
             [ngModelOptions]="{ standalone: true }"
             [ngModel]="disabled() ? draft.text || '{}' : draft.text"
@@ -76,7 +77,7 @@ const evaluator: JsonSchemaEvaluator = new JsonSchemaEvaluator();
             [placeholder]="placeholder()"
           ></textarea>
           @if (error(draft.text); as reason) {
-            <p class="text-error text-xs" role="alert" [id]="'data-type-schema-error-' + index">{{ reason }}</p>
+            <p class="nori-field-error" role="alert" [id]="'data-type-schema-error-' + index">{{ reason }}</p>
           }
         </div>
       }

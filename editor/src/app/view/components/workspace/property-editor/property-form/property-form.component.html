@@ -40,7 +40,7 @@
     @if (!hideDefinition()) {
       <fieldset class="property-basics">
         <legend class="sr-only">{{ t('editor.propertyDefinition') }}</legend>
-        <label class="property-field"
+        <label class="property-field nori-field-region nori-field-block"
           ><span class="nori-field-label">{{ t('editor.propertyName') }}</span>
           <input
             suiInput
@@ -54,14 +54,14 @@
             [invalid]="!!nameError()"
             [touched]="!!nameError()"
             [attr.aria-invalid]="nameError() ? 'true' : null"
-            [attr.aria-describedby]="nameError() && !statusErrors() ? 'property-name-error' : null"
+            [attr.aria-describedby]="nameError() ? 'property-name-error' : null"
             required
           />
-          @if (!statusErrors() && nameError(); as message) {
-            <span id="property-name-error" class="text-error text-xs font-normal" role="alert">{{ message }}</span>
+          @if (nameError(); as message) {
+            <span id="property-name-error" class="nori-field-error" role="alert">{{ message }}</span>
           }
         </label>
-        <div class="property-field">
+        <div class="property-field nori-field-region nori-field-block">
           <span class="nori-field-label">{{ t('editor.dataType') }}</span>
           <sui-autocomplete
             class="nori-data-type-search"
@@ -77,10 +77,25 @@
             [suggestionsMessage]="suggestionsMessage"
             [disabled]="!editable()"
             [ariaLabel]="t('editor.dataType')"
+            [invalid]="!!fieldErrors()['typeId']"
+            [touched]="!!fieldErrors()['typeId']"
+            [ariaDescribedby]="fieldErrors()['typeId'] ? 'property-type-error' : null"
             [options]="typeOptions()"
             [value]="typeId()"
             (valueChange)="handleType($event)"
-          />
+          >
+            <ng-template [suiAutocompleteItem]="typeOptions()" let-option>
+              <span class="flex min-w-0 flex-col"
+                ><span class="text-sm">{{ option.label }}</span>
+                @if (option.origin) {
+                  <small class="text-base-content/60 text-[0.625rem] leading-tight font-normal">({{ option.origin }})</small>
+                }
+              </span>
+            </ng-template>
+          </sui-autocomplete>
+          @if (fieldErrors()['typeId']; as message) {
+            <span id="property-type-error" class="nori-field-error" role="alert">{{ message }}</span>
+          }
         </div>
       </fieldset>
     }
@@ -133,7 +148,8 @@
       <sui-list size="xs" [items]="optionItems" [trackBy]="trackOption" [ariaLabel]="label" [dividers]="false" [rowHover]="false">
         <ng-template [suiListItem]="optionItems" let-option>
           <label
-            class="property-option-row col-span-full"
+            class="property-option-row nori-field-region nori-field-row col-span-full"
+            [class.has-field-error]="!!fieldErrors()[option]"
             data-nori-motion
             [attr.for]="'property-control-' + option"
             [attr.aria-disabled]="optionDisabled(option) ? 'true' : null"
@@ -149,9 +165,6 @@
                   {{ t('editor.propertyOptions.' + option + '.hint') }}
                 }
               </span>
-              @if (!statusErrors() && fieldErrors()[option]; as message) {
-                <span [id]="'property-error-' + option" class="text-error text-xs" role="alert">{{ message }}</span>
-              }
             </span>
             @switch (option) {
               @case ('minimum') {
@@ -168,7 +181,8 @@
                   [maxFractionDigits]="0"
                   [disabled]="!editable()"
                   [ariaLabel]="t('editor.propertyOptions.minimum.label')"
-                  ariaDescribedby="property-option-minimum"
+                  [ariaDescribedby]="'property-option-minimum' + (fieldErrors()['minimum'] ? ' property-error-minimum' : '')"
+                  [invalid]="!!fieldErrors()['minimum']"
                   [value]="lowerBound()"
                   (valueChange)="handleMinimum($event)"
                 />
@@ -187,9 +201,7 @@
                   [disabled]="!editable()"
                   [ariaLabel]="t('editor.propertyOptions.maximum.label')"
                   [ariaDescribedby]="
-                    fieldErrors()['maximum'] && !statusErrors()
-                      ? 'property-option-maximum property-error-maximum'
-                      : 'property-option-maximum'
+                    fieldErrors()['maximum'] ? 'property-option-maximum property-error-maximum' : 'property-option-maximum'
                   "
                   [invalid]="!!fieldErrors()['maximum']"
                   [placeholder]="t('editor.unlimitedValues')"
@@ -206,16 +218,19 @@
                   size="sm"
                   type="checkbox"
                   [name]="option"
+                  [invalid]="!!fieldErrors()[option]"
+                  [touched]="!!fieldErrors()[option]"
                   [disabled]="optionDisabled(option)"
                   [attr.aria-label]="t('editor.propertyOptions.' + option + '.label')"
-                  [attr.aria-describedby]="
-                    'property-option-' + option + (fieldErrors()[option] && !statusErrors() ? ' property-error-' + option : '')
-                  "
+                  [attr.aria-describedby]="'property-option-' + option + (fieldErrors()[option] ? ' property-error-' + option : '')"
                   [attr.aria-invalid]="fieldErrors()[option] ? 'true' : null"
                   [checked]="optionValue(option)"
                   (change)="handleOption(option, optionControl.checked)"
                 />
               }
+            }
+            @if (fieldErrors()[option]; as message) {
+              <span [id]="'property-error-' + option" class="nori-field-error" role="alert">{{ message }}</span>
             }
           </label>
         </ng-template>

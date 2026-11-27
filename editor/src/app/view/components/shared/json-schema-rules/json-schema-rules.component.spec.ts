@@ -63,6 +63,9 @@ it('rejects malformed JSON, non-object schemas and unsupported schema drafts wit
     await enter(fixture, text);
     expect(fixture.componentInstance.isValid()).toBe(false);
     expect(fixture.componentInstance.rules()).toEqual([]);
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.nori-field-region.has-field-error textarea[aria-invalid=true]')).not.toBeNull();
+    expect(host.querySelector('.nori-field-region .nori-field-error[role=alert]')).not.toBeNull();
   }
 });
 

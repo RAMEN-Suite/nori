@@ -3,7 +3,7 @@
     @if (currentLevelIndex() === undefined) {
       <p class="text-base-content/65 text-sm">{{ t('editor.levelParent', { name: parentName() }) }}</p>
     }
-    <div class="flex flex-col gap-2">
+    <div class="nori-field-region nori-field-block flex flex-col gap-2">
       <label for="level-name" class="nori-field-label">{{ t('editor.levelName') }}</label>
       <input
         #nameModel="ngModel"
@@ -20,22 +20,25 @@
         [ngModel]="draftModel().name"
         (ngModelChange)="updateDraft({ name: $event })"
         [invalid]="(nameModel.touched || isSubmitted()) && !isModelNameValid()"
+        [attr.aria-invalid]="(nameModel.touched || isSubmitted()) && !isModelNameValid() ? 'true' : null"
+        [touched]="nameModel.touched || isSubmitted()"
       />
       <p id="level-name-hint" class="text-xs leading-relaxed">
         @if ((nameModel.touched || isSubmitted()) && !isModelNameValid()) {
-          <span class="text-error">{{ t('editor.invalidLevelName') }}</span>
+          <span class="nori-field-error" role="alert">{{ t('editor.invalidLevelName') }}</span>
         } @else {
           <span class="text-base-content/50">{{ t('editor.levelNameHint') }}</span>
         }
       </p>
     </div>
     <nori-description-field
+      [showIcon]="false"
       inputId="level-description"
       [value]="draftModel().description ?? ''"
       (valueChange)="setDescription($event)"
       [disabled]="dialogs.isPending()"
     />
-    <div class="flex flex-col gap-2">
+    <div class="nori-field-region nori-field-block flex flex-col gap-2">
       <label for="level-version" class="nori-field-label">{{ t('editor.modelVersion') }}</label>
       <input
         #versionModel="ngModel"
@@ -53,16 +56,18 @@
         [ngModel]="draftModel().version"
         (ngModelChange)="updateDraft({ version: $event })"
         [invalid]="(versionModel.touched || isSubmitted()) && !isVersionValid()"
+        [attr.aria-invalid]="(versionModel.touched || isSubmitted()) && !isVersionValid() ? 'true' : null"
+        [touched]="versionModel.touched || isSubmitted()"
       />
       <p id="level-version-hint" class="text-xs leading-relaxed">
         @if ((versionModel.touched || isSubmitted()) && !isVersionValid()) {
-          <span class="text-error">{{ t('editor.invalidModelVersion') }}</span>
+          <span class="nori-field-error" role="alert">{{ t('editor.invalidModelVersion') }}</span>
         } @else {
           <span class="text-base-content/50">{{ t('editor.modelVersionHint') }}</span>
         }
       </p>
     </div>
-    <div class="flex flex-col gap-2">
+    <div class="nori-field-region nori-field-block flex flex-col gap-2">
       <label for="level-uri" class="nori-field-label">{{ t('editor.modelUri') }}</label>
       <input
         #uriModel="ngModel"
@@ -79,10 +84,12 @@
         [ngModel]="draftModel().uri"
         (ngModelChange)="updateDraft({ uri: $event })"
         [invalid]="(uriModel.touched || isSubmitted()) && !isUriValid()"
+        [attr.aria-invalid]="(uriModel.touched || isSubmitted()) && !isUriValid() ? 'true' : null"
+        [touched]="uriModel.touched || isSubmitted()"
       />
       <p id="level-uri-hint" class="text-xs leading-relaxed">
         @if ((uriModel.touched || isSubmitted()) && !isUriValid()) {
-          <span class="text-error">{{ t('editor.invalidModelUri') }}</span>
+          <span class="nori-field-error" role="alert">{{ t('editor.invalidModelUri') }}</span>
         } @else {
           <span class="text-base-content/50">{{ t('editor.modelUriHint') }}</span>
         }

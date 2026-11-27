@@ -2,7 +2,7 @@
 @if (nameEditorPosition(); as position) {
   <nori-inline-name-input
     *transloco="let t"
-    class="absolute -translate-1/2"
+    class="absolute -translate-x-1/2 -translate-y-4"
     style="display: block"
     fieldClass="text-center font-semibold"
     [style.left.px]="position.x"
@@ -10,8 +10,10 @@
     [style.width.px]="position.width"
     [maxLength]="40"
     [label]="t('editor.nodeName')"
-    [(value)]="rename.draft"
+    [value]="rename.draft()"
+    (valueChange)="rename.change($event)"
     [readOnly]="rename.isSaving()"
+    [error]="rename.error()"
     (submitted)="handleSaveName(true)"
     (focusLeft)="handleSaveName()"
     (cancelled)="handleCancelRename()"

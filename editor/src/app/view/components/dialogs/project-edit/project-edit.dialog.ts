@@ -15,12 +15,13 @@ import { type Manifest, type UpdateManifest } from '../../../../models/Manifest'
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { isDescriptionValid } from '../../../../utils/descriptions';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
 @Component({
   selector: 'nori-project-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
+  imports: [SettingsHeadingDirective, FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
   templateUrl: './project-edit.dialog.html',
 })
 export class ProjectEditDialog implements OnInit {

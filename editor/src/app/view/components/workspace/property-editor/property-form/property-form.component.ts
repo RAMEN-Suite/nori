@@ -1,3 +1,4 @@
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
@@ -40,12 +41,11 @@ import {
   List,
   ListItemTemplate,
   Autocomplete,
+  AutocompleteItemTemplate,
   Toggle,
   type ListTrackBy,
-  type AutocompleteOption,
 } from '@sushi-kit/angular';
 import { FieldValidationError } from '../../../../../models/FieldValidationError';
-import { InteractionBlockedError } from '../../../../../models/InteractionBlockedError';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
@@ -97,6 +97,7 @@ interface PropertyDraft {
     List,
     ListItemTemplate,
     Autocomplete,
+    AutocompleteItemTemplate,
     Toggle,
     ValueRulesComponent,
   ],
@@ -194,12 +195,14 @@ export class PropertyFormComponent {
       constraints: input.constraints ? [...input.constraints] : undefined,
     };
   });
-  protected readonly typeOptions: Signal<readonly AutocompleteOption[]> = computed((): readonly AutocompleteOption[] => {
-    const options: AutocompleteOption[] = this.workspace.queries
-      .dataTypeSuggestions()
-      .map((type: DataTypeSuggestion): AutocompleteOption => ({ label: type.name, value: type.ref }));
+  protected readonly typeOptions: Signal<readonly DataTypeOption[]> = computed((): readonly DataTypeOption[] => {
+    const options: DataTypeOption[] = dataTypeOptions(
+      this.workspace.queries.dataTypeSuggestions(),
+      (modelId) => this.workspace.store.models().find((model) => model.id === modelId)?.name ?? modelId,
+      this.translations.translate('editor.dataTypes.builtins'),
+    );
     const attribute: Attribute | undefined = this.currentAttribute();
-    if (attribute && !options.some((option: AutocompleteOption): boolean => option.value === attribute.typeId)) {
+    if (attribute && !options.some((option: DataTypeOption): boolean => option.value === attribute.typeId)) {
       options.unshift({
         value: attribute.typeId,
         label: this.workspace.queries.resolveTypeLabel(
@@ -211,13 +214,17 @@ export class PropertyFormComponent {
     return options;
   });
   protected readonly otherKey: Signal<Attribute | undefined> = computed((): Attribute | undefined => {
-    const own: readonly Attribute[] = this.workspace.queries.currentNode()?.attributes ?? [];
-    const inherited: readonly Attribute[] = [...this.workspace.queries.inheritedAttributes().values()]
-      .flat()
-      .map((item) => item.attribute);
-    return [...own, ...inherited].find(
-      (attribute: Attribute): boolean => attribute.isKey === true && attribute.id !== this.currentAttribute()?.id,
-    );
+    const shapeId: string | null = this.shapeId();
+    const own: readonly Attribute[] = shapeId
+      ? (this.workspace.store
+          .getDraft()
+          .getAnnotationShapes()
+          .find((shape) => shape.id === shapeId)?.properties ?? [])
+      : (this.workspace.queries.currentNode()?.attributes ?? []);
+    const inherited: readonly Attribute[] = shapeId
+      ? []
+      : [...this.workspace.queries.inheritedAttributes().values()].flat().map((item) => item.attribute);
+    return [...own, ...inherited].find((attribute) => attribute.isKey === true && attribute.id !== this.currentAttribute()?.id);
   });
 
   public constructor() {
@@ -349,7 +356,7 @@ export class PropertyFormComponent {
   }
 
   protected handleType(value: unknown): void {
-    if (typeof value !== 'string' || !this.typeOptions().some((option: AutocompleteOption): boolean => option.value === value))
+    if (typeof value !== 'string' || !this.typeOptions().some((option: DataTypeOption): boolean => option.value === value))
       return;
     this.updateDraft('typeId', value);
   }
@@ -435,7 +442,6 @@ export class PropertyFormComponent {
   }
 
   private showError(error: unknown): void {
-    if (error instanceof InteractionBlockedError && error.explainedByAction) return;
     if (error instanceof FieldValidationError && this.hasField(error.field)) {
       this.fieldErrors.set({ [error.field]: error.message });
       afterNextRender(
@@ -444,6 +450,7 @@ export class PropertyFormComponent {
         },
         { injector: this.injector },
       );
+      return;
     }
     if (this.statusErrors()) {
       this.notifications.show({
@@ -454,7 +461,10 @@ export class PropertyFormComponent {
   }
 
   private hasField(field: string): boolean {
-    return field === 'name' || field === 'key' || (field === 'maximum' && this.hasMultipleValues());
+    return (
+      (!this.hideDefinition() && (field === 'name' || field === 'typeId')) ||
+      ['key', 'minimum', 'maximum', 'required', 'readonly', 'duplicates', 'ordered'].includes(field)
+    );
   }
 
   private isCurrentForm(context: WorkspaceContext, nodeId: string, attributeId: string | undefined): boolean {
