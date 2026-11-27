@@ -1,4 +1,4 @@
-/* Sushi's text-only labels retain their names and keyboard handling; icons are decorative. */
+/* Decorative masks come from the installed Lucide icons; Sushi retains tab and keyboard handling. */
 .settings-tabs[data-settings-menu] [role="tab"] {
   display: inline-flex;
   align-items: center;
@@ -15,25 +15,25 @@
 }
 
 .settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(1) {
-  --nori-settings-tab-icon: url("../../public/icons/settings/palette.svg");
+  --nori-settings-tab-icon: var(--nori-settings-palette);
 }
 
 .settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(2) {
-  --nori-settings-tab-icon: url("../../public/icons/settings/keyboard.svg");
+  --nori-settings-tab-icon: var(--nori-settings-keyboard);
 }
 
 .settings-tabs[data-settings-menu="application"] [role="tab"]:nth-child(3) {
-  --nori-settings-tab-icon: url("../../public/icons/settings/life-buoy.svg");
+  --nori-settings-tab-icon: var(--nori-settings-help);
 }
 
 .settings-tabs[data-settings-menu="property"] [role="tab"]:first-child {
-  --nori-settings-tab-icon: url("../../public/icons/settings/sliders-horizontal.svg");
+  --nori-settings-tab-icon: var(--nori-settings-general);
 }
 
 .settings-tabs[data-settings-menu="property"][data-list-settings="true"] [role="tab"]:nth-child(2) {
-  --nori-settings-tab-icon: url("../../public/icons/settings/list-ordered.svg");
+  --nori-settings-tab-icon: var(--nori-settings-list);
 }
 
 .settings-tabs[data-settings-menu="property"][data-validation-rules="true"] [role="tab"]:last-child {
-  --nori-settings-tab-icon: url("../../public/icons/settings/shield-check.svg");
+  --nori-settings-tab-icon: var(--nori-settings-validation);
 }

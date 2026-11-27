@@ -16,6 +16,15 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
+import {
+  LucidePalette,
+  LucideKeyboard,
+  LucideLifeBuoy,
+  LucideSlidersHorizontal,
+  LucideListOrdered,
+  LucideShieldCheck,
+} from '@lucide/angular';
+import { lucideMask } from '../../../../utils/lucide-mask';
 import { Tab, Tabs } from '@sushi-kit/angular';
 
 /** A settings page definition; Sushi retains tab selection and keyboard navigation. */
@@ -49,6 +58,12 @@ export class SettingsSidebarDirective {
     } @else {
       <sui-tabs
         class="settings-tabs"
+        [style.--nori-settings-palette]="tabIcons.palette"
+        [style.--nori-settings-keyboard]="tabIcons.keyboard"
+        [style.--nori-settings-help]="tabIcons.help"
+        [style.--nori-settings-general]="tabIcons.general"
+        [style.--nori-settings-list]="tabIcons.list"
+        [style.--nori-settings-validation]="tabIcons.validation"
         [attr.data-settings-menu]="menu()"
         [attr.data-list-settings]="listSettings()"
         [attr.data-validation-rules]="validationRules()"
@@ -70,6 +85,14 @@ export class SettingsSidebarDirective {
   styleUrl: './settings-layout.component.scss',
 })
 export class SettingsLayoutComponent {
+  protected readonly tabIcons: Readonly<Record<'palette' | 'keyboard' | 'help' | 'general' | 'list' | 'validation', string>> = {
+    palette: lucideMask(LucidePalette.icon),
+    keyboard: lucideMask(LucideKeyboard.icon),
+    help: lucideMask(LucideLifeBuoy.icon),
+    general: lucideMask(LucideSlidersHorizontal.icon),
+    list: lucideMask(LucideListOrdered.icon),
+    validation: lucideMask(LucideShieldCheck.icon),
+  };
   public readonly menu: InputSignal<'application' | 'property'> = input<'application' | 'property'>('application');
   public readonly ariaLabel: InputSignal<string> = input.required<string>();
   public readonly value: ModelSignal<string> = model('');
