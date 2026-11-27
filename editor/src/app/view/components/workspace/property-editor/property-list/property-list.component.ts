@@ -1,3 +1,4 @@
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -39,9 +40,15 @@ import {
   OrderListItemTemplate,
   type OrderListLabels,
   type OrderListReorderEvent,
-  type AutocompleteOption,
 } from '@sushi-kit/angular';
-import { DataTypes, type Diagnostic, type Model, type Attribute, type UpdateAttributeInput } from '@ramen-suite/core/model';
+import {
+  ModelRef,
+  DataTypes,
+  type Diagnostic,
+  type Model,
+  type Attribute,
+  type UpdateAttributeInput,
+} from '@ramen-suite/core/model';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
@@ -106,6 +113,14 @@ export class PropertyListComponent {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly dialogs: DialogService = inject(DialogService);
+  protected requestDataTypes(reference: string, modelId: string | undefined = this.workspace.store.currentModel()?.id): void {
+    const builtin: boolean = Object.values(DataTypes).some((value): boolean => value === reference);
+    this.manageDataTypes.emit(
+      modelId && !builtin && !ModelRef.isQualified(reference) ? ModelRef.qualify(modelId, reference) : reference,
+    );
+  }
+
+  public readonly manageDataTypes: OutputEmitterRef<string> = output<string>();
   public readonly inspect: OutputEmitterRef<InheritedAttribute> = output();
   public readonly remove: OutputEmitterRef<Attribute> = output<Attribute>();
   public readonly duplicate: OutputEmitterRef<Attribute> = output<Attribute>();
@@ -142,10 +157,12 @@ export class PropertyListComponent {
     [...this.workspace.queries.inheritedAttributes().values()].flat(),
   );
   protected readonly expandedGroups: WritableSignal<readonly AccordionValue[]> = signal(['inherited', 'own']);
-  protected readonly types: Signal<readonly AutocompleteOption[]> = computed((): readonly AutocompleteOption[] => {
-    const options: AutocompleteOption[] = this.workspace.queries
-      .dataTypeSuggestions()
-      .map((type): { label: string; value: string } => ({ label: type.name, value: type.ref }));
+  protected readonly types: Signal<readonly DataTypeOption[]> = computed((): readonly DataTypeOption[] => {
+    const options: DataTypeOption[] = dataTypeOptions(
+      this.workspace.queries.dataTypeSuggestions(),
+      (modelId) => this.workspace.store.models().find((model) => model.id === modelId)?.name ?? modelId,
+      this.translations.translate('editor.dataTypes.builtins'),
+    );
     for (const property of this.properties()) {
       if (!options.some((option): boolean => option.value === property.typeId))
         options.push({

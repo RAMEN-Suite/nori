@@ -1,0 +1,149 @@
+<div *transloco="let t">
+  <sui-order-list
+    size="sm"
+    [value]="items()"
+    [ariaLabel]="t('editor.properties')"
+    [reorderable]="editable() && !isSaving() && !name().trim() && properties().length > 1"
+    (reordered)="reorder($event)"
+  >
+    <ng-template [suiOrderListItem]="items()" let-item>
+      @let property = item.attribute;
+      @let issue = error()?.id === property.id ? error() : null;
+      <div class="shape-property-row nori-field-region" [class.has-field-error]="!!issue" [attr.data-shape-property]="property.id">
+        <input
+          suiInput
+          fluid
+          size="sm"
+          [attr.aria-label]="t('editor.propertyName')"
+          [ngModel]="nameDrafts()[property.id] ?? property.name"
+          (ngModelChange)="changeName(property, $event)"
+          maxlength="40"
+          [disabled]="!editable()"
+          [invalid]="issue?.field === 'name'"
+          [touched]="issue?.field === 'name'"
+          [attr.aria-invalid]="issue?.field === 'name' ? 'true' : null"
+          [attr.aria-describedby]="issue ? 'shape-property-error-' + property.id : null"
+          (blur)="saveName(property)"
+          (keydown.enter)="saveName(property, $event)"
+          (keydown.escape)="cancelName(property, $event)"
+        />
+        <nori-property-type
+          [options]="types()"
+          [value]="property.typeId"
+          [invalid]="issue?.field === 'typeId'"
+          [multipleInvalid]="issue?.field === 'bounds' || issue?.field === 'maximum'"
+          [multiple]="property.bounds.upperBound !== 1"
+          [multipleDisabled]="property.isKey === true"
+          [label]="t('editor.dataType')"
+          [disabled]="!editable()"
+          (typeChange)="update(property, { typeId: $event })"
+          (arrayChange)="changeArray(property, $event)"
+          (manageDataTypes)="manageDataTypes($event)"
+        />
+        <div class="row-actions flex items-center gap-0.5">
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            shape="circle"
+            severity="neutral"
+            variant="text"
+            [noriIconTooltip]="t('common.settings')"
+            (click)="details(property.id)"
+          >
+            <svg lucideSettings2 class="size-4" aria-hidden="true"></svg>
+          </button>
+          @if (editable()) {
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              shape="circle"
+              severity="neutral"
+              variant="text"
+              [noriIconTooltip]="t('editor.duplicateProperty')"
+              (click)="duplicate(property)"
+            >
+              <svg lucideCopy class="size-4" aria-hidden="true"></svg>
+            </button>
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              shape="circle"
+              severity="error"
+              variant="text"
+              [noriIconTooltip]="t('editor.shapes.removeAction')"
+              (click)="remove(property)"
+            >
+              <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+            </button>
+          }
+        </div>
+        @if (issue) {
+          <p class="nori-field-error" [id]="'shape-property-error-' + property.id" role="alert">{{ issue.message }}</p>
+        }
+      </div>
+    </ng-template>
+  </sui-order-list>
+  @if (editable()) {
+    @let newIssue = error()?.id === 'new' ? error() : null;
+    <div class="new-shape-property nori-field-region" [class.has-field-error]="!!newIssue">
+      <span class="disabled-property-grip" aria-hidden="true"><svg lucideGripVertical class="size-4"></svg></span>
+      <div class="shape-property-row">
+        <input
+          suiInput
+          fluid
+          size="sm"
+          data-new-shape-property
+          [attr.aria-label]="t('editor.propertyList.newName')"
+          [placeholder]="t('editor.propertyList.newName')"
+          maxlength="40"
+          [invalid]="newIssue?.field === 'name'"
+          [touched]="newIssue?.field === 'name'"
+          [attr.aria-invalid]="newIssue?.field === 'name' ? 'true' : null"
+          [attr.aria-describedby]="newIssue ? 'new-shape-property-error' : null"
+          [ngModel]="name()"
+          (ngModelChange)="name.set($event); error.set(null)"
+          [readonly]="isSaving()"
+          (blur)="leaveNew($event)"
+          (keydown.enter)="$event.preventDefault(); create()"
+          (keydown.escape)="cancelNew($event)"
+        />
+        <nori-property-type
+          [options]="types()"
+          [value]="type()"
+          [invalid]="newIssue?.field === 'typeId'"
+          [multiple]="multiple()"
+          [label]="t('editor.dataType')"
+          [disabled]="isSaving()"
+          (typeChange)="type.set($event)"
+          (arrayChange)="multiple.set($event)"
+          (manageDataTypes)="manageDataTypes($event)"
+        />
+        <div class="row-actions flex justify-end">
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            shape="circle"
+            severity="success"
+            variant="text"
+            [disabled]="isSaving() || !name().trim()"
+            [noriIconTooltip]="t('editor.addProperty')"
+            (mousedown)="$event.preventDefault()"
+            (click)="create()"
+          >
+            <svg lucidePlus class="size-4" aria-hidden="true"></svg>
+          </button>
+        </div>
+        @if (newIssue) {
+          <p class="nori-field-error" id="new-shape-property-error" role="alert">{{ newIssue.message }}</p>
+        }
+      </div>
+    </div>
+  }
+  @if (error()?.id === 'form') {
+    <p class="nori-field-error mt-1" role="alert">{{ error()?.message }}</p>
+  }
+</div>

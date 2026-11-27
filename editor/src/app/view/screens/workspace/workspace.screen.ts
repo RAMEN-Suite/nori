@@ -1,3 +1,5 @@
+import { ActionFeedbackComponent } from '../../components/shell/action-feedback/action-feedback.component';
+import { NotificationsComponent } from '../../components/shell/notifications/notifications.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -38,6 +40,8 @@ import { ToolBarComponent } from '../../components/workspace/tool-bar/tool-bar.c
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-workspace',
   imports: [
+    ActionFeedbackComponent,
+    NotificationsComponent,
     ToolBarComponent,
     PropertyEditorComponent,
     RefinementsComponent,

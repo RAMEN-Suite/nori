@@ -1,6 +1,7 @@
 <div *transloco="let t" class="nori-dialog-content">
   <nori-property-form
     [tabbed]="true"
+    [shapeId]="shapeId()"
     [currentAttribute]="attribute()"
     [hideDefinition]="!!attribute()"
     [editable]="editable()"

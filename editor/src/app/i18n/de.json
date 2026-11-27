@@ -317,11 +317,7 @@
     "nodeConstraintSingle": "{{count}} Constraint",
     "refinesLabel": "Verfeinert",
     "backToNode": "Zurück zu {{name}}",
-    "runningDeletion": "Löschung vorbereitet",
-    "resolvePendingAction": "Setze die ausstehende Aktion fort oder brich sie ab, bevor du Änderungen machst.",
     "operationInProgress": "Warte, bis die laufende Aktion abgeschlossen ist.",
-    "runningDeletionHint": "Sieh Dir den Graphen an und setze danach die Löschprüfung fort.",
-    "resumeAction": "Fortsetzen",
     "affectedNodeRemoval": "1 Knoten wird entfernt",
     "affectedNodesRemoval": "{{count}} Knoten werden entfernt",
     "affectedRelationRemoval": "1 Beziehung wird entfernt",
@@ -418,9 +414,6 @@
       "noMatches": "Keine passenden Annotationen.",
       "vocabularies": {
         "title": "Vordefinierte Vokabulare",
-        "addAll": "Alle hinzufügen",
-        "addVocabulary": "Verfügbare Annotationen aus {{name}} hinzufügen",
-        "addSelected": "Auswahl hinzufügen",
         "added": "Vorhanden",
         "teiHint": "Kleines, an TEI angelehntes Beispiel. Fügt nur Annotationsnamen hinzu.",
         "textEditor": "Texteditor",
@@ -428,11 +421,8 @@
         "tei": "TEI",
         "open": "Aus Vokabular hinzufügen"
       },
-      "findOrCreate": "Suchen oder neu anlegen…",
       "createNamed": "Anlegen: {{name}}",
-      "openNamed": "Öffnen: {{name}}",
       "nameRequired": "Gib einen Namen für die Annotation ein.",
-      "counts": "{{properties}} P · {{rules}} R",
       "propertyOf": "Eigenschaft von {{name}}",
       "sharedProperty": "Gemeinsame Knoteneigenschaft",
       "ruleOf": "Relationsregel von {{name}}",
@@ -527,6 +517,7 @@
       "allowedValuesHint": "Ein Wert pro Zeile; leer erlaubt alle Werte."
     },
     "dataTypes": {
+      "nameRequired": "Gib einen Datentypnamen ein.",
       "advanced": "Erweitert",
       "nameHint": "Name für Eigenschaften.",
       "baseTypeHint": "Zugrunde liegender eingebauter Typ.",
@@ -572,7 +563,23 @@
       "schemaExamples": "Beispiele und Dokumentation"
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
-    "resolvePendingPropertyAction": "Eigenschaften können bearbeitet werden. Für Änderungen an Knoten oder Beziehungen zuerst fortsetzen oder abbrechen.",
-    "runningDataTypeDeletionHint": "Eigenschaften prüfen oder bearbeiten, dann zur Datentyp-Löschung zurückkehren."
+    "propertySuggestions": {
+      "title": "Property-Vorschläge",
+      "provenance": "Provenienz hinzufügen",
+      "provenanceHint": "z. B. Autor, Datum",
+      "text": "Text hinzufügen",
+      "textHint": "z. B. Transkription",
+      "image": "Bild hinzufügen",
+      "imageHint": "z. B. Scan-URL",
+      "previous": "Vorherige Vorschläge",
+      "next": "Weitere Vorschläge",
+      "none": "Keine weiteren Vorschläge.",
+      "adds": "Fügt hinzu: {{properties}}",
+      "language": "Sprache hinzufügen",
+      "languageHint": "z. B. de, en",
+      "format": "Medientyp hinzufügen",
+      "formatHint": "z. B. image/png"
+    },
+    "annotationDictionaries": "Annotationswörterbücher"
   }
 }

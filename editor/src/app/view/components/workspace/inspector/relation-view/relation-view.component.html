@@ -9,7 +9,7 @@
         variant="text"
         size="xs"
         shape="circle"
-        class="nori-soft-hover shrink-0"
+        class="shrink-0"
         [attr.aria-label]="t('editor.relationDetails')"
         (click)="openDetails()"
       >
@@ -62,15 +62,17 @@
                 >
                 <span
                   class="relation-direction"
-                  [class.relation-direction-target]="endpoint.key === 'to'"
                   aria-hidden="true"
                   [noriTooltip]="t(endpoint.key === 'from' ? 'editor.outgoingRelationship' : 'editor.incomingRelationship')"
                   placement="bottom"
                   [offset]="12"
                   [showDelay]="600"
                 >
-                  <svg lucideMoveRight class="relation-direction-arrow" [strokeWidth]="2"></svg>
-                  <svg lucideCircleSmall class="relation-direction-circle" [strokeWidth]="3"></svg>
+                  @if (endpoint.key === 'from') {
+                    <svg lucideArrowUpFromDot class="size-6 rotate-90"></svg>
+                  } @else {
+                    <svg lucideArrowDownToDot class="size-6 -rotate-90"></svg>
+                  }
                 </span>
               </button>
             </ng-template>

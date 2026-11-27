@@ -17,9 +17,9 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
+import { LucideBookOpen, LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
-import { ModelRef, type Attribute, type Relation } from '@ramen-suite/core/model';
+import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
   AccordionHeaderTemplate,
@@ -37,6 +37,7 @@ import { ShortcutService } from '../../../../services/interaction/shortcut.servi
 import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
+import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
@@ -47,6 +48,7 @@ import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.compone
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
 import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
+import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
 import { PropertyListComponent } from './property-list/property-list.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
 
@@ -92,9 +94,11 @@ interface NodeChangeOptions {
     ScrollOverflowDirective,
     ScrollHintsComponent,
     LucideList,
+    LucideBookOpen,
     LucideSpline,
     LucideTags,
     PropertyListComponent,
+    PropertySuggestionsComponent,
     RelationshipRowComponent,
     ShapeEditorComponent,
     NodeContextPanelComponent,
@@ -198,8 +202,36 @@ export class PropertyEditorComponent {
     }
   }
 
+  protected addSuggestedProperties(inputs: readonly AttributeInput[]): void {
+    if (!this.workspace.queries.isNodeEditable()) return;
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+    const context: WorkspaceContext | null = this.workspace.context();
+    if (!nodeId || !context) return;
+    this.runWithCleanDraft(async (): Promise<void> => {
+      await this.runPendingAction(async (): Promise<void> => {
+        const properties: readonly Attribute[] = await this.workspace.actions.createAttributes(nodeId, inputs);
+        if (this.destroyRef.destroyed || !this.workspace.isCurrent(context) || this.workspace.store.currentNodeId() !== nodeId)
+          return;
+        this.selectOwnProperty(properties[0]?.id ?? null);
+        this.focusDetail(true);
+      });
+    });
+  }
+
   protected removeRelationship(relationId: string): void {
     this.runWithCleanDraft((): void => this.relationEditing.remove(relationId));
+  }
+
+  protected manageDataTypes(typeRef?: string): void {
+    this.runWithCleanDraft((): void => {
+      const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+      if (!modelId) return;
+      this.dialogs.open(DataTypesDialog, {
+        headerKey: 'editor.dataTypes.settings',
+        size: 'settings',
+        inputValues: { modelId, typeRef },
+      });
+    });
   }
 
   protected switchSection(value: unknown): void {
@@ -253,6 +285,11 @@ export class PropertyEditorComponent {
       const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
       if (!target || this.editing.section() !== 'shapes') return;
       if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
+    });
+    afterEveryRender((): void => {
+      const attributeId: string | null = this.editing.propertyFocus();
+      if (!attributeId || this.editing.section() !== 'properties') return;
+      if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
     });
     this.destroyRef.onDestroy((): void => {
       this.lifetime.abort();
@@ -392,7 +429,7 @@ export class PropertyEditorComponent {
 
   protected remove(property: Attribute): void {
     this.runWithCleanDraft((): void => {
-      this.interactions.assertCanMutate('property-edit');
+      this.interactions.assertCanMutate();
       const nodeId: string | null = this.workspace.store.currentNodeId();
       const context: WorkspaceContext | null = this.workspace.context();
       if (!nodeId || !context) return;

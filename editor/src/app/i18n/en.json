@@ -317,11 +317,7 @@
     "nodeConstraintSingle": "{{count}} Constraint",
     "refinesLabel": "Refines",
     "backToNode": "Back to {{name}}",
-    "runningDeletion": "Deletion prepared",
-    "resolvePendingAction": "Resume or cancel the pending action before editing.",
     "operationInProgress": "Wait for the current operation to finish.",
-    "runningDeletionHint": "Inspect your graph, then return to review the deletion.",
-    "resumeAction": "Resume",
     "affectedNodeRemoval": "1 Node will be removed",
     "affectedNodesRemoval": "{{count}} Nodes will be removed",
     "affectedRelationRemoval": "1 Relation will be removed",
@@ -418,9 +414,6 @@
       "noMatches": "No matching annotations.",
       "vocabularies": {
         "title": "Pre-defined vocabularies",
-        "addAll": "Add all",
-        "addVocabulary": "Add available annotations from {{name}}",
-        "addSelected": "Add selected",
         "added": "Added",
         "teiHint": "Small TEI-inspired starter set. Adds annotation names only.",
         "textEditor": "Text editor",
@@ -428,11 +421,8 @@
         "tei": "TEI",
         "open": "Add from vocabulary"
       },
-      "findOrCreate": "Find or create…",
       "createNamed": "Create: {{name}}",
-      "openNamed": "Open: {{name}}",
       "nameRequired": "Enter a name for the annotation.",
-      "counts": "{{properties}} P · {{rules}} R",
       "propertyOf": "Property of {{name}}",
       "sharedProperty": "Shared node property",
       "ruleOf": "Relation rule of {{name}}",
@@ -527,6 +517,7 @@
       "allowedValuesHint": "One per line; empty allows any value."
     },
     "dataTypes": {
+      "nameRequired": "Enter a data type name.",
       "advanced": "Advanced",
       "nameHint": "Used in property lists.",
       "baseTypeHint": "Underlying built-in type.",
@@ -572,7 +563,23 @@
       "schemaExamples": "Examples and documentation"
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",
-    "resolvePendingPropertyAction": "Properties can be edited. Resume or cancel before changing nodes or relationships.",
-    "runningDataTypeDeletionHint": "Review or edit properties, then return to remove the data type."
+    "propertySuggestions": {
+      "title": "Property Suggestions",
+      "provenance": "Add Provenance",
+      "provenanceHint": "e.g. author, date",
+      "text": "Add Text",
+      "textHint": "e.g. transcription",
+      "image": "Add Image",
+      "imageHint": "e.g. scan URL",
+      "previous": "Previous suggestions",
+      "next": "Next suggestions",
+      "none": "No further suggestions.",
+      "adds": "Adds: {{properties}}",
+      "language": "Add Language",
+      "languageHint": "e.g. en, de",
+      "format": "Add Media Type",
+      "formatHint": "e.g. image/png"
+    },
+    "annotationDictionaries": "Annotation Dictionaries"
   }
 }

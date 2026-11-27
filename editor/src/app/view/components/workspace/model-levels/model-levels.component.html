@@ -16,8 +16,10 @@
               <div class="editor-name-editor">
                 <nori-inline-name-input
                   [label]="t('editor.levelName')"
-                  [(value)]="rename.draft"
+                  [value]="rename.draft()"
+                  (valueChange)="rename.change($event)"
                   [readOnly]="rename.isSaving()"
+                  [error]="rename.error()"
                   (submitted)="handleSaveName(true)"
                   (focusLeft)="handleSaveName()"
                   (cancelled)="handleCancelRename(true)"
@@ -93,7 +95,6 @@
       [noriTooltip]="t('editor.dataTypes.edit')"
       placement="top"
       [showDelay]="600"
-      [disabled]="!workspace.queries.isEditable()"
       (click)="manageDataTypes()"
     >
       <svg lucideBookOpen class="size-4" aria-hidden="true"></svg>

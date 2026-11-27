@@ -1,8 +1,4 @@
 import {
-  afterNextRender,
-  type ElementRef,
-  Injector,
-  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -28,10 +24,7 @@ import { ScrollOverflowDirective } from '../../../../../directives/scroll-overfl
 import { type WorkspaceLocation } from '../../../../../models/WorkspaceLocation';
 import { type ConfirmationMessage } from '../../../../../models/ConfirmationMessage';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
-import {
-  RemovalReviewService,
-  type RemovalReviewPosition,
-} from '../../../../../services/workspace/workflows/removal-review.service';
+import { RemovalReviewService } from '../../../../../services/workspace/workflows/removal-review.service';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 
 export type { AffectedNode } from '../../../../../utils/removal-summary';
@@ -46,7 +39,7 @@ type ImpactEntry =
   | { readonly kind: 'group'; readonly level: AffectedLevel; readonly subsequent: boolean }
   | { readonly kind: 'item'; readonly item: AffectedItem };
 
-type ImpactKind = RemovalReviewPosition['selection'];
+type ImpactKind = 'nodes' | 'relations' | 'levels' | 'properties';
 interface ImpactAction {
   readonly kind: ImpactKind;
   readonly count: number;
@@ -75,9 +68,7 @@ interface ImpactAction {
 export class ConfirmationContentComponent {
   protected readonly dialogs: DialogService = inject(DialogService);
   private readonly review: RemovalReviewService = inject(RemovalReviewService);
-  private readonly injector: Injector = inject(Injector);
 
-  public readonly reviewPosition: InputSignal<RemovalReviewPosition | null> = input<RemovalReviewPosition | null>(null);
   public readonly message: InputSignal<ConfirmationMessage> = input.required<ConfirmationMessage>();
   public readonly details: InputSignal<readonly string[]> = input<readonly string[]>([]);
   public readonly affectedNodes: InputSignal<readonly AffectedNode[]> = input<readonly AffectedNode[]>([]);
@@ -85,12 +76,6 @@ export class ConfirmationContentComponent {
   public readonly affectedLevels: InputSignal<readonly AffectedModelLevel[]> = input<readonly AffectedModelLevel[]>([]);
 
   public readonly affectedProperties: InputSignal<readonly AffectedProperty[]> = input<readonly AffectedProperty[]>([]);
-
-  public readonly allowPropertyEdits: InputSignal<boolean> = input(false);
-  public readonly reviewInputs: InputSignal<Record<string, unknown>> = input<Record<string, unknown>>({});
-
-  private readonly detailViewport: Signal<ElementRef<HTMLElement> | undefined> =
-    viewChild<ElementRef<HTMLElement>>('detailViewport');
 
   private trigger: HTMLElement | null = null;
   protected readonly selection: WritableSignal<ImpactKind | null> = signal(null);
@@ -178,32 +163,12 @@ export class ConfirmationContentComponent {
         this.selection.set(null);
         this.trigger?.focus({ preventScroll: true });
         this.trigger = null;
-      } else if (!this.selection()) {
-        this.selection.set(this.reviewPosition()?.selection ?? null);
       }
-    });
-    effect((): void => {
-      const viewport: ElementRef<HTMLElement> | undefined = this.detailViewport();
-      const position: RemovalReviewPosition | null = this.reviewPosition();
-      if (!viewport || !position) return;
-      afterNextRender(
-        (): void => {
-          viewport.nativeElement.scrollTop = position.scrollTop;
-        },
-        { injector: this.injector },
-      );
     });
   }
 
   protected async inspect(location: WorkspaceLocation): Promise<void> {
-    const selection: ImpactKind | null = this.selection();
-    if (!selection) return;
-    await this.review.inspect(
-      location,
-      { selection, scrollTop: this.detailViewport()?.nativeElement.scrollTop ?? 0 },
-      this.reviewInputs(),
-      this.allowPropertyEdits(),
-    );
+    await this.review.inspect(location);
   }
 
   protected impactName(item: AffectedItem): string {

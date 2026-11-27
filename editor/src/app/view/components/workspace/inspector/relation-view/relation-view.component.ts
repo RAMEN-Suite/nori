@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideCircleSmall, LucideInfo, LucideMoveRight } from '@lucide/angular';
+import { LucideArrowDownToDot, LucideArrowUpFromDot, LucideInfo } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
 import { Button, Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
 import { TooltipDirective } from '../../../../../directives/tooltip.directive';
@@ -30,8 +30,8 @@ interface RelationEndpoint {
     Button,
     Divider,
     LucideInfo,
-    LucideCircleSmall,
-    LucideMoveRight,
+    LucideArrowDownToDot,
+    LucideArrowUpFromDot,
     List,
     ListItemTemplate,
     ScrollOverflowDirective,

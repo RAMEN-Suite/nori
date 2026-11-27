@@ -55,24 +55,6 @@ export class ModelHistoryService {
     (): boolean => this.canRedo() && this.affectsCurrentNode(this.future().at(-1)),
   );
 
-  public isPropertyChange(direction: 'undo' | 'redo'): boolean {
-    if (!(direction === 'undo' ? this.canUndo() : this.canRedo())) return false;
-    const edit: ModelEdit | undefined = (direction === 'undo' ? this.past() : this.future()).at(-1);
-    return !!edit && this.withoutProperties(edit.before.models) === this.withoutProperties(edit.after.models);
-  }
-
-  private withoutProperties(models: readonly Model[]): string {
-    return JSON.stringify(
-      models.map((model: Model) => ({
-        ...model,
-        classifiers: model.classifiers.map((item) => (item.kind === 'Node' ? { ...item, attributes: [] } : item)),
-        ...(RamenModelFormat.isDocument(model)
-          ? { annotations: model.annotations.map((shape) => ({ ...shape, properties: [] })) }
-          : {}),
-      })),
-    );
-  }
-
   public canRestoreCurrentNode(direction: 'undo' | 'redo', section?: NodeHistorySection): boolean {
     return direction === 'undo'
       ? this.canUndo() && this.affectsCurrentNode(this.past().at(-1), section)

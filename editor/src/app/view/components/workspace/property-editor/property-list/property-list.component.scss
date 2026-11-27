@@ -72,7 +72,7 @@ button:disabled .create-property-icon {
 .inherited-row.has-property-issues,
 .new-property-row.has-property-issues,
 :host ::ng-deep .sui-order-list__row:has(.has-property-issues) {
-  background: color-mix(in oklab, var(--color-error) 8%, var(--color-base-100));
+  background: var(--nori-field-error-background);
   border-radius: var(--radius-field);
 }
 

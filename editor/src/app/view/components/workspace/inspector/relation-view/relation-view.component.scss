@@ -33,29 +33,10 @@
   outline-offset: calc(-1 * var(--sui-focus-ring-offset));
 }
 .relation-direction {
-  position: relative;
+  display: inline-flex;
   width: 1.5rem;
   height: 1.5rem;
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
-}
-.relation-direction svg {
-  position: absolute;
-  inset: 0;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-// Offset the 1.5px strokes so their outer edges meet without overlapping.
-.relation-direction-arrow {
-  transform: translateX(3.75px) scale(0.75);
-}
-.relation-direction-circle {
-  transform: translateX(-8.25px) scale(0.5);
-}
-.relation-direction-target .relation-direction-arrow {
-  transform: translateX(-3.75px) scale(0.75);
-}
-.relation-direction-target .relation-direction-circle {
-  transform: translateX(8.25px) scale(0.5);
 }
 
 .relation-entry .node-chip {

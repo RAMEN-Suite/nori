@@ -102,16 +102,6 @@ it('restores the model after a failed save and leaves the command out of history
   expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
 });
 
-it('blocks model writes during a pending decision', async (): Promise<void> => {
-  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
-  const gate: InteractionStateService = TestBed.inject(InteractionStateService);
-  gate.beginDecision('removal-review', 'project', '1');
-
-  await expect(actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY })).rejects.toThrow();
-  expect(saveModels).not.toHaveBeenCalled();
-  expect(gate.current().phase).toBe('decision');
-});
-
 it('keeps a failed undo retryable and restores the live model until retry succeeds', async (): Promise<void> => {
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
@@ -366,7 +356,7 @@ function removalTarget(level: RamenModel, type: DataType): DataTypeSuggestion {
   };
 }
 
-it('keeps a data type review active while properties are changed, copied and deleted', async (): Promise<void> => {
+it('allows normal property edits after previewing a data type removal', async (): Promise<void> => {
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const draft: RamenModel = store.getDraft();
@@ -375,12 +365,6 @@ it('keeps a data type review active while properties are changed, copied and del
   const property: Attribute = draft.createAttribute(node, { name: 'code', typeId: type.id }).element;
   store.notifyChange();
   const gate: InteractionStateService = TestBed.inject(InteractionStateService);
-  const decision: ReturnType<InteractionStateService['beginDecision']> = gate.beginDecision(
-    'removal-review',
-    'project',
-    '1',
-    'property-edit',
-  );
   await actions.updateAttribute(node.id, property.id, { typeId: 'String', name: 'identifier' });
   const copy: Attribute = await actions.duplicateAttribute(node.id, property.id);
   await actions.removeAttribute(node.id, copy.id);
@@ -395,7 +379,62 @@ it('keeps a data type review active while properties are changed, copied and del
   const properties: readonly Attribute[] = store.getDraft().getNode(node.id)?.attributes ?? [];
   expect(properties).toHaveLength(1);
   expect(properties[0]).toMatchObject({ id: property.id, name: 'identifier', typeId: 'String' });
-  expect(gate.current()).toMatchObject({ phase: 'decision', id: decision.id });
-  await expect(actions.createNode({ name: 'Other', baseNodeId: RAMEN_ELEMENT.CONTENT })).rejects.toThrow();
-  expect(gate.current()).toMatchObject({ phase: 'decision', id: decision.id });
+  expect(gate.current()).toEqual({ phase: 'ready' });
+  await expect(actions.createNode({ name: 'Other', baseNodeId: RAMEN_ELEMENT.CONTENT })).resolves.toMatchObject({
+    name: 'Other',
+  });
+  expect(gate.current()).toEqual({ phase: 'ready' });
+});
+
+it('adds a property bundle as one undoable command and rejects the whole bundle on conflict', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = store.getDraft().createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+  const properties: readonly Attribute[] = await actions.createAttributes(node.id, [
+    { name: 'created', typeId: DataTypes.String },
+    { name: 'modified', typeId: DataTypes.String },
+  ]);
+  expect(properties.map((property): string => property.name)).toEqual(['created', 'modified']);
+  const after: readonly Model[] = store.getModels();
+  await actions.undo();
+  expect(store.getModels()).toEqual(before);
+  await actions.redo();
+  expect(store.getModels()).toEqual(after);
+  await expect(
+    actions.createAttributes(node.id, [
+      { name: 'creator', typeId: DataTypes.String },
+      { name: 'modified', typeId: DataTypes.String },
+    ]),
+  ).rejects.toThrow();
+  expect(store.getModels()).toEqual(after);
+});
+
+it('manages data types in a project level while the read-only RAMEN level is selected', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const ownerId: string = store.getDraft().getModel().id;
+  store.selectLevel(0);
+  expect(store.currentModel()?.name).toBe('RAMEN');
+  const selectedId: string | undefined = store.currentModel()?.id;
+  const type: DataType = await actions.createDataType({ name: 'ExternalCode', baseType: 'String' }, ownerId);
+  await actions.updateDataType(type.id, { name: 'AuthorityCode' }, ownerId);
+  expect(store.getDraft(ownerId).getDataType(type.id)?.name).toBe('AuthorityCode');
+  await actions.removeDataType(type.id, ownerId);
+  expect(store.getDraft(ownerId).getDataType(type.id)).toBeUndefined();
+  expect(store.currentModel()?.id).toBe(selectedId);
+});
+
+it('preserves distinct identities for data types with the same name, including a built-in name', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const first: DataType = await actions.createDataType({ name: 'String', baseType: 'String' });
+  const second: DataType = await actions.createDataType({ name: 'String', baseType: 'String' });
+  expect(first.id).not.toBe(second.id);
+  await actions.updateDataType(second.id, { name: 'EditorialCode' });
+  await actions.updateDataType(second.id, { name: 'String' });
+  expect(store.getDraft().getDataType(first.id)?.name).toBe('String');
+  expect(store.getDraft().getDataType(second.id)?.name).toBe('String');
+  expect(store.getDraft().validate().valid).toBe(true);
 });

@@ -10,6 +10,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { ApplicationState } from '../../../states/application.state';
 import { features } from '../../../../environments/features';
@@ -110,6 +111,7 @@ export class PropertyEditingService {
     this.dialogs.error.set(null);
   }
 
+  public readonly propertyFocus: WritableSignal<string | null> = signal(null);
   public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
   public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
 
@@ -161,6 +163,7 @@ export class PropertyEditingService {
     this.selection.set(null);
     this.relationshipFocus.set(null);
     this.shapePropertyFocus.set(null);
+    this.propertyFocus.set(null);
     this.history.set([]);
     this.future.set([]);
     this.dialogs.error.set(null);
@@ -180,15 +183,18 @@ export class PropertyEditingService {
 
   public async inspect(location: WorkspaceLocation, attributeId?: string): Promise<boolean> {
     const selection: PropertySelection | null = this.current();
-    const name: string | undefined = this.workspace.queries.currentNode()?.name;
-    if (!selection || !name || this.workspace.context()?.projectId !== location.projectId) return false;
-
-    const entry: PropertyHistoryEntry = { url: this.router.url, name, selection, section: this.section() };
+    const node: Node | null = this.workspace.queries.currentNode();
+    if (!selection || !node || this.workspace.context()?.projectId !== location.projectId) return false;
+    const ownerId: string | undefined = this.workspace.queries.nodeOwner()?.gmodel.id;
+    const entry: PropertyHistoryEntry = { url: this.router.url, name: node.name, selection, section: this.section() };
     const navigated: boolean = await this.navigate(
       (): Promise<boolean> => this.navigation.navigateToLocation(location),
       attributeId,
     );
-    if (navigated) {
+    if (
+      navigated &&
+      (this.workspace.queries.currentNode()?.id !== node.id || this.workspace.queries.nodeOwner()?.gmodel.id !== ownerId)
+    ) {
       this.history.update((history): PropertyHistoryEntry[] => [...history, entry]);
       this.future.set([]);
     }

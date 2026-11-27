@@ -10,12 +10,12 @@ beforeEach((): void => {
   });
 });
 
-it('does not turn an action-owned rejection into a dialog error', async (): Promise<void> => {
+it('explains a rejected concurrent save inside the dialog', async (): Promise<void> => {
   const dialogs: DialogService = TestBed.inject(DialogService);
   await expect(
-    dialogs.run((): Promise<void> => Promise.reject(new InteractionBlockedError('Pending action', true))),
+    dialogs.run((): Promise<void> => Promise.reject(new InteractionBlockedError('Operation in progress'))),
   ).resolves.toBe(false);
-  expect(dialogs.error()).toBeNull();
+  expect(dialogs.error()).toBe('Operation in progress');
   expect(dialogs.isPending()).toBe(false);
 });
 

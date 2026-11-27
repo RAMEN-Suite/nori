@@ -1,29 +1,54 @@
 <div *transloco="let t" class="flex w-full min-w-0 items-center gap-3">
-  <sui-autocomplete
-    class="nori-data-type-search min-w-0 flex-1"
-    fluid
-    size="sm"
-    forceSelection
-    openOnFocus
-    openOnClick
-    [minQueryLength]="0"
-    [delay]="0"
-    [ariaLabel]="label()"
-    [placeholder]="t('editor.searchDataTypes')"
-    [emptyMessage]="t('editor.noMatchingDataTypes')"
-    [suggestionsMessage]="suggestionsMessage"
-    [options]="options()"
-    [value]="value()"
-    [disabled]="disabled()"
-    [invalid]="invalid()"
-    [touched]="invalid()"
-    (valueChange)="selectType($event)"
-    (touch)="restoreType()"
-  >
-    <ng-template suiAutocompleteItem let-option
-      ><span class="text-sm">{{ option.label }}</span></ng-template
+  <div class="relative min-w-0 flex-1">
+    <sui-autocomplete
+      class="nori-data-type-search block min-w-0 [&_.sui-autocomplete]:pe-10"
+      fluid
+      size="sm"
+      forceSelection
+      openOnFocus
+      openOnClick
+      [minQueryLength]="0"
+      [delay]="0"
+      [ariaLabel]="label()"
+      [placeholder]="t('editor.searchDataTypes')"
+      [emptyMessage]="t('editor.noMatchingDataTypes')"
+      [suggestionsMessage]="suggestionsMessage"
+      [options]="options()"
+      [value]="value()"
+      [disabled]="disabled()"
+      [invalid]="invalid()"
+      [touched]="invalid()"
+      (valueChange)="selectType($event)"
+      (touch)="restoreType()"
     >
-  </sui-autocomplete>
+      <ng-template [suiAutocompleteItem]="options()" let-option>
+        <span class="flex min-w-0 flex-col">
+          <span class="text-sm">{{ option.label }}</span>
+          @if (option.origin) {
+            <small class="text-base-content/60 text-[0.625rem] leading-tight font-normal">({{ option.origin }})</small>
+          }
+        </span>
+      </ng-template>
+    </sui-autocomplete>
+    <button
+      suiButton
+      type="button"
+      size="xs"
+      shape="circle"
+      severity="neutral"
+      variant="text"
+      class="absolute end-2 top-1/2 size-5 min-h-0 min-w-0 -translate-y-1/2 p-0"
+      #dataTypesButton
+      [attr.aria-label]="t('editor.dataTypes.edit')"
+      [noriTooltip]="t('editor.dataTypes.edit')"
+      [showDelay]="600"
+      placement="top"
+      (mousedown)="$event.preventDefault()"
+      (click)="openDataTypes()"
+    >
+      <svg lucideBookOpen class="size-3" aria-hidden="true"></svg>
+    </button>
+  </div>
   <button
     suiButton
     type="button"

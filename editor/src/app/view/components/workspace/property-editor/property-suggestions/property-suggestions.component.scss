@@ -1,0 +1,10 @@
+.suggestion-viewport {
+  touch-action: pan-y;
+}
+.suggestion-context {
+  position: absolute;
+  inset: 0;
+}
+.suggestion-item {
+  align-self: start;
+}

@@ -4,7 +4,6 @@ import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
-import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
 import { ExportService } from '../../../../services/persistence/export.service';
@@ -30,19 +29,12 @@ beforeEach((): void => {
   TestBed.overrideComponent(ToolBarComponent, { set: { template: '' } });
 });
 
-it('cancels only the visible action when Escape is pressed', (): void => {
+it('dismisses the model-validation action when Escape is pressed', (): void => {
   const fixture: ComponentFixture<ToolBarComponent> = TestBed.createComponent(ToolBarComponent);
   fixture.detectChanges();
-
   const feedback: ActionFeedbackService = TestBed.inject(ActionFeedbackService);
-  const interaction: InteractionStateService = TestBed.inject(InteractionStateService);
-  const decision: ReturnType<InteractionStateService['beginDecision']> = interaction.beginDecision(
-    'removal-review',
-    'project',
-    '1',
-  );
   const cancelFindings: ReturnType<typeof vi.fn<() => void>> = vi.fn<() => void>();
-  const findings: string = feedback.publish({
+  feedback.publish({
     owner: 'model-validation',
     severity: 'error',
     title: 'Findings',
@@ -51,20 +43,9 @@ it('cancels only the visible action when Escape is pressed', (): void => {
     run: (): void => undefined,
     cancel: cancelFindings,
   });
-  feedback.publish({
-    owner: 'removal-review',
-    severity: 'warning',
-    title: 'Removal',
-    description: '',
-    label: 'Resume',
-    run: (): void => undefined,
-    cancel: (): void => interaction.end(decision),
-  });
-
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
-  expect(interaction.current().phase).toBe('ready');
-  expect(cancelFindings).not.toHaveBeenCalled();
-  expect(feedback.current()?.id).toBe(findings);
+  expect(cancelFindings).toHaveBeenCalledOnce();
+  expect(feedback.current()).toBeNull();
 });
 
 it('leaves graph shortcuts to the node editor while it is open', (): void => {

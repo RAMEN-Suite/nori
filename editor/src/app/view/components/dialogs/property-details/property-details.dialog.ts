@@ -25,13 +25,14 @@ export class PropertyDetailsDialog {
   protected readonly dialogs: DialogService = inject(DialogService);
   private readonly editing: PropertyEditingService = inject(PropertyEditingService);
   public readonly attribute: InputSignal<Attribute | undefined> = input<Attribute>();
+  public readonly shapeId: InputSignal<string | null> = input<string | null>(null);
   public readonly editable: InputSignal<boolean> = input(true);
   public readonly levelIndex: InputSignal<number | null> = input<number | null>(null);
   protected readonly isAutoSaveEnabled: Signal<boolean> = computed((): boolean => !!this.attribute() && this.editable());
   protected readonly form: Signal<PropertyFormComponent | undefined> = viewChild(PropertyFormComponent);
 
   protected created(id: string): void {
-    this.editing.select(id);
+    if (!this.shapeId()) this.editing.select(id);
   }
 
   protected async save(): Promise<void> {

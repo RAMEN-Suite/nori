@@ -317,11 +317,7 @@
     "nodeConstraintSingle": "{{count}} vincolo",
     "refinesLabel": "Affina",
     "backToNode": "Torna a {{name}}",
-    "runningDeletion": "Eliminazione preparata",
-    "resolvePendingAction": "Riprendi o annulla l’azione in sospeso prima di modificare.",
     "operationInProgress": "Attendi il completamento dell’operazione in corso.",
-    "runningDeletionHint": "Esamina il grafo, poi torna per rivedere l’eliminazione.",
-    "resumeAction": "Riprendi",
     "affectedNodeRemoval": "Verrà eliminato 1 nodo",
     "affectedNodesRemoval": "Verranno eliminati {{count}} nodi",
     "affectedRelationRemoval": "Verrà eliminata 1 relazione",
@@ -418,9 +414,6 @@
       "noMatches": "Nessuna annotazione corrispondente.",
       "vocabularies": {
         "title": "Vocabolari predefiniti",
-        "addAll": "Aggiungi tutte",
-        "addVocabulary": "Aggiungi le annotazioni disponibili da {{name}}",
-        "addSelected": "Aggiungi selezionate",
         "added": "Presente",
         "teiHint": "Piccolo esempio ispirato a TEI. Aggiunge solo i nomi delle annotazioni.",
         "textEditor": "Editor di testo",
@@ -428,11 +421,8 @@
         "tei": "TEI",
         "open": "Aggiungi da vocabolario"
       },
-      "findOrCreate": "Cerca o crea…",
       "createNamed": "Crea: {{name}}",
-      "openNamed": "Apri: {{name}}",
       "nameRequired": "Inserisci un nome per l’annotazione.",
-      "counts": "{{properties}} P · {{rules}} R",
       "propertyOf": "Proprietà di {{name}}",
       "sharedProperty": "Proprietà condivisa del nodo",
       "ruleOf": "Regola di relazione di {{name}}",
@@ -527,6 +517,7 @@
       "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."
     },
     "dataTypes": {
+      "nameRequired": "Inserisci un nome per il tipo di dati.",
       "advanced": "Avanzate",
       "nameHint": "Nome nelle proprietà.",
       "baseTypeHint": "Tipo incorporato sottostante.",
@@ -572,7 +563,23 @@
       "schemaExamples": "Esempi e documentazione"
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
-    "resolvePendingPropertyAction": "Puoi modificare le proprietà. Riprendi o annulla prima di modificare nodi o relazioni.",
-    "runningDataTypeDeletionHint": "Controlla o modifica le proprietà, poi torna a rimuovere il tipo di dati."
+    "propertySuggestions": {
+      "title": "Suggerimenti per le proprietà",
+      "provenance": "Aggiungi provenienza",
+      "provenanceHint": "es. autore, data",
+      "text": "Aggiungi testo",
+      "textHint": "es. trascrizione",
+      "image": "Aggiungi immagine",
+      "imageHint": "es. URL scansione",
+      "previous": "Suggerimenti precedenti",
+      "next": "Altri suggerimenti",
+      "none": "Nessun altro suggerimento.",
+      "adds": "Aggiunge: {{properties}}",
+      "language": "Aggiungi lingua",
+      "languageHint": "es. it, en",
+      "format": "Aggiungi tipo di media",
+      "formatHint": "es. image/png"
+    },
+    "annotationDictionaries": "Dizionari di annotazioni"
   }
 }

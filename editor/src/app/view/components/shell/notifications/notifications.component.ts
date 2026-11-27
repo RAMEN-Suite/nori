@@ -4,6 +4,8 @@ import {
   DestroyRef,
   effect,
   inject,
+  input,
+  type InputSignal,
   signal,
   type WritableSignal,
   untracked,
@@ -26,7 +28,7 @@ import { ApplicationState } from '../../../../states/application.state';
       @if (notifications.current(); as notification) {
         <nori-feedback
           class="notification-window"
-          *noriFeedbackOverlay
+          *noriFeedbackOverlay="visible()"
           kind="status"
           [severity]="notification.status"
           [title]="notification.title"
@@ -58,6 +60,7 @@ import { ApplicationState } from '../../../../states/application.state';
   styleUrl: './notifications.component.scss',
 })
 export class NotificationsComponent {
+  public readonly visible: InputSignal<boolean> = input(true);
   protected readonly appearance: ApplicationState = inject(ApplicationState);
   protected readonly notifications: NotificationService = inject(NotificationService);
   private readonly interactions: WritableSignal<Readonly<Record<'hover' | 'focus', boolean>>> = signal({

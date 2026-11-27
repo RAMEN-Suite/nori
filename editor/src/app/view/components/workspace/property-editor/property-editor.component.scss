@@ -9,6 +9,7 @@
 }
 
 .property-workspace {
+  --nori-node-context-height: calc(6.25rem + 2px);
   position: relative;
 }
 .property-workspace > nori-dialog-host {
@@ -28,11 +29,14 @@
 .property-stage {
   display: grid;
   min-height: 0;
-  grid-template-columns: minmax(18rem, 0.5fr) minmax(30rem, 1fr);
+  grid-template-columns: minmax(18rem, round(nearest, calc((100% - 0.625rem) / 3), 1px)) minmax(30rem, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   gap: 0.625rem;
 }
 .property-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.625rem;
   grid-column: 2;
   grid-row: 2;
 }
@@ -65,7 +69,7 @@
   container-type: inline-size;
   display: grid;
   grid-template-areas: "annotations windows";
-  grid-template-columns: minmax(10rem, 0.65fr) minmax(0, 1fr);
+  grid-template-columns: minmax(12rem, 0.5fr) minmax(0, 1fr);
   gap: 0.625rem;
 }
 @media (width <= 56.25rem) {
@@ -107,20 +111,6 @@
     grid-template-areas: "annotations" "windows";
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.property-screen-close {
-  color: inherit;
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-.property-screen-close:hover:not(:disabled) {
-  background: color-mix(in oklab, currentColor 12%, transparent);
-}
-.property-screen-close:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: var(--sui-focus-ring-offset);
 }
 
 .relationship-groups {

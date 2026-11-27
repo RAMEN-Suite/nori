@@ -1,9 +1,6 @@
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
-import { DIALOG_FRAME_READY } from '../../../../services/interaction/dialog-frame';
-import { InteractionBlockedError } from '../../../../models/InteractionBlockedError';
 import { ProjectService } from '../../../../services/projects/project.service';
-import { type RemovalReviewPosition } from '../../../../services/workspace/workflows/removal-review.service';
 import { ApplicationState } from '../../../../states/application.state';
 import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
 import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
@@ -147,13 +144,8 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly dialogs: DialogService = inject(DialogService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
-  private readonly frameReady: Signal<boolean> = inject(DIALOG_FRAME_READY);
   protected readonly removalPositionReady: WritableSignal<boolean> = signal(false);
-  private restoredReview: boolean = false;
-  public readonly options: InputSignal<{ removalRef?: string; reviewPosition?: RemovalReviewPosition }> = input<{
-    removalRef?: string;
-    reviewPosition?: RemovalReviewPosition;
-  }>({});
+  public readonly typeRef: InputSignal<string | undefined> = input<string>();
   public readonly modelId: InputSignal<string | undefined> = input<string>();
   private readonly initialModel: Signal<Model | undefined | null> = computed(() =>
     this.modelId()
@@ -189,12 +181,13 @@ export class DataTypesDialog implements OnDestroy {
     };
   });
   protected readonly selection: WritableSignal<DataTypeSuggestion | null> = linkedSignal({
-    source: (): { types: readonly DataTypeSuggestion[]; modelId: string | undefined } => ({
+    source: (): { types: readonly DataTypeSuggestion[]; modelId: string | undefined; typeRef: string | undefined } => ({
       types: this.suggestions(),
       modelId: this.initialModel()?.id,
+      typeRef: this.typeRef(),
     }),
-    computation: ({ types, modelId }, previous): DataTypeSuggestion | null => {
-      if (previous && previous.source.modelId === modelId) {
+    computation: ({ types, modelId, typeRef }, previous): DataTypeSuggestion | null => {
+      if (previous && previous.source.modelId === modelId && previous.source.typeRef === typeRef) {
         if (!previous.value) return null;
         const reference: string = previous.value.ref;
         const retained: DataTypeSuggestion | undefined = types.find(
@@ -203,6 +196,10 @@ export class DataTypesDialog implements OnDestroy {
         if (retained) return retained;
       }
       return (
+        types.find(
+          (type: DataTypeSuggestion): boolean =>
+            type.ref === typeRef || (type.modelId === modelId && type.dataTypeId === typeRef),
+        ) ??
         types.find((type: DataTypeSuggestion): boolean => type.modelId === modelId) ??
         types.find((type: DataTypeSuggestion): boolean => !!type.modelId) ??
         types[0] ??
@@ -273,12 +270,6 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly baseTypes: readonly AutocompleteOption[] = Object.values(DataTypes).map(
     (type: BuiltinType): AutocompleteOption => ({ label: type, value: type }),
   );
-  protected readonly hasNameConflict: Signal<boolean> = computed((): boolean =>
-    this.suggestions().some(
-      (type: DataTypeSuggestion): boolean =>
-        type.modelId === this.model()?.id && type.name === this.draft().name.trim() && type.ref !== this.selection()?.ref,
-    ),
-  );
   protected readonly isValid: Signal<boolean> = computed(
     (): boolean =>
       this.canEdit() &&
@@ -286,8 +277,7 @@ export class DataTypesDialog implements OnDestroy {
       this.draft().name.trim().length <= 70 &&
       isDescriptionValid(this.draft().description) &&
       this.valueRulesValid() &&
-      this.schemaValid() &&
-      !this.hasNameConflict(),
+      this.schemaValid(),
   );
 
   protected readonly canChangeBase: Signal<boolean> = computed((): boolean => {
@@ -304,15 +294,6 @@ export class DataTypesDialog implements OnDestroy {
   });
 
   public constructor() {
-    effect((): void => {
-      const reference: string | undefined = this.options().removalRef;
-      if (!reference || this.restoredReview || !this.frameReady()) return;
-      const target: DataTypeSuggestion | undefined = this.suggestions().find((type): boolean => type.ref === reference);
-      if (!target) return;
-      this.restoredReview = true;
-      this.selection.set(target);
-      this.removalTarget.set(target);
-    });
     effect((): void => {
       const target: DataTypeSuggestion | null = this.removalTarget();
       this.removalPositionReady.set(false);
@@ -396,15 +377,16 @@ export class DataTypesDialog implements OnDestroy {
 
   private availableTypeName(modelId: string): string {
     const base: string = this.unnamedLabel();
-    const names: ReadonlySet<string> = new Set(
-      this.workspace.store
+    const names: ReadonlySet<string> = new Set([
+      ...this.suggestions().map((type) => type.name.trim().toLowerCase()),
+      ...(this.workspace.store
         .models()
         .find((model: Model): boolean => model.id === modelId)
-        ?.classifiers.map((item): string => item.name) ?? [],
-    );
+        ?.classifiers.map((item): string => item.name.trim().toLowerCase()) ?? []),
+    ]);
     let name: string = base;
     let suffix: number = 2;
-    while (names.has(name)) name = `${base} ${suffix++}`;
+    while (names.has(name.trim().toLowerCase())) name = `${base} ${suffix++}`;
     return name;
   }
 
@@ -465,7 +447,6 @@ export class DataTypesDialog implements OnDestroy {
       );
       if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
     } catch (error: unknown) {
-      if (error instanceof InteractionBlockedError && error.explainedByAction) return;
       if (this.dialogs.current() === dialog) this.dialogs.error.set(error instanceof Error ? error.message : String(error));
       else this.projects.reportError(error);
     }

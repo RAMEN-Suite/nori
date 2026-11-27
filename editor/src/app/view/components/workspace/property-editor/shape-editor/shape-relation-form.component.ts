@@ -1,3 +1,4 @@
+import { FieldValidationError } from '../../../../../models/FieldValidationError';
 import {
   DestroyRef,
   ChangeDetectionStrategy,
@@ -38,6 +39,10 @@ export class ShapeRelationFormComponent {
   public readonly editable: InputSignal<boolean> = input(true);
   public readonly saved: OutputEmitterRef<number> = output();
   public readonly submitRequested: OutputEmitterRef<void> = output();
+  protected readonly error: WritableSignal<{ readonly field: string; readonly message: string } | null> = linkedSignal({
+    source: () => [this.shape().id, this.index()],
+    computation: () => null,
+  });
   public readonly isSaving: WritableSignal<boolean> = signal(false);
   private readonly initialRelation: Signal<AnnotationShapeRelation> = computed((): AnnotationShapeRelation => {
     const rule: AnnotationShapeRelation | undefined = this.shape().relations[this.index()];
@@ -97,6 +102,7 @@ export class ShapeRelationFormComponent {
 
   protected changeDirection(value: unknown): void {
     if (value !== 'outgoing' && value !== 'incoming') return;
+    this.error.set(null);
     this.direction.set(value);
     this.refs.set([]);
   }
@@ -106,6 +112,7 @@ export class ShapeRelationFormComponent {
   }
 
   protected toggle(option: RelationOption): void {
+    this.error.set(null);
     const ref: string = this.reference(option);
     this.refs.update((refs: readonly string[]): readonly string[] =>
       refs.includes(ref) ? refs.filter((item: string): boolean => item !== ref) : [...refs, ref],
@@ -114,6 +121,7 @@ export class ShapeRelationFormComponent {
 
   public async commit(): Promise<void> {
     if (!this.editable() || this.isSaving() || !this.hasChanges()) return;
+    this.error.set(null);
     this.isSaving.set(true);
     try {
       const shape: AnnotationShape = this.shape();
@@ -127,7 +135,10 @@ export class ShapeRelationFormComponent {
       this.initialValue.set(JSON.stringify(submitted));
       this.saved.emit(index);
     } catch (error: unknown) {
-      if (!this.destroyRef.destroyed) this.projects.reportError(error);
+      if (!this.destroyRef.destroyed) {
+        if (error instanceof FieldValidationError) this.error.set({ field: error.field, message: error.message });
+        else this.projects.reportError(error);
+      }
     } finally {
       this.isSaving.set(false);
     }

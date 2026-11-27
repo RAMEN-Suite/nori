@@ -1,7 +1,6 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { type LucideIconData } from '@lucide/angular';
 import { type ActionFeedbackOwner, type FeedbackSeverity } from '../../models/Feedback';
-import { InteractionBlockedError } from '../../models/InteractionBlockedError';
 import { NotificationService } from './notification.service';
 
 export interface ActionFeedbackOptions {
@@ -29,7 +28,7 @@ export class ActionFeedbackService {
   private sequence: number = 0;
   public readonly current: Signal<ActionFeedback | null> = computed((): ActionFeedback | null => {
     const actions: readonly ActionFeedback[] = [...this.entries().values()];
-    return actions.find((action): boolean => action.owner === 'removal-review') ?? actions[0] ?? null;
+    return actions[0] ?? null;
   });
   public readonly isPending: Signal<boolean> = computed((): boolean => this.running() !== null);
 
@@ -66,7 +65,6 @@ export class ActionFeedbackService {
     try {
       await action.run();
     } catch (error: unknown) {
-      if (error instanceof InteractionBlockedError && error.explainedByAction) return;
       this.notifications.show({ status: 'error', message: error instanceof Error ? error.message : String(error) });
     } finally {
       this.running.set(null);

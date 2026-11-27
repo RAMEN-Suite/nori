@@ -1,19 +1,15 @@
 @use "../../../../../../../styles/surface-list";
-
 .vocabulary-toggle {
   @include surface-list.action;
+  justify-content: flex-start;
+  width: 100%;
+}
+.vocabulary-toggle.selected {
+  background: var(--nori-selection-background);
+  color: var(--nori-selection-color);
 }
 .vocabulary-choice {
   @include surface-list.row;
   display: flex;
-  border-radius: var(--nori-radius-input);
-  cursor: pointer;
-  font-size: var(--text-xs);
-}
-.vocabulary-choice:not([aria-disabled="true"]):hover {
-  background: var(--sui-color-hover);
-}
-.vocabulary-choice[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: var(--sui-disabled-opacity);
+  gap: 0.75rem;
 }

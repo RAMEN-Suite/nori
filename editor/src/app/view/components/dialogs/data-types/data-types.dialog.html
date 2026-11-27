@@ -116,7 +116,7 @@
               [rowHover]="false"
             >
               <ng-template [suiListItem]="definitionFields" let-field>
-                <div class="data-types-field-row col-span-full">
+                <div class="data-types-field-row nori-field-region col-span-full">
                   @if (field === 'name') {
                     <label for="data-type-name" class="property-option-text">
                       <span class="property-option-label">{{ t('editor.dataTypes.name') }}</span>
@@ -129,20 +129,23 @@
                         size="sm"
                         name="typeName"
                         #typeName
+                        #typeNameModel="ngModel"
+                        [invalid]="typeNameModel.touched && !draft().name.trim()"
+                        [touched]="typeNameModel.touched"
+                        [attr.aria-invalid]="typeNameModel.touched && !draft().name.trim() ? 'true' : null"
                         id="data-type-name"
                         required
                         maxlength="70"
-                        aria-describedby="data-type-name-hint"
-                        [invalid]="hasNameConflict()"
-                        [attr.aria-invalid]="hasNameConflict() ? 'true' : null"
+                        [attr.aria-describedby]="
+                          'data-type-name-hint' + (typeNameModel.touched && !draft().name.trim() ? ' data-type-name-error' : '')
+                        "
                         [ngModel]="draft().name"
                         (ngModelChange)="update({ name: $event })"
                       />
-
-                      @if (hasNameConflict()) {
-                        <span class="text-error text-xs" role="alert">{{ t('editor.dataTypes.nameTaken') }}</span>
-                      }
                     </div>
+                    @if (typeNameModel.touched && !draft().name.trim()) {
+                      <span id="data-type-name-error" class="nori-field-error" role="alert">{{ t('editor.dataTypes.nameRequired') }}</span>
+                    }
                   } @else if (field === 'baseType') {
                     <span class="property-option-text">
                       <span class="property-option-label">{{ t('editor.dataTypes.baseType') }}</span>
@@ -259,9 +262,6 @@
                   : { key: 'editor.dataTypes.confirmUnused', params: { name: target.name } }
               "
               [affectedProperties]="removalPlan()?.properties ?? []"
-              [reviewPosition]="options().reviewPosition ?? null"
-              [allowPropertyEdits]="true"
-              [reviewInputs]="{ options: { removalRef: target.ref } }"
             />
             @for (error of removalPlan()?.errors ?? []; track $index) {
               <p class="text-error text-sm">{{ error }}</p>

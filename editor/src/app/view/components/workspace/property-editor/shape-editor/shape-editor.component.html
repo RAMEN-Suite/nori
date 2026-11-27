@@ -2,43 +2,132 @@
   <section
     class="property-surface shape-list bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
     [attr.aria-label]="t('editor.shapes.title')"
-    [inert]="isPending() || switchingNode()"
+    [inert]="(isPending() && !isSavingSettings()) || switchingNode()"
   >
     <div class="nori-scroll-frame min-h-0 flex-1">
-      <div noriScrollOverflow #shapeScroll="scrollOverflow" class="property-list-scroll editor-panel-scroll px-2 pt-4 pb-2">
+      <div
+        noriScrollOverflow
+        #shapeScroll="scrollOverflow"
+        class="property-list-scroll editor-panel-scroll property-panel-scroll px-5.5 pt-2 pb-0"
+      >
         @for (group of shapeGroups(); track group.modelId) {
-          <div suiDivider placement="start" class="text-base-content/60 text-xs">
-            {{
-              group.modelName
-                ? t('editor.propertySource', { name: group.modelName })
-                : t('editor.propertyLevel', { level: group.levelIndex })
-            }}
-          </div>
-          <sui-list
-            class="editor-list"
-            size="xs"
-            [items]="group.entries"
-            [trackBy]="trackShape"
-            [dividers]="false"
-            [rowHover]="false"
-            [ariaLabel]="t('editor.shapes.title')"
-          >
-            <ng-template [suiListItem]="group.entries" let-entry>
-              @let current = active() && shapeId() === entry.shape.id;
-              <button
-                type="button"
-                class="property-list-item col-span-full flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-[var(--nori-radius-input)] px-3 py-1 text-left"
-                [class.is-selected]="current"
-                [attr.aria-pressed]="current"
-                (click)="open(entry)"
+          <section class="node-group" [attr.aria-label]="group.modelName">
+            <sui-accordion
+              class="shape-accordion"
+              size="sm"
+              [value]="search().trim() || !collapsedGroups().has(group.modelId) ? [group.modelId] : []"
+              (valueChange)="handleGroupExpansion(group.modelId, $event)"
+            >
+              <ng-template suiAccordionHeader let-item let-expanded="expanded">
+                <span class="text-base-content/60 flex min-w-0 items-center gap-2 text-sm font-medium select-none">
+                  <span class="shrink-0 transition-transform" [class.rotate-90]="expanded" aria-hidden="true">
+                    <svg lucideChevronRight class="size-3.5"></svg>
+                  </span>
+                  <svg lucideLayers class="size-3.5 shrink-0" aria-hidden="true"></svg>
+                  <span class="truncate">{{ item.label }}</span>
+                </span>
+              </ng-template>
+              <ng-template suiAccordionActions>
+                @if (group.modelId === workspace.store.currentModel()?.id && workspace.queries.isEditable()) {
+                  <div class="flex gap-0.5">
+                    <button
+                      suiButton
+                      type="button"
+                      severity="neutral"
+                      variant="text"
+                      size="xs"
+                      shape="circle"
+                      [noriIconTooltip]="t('editor.shapes.vocabularies.open')"
+                      (click)="openVocabularies()"
+                    >
+                      <svg lucideBookOpen class="size-3.5" aria-hidden="true"></svg>
+                    </button>
+                    <button
+                      suiButton
+                      type="button"
+                      severity="success"
+                      variant="text"
+                      size="xs"
+                      shape="circle"
+                      [noriIconTooltip]="t('editor.shapes.create')"
+                      (click)="startCreate()"
+                    >
+                      <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+                    </button>
+                  </div>
+                }
+              </ng-template>
+              <ng-template suiAccordionIndicator></ng-template>
+              <ng-template
+                suiAccordionItem
+                [value]="group.modelId"
+                [label]="
+                  group.modelName
+                    ? t('editor.propertySource', { name: group.modelName })
+                    : t('editor.propertyLevel', { level: group.levelIndex })
+                "
+                [preserveContent]="true"
               >
-                <span class="min-w-0 flex-1 truncate font-mono text-xs leading-5 font-medium">{{ entry.shape.type }}</span>
-                <span class="text-base-content/60 shrink-0 text-xs">{{
-                  t('editor.shapes.counts', { properties: entry.shape.properties.length, rules: entry.shape.relations.length })
-                }}</span>
-              </button>
-            </ng-template>
-          </sui-list>
+                <sui-list
+                  class="editor-list shape-type-list"
+                  size="xs"
+                  [items]="group.entries"
+                  [trackBy]="trackShape"
+                  [dividers]="false"
+                  [rowHover]="false"
+                  [ariaLabel]="group.modelName || t('editor.shapes.title')"
+                >
+                  <ng-template [suiListItem]="group.entries" let-entry>
+                    @let current = active() && shapeId() === entry.shape.id;
+                    <div class="editor-list-row" [class.selected]="current" [attr.data-shape-id]="entry.shape.id">
+                      <button
+                        suiButton
+                        type="button"
+                        severity="neutral"
+                        variant="text"
+                        class="editor-list-entry"
+                        [attr.aria-pressed]="current"
+                        (click)="open(entry)"
+                      >
+                        <svg lucideTags class="size-3.5 shrink-0 opacity-45" aria-hidden="true"></svg>
+                        <span class="min-w-0 truncate text-xs font-medium">{{ entry.shape.type }}</span>
+                      </button>
+                      <div class="editor-list-actions flex gap-0.5">
+                        <button
+                          suiButton
+                          type="button"
+                          severity="neutral"
+                          variant="text"
+                          size="xs"
+                          shape="circle"
+                          [disabled]="!workspace.queries.isEditable()"
+                          [noriIconTooltip]="t('editor.shapes.duplicate')"
+                          [showDelay]="600"
+                          (click)="duplicateShape(entry)"
+                        >
+                          <svg lucideCopy class="size-3.5" aria-hidden="true"></svg>
+                        </button>
+                        <button
+                          suiButton
+                          type="button"
+                          severity="error"
+                          variant="text"
+                          size="xs"
+                          shape="circle"
+                          [disabled]="!canRemoveEntry(entry)"
+                          [noriIconTooltip]="t('editor.shapes.removeAction')"
+                          [showDelay]="600"
+                          (click)="requestRemoval('shape', entry)"
+                        >
+                          <svg lucideTrash class="size-3.5" aria-hidden="true"></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </ng-template>
+                </sui-list>
+              </ng-template>
+            </sui-accordion>
+          </section>
         }
         @if (!filteredShapes().length) {
           <p class="text-base-content/60 px-3 py-2 text-xs">
@@ -48,79 +137,35 @@
       </div>
       <nori-scroll-hints [up]="shapeScroll.canScrollUp()" [down]="shapeScroll.canScrollDown()" />
     </div>
-    <footer class="property-list-footer shrink-0 px-5.5 py-3">
-      <form class="flex flex-col gap-1.5" (ngSubmit)="submitSearch()">
-        <div suiInputGroup class="w-full">
-          <input
-            suiInput
-            suiJoinItem
-            type="search"
-            size="sm"
-            id="annotation-search"
-            name="annotationSearch"
-            class="min-w-0 flex-1"
-            autocomplete="off"
-            spellcheck="false"
-            [attr.aria-label]="t(workspace.queries.isEditable() ? 'editor.shapes.findOrCreate' : 'editor.shapes.find')"
-            [placeholder]="t(workspace.queries.isEditable() ? 'editor.shapes.findOrCreate' : 'editor.shapes.find')"
-            [ngModel]="search()"
-            (ngModelChange)="changeSearch($event)"
-            [invalid]="!!searchError()"
-            [touched]="!!searchError()"
-            [attr.aria-invalid]="searchError() ? 'true' : null"
-            [attr.aria-describedby]="searchError() ? 'annotation-search-error' : null"
-            (keydown.escape)="clearSearch($event)"
-          />
-          @if (workspace.queries.isEditable()) {
-            <button
-              suiButton
-              suiJoinItem
-              type="button"
-              size="sm"
-              severity="neutral"
-              variant="outlined"
-              [noriIconTooltip]="t('editor.shapes.vocabularies.open')"
-              [suiPopoverTrigger]="vocabularies"
-            >
-              <svg lucideBookOpen class="size-4" aria-hidden="true"></svg>
-            </button>
-            <button
-              suiButton
-              suiJoinItem
-              type="submit"
-              size="sm"
-              [attr.aria-label]="
-                search().trim()
-                  ? t(searchMatch() ? 'editor.shapes.openNamed' : 'editor.shapes.createNamed', { name: search().trim() })
-                  : t('editor.shapes.create')
-              "
-              [noriTooltip]="
-                search().trim()
-                  ? t(searchMatch() ? 'editor.shapes.openNamed' : 'editor.shapes.createNamed', { name: search().trim() })
-                  : t('editor.shapes.create')
-              "
-            >
-              <svg lucidePlus class="size-4" aria-hidden="true"></svg>
-            </button>
-          }
-        </div>
-        @if (searchError(); as message) {
-          <span id="annotation-search-error" class="text-error text-xs" role="alert">{{ message }}</span>
-        }
-      </form>
-      <sui-popover #vocabularies="suiPopover" placement="right" [offset]="10" ariaLabelledby="annotation-vocabularies-title">
-        <nori-annotation-vocabularies
-          class="block w-80 max-w-full"
-          [existingTypes]="existingTypes()"
-          [disabled]="isPending() || !workspace.queries.isEditable()"
-          (add)="addVocabularyAnnotations($event, vocabularies)"
+    <footer class="shrink-0 px-3 pt-1 pb-3">
+      <div class="relative">
+        <input
+          suiInput
+          fluid
+          type="search"
+          size="sm"
+          id="annotation-search"
+          name="annotationSearch"
+          class="pe-9"
+          autocomplete="off"
+          spellcheck="false"
+          [attr.aria-label]="t('editor.shapes.find')"
+          [placeholder]="t('editor.shapes.find')"
+          [ngModel]="search()"
+          (ngModelChange)="changeSearch($event)"
+          (keydown.escape)="clearSearch($event)"
         />
-      </sui-popover>
+        <svg
+          lucideSearch
+          class="text-base-content/55 pointer-events-none absolute end-3 top-1/2 z-1 size-4 -translate-y-1/2"
+          aria-hidden="true"
+        ></svg>
+      </div>
     </footer>
   </section>
 
   @if (active()) {
-    <div class="shape-windows" [class.has-detail]="detail() !== 'empty'" [inert]="isPending() || switchingNode()">
+    <div class="shape-windows" [class.has-detail]="detail() !== 'empty'" [inert]="(isPending() && !isSavingSettings()) || switchingNode()">
       @if (selected() || isCreating()) {
         <section
           class="property-surface shape-window bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
@@ -128,7 +173,11 @@
           [attr.aria-label]="t('editor.shapes.details')"
         >
           <div class="nori-scroll-frame min-h-0 flex-1">
-            <div noriScrollOverflow #shapeWindowScroll="scrollOverflow" class="property-detail-scroll editor-panel-scroll px-5.5 pt-4 pb-5">
+            <div
+              noriScrollOverflow
+              #shapeWindowScroll="scrollOverflow"
+              class="property-detail-scroll editor-panel-scroll property-panel-scroll px-5.5 pt-2 pb-3"
+            >
               <button
                 suiButton
                 type="button"
@@ -140,102 +189,69 @@
               >
                 <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ t('editor.shapes.title') }}
               </button>
-              <form class="flex flex-col gap-1.5" (ngSubmit)="saveSettings()">
-                <button type="submit" hidden [disabled]="!isEditable() || isPending()">{{ t('common.save') }}</button>
-                <label for="annotation-name" class="nori-field-label">{{ t('editor.shapes.name') }}</label>
-                <input
-                  suiInput
-                  fluid
-                  size="sm"
-                  id="annotation-name"
-                  name="shapeName"
-                  class="font-mono"
-                  maxlength="40"
-                  autocomplete="off"
-                  spellcheck="false"
-                  [(ngModel)]="name"
-                  (ngModelChange)="nameError.set(null)"
-                  [disabled]="!isEditable()"
-                  [invalid]="!!nameError()"
-                  [touched]="!!nameError()"
-                  [attr.aria-invalid]="nameError() ? 'true' : null"
-                  [attr.aria-describedby]="nameError() ? 'annotation-name-error' : 'annotation-name-hint'"
-                />
-                @if (nameError(); as message) {
-                  <span id="annotation-name-error" class="text-error text-xs" role="alert">{{ message }}</span>
-                } @else {
-                  <span id="annotation-name-hint" class="text-base-content/60 text-xs">{{ t('editor.shapes.nameHint') }}</span>
-                }
-                <nori-description-field inputId="annotation-description" class="mt-4" [(value)]="description" [disabled]="!isEditable()" />
-              </form>
+              <section class="flex min-w-0 flex-col gap-3" aria-labelledby="annotation-general-title">
+                <h3 id="annotation-general-title" noriSettingsHeading>
+                  <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertySettings.general') }}
+                  <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+                </h3>
+                <form class="flex flex-col gap-1.5" (ngSubmit)="saveSettings()">
+                  <button type="submit" hidden [disabled]="!isEditable() || isPending()">{{ t('common.save') }}</button>
+                  <div class="nori-field-region nori-field-block flex flex-col gap-1.5" [class.has-field-error]="!!nameError()">
+                    <label for="annotation-name" class="nori-field-label">{{ t('editor.shapes.name') }}</label>
+                    <input
+                      suiInput
+                      fluid
+                      size="sm"
+                      id="annotation-name"
+                      name="shapeName"
+                      class="font-mono"
+                      maxlength="40"
+                      autocomplete="off"
+                      spellcheck="false"
+                      [(ngModel)]="name"
+                      (ngModelChange)="nameError.set(null)"
+                      (blur)="saveSettings()"
+                      [disabled]="!isEditable()"
+                      [invalid]="!!nameError()"
+                      [touched]="!!nameError()"
+                      [attr.aria-invalid]="nameError() ? 'true' : null"
+                      [attr.aria-describedby]="nameError() ? 'annotation-name-error' : 'annotation-name-hint'"
+                    />
+                    @if (nameError(); as message) {
+                      <span id="annotation-name-error" class="nori-field-error" role="alert">{{ message }}</span>
+                    } @else {
+                      <span id="annotation-name-hint" class="text-base-content/60 text-xs">{{ t('editor.shapes.nameHint') }}</span>
+                    }
+                  </div>
+                  <nori-description-field
+                    inputId="annotation-description"
+                    (focusout)="saveSettings()"
+                    class="mt-4"
+                    [(value)]="description"
+                    [disabled]="!isEditable()"
+                  />
+                </form>
+              </section>
 
               @if (selected(); as entry) {
                 <section class="mt-7" aria-labelledby="annotation-properties-title">
-                  <h4 id="annotation-properties-title" class="mb-1 text-sm font-medium">{{ t('editor.properties') }}</h4>
-                  <div suiDivider placement="start" class="text-base-content/60 text-xs">{{ t('editor.shapes.fromNode') }}</div>
-                  <sui-list
-                    class="editor-list"
-                    size="xs"
-                    [items]="sharedProperties()"
-                    [trackBy]="trackShared"
-                    [rowHover]="false"
-                    [dividers]="false"
-                    [ariaLabel]="t('editor.shapes.fromNode')"
-                  >
-                    <ng-template [suiListItem]="sharedProperties()" let-property>
-                      <button
-                        type="button"
-                        class="property-list-item property-inherited-item col-span-full flex w-full cursor-pointer rounded-[var(--nori-radius-input)] px-3 py-1 text-left"
-                        [class.is-selected]="shared()?.attribute?.id === property.attribute.id"
-                        [attr.aria-pressed]="shared()?.attribute?.id === property.attribute.id"
-                        (click)="selectShared(property)"
-                      >
-                        <nori-node-attribute
-                          class="block min-w-0 flex-1"
-                          [attribute]="property.attribute"
-                          [modelLevelIndex]="property.levelIndex"
-                          [focusable]="false"
-                        />
-                      </button>
-                    </ng-template>
-                  </sui-list>
-                  <div suiDivider placement="start" class="text-base-content/60 text-xs">{{ t('editor.shapes.onShape') }}</div>
-                  <sui-list
-                    class="editor-list"
-                    size="xs"
-                    [items]="entry.shape.properties"
-                    [trackBy]="trackProperty"
-                    [rowHover]="false"
-                    [dividers]="false"
-                    [ariaLabel]="t('editor.shapes.onShape')"
-                  >
-                    <ng-template [suiListItem]="entry.shape.properties" let-property>
-                      @let current = detail() === 'property' && propertyId() === property.id;
-                      <button
-                        type="button"
-                        class="property-list-item col-span-full flex w-full cursor-pointer rounded-[var(--nori-radius-input)] px-3 py-1 text-left"
-                        [class.is-selected]="current"
-                        [attr.aria-pressed]="current"
-                        (click)="selectProperty(property.id)"
-                      >
-                        <nori-node-attribute
-                          class="block min-w-0 flex-1"
-                          [attribute]="current ? (form()?.preview() ?? property) : property"
-                          [modelLevelIndex]="entry.levelIndex"
-                          [focusable]="false"
-                        />
-                      </button>
-                    </ng-template>
-                  </sui-list>
-                  @if (isEditable()) {
-                    <button suiButton type="button" size="sm" severity="neutral" variant="text" class="mt-1" (click)="selectProperty(null)">
-                      <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.addProperty') }}
-                    </button>
-                  }
+                  <h3 id="annotation-properties-title" noriSettingsHeading class="mb-3">
+                    <svg lucideList class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.properties') }}
+                    <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+                  </h3>
+                  <nori-shape-properties
+                    [shapeId]="entry.shape.id"
+                    [properties]="entry.shape.properties"
+                    [editable]="isEditable()"
+                    (inspect)="selectProperty($event)"
+                  />
                 </section>
 
                 <section class="mt-7" aria-labelledby="annotation-rules-title">
-                  <h4 id="annotation-rules-title" class="mb-1 text-sm font-medium">{{ t('editor.shapes.relationRules') }}</h4>
+                  <h3 id="annotation-rules-title" noriSettingsHeading class="mb-3">
+                    <svg lucideGitBranch class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.shapes.relationRules') }}
+                    <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+                  </h3>
                   <p class="text-base-content/60 mb-2 text-xs">{{ t('editor.shapes.rulesIntro') }}</p>
                   <sui-list
                     class="editor-list"
@@ -277,62 +293,6 @@
           </div>
           @if (selected() && !isEditable()) {
             <ng-container [ngTemplateOutlet]="sourceNotice" [ngTemplateOutletContext]="{ $implicit: 'editor.shapes.inheritedHint' }" />
-          } @else {
-            <footer class="flex shrink-0 flex-wrap items-center gap-2 border-t border-[var(--nori-border)] px-5 py-3">
-              @if (selected()) {
-                <button
-                  suiButton
-                  type="button"
-                  size="sm"
-                  shape="circle"
-                  severity="neutral"
-                  variant="text"
-                  [noriIconTooltip]="t('editor.shapes.duplicate')"
-                  (click)="duplicateShape()"
-                >
-                  <svg lucideCopy class="size-3.5" aria-hidden="true"></svg>
-                </button>
-                <button
-                  suiButton
-                  type="button"
-                  size="sm"
-                  shape="circle"
-                  severity="error"
-                  variant="text"
-                  [noriIconTooltip]="t('editor.shapes.removeAction')"
-                  (click)="requestRemoval('shape')"
-                >
-                  <svg lucideEraser class="size-3.5" aria-hidden="true"></svg>
-                </button>
-              }
-              <div class="ml-auto flex flex-wrap justify-end gap-2">
-                <button
-                  suiButton
-                  type="button"
-                  size="sm"
-                  severity="neutral"
-                  variant="text"
-                  [disabled]="!settingsChanged()"
-                  (click)="discardSettings()"
-                >
-                  <svg lucideUndo2 class="size-4" aria-hidden="true"></svg>{{ t('editor.discardChanges') }}
-                </button>
-                <button
-                  suiButton
-                  type="button"
-                  size="sm"
-                  [loading]="isBusy()"
-                  [disabled]="!settingsChanged() || !isEditable()"
-                  (click)="saveSettings()"
-                >
-                  @if (selected()) {
-                    <svg lucideSave class="size-4" aria-hidden="true"></svg>{{ t('editor.shapes.save') }}
-                  } @else {
-                    <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.shapes.create') }}
-                  }
-                </button>
-              </div>
-            </footer>
           }
         </section>
       } @else {
@@ -378,7 +338,11 @@
             </button>
           </header>
           <div class="nori-scroll-frame min-h-0 flex-1">
-            <div noriScrollOverflow #detailScroll="scrollOverflow" class="property-detail-scroll editor-panel-scroll px-5.5 pt-2 pb-5">
+            <div
+              noriScrollOverflow
+              #detailScroll="scrollOverflow"
+              class="property-detail-scroll editor-panel-scroll property-panel-scroll px-5.5 pt-0 pb-3"
+            >
               @switch (detail()) {
                 @case ('property') {
                   <nori-property-form

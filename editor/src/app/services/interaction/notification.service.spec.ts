@@ -34,7 +34,7 @@ it('expires replacement statuses without dismissing the pending action', (): voi
   expect(actions.current()?.id).toBe(actionId);
 });
 
-it('keeps failed removal actions retryable ahead of model findings', async (): Promise<void> => {
+it('keeps a failed model-validation action retryable and reports its error', async (): Promise<void> => {
   TestBed.configureTestingModule({
     providers: [{ provide: TranslocoService, useValue: { translate: (key: string): string => key } }],
   });
@@ -46,24 +46,14 @@ it('keeps failed removal actions retryable ahead of model findings', async (): P
     description: 'Findings',
     severity: 'error',
     label: 'View',
-    run: (): void => undefined,
+    run: (): Promise<void> => Promise.reject(new Error('Could not open findings')),
     cancel: (): void => undefined,
   });
-  const removalId: string = actions.publish({
-    owner: 'removal-review',
-    title: 'Remove',
-    description: 'Review the removal',
-    severity: 'warning',
-    label: 'Resume',
-    run: (): Promise<void> => Promise.reject(new Error('Save failed')),
-    cancel: (): void => undefined,
-  });
-  const removal: ReturnType<typeof actions.current> = actions.current();
-  if (!removal) throw new Error('Expected a pending removal action.');
-
-  await actions.run(removal);
-  expect(statuses.current()?.message).toBe('Save failed');
-  expect(actions.current()?.id).toBe(removalId);
-  expect(actions.cancelCurrent()).toBe(true);
+  const findings: ReturnType<typeof actions.current> = actions.current();
+  if (!findings) throw new Error('Expected model findings.');
+  await actions.run(findings);
+  expect(statuses.current()?.message).toBe('Could not open findings');
   expect(actions.current()?.id).toBe(findingsId);
+  expect(actions.cancelCurrent()).toBe(true);
+  expect(actions.current()).toBeNull();
 });

@@ -3,7 +3,7 @@
     <div
       noriScrollOverflow
       #scroll="scrollOverflow"
-      class="editor-panel-scroll property-list-scroll min-h-0 overflow-auto px-5.5 pt-4 pb-4"
+      class="editor-panel-scroll property-panel-scroll property-list-scroll min-h-0 overflow-auto px-5.5 pt-2 pb-2"
     >
       <sui-accordion class="property-groups" size="sm" variant="separated" multiple [(value)]="expandedGroups">
         <ng-template suiAccordionHeader let-item>
@@ -47,6 +47,10 @@
                             (property.bounds.lowerBound > 0 ? ', ' + t('editor.propertyCount.required') : '')
                           "
                           [value]="property.name"
+                          [invalid]="hasIssue(issues, 'name')"
+                          [touched]="hasIssue(issues, 'name')"
+                          [attr.aria-invalid]="hasIssue(issues, 'name') ? 'true' : null"
+                          [attr.aria-describedby]="issues.length ? 'inherited-property-error-' + entry.modelId + '-' + property.id : null"
                           disabled
                         />
                         <ng-container *ngTemplateOutlet="nameStatus; context: { $implicit: property }" />
@@ -54,10 +58,13 @@
                     </div>
                     <div class="type-field min-w-0">
                       <nori-property-type
+                        (manageDataTypes)="requestDataTypes($event, entry.modelId)"
                         [options]="[
                           { value: property.typeId, label: workspace.queries.resolveTypeLabel(property.typeId, entry.levelIndex) },
                         ]"
                         [value]="property.typeId"
+                        [invalid]="hasIssue(issues, 'typeId')"
+                        [multipleInvalid]="hasIssue(issues, 'bounds')"
                         [multiple]="isArray(property)"
                         [label]="t('editor.dataType') + ': ' + property.name"
                         [disabled]="true"
@@ -92,7 +99,7 @@
                       </button>
                     </span>
                     @if (issues.length) {
-                      <ul class="property-row-errors">
+                      <ul class="property-row-errors" role="alert" [id]="'inherited-property-error-' + entry.modelId + '-' + property.id">
                         @for (issue of issues; track $index) {
                           <li>{{ issue.message }}</li>
                         }
@@ -164,6 +171,7 @@
                   </div>
                   <div class="type-field min-w-0">
                     <nori-property-type
+                      (manageDataTypes)="requestDataTypes($event)"
                       [options]="types()"
                       [value]="property.typeId"
                       [invalid]="hasIssue(issues, 'typeId')"
@@ -256,6 +264,7 @@
                   />
                 </div>
                 <nori-property-type
+                  (manageDataTypes)="requestDataTypes($event)"
                   [options]="types()"
                   [value]="newType()"
                   [multiple]="isNewList()"

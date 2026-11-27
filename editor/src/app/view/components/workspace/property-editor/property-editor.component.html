@@ -23,7 +23,6 @@
                   severity="neutral"
                   [variant]="active ? 'soft' : 'text'"
                   class="nori-panel-toggle"
-                  [class.nori-soft-hover]="!active"
                   [attr.aria-pressed]="active"
                   (click)="switchSection(item.value)"
                 >
@@ -40,7 +39,12 @@
             </nav>
             <button
               type="button"
-              class="property-screen-close inline-grid size-8 shrink-0 cursor-pointer place-items-center rounded-[var(--radius-field)]"
+              suiButton
+              severity="neutral"
+              variant="text"
+              size="sm"
+              shape="circle"
+              class="property-screen-close shrink-0"
               [attr.aria-label]="t('common.close')"
               (click)="close()"
             >
@@ -58,7 +62,7 @@
           (inspect)="inspectNode($event)"
         >
           <nori-node-context-panel
-            class="bg-base-100 shrink-0 rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+            class="bg-base-100 min-h-[var(--nori-node-context-height)] shrink-0 rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
             [inert]="!!shapeEditor()?.isPending()"
             [disabled]="areControlsUnavailable()"
             [previousName]="editing.previous()?.name ?? null"
@@ -69,7 +73,10 @@
           />
         </nori-node-neighbourhood>
       </aside>
-      <div class="property-main min-h-0 min-w-0">
+      <div
+        class="property-main min-h-0 min-w-0 grid-cols-[minmax(0,1fr)]"
+        [style.grid-template-rows]="editing.section() === 'relationships' ? 'minmax(0, 1fr)' : null"
+      >
         @switch (editing.section()) {
           @case ('shapes') {
             @if (areAnnotationsVisible()) {
@@ -90,7 +97,11 @@
               class="property-surface property-list-window nori-scroll-frame bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
               [attr.aria-label]="t('editor.nodeWorkspace.relationships')"
             >
-              <div noriScrollOverflow #relationshipScroll="scrollOverflow" class="editor-panel-scroll min-h-0 overflow-auto px-5.5 py-4">
+              <div
+                noriScrollOverflow
+                #relationshipScroll="scrollOverflow"
+                class="editor-panel-scroll property-panel-scroll min-h-0 overflow-auto px-5.5 py-2"
+              >
                 @if (workspace.store.currentModel(); as model) {
                   <sui-accordion class="relationship-groups" size="sm" variant="separated" multiple [(value)]="expandedRelationshipGroups">
                     <ng-template suiAccordionHeader let-item>
@@ -141,9 +152,28 @@
               tabindex="-1"
               [attr.aria-label]="t('editor.editProperties')"
             >
-              <nori-property-list (inspect)="inspectPropertySource($event)" (remove)="remove($event)" (duplicate)="duplicate($event)" />
+              <nori-property-list
+                (manageDataTypes)="manageDataTypes($event)"
+                (inspect)="inspectPropertySource($event)"
+                (remove)="remove($event)"
+                (duplicate)="duplicate($event)"
+              />
             </section>
           }
+        }
+        @if (editing.section() !== 'relationships') {
+          <section
+            class="property-reserved-panel bg-base-100 h-[calc(7rem+2px)] w-full min-w-0 shrink-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+          >
+            @if (editing.section() === 'properties') {
+              <nori-property-suggestions [disabled]="isActionPending()" (add)="addSuggestedProperties($event)" />
+            } @else if (editing.section() === 'shapes') {
+              <h2 class="text-base-content/60 flex items-center gap-2 px-5.5 py-3 text-sm font-medium">
+                <svg lucideBookOpen class="size-4 shrink-0" aria-hidden="true"></svg>
+                {{ t('editor.annotationDictionaries') }}
+              </h2>
+            }
+          </section>
         }
       </div>
     </div>

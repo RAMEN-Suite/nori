@@ -2,8 +2,8 @@ import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
-import { ModelRef, type CreateDataTypeInput, type UpdateDataTypeInput, type DataType, type Model } from '@ramen-suite/core/model';
-import { RamenModel } from '@ramen-suite/core/ramen';
+import { type CreateDataTypeInput, type UpdateDataTypeInput, type DataType, type Model } from '@ramen-suite/core/model';
+import { RamenModel, RAMEN_MODEL, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { Autocomplete } from '@sushi-kit/angular';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { TranslationLoader } from '../../../../i18n/translation-loader';
@@ -12,11 +12,9 @@ import { WorkspaceService } from '../../../../services/workspace/workspace.servi
 import { ProjectService } from '../../../../services/projects/project.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { RemovalReviewService } from '../../../../services/workspace/workflows/removal-review.service';
-import { DIALOG_FRAME_READY } from '../../../../services/interaction/dialog-frame';
 import { ApplicationState } from '../../../../states/application.state';
 import { DataTypesDialog } from './data-types.dialog';
 
-const frameReady: WritableSignal<boolean> = signal(true);
 let level: RamenModel;
 let models: WritableSignal<readonly Model[]>;
 const createType: ReturnType<typeof vi.fn<(input: CreateDataTypeInput, modelId?: string) => Promise<DataType>>> =
@@ -49,7 +47,6 @@ function stubResizeObserver(): void {
 }
 beforeEach((): void => {
   stubResizeObserver();
-  frameReady.set(true);
   level = RamenModel.create('Edition');
   models = signal(level.getModels());
   createType.mockReset().mockImplementation((input: CreateDataTypeInput, modelId?: string): Promise<DataType> => {
@@ -64,7 +61,6 @@ beforeEach((): void => {
       provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
       { provide: ProjectService, useValue: { reportError: vi.fn() } },
       { provide: RemovalReviewService, useValue: { inspect: vi.fn() } },
-      { provide: DIALOG_FRAME_READY, useValue: frameReady },
       { provide: ApplicationState, useValue: { isMotionEnabled: signal(false) } },
       {
         provide: WorkspaceService,
@@ -244,24 +240,51 @@ it('reports failed saves and retries when the user changes the value', async ():
   expect(TestBed.inject(DialogService).error()).toBeNull();
 });
 
-it('waits for the containing frame before reopening the resumed removal dialog', async (): Promise<void> => {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
-    value: function (this: HTMLDialogElement): void {
-      this.open = true;
-    },
-  });
-  frameReady.set(false);
+it('selects the data type supplied by a field for local, qualified and built-in references', async (): Promise<void> => {
+  level.createDataType({ name: 'FirstType', baseType: 'String' });
+  const selected: DataType = level.createDataType({ name: 'SelectedType', baseType: 'String' }).element;
+  models.set(level.getModels());
+  const fixture: ComponentFixture<DataTypesDialog> = TestBed.createComponent(DataTypesDialog);
+  fixture.componentRef.setInput('modelId', level.getModel().id);
+  fixture.componentRef.setInput('typeRef', selected.id);
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  await fixture.whenStable();
+  expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('SelectedType');
+  fixture.componentRef.setInput('typeRef', `${level.getModel().id}:${selected.id}`);
+  await fixture.whenStable();
+  expect(host.querySelector<HTMLInputElement>('input[name=typeName]')?.value).toBe('SelectedType');
+  fixture.componentRef.setInput('typeRef', 'String');
+  await fixture.whenStable();
+  expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('String');
+  expect(host.querySelector('input[name=typeName]')?.matches(':disabled')).toBe(true);
+  expect(host.querySelector('#data-type-name')?.getAttribute('aria-invalid')).not.toBe('true');
+  fixture.componentRef.setInput('typeRef', `${RAMEN_MODEL.id}:${RAMEN_ELEMENT.UUID}`);
+  await fixture.whenStable();
+  expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('UUID');
+});
+
+it('allows a custom String and displays the built-in String without a false name conflict', async (): Promise<void> => {
   const { fixture, type, host } = await existingType();
-  fixture.componentRef.setInput('options', {
-    removalRef: ModelRef.qualify(level.getModel().id, type.id),
-    reviewPosition: { selection: 'properties', scrollTop: 0 },
-  });
-  TestBed.inject(DialogService).isDetailsOpen.set(true);
+  await enter(fixture, '#data-type-name', 'String');
+  await vi.waitFor((): void => expect(level.getDataType(type.id)?.name).toBe('String'));
+  fixture.componentRef.setInput('typeRef', 'String');
   await fixture.whenStable();
-  expect(host.querySelector('dialog[open]')).toBeNull();
-  frameReady.set(true);
+  expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('String');
+  expect(host.querySelector<HTMLInputElement>('#data-type-name')?.matches(':disabled')).toBe(true);
+  expect(host.querySelector('#data-type-name')?.getAttribute('aria-invalid')).not.toBe('true');
+  expect(host.querySelector('[role=alert]')).toBeNull();
+});
+
+it('chooses a free initial name across model levels', async (): Promise<void> => {
+  level.createDataType({ name: 'Unnamed', baseType: 'String' });
+  const child: RamenModel = level.createNextLevel('Child');
+  refreshModels(child);
+  const fixture: ComponentFixture<DataTypesDialog> = TestBed.createComponent(DataTypesDialog);
   await fixture.whenStable();
-  expect(host.querySelector('dialog[open]')?.getAttribute('aria-label')).toBe('Remove data type');
-  expect(host.querySelector('.nori-confirmation-expanded')).not.toBeNull();
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  const add: HTMLButtonElement | null = host.querySelector(`[data-create-type-level="${child.getModel().id}"]`);
+  if (!add) throw new Error('Missing create action');
+  add.click();
+  await fixture.whenStable();
+  expect(createType).toHaveBeenCalledWith({ name: 'Unnamed 2', baseType: 'String' }, child.getModel().id);
 });

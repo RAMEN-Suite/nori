@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, type InputSignal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideX } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
@@ -6,11 +6,6 @@ import { FeedbackOverlayDirective } from '../../../../directives/feedback-overla
 import { FeedbackComponent } from '../../shared/feedback/feedback.component';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
 import { ApplicationState } from '../../../../states/application.state';
-import {
-  InteractionStateService,
-  type InteractionAttention,
-  type InteractionState,
-} from '../../../../services/interaction/interaction-state.service';
 
 /** The only action outlet in the active view; status and action never share state or timers. */
 @Component({
@@ -20,16 +15,13 @@ import {
   imports: [FeedbackOverlayDirective, FeedbackComponent, TranslocoPipe, Button, LucideDynamicIcon, LucideX],
   template: `
     @if (actions.current(); as action) {
-      @let conflict = attention();
       <nori-feedback
         class="action-window"
-        *noriFeedbackOverlay
-        [class.attention-odd]="appearance.isMotionEnabled() && conflict !== null && conflict.sequence % 2 === 1"
-        [class.attention-even]="appearance.isMotionEnabled() && conflict !== null && conflict.sequence % 2 === 0"
+        *noriFeedbackOverlay="visible()"
         kind="action"
         [severity]="action.severity"
         [title]="action.title"
-        [description]="conflict ? (attentionMessage() | transloco) : action.description"
+        [description]="action.description"
         [icon]="action.icon"
         [animate.enter]="appearance.isMotionEnabled() ? 'feedback-enter' : ''"
         [animate.leave]="appearance.isMotionEnabled() ? 'feedback-leave' : ''"
@@ -68,15 +60,7 @@ import {
   styleUrl: './action-feedback.component.scss',
 })
 export class ActionFeedbackComponent {
+  public readonly visible: InputSignal<boolean> = input(true);
   protected readonly actions: ActionFeedbackService = inject(ActionFeedbackService);
   protected readonly appearance: ApplicationState = inject(ApplicationState);
-  private readonly interactions: InteractionStateService = inject(InteractionStateService);
-  protected readonly attention: Signal<InteractionAttention | null> = computed(() => {
-    const state: InteractionState = this.interactions.current();
-    const attention: InteractionAttention | null = this.interactions.attention();
-    return state.phase !== 'ready' && state.owner === this.actions.current()?.owner && state.id === attention?.interactionId
-      ? attention
-      : null;
-  });
-  protected readonly attentionMessage: Signal<string> = this.interactions.blockedMessageKey;
 }

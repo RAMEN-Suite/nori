@@ -1,10 +1,15 @@
 @use "../property-panels";
+@use "../../../../../../styles/editor-list";
+@use "../../../../../../styles/surface-list";
 
 :host {
   display: contents;
 }
 .shape-list {
   grid-area: annotations;
+}
+.shape-accordion {
+  @include surface-list.editor-fields-accordion;
 }
 .shape-windows {
   display: grid;
@@ -20,7 +25,6 @@
 .shape-detail-window:focus {
   outline: none;
 }
-.property-list-scroll [suiDivider],
 .shape-window [suiDivider] {
   --sui-divider-margin: 0.75rem 0.875rem;
   margin-bottom: 0.25rem;

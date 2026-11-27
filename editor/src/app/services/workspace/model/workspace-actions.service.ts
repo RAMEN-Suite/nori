@@ -37,7 +37,7 @@ import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings }
 import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';
-import { InteractionStateService, type MutationKind } from '../../interaction/interaction-state.service';
+import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
@@ -123,34 +123,35 @@ export class WorkspaceActionsService {
   }
 
   public async createAttribute(nodeId: string, input: AttributeInput): Promise<Attribute> {
-    this.interactions.assertCanMutate('property-edit');
+    this.interactions.assertCanMutate();
 
     this.requirePropertyNameLength(input.name);
-    return this.persistValidatedChange(
-      (draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input),
-      'property-edit',
-    );
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> => draft.createAttribute(nodeId, input));
+  }
+
+  public async createAttributes(nodeId: string, inputs: readonly AttributeInput[]): Promise<readonly Attribute[]> {
+    this.interactions.assertCanMutate();
+    if (!inputs.length) return [];
+    for (const input of inputs) this.requirePropertyNameLength(input.name);
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<readonly Attribute[]> => {
+      const properties: Attribute[] = inputs.map((input): Attribute => draft.createAttribute(nodeId, input).element);
+      return { element: properties, validation: draft.validate() };
+    });
   }
 
   public async createDataType(input: CreateDataTypeInput, modelId?: string): Promise<DataType> {
     this.interactions.assertCanMutate();
-    return this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
-      (modelId ? draft.openLevel(modelId) : draft).createDataType(input),
-    );
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.createDataType(input), modelId);
   }
 
   public async updateDataType(id: string, input: UpdateDataTypeInput, modelId?: string): Promise<void> {
     this.interactions.assertCanMutate();
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
-      (modelId ? draft.openLevel(modelId) : draft).updateDataType(id, input),
-    );
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.updateDataType(id, input), modelId);
   }
 
   public async removeDataType(id: string, modelId?: string): Promise<void> {
     this.interactions.assertCanMutate();
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> =>
-      (modelId ? draft.openLevel(modelId) : draft).removeDataType(id),
-    );
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<DataType> => draft.removeDataType(id), modelId);
   }
 
   public async replaceAndRemoveDataType(target: DataTypeSuggestion): Promise<void> {
@@ -164,7 +165,7 @@ export class WorkspaceActionsService {
   }
 
   public async updateAttribute(nodeId: string, attributeId: string, patch: UpdateAttributeInput): Promise<void> {
-    this.interactions.assertCanMutate('property-edit');
+    this.interactions.assertCanMutate();
 
     const current: Attribute | undefined = this.store
       .getDraft()
@@ -179,14 +180,13 @@ export class WorkspaceActionsService {
       }
     }
     if (patch.name !== undefined && patch.name !== currentName) this.requirePropertyNameLength(patch.name);
-    await this.persistValidatedChange(
-      (draft: RamenModel): ModelChange<Attribute> => draft.updateAttribute(nodeId, attributeId, patch),
-      'property-edit',
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<Attribute> =>
+      draft.updateAttribute(nodeId, attributeId, patch),
     );
   }
 
   public async duplicateAttribute(nodeId: string, attributeId: string): Promise<Attribute> {
-    this.interactions.assertCanMutate('property-edit');
+    this.interactions.assertCanMutate();
 
     const draft: RamenModel = this.store.getDraft();
     const attribute: Attribute | undefined = draft
@@ -231,14 +231,14 @@ export class WorkspaceActionsService {
       };
       this.store.restoreModels(models.map((item: Model): Model => (item.id === modelId ? updated : item)));
       await this.saveWorkspace();
-    }, 'property-edit');
+    });
   }
 
   public async removeAttribute(nodeId: string, attributeId: string): Promise<void> {
     return this.mutate(async (): Promise<void> => {
       this.store.getDraft().removeAttribute(nodeId, attributeId);
       await this.saveWorkspace();
-    }, 'property-edit');
+    });
   }
 
   public async createAnnotationShape(input: AnnotationShapeInput): Promise<AnnotationShape> {
@@ -272,13 +272,15 @@ export class WorkspaceActionsService {
   }
 
   public async saveShapeProperty(shapeId: string, input: AttributeInput, attributeId?: string): Promise<Attribute> {
-    const mutation: MutationKind = 'property-edit';
-    this.interactions.assertCanMutate(mutation);
+    this.interactions.assertCanMutate();
 
     this.requirePropertyNameLength(input.name);
     const shape: AnnotationShape = this.requireShape(shapeId);
     const current: Attribute | undefined = shape.properties.find((item: Attribute): boolean => item.id === attributeId);
     if (attributeId && !current) throw new Error('The selected property no longer exists.');
+    if (shape.properties.some((item) => item.id !== attributeId && item.name === input.name)) {
+      throw new FieldValidationError('name', this.translations.translate('editor.propertyNameTaken'));
+    }
     if (!input.typeId) throw new Error('Select a property data type.');
     const values: CreateAttributeInput = {
       ...input,
@@ -296,23 +298,20 @@ export class WorkspaceActionsService {
     const properties: readonly Attribute[] = current
       ? shape.properties.map((item: Attribute): Attribute => (item.id === current.id ? attribute : item))
       : [...shape.properties, attribute];
-    await this.persistValidatedChange(
-      (draft: RamenModel): ModelChange<AnnotationShape> => draft.updateAnnotationShape(shapeId, { properties }),
-      mutation,
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<AnnotationShape> =>
+      draft.updateAnnotationShape(shapeId, { properties }),
     );
     return attribute;
   }
 
   public async removeShapeProperty(shapeId: string, attributeId: string): Promise<void> {
-    this.interactions.assertCanMutate('property-edit');
+    this.interactions.assertCanMutate();
 
     const shape: AnnotationShape = this.requireShape(shapeId);
-    await this.persistValidatedChange(
-      (draft: RamenModel): ModelChange<AnnotationShape> =>
-        draft.updateAnnotationShape(shapeId, {
-          properties: shape.properties.filter((item: Attribute): boolean => item.id !== attributeId),
-        }),
-      'property-edit',
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<AnnotationShape> =>
+      draft.updateAnnotationShape(shapeId, {
+        properties: shape.properties.filter((item: Attribute): boolean => item.id !== attributeId),
+      }),
     );
   }
 
@@ -325,16 +324,13 @@ export class WorkspaceActionsService {
     return shape;
   }
 
-  private async persistValidatedChange<T>(
-    edit: (draft: RamenModel) => ModelChange<T>,
-    kind: MutationKind = 'workspace-edit',
-  ): Promise<T> {
+  private async persistValidatedChange<T>(edit: (draft: RamenModel) => ModelChange<T>, modelId?: string): Promise<T> {
     return this.mutate(async (): Promise<T> => {
-      this.requireValidChange(edit);
-      const result: T = edit(this.store.getDraft()).element;
+      this.requireValidChange(edit, modelId);
+      const result: T = edit(this.store.getDraft(modelId)).element;
       await this.saveWorkspace();
       return result;
-    }, kind);
+    });
   }
 
   public async createRelation(input: RelationInput): Promise<Relation> {
@@ -364,10 +360,8 @@ export class WorkspaceActionsService {
   private restoreHistory(direction: 'undo' | 'redo', currentNodeOnly: boolean, section?: NodeHistorySection): Promise<void> {
     const projectId: string | null = this.projects.selectedProjectId();
     if (!projectId) return Promise.resolve();
-    return this.interactions.mutate(
-      projectId,
-      (): Promise<void> => this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly, section),
-      this.history.isPropertyChange(direction) ? 'property-edit' : 'workspace-edit',
+    return this.interactions.mutate(projectId, (): Promise<void> =>
+      this.history[direction]((views): Promise<void> => this.saveWorkspace(views), currentNodeOnly, section),
     );
   }
 
@@ -427,6 +421,7 @@ export class WorkspaceActionsService {
   }
 
   public async addVisibleNode(reference: string): Promise<void> {
+    this.interactions.assertCanMutate();
     const record: ModelRecord | null = this.store.currentModelRecord();
     if (!record || record.view?.visibleNodeRefs?.includes(reference)) return;
 
@@ -486,24 +481,20 @@ export class WorkspaceActionsService {
     await this.enqueueSave((): Promise<void> => this.projects.saveModels(projectId, models, recoveredViews));
   }
 
-  private mutate<T>(operation: () => Promise<T>, kind: MutationKind = 'workspace-edit'): Promise<T> {
+  private mutate<T>(operation: () => Promise<T>): Promise<T> {
     const projectId: string | null = this.projects.selectedProjectId();
     if (!projectId) throw new Error('No project is selected.');
-    return this.interactions.mutate(
-      projectId,
-      async (): Promise<T> => {
-        const before: HistorySnapshot = this.history.capture();
-        try {
-          const result: T = await operation();
-          this.history.record(before);
-          return result;
-        } catch (error: unknown) {
-          this.history.rollback(before);
-          throw error;
-        }
-      },
-      kind,
-    );
+    return this.interactions.mutate(projectId, async (): Promise<T> => {
+      const before: HistorySnapshot = this.history.capture();
+      try {
+        const result: T = await operation();
+        this.history.record(before);
+        return result;
+      } catch (error: unknown) {
+        this.history.rollback(before);
+        throw error;
+      }
+    });
   }
 
   private requireModelRecord(levelIndex: number): ModelRecord {
@@ -552,8 +543,8 @@ export class WorkspaceActionsService {
     );
   }
 
-  private requireValidChange<T>(edit: (draft: RamenModel) => ModelChange<T>): void {
-    const trial: RamenModel = this.store.getDraft().snapshot();
+  private requireValidChange<T>(edit: (draft: RamenModel) => ModelChange<T>, modelId?: string): void {
+    const trial: RamenModel = this.store.getDraft(modelId).snapshot();
     const models: readonly Model[] = this.store.getModels().filter(RamenModelFormat.isDocument);
     const errors: (levels: readonly RamenModel[]) => readonly Diagnostic[] = (levels): readonly Diagnostic[] =>
       levels.flatMap((level: RamenModel): readonly Diagnostic[] =>
@@ -597,6 +588,7 @@ export class WorkspaceActionsService {
     const fields: Record<string, string> = {
       RAMEN_ANNOTATION_TYPE_EMPTY: 'name',
       RAMEN_ANNOTATION_TYPE_DUPLICATE: 'name',
+      NODE_NAME_DUPLICATE: 'name',
       ATTRIBUTE_NAME_DUPLICATE: 'name',
       ATTRIBUTE_NAME_SHADOWS_SUPERTYPE: 'name',
       ATTRIBUTE_MULTIPLE_KEYS: 'key',
@@ -631,7 +623,7 @@ export class WorkspaceActionsService {
 
   private requireAvailableNodeName(name: string, excludedId?: string): void {
     if (this.usedNodeNames(excludedId).has(name)) {
-      throw new Error(this.translations.translate('editor.nodeNameTaken', { name }));
+      throw new FieldValidationError('name', this.translations.translate('editor.nodeNameTaken', { name }));
     }
   }
 
