@@ -1,3 +1,4 @@
+import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import {
   afterEveryRender,
   afterNextRender,
@@ -121,6 +122,7 @@ export class PropertyEditorComponent {
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly sharing: AnnotationPropertySharingService = inject(AnnotationPropertySharingService);
   private readonly injector: Injector = inject(Injector);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
@@ -137,9 +139,11 @@ export class PropertyEditorComponent {
   protected readonly areControlsUnavailable: Signal<boolean> = computed(
     (): boolean => this.editing.isChangingNode() || this.isSwitchingNode(),
   );
+  private readonly isAddingSuggestions: WritableSignal<boolean> = signal(false);
   protected readonly isActionPending: Signal<boolean> = computed(
     (): boolean =>
       this.areControlsUnavailable() ||
+      this.isAddingSuggestions() ||
       this.dialogs.isPending() ||
       this.relationEditing.isPending() ||
       !!this.propertyList()?.isBusy(),
@@ -208,13 +212,28 @@ export class PropertyEditorComponent {
     const context: WorkspaceContext | null = this.workspace.context();
     if (!nodeId || !context) return;
     this.runWithCleanDraft(async (): Promise<void> => {
-      await this.runPendingAction(async (): Promise<void> => {
-        const properties: readonly Attribute[] = await this.workspace.actions.createAttributes(nodeId, inputs);
-        if (this.destroyRef.destroyed || !this.workspace.isCurrent(context) || this.workspace.store.currentNodeId() !== nodeId)
+      const apply: () => Promise<void> = async (): Promise<void> => {
+        const properties: readonly Attribute[] | null = await this.sharing.create(nodeId, inputs);
+        if (
+          !properties ||
+          this.destroyRef.destroyed ||
+          !this.workspace.isCurrent(context) ||
+          this.workspace.store.currentNodeId() !== nodeId
+        )
           return;
         this.selectOwnProperty(properties[0]?.id ?? null);
         this.focusDetail(true);
-      });
+      };
+      if (!this.sharing.needsConfirmation(nodeId, inputs)) {
+        await this.runPendingAction(apply);
+        return;
+      }
+      this.isAddingSuggestions.set(true);
+      try {
+        await apply();
+      } finally {
+        this.isAddingSuggestions.set(false);
+      }
     });
   }
 

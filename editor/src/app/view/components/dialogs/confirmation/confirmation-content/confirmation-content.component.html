@@ -2,9 +2,9 @@
   <p class="text-base-content/75 text-sm leading-relaxed break-words">
     @for (part of messageParts(); track $index) {
       @if (part.emphasised) {
-        <strong class="text-base-content font-semibold">{{ part.text }}</strong>
+        <strong class="text-base-content font-semibold" [textContent]="part.text"></strong>
       } @else {
-        {{ part.text }}
+        <span [textContent]="part.text"></span>
       }
     }
   </p>
@@ -32,9 +32,9 @@
     </div>
   }
   @if (selection(); as selected) {
-    <aside id="confirmation-impact-details" class="confirmation-details" [attr.aria-label]="t(impactLabels[selected].title)">
+    <aside id="confirmation-impact-details" class="confirmation-details" [attr.aria-label]="t(impactLabels()[selected].title)">
       <header class="impact-detail-header">
-        <h3 class="text-sm font-medium">{{ t(impactLabels[selected].title) }}</h3>
+        <h3 class="text-sm font-medium">{{ t(impactLabels()[selected].title) }}</h3>
         <button
           suiButton
           severity="neutral"
@@ -54,7 +54,7 @@
             #detailScroll="scrollOverflow"
             class="impact-detail-scroll nori-scroll-container"
             tabindex="0"
-            [attr.aria-label]="t(impactLabels[selected].title)"
+            [attr.aria-label]="t(impactLabels()[selected].title)"
           >
             <sui-list size="xs" [items]="entries()" [dividers]="false" [rowHover]="false">
               <ng-template [suiListItem]="entries()" let-entry>
@@ -96,9 +96,16 @@
                     </span>
                     <span class="min-w-0 flex-1 text-left">
                       @if (isAffectedProperty(item)) {
-                        <span class="block text-sm font-semibold break-words">{{ item.name }}.{{ item.property }}</span>
-                        @if (item.shapeType) {
-                          <span class="impact-node-meta mt-1 block text-xs font-normal break-words">{{ item.shapeType }}</span>
+                        @if (item.shapeDescription !== undefined) {
+                          <span class="block text-sm font-semibold break-words">{{ item.shapeType }}</span>
+                          @if (item.shapeDescription) {
+                            <span class="impact-node-meta mt-1 block truncate text-xs font-normal">{{ item.shapeDescription }}</span>
+                          }
+                        } @else {
+                          <span class="block text-sm font-semibold break-words">{{ item.name }}.{{ item.property }}</span>
+                          @if (item.shapeType) {
+                            <span class="impact-node-meta mt-1 block text-xs font-normal break-words">{{ item.shapeType }}</span>
+                          }
                         }
                       } @else if (isAffectedLevel(item)) {
                         <span class="text-sm font-medium break-words">{{ item.modelName }}</span>

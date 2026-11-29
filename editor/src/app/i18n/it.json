@@ -221,7 +221,7 @@
     "redoModel": "Ripeti modifica",
     "saveProject": "Salva progetto",
     "editProject": "Modifica progetto",
-    "updateProjectTitle": "Aggiorna il tuo progetto",
+    "updateProjectTitle": "Modifica progetto",
     "projectNameLength": "Scegli un nome descrittivo per il progetto, da 3 a 70 caratteri.",
     "projectNameTooShort": "Inserisci un nome per il progetto di almeno 3 caratteri.",
     "removeConnectionTitle": "Eliminare la relazione?",
@@ -233,13 +233,13 @@
     "affectedRelations": "Relazioni interessate, inclusi i raffinamenti: {{count}}",
     "removeLevelTitle": "Eliminare il livello del modello?",
     "removeProperty": "Elimina proprietà",
-    "confirmRemoveProperty": "Eliminare {{name}} e i suoi vincoli? I raffinamenti non erediteranno più questa proprietà.",
+    "confirmRemoveProperty": "Eliminare {{name}} e le sue regole? I raffinamenti non erediteranno più questa proprietà.",
     "relationExists": "Questa relazione esiste già tra i nodi selezionati.",
     "validationTitle": "Validazione del modello",
     "validationSummarySingle": "{{count}} problema richiede la tua attenzione.",
     "validationActionTitle": "Il tuo modello contiene problemi da verificare",
     "validationSummary": "{{count}} problemi richiedono la tua attenzione.",
-    "showFindings": "Visualizza segnalazioni",
+    "showFindings": "Visualizza problemi",
     "noProperties": "Nessuna proprietà.",
     "keyProperty": "Chiave",
     "readOnlyProperty": "Sola lettura",
@@ -285,11 +285,11 @@
     "propertyKeyBounds": "Una proprietà chiave deve avere esattamente un valore. Imposta sia il minimo sia il massimo su 1.",
     "propertyChangeInvalid": "Questa modifica renderebbe il modello non valido: {{reason}}",
     "annotationRelationshipLimitsConflict": "Modifica non salvata. Una regola per l’annotazione {{name}} ammette un numero di collegamenti al di fuori dei limiti della relazione. Modifica la regola o i limiti della relazione.",
-    "propertyValues": "Comportamento elenco",
+    "propertyValues": "Impostazioni elenco",
     "propertySettings": {
       "general": "Generale",
       "validation": "Regole di validazione",
-      "list": "Comportamento elenco"
+      "list": "Impostazioni elenco"
     },
     "propertyBehaviour": "Utilizzo",
     "propertyName": "Nome della proprietà",
@@ -301,8 +301,8 @@
     "modelVersion": "Versione del modello",
     "modelUri": "URI del modello",
     "invalidLevelName": "Usa da 3 a 70 caratteri.",
-    "invalidModelVersion": "Usa una versione semantica, ad esempio 1.0.0.",
-    "invalidModelUri": "Inserisci un URI assoluto, ad esempio https://example.com/.",
+    "invalidModelVersion": "Usa un numero di versione, ad esempio 1.0.0.",
+    "invalidModelUri": "Inserisci un identificatore completo, ad esempio https://example.com/.",
     "customColour": "Colore personalizzato",
     "invalidHexColour": "Inserisci un colore esadecimale valido, ad esempio #6EBEF5.",
     "suggestedColours": "Colori suggeriti",
@@ -310,11 +310,11 @@
     "inspectRemovalItem": "Visualizza {{name}} nel grafo",
     "nodeRelationshipCount": "{{count}} relazioni",
     "nodePropertyCount": "{{count}} proprietà",
-    "nodeConstraintCount": "{{count}} vincoli",
+    "nodeConstraintCount": "{{count}} regole",
     "removalLevelGroup": "In {{name}}",
     "nodeRelationshipSingle": "{{count}} relazione",
     "nodePropertySingle": "{{count}} proprietà",
-    "nodeConstraintSingle": "{{count}} vincolo",
+    "nodeConstraintSingle": "{{count}} regola",
     "refinesLabel": "Affina",
     "backToNode": "Torna a {{name}}",
     "operationInProgress": "Attendi il completamento dell’operazione in corso.",
@@ -331,7 +331,7 @@
     "outgoingRelationship": "In uscita",
     "relationCardinalityLabel": "Cardinalità",
     "relationCardinality": "Cardinalità: {{value}}",
-    "constraints": "Vincoli",
+    "constraints": "Regole",
     "relationUnavailable": "Questa relazione non è più disponibile.",
     "selectNamedRelation": "Seleziona {{name}} da {{from}} a {{to}}",
     "affectedLevelRemoval": "Verrà eliminato 1 livello del modello",
@@ -367,19 +367,33 @@
         "hint": "Identifica ogni oggetto."
       },
       "minimum": {
-        "label": "Numero minimo",
+        "label": "Numero minimo di valori",
         "hint": "Almeno questo numero di valori."
       },
       "maximum": {
-        "label": "Numero massimo",
+        "label": "Numero massimo di valori",
         "hint": "Vuoto significa illimitato."
       }
     },
     "unlimitedValues": "Illimitato",
     "shapes": {
+      "simpleRules": {
+        "annotates": "Annota",
+        "refersTo": "Rimanda a",
+        "kind": "Questa annotazione…",
+        "targets": "Destinazioni consentite",
+        "total": "Totale",
+        "count": "Quante?",
+        "countHint": "Conteggio complessivo delle destinazioni selezionate.",
+        "noTargets": "Nessuna relazione corrispondente nel modello.",
+        "any": "Qualsiasi numero",
+        "optional": "Opzionale",
+        "one": "Esattamente una",
+        "atLeastOne": "Almeno una"
+      },
       "title": "Annotazioni",
       "details": "Dettagli dell’annotazione",
-      "name": "Nome dell’annotazione",
+      "name": "Tipo di annotazione",
       "nameHint": "Il nome deve essere univoco per questo nodo, incluse le annotazioni ereditate.",
       "fromNode": "Proprietà condivise del nodo",
       "onShape": "Proprietà dell’annotazione",
@@ -399,13 +413,15 @@
       "modelledRelations": "Relazioni modellate",
       "noRelations": "Nessuna relazione modellata disponibile in questa direzione.",
       "cardinality": "Numero combinato di corrispondenze",
-      "relationHint": "Le relazioni selezionate condividono questo conteggio. I vincoli delle relazioni modellate restano validi.",
+      "relationHint": "Le relazioni selezionate condividono questo conteggio. Le regole delle relazioni modellate restano valide.",
       "remove": {
-        "shape": "Rimuovere questa annotazione, le sue proprietà con i relativi vincoli e le sue regole di relazione? Le proprietà condivise e le relazioni modellate restano.",
-        "property": "Rimuovere questa proprietà dell’annotazione e i relativi vincoli?",
+        "shape": "Rimuovere questa annotazione, le sue proprietà con le relative regole e le sue regole di relazione? Le proprietà condivise e le relazioni modellate restano.",
+        "property": "Rimuovere questa proprietà dell’annotazione e le relative regole?",
         "relation": "Rimuovere questa regola dall’annotazione? Le relazioni modellate restano."
       },
       "removeAction": "Rimuovi",
+      "removeAnnotation": "Rimuovi annotazione",
+      "removeRelationRule": "Rimuovi regola di relazione",
       "changes": "Modifiche all’annotazione",
       "nameTaken": "Un’annotazione con questo nome esiste già sul nodo o sui suoi antenati.",
       "relationRules": "Regole di relazione",
@@ -413,7 +429,7 @@
       "find": "Cerca un’annotazione…",
       "noMatches": "Nessuna annotazione corrispondente.",
       "vocabularies": {
-        "title": "Vocabolari predefiniti",
+        "title": "Vocabolari di annotazione",
         "added": "Presente",
         "teiHint": "Piccolo esempio ispirato a TEI. Aggiunge solo i nomi delle annotazioni.",
         "textEditor": "Editor di testo",
@@ -540,7 +556,7 @@
       "nameTaken": "Questo nome di tipo è già in uso.",
       "settings": "Impostazioni dei tipi di dati",
       "formatRules": "Regole di formato",
-      "format": "Formato JSON",
+      "format": "Formato del valore",
       "noFormat": "Qualsiasi formato",
       "formats": {
         "email": "Email",
@@ -563,6 +579,20 @@
       "schemaExamples": "Esempi e documentazione"
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
+    "sharedAnnotationProperty": {
+      "review": "Verifica proprietà interessate",
+      "conflict": "{{name}} è già definita in {{count}} tipi di annotazione. Usa una proprietà condivisa:",
+      "affectedProperty": "{{count}} proprietà verrà sostituita",
+      "affectedProperties": "{{count}} proprietà verranno sostituite",
+      "propertiesTitle": "Proprietà sostituite",
+
+      "inherited": "La proprietà è definita anche da annotazioni ereditate: {{names}}. Modifica prima il livello di origine.",
+      "title": "Condividi proprietà di annotazione",
+      "message": "Tutti i tipi di annotazione di {{name}} useranno {{properties}}. Le singole proprietà verranno sostituite.",
+      "undo": "Puoi annullare l’intera modifica in un unico passaggio.",
+      "confirm": "Condividi proprietà",
+      "changed": "Il modello è cambiato. Chiudi la finestra e riprova."
+    },
     "propertySuggestions": {
       "title": "Suggerimenti per le proprietà",
       "provenance": "Aggiungi provenienza",
@@ -580,6 +610,6 @@
       "format": "Aggiungi tipo di media",
       "formatHint": "es. image/png"
     },
-    "annotationDictionaries": "Dizionari di annotazioni"
+    "annotationDictionaries": "Vocabolari di annotazione"
   }
 }

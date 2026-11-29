@@ -1,93 +1,116 @@
 <form *transloco="let t" class="flex min-w-0 flex-col gap-5" (ngSubmit)="submitRequested.emit()" [inert]="isSaving()">
-  <button type="submit" hidden [disabled]="!editable() || isSaving()">{{ t('common.save') }}</button>
+  <button type="submit" hidden [disabled]="!editable() || isSaving() || !canSubmit()">{{ t('common.save') }}</button>
   <fieldset class="flex min-w-0 flex-col gap-5" [disabled]="!editable()">
-    <legend class="mb-3 text-sm font-medium">{{ t('editor.shapes.relationRule') }}</legend>
-    <div class="flex flex-col gap-2 text-xs font-medium">
-      <span id="shape-relation-direction" class="nori-field-label">{{ t('editor.shapes.direction') }}</span>
-      <sui-select
-        fluid
-        size="sm"
-        ariaLabelledby="shape-relation-direction"
-        [disabled]="!editable()"
-        [options]="[
-          { label: t('editor.shapes.outgoing'), value: 'outgoing' },
-          { label: t('editor.shapes.incoming'), value: 'incoming' },
-        ]"
-        [value]="direction()"
-        (valueChange)="changeDirection($event)"
-      />
-      <span class="text-base-content/60 text-xs">{{
-        t(direction() === 'outgoing' ? 'editor.shapes.outgoing' : 'editor.shapes.incoming')
-      }}</span>
-    </div>
-    <fieldset
-      class="nori-field-region nori-field-block flex min-w-0 flex-col gap-2"
-      [class.has-field-error]="error()?.field === 'relations'"
-    >
-      <legend class="mb-2 text-xs font-medium">{{ t('editor.shapes.modelledRelations') }}</legend>
+    <fieldset class="min-w-0">
+      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.kind') }}</legend>
+      <div class="grid grid-cols-2 gap-2">
+        @for (choice of directions; track choice) {
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            severity="neutral"
+            variant="text"
+            class="rule-kind"
+            [class.is-selected]="direction() === choice"
+            [attr.aria-pressed]="direction() === choice"
+            [disabled]="!editable()"
+            (click)="changeDirection(choice)"
+          >
+            {{ t(modeLabel(choice)) }}
+          </button>
+        }
+      </div>
+    </fieldset>
+    <fieldset class="nori-field-region flex min-w-0 flex-col gap-1">
+      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.targets') }}</legend>
       @for (option of options(); track option.ref) {
         <label
-          class="shape-relation-choice flex items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-sm"
+          class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
+          [class.is-selected]="refs().includes(reference(option))"
           [attr.aria-disabled]="!editable()"
         >
           <input
             suiCheckbox
+            type="checkbox"
             [invalid]="error()?.field === 'relations'"
             [touched]="error()?.field === 'relations'"
-            type="checkbox"
+            [disabled]="!editable()"
             [checked]="refs().includes(reference(option))"
             (change)="toggle(option)"
           />
-          <span class="flex min-w-0 flex-col"
-            ><span>{{ option.targetName }}</span
-            ><span class="text-base-content/60 text-xs">{{ option.name }}</span></span
+          <span class="node-chip" [style.--chip-colour]="targetColour(option)"
+            ><span class="truncate">{{ option.targetName }}</span></span
           >
+          @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
+            <span class="truncate opacity-60">{{ option.name }}</span>
+          }
         </label>
       } @empty {
-        <p class="text-base-content/60 text-sm">{{ t('editor.shapes.noRelations') }}</p>
+        <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.noTargets') }}</p>
       }
       @if (error()?.field === 'relations') {
         <span class="nori-field-error" role="alert">{{ error()?.message }}</span>
       }
     </fieldset>
-    <fieldset
-      class="nori-field-region nori-field-block grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2"
-      [class.has-field-error]="error()?.field === 'maximum' || error()?.field === 'minimum'"
-    >
-      <legend class="mb-3 text-sm font-medium">{{ t('editor.shapes.cardinality') }}</legend>
-      <div class="flex min-w-0 flex-col gap-2 text-xs font-medium">
-        <span id="shape-relation-minimum" class="nori-field-label">{{ t('editor.propertyOptions.minimum.label') }}</span
-        ><sui-input-number
+    <fieldset class="nori-field-region flex min-w-0 flex-col gap-2">
+      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.count') }}</legend>
+      <div class="grid grid-cols-2 gap-1">
+        @for (preset of presets; track preset.label) {
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            severity="neutral"
+            variant="text"
+            class="rule-kind"
+            [class.is-selected]="minimum() === preset.minimum && maximum() === preset.maximum"
+            [attr.aria-pressed]="minimum() === preset.minimum && maximum() === preset.maximum"
+            [disabled]="!editable()"
+            (click)="setCount(preset.minimum, preset.maximum)"
+          >
+            {{ t('editor.shapes.simpleRules.' + preset.label) }}
+          </button>
+        }
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <sui-input-number
           fluid
           size="sm"
-          ariaLabelledby="shape-relation-minimum"
+          [prefix]="t('editor.relationMin')"
+          [ariaLabel]="t('editor.relationMin')"
           [invalid]="error()?.field === 'minimum'"
           [disabled]="!editable()"
           [min]="0"
+          [showButtons]="true"
           [maxFractionDigits]="0"
           [value]="minimum()"
-          (valueChange)="error.set(null); minimum.set($event ?? 0)"
+          (valueChange)="setCount($event ?? 0, maximum())"
         />
-      </div>
-      <div class="flex min-w-0 flex-col gap-2 text-xs font-medium">
-        <span id="shape-relation-maximum" class="nori-field-label">{{ t('editor.propertyOptions.maximum.label') }}</span
-        ><sui-input-number
+        <sui-input-number
           fluid
           size="sm"
-          ariaLabelledby="shape-relation-maximum"
+          [prefix]="t('editor.relationMax')"
+          [ariaLabel]="t('editor.relationMax')"
           [invalid]="error()?.field === 'maximum'"
           [disabled]="!editable()"
-          [placeholder]="t('editor.unlimitedValues')"
+          placeholder="∞"
           [min]="minimum()"
+          [showButtons]="true"
           [maxFractionDigits]="0"
           [value]="maximum()"
-          (valueChange)="error.set(null); maximum.set($event)"
+          (valueChange)="setCount(minimum(), $event)"
         />
       </div>
+      <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.countHint') }}</p>
       @if (error()?.field === 'maximum' || error()?.field === 'minimum') {
         <span class="nori-field-error" role="alert">{{ error()?.message }}</span>
       }
     </fieldset>
-    <p class="text-base-content/60 text-xs">{{ t('editor.shapes.relationHint') }}</p>
   </fieldset>
+  @if (error(); as issue) {
+    @if (issue.field !== 'relations' && issue.field !== 'minimum' && issue.field !== 'maximum') {
+      <span class="nori-field-error" role="alert">{{ issue.message }}</span>
+    }
+  }
 </form>

@@ -1,3 +1,4 @@
+import { planAnnotationPropertySharing } from '../../../utils/annotation-property-sharing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
@@ -5,6 +6,7 @@ import {
   DataTypes,
   ModelRef,
   type Attribute,
+  type AttributeInput,
   type DataType,
   type DataTypeSuggestion,
   type Constraint,
@@ -437,4 +439,143 @@ it('preserves distinct identities for data types with the same name, including a
   expect(store.getDraft().getDataType(first.id)?.name).toBe('String');
   expect(store.getDraft().getDataType(second.id)?.name).toBe('String');
   expect(store.getDraft().validate().valid).toBe(true);
+});
+
+it('promotes matching shape properties atomically and undoes the whole promotion in one step', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  for (const type of ['p', 'name'])
+    draft.createAnnotationShape({ node: note, type, properties: [{ name: 'text', typeId: DataTypes.String }] });
+  store.notifyChange();
+  store.setCurrentNodeId(note.id);
+  expect(draft.validate().valid).toBe(true);
+  const before: readonly Model[] = store.getModels();
+  const input: AttributeInput = { name: 'text', typeId: DataTypes.String };
+  const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, [input]);
+  expect(plan.properties).toHaveLength(2);
+  expect(plan.properties.every((item) => !item.changed)).toBe(true);
+  await actions.shareAnnotationProperties(note.id, [input], plan.signature);
+  const after: readonly Model[] = store.getModels();
+  expect(store.getDraft().validate().valid).toBe(true);
+  expect(
+    store
+      .getDraft()
+      .getNode(note.id)
+      ?.attributes.some((item) => item.name === 'text'),
+  ).toBe(true);
+  expect(
+    store
+      .getDraft()
+      .getAnnotationShapes()
+      .every((shape) => !shape.properties.some((item) => item.name === 'text')),
+  ).toBe(true);
+  expect(saveModels).toHaveBeenCalledTimes(1);
+  await actions.undo(true, 'properties');
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+  await actions.redo(true, 'properties');
+  expect(store.getModels()).toEqual(after);
+});
+it('restores all shape definitions if saving a promotion fails', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  draft.createAnnotationShape({ node: note, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+  const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
+  const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, inputs);
+  saveModels.mockRejectedValueOnce(new Error('Save failed'));
+  await expect(actions.shareAnnotationProperties(note.id, inputs, plan.signature)).rejects.toThrow('Save failed');
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+});
+it('flags differing shape definitions in the sharing preview', (): void => {
+  const draft: RamenModel = TestBed.inject(WorkspaceStore).getDraft();
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  draft.createAnnotationShape({ node: note, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
+  draft.createAnnotationShape({
+    node: note,
+    type: 'name',
+    properties: [{ name: 'text', typeId: DataTypes.String, isReadOnly: true }],
+  });
+  expect(draft.validate().valid).toBe(true);
+  expect(
+    planAnnotationPropertySharing(draft, note.id, [{ name: 'text', typeId: DataTypes.String }]).properties.some(
+      (item) => item.changed,
+    ),
+  ).toBe(true);
+});
+
+it('does not remove an inherited annotation property when sharing on a refinement', async (): Promise<void> => {
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const base: Node = draft.createNode({ name: 'BaseNote', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  draft.createAnnotationShape({ node: base, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
+  const child: Node = draft.createNode({ name: 'ChildNote', refines: base }).element;
+  store.notifyChange();
+  expect(draft.validate().valid).toBe(true);
+  const before: readonly Model[] = store.getModels();
+  const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
+  const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, child.id, inputs);
+  expect(plan.inherited).toHaveLength(1);
+  await expect(
+    TestBed.inject(WorkspaceActionsService).shareAnnotationProperties(child.id, inputs, plan.signature),
+  ).rejects.toThrow();
+  expect(store.getModels()).toEqual(before);
+  expect(saveModels).not.toHaveBeenCalled();
+});
+it('requires a new preview if a shape definition changes before confirmation', async (): Promise<void> => {
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const shape: ReturnType<RamenModel['createAnnotationShape']>['element'] = draft.createAnnotationShape({
+    node: note,
+    type: 'p',
+    properties: [{ name: 'text', typeId: DataTypes.String }],
+  }).element;
+  const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
+  const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, inputs);
+  draft.updateAnnotationShape(shape.id, {
+    properties: shape.properties.map((property) => ({ ...property, description: 'Changed after preview' })),
+  });
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+  await expect(
+    TestBed.inject(WorkspaceActionsService).shareAnnotationProperties(note.id, inputs, plan.signature),
+  ).rejects.toThrow();
+  expect(store.getModels()).toEqual(before);
+  expect(saveModels).not.toHaveBeenCalled();
+});
+
+it('renames a node property and replaces shape declarations as a single undoable change', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const node: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const property: Attribute = draft.createAttribute(node, { name: 'value', typeId: DataTypes.String, isReadOnly: true }).element;
+  for (const type of ['p', 'name'])
+    draft.createAnnotationShape({ node, type, properties: [{ name: 'text', typeId: DataTypes.String }] });
+  store.notifyChange();
+  store.setCurrentNodeId(node.id);
+  expect(draft.validate().valid).toBe(true);
+  const before: readonly Model[] = store.getModels();
+  const { id: _id, ...definition } = property;
+  const input: AttributeInput = { ...definition, name: 'text' };
+  const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, node.id, [input]);
+  await actions.shareAnnotationProperties(node.id, [input], plan.signature, property.id);
+  expect(store.getDraft().getNode(node.id)?.attributes).toEqual([{ ...property, name: 'text' }]);
+  expect(
+    store
+      .getDraft()
+      .getAnnotationShapes()
+      .every((shape) => shape.properties.length === 0),
+  ).toBe(true);
+  expect(store.getDraft().validate().valid).toBe(true);
+  expect(saveModels).toHaveBeenCalledTimes(1);
+  await actions.undo(true, 'properties');
+  expect(store.getModels()).toEqual(before);
 });

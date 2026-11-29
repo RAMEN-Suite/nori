@@ -98,7 +98,7 @@
             (queryChange)="searchQuery.set($event)"
             (valueChange)="selectSearchResult($event)"
           >
-            <ng-template suiAutocompletePrefix><svg lucideSearch class="size-4" aria-hidden="true"></svg></ng-template>
+            <ng-template suiAutocompletePrefix><svg lucideSearch class="size-4" style="color: var(--color-base-content)" aria-hidden="true"></svg></ng-template>
             <ng-template [suiAutocompleteItem]="searchOptions()" let-option>
               @if (firstMatchByModel().get(option.modelId) === option) {
                 <span

@@ -158,7 +158,7 @@ interface PropertySuggestion {
                   }
                   <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span class="truncate text-xs font-medium">{{ t('editor.propertySuggestions.' + suggestion.id) }}</span>
-                    <span class="text-base-content/65 truncate text-xs leading-4 font-normal">{{
+                    <span class="text-base-content/65 truncate text-[0.625rem] leading-3.5 font-normal">{{
                       t('editor.propertySuggestions.' + suggestion.id + 'Hint')
                     }}</span>
                   </span>
@@ -295,10 +295,7 @@ export class PropertySuggestionsComponent {
     const node: Node | null = this.workspace.queries.currentNode();
     if (!node) return [];
     const existing: ReadonlySet<string> = this.existingPropertyNames();
-    const typeRef: (id: string) => string | undefined = (id: string): string | undefined =>
-      this.workspace.queries
-        .dataTypeSuggestions()
-        .find((type): boolean => type.modelId === RAMEN_MODEL.id && type.dataTypeId === id)?.ref;
+    const typeRef: (id: string) => string | undefined = (id: string): string | undefined => this.ramenType(id);
     const property: (name: string, typeId: string | undefined, multiple?: boolean) => AttributeInput[] = (
       name: string,
       typeId: string | undefined,
@@ -331,6 +328,10 @@ export class PropertySuggestionsComponent {
     }
     return bundles.filter((bundle): boolean => bundle.properties.length > 0);
   });
+  private ramenType(id: string): string | undefined {
+    return this.workspace.queries.dataTypeSuggestions().find((type) => type.modelId === RAMEN_MODEL.id && type.dataTypeId === id)
+      ?.ref;
+  }
   protected readonly suggestions: Signal<readonly PropertySuggestion[]> = linkedSignal({
     source: () => ({ busy: this.disabled(), items: this.availableSuggestions() }),
     computation: (source, previous): readonly PropertySuggestion[] => (source.busy && previous ? previous.value : source.items),

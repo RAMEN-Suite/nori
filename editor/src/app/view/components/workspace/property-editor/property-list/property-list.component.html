@@ -101,7 +101,21 @@
                     @if (issues.length) {
                       <ul class="property-row-errors" role="alert" [id]="'inherited-property-error-' + entry.modelId + '-' + property.id">
                         @for (issue of issues; track $index) {
-                          <li>{{ issue.message }}</li>
+                          <li>
+                            {{ issue.message }}
+                            @if (issue.field === 'name' && canReviewReplacement(property)) {
+                              <button
+                                type="button"
+                                class="cursor-pointer font-medium underline underline-offset-2"
+                                [disabled]="isBusy()"
+                                data-review-replacement
+                                (mousedown)="$event.preventDefault()"
+                                (click)="reviewReplacement(property)"
+                              >
+                                {{ t('editor.sharedAnnotationProperty.review') }}
+                              </button>
+                            }
+                          </li>
                         }
                       </ul>
                     }
@@ -227,7 +241,21 @@
                   @if (issues.length) {
                     <ul class="property-row-errors" [id]="'property-row-error-' + property.id" role="alert">
                       @for (issue of issues; track $index) {
-                        <li>{{ issue.message }}</li>
+                        <li>
+                          {{ issue.message }}
+                          @if (issue.field === 'name' && canReviewReplacement(property)) {
+                            <button
+                              type="button"
+                              class="cursor-pointer font-medium underline underline-offset-2"
+                              [disabled]="isBusy()"
+                              data-review-replacement
+                              (mousedown)="$event.preventDefault()"
+                              (click)="reviewReplacement(property)"
+                            >
+                              {{ t('editor.sharedAnnotationProperty.review') }}
+                            </button>
+                          }
+                        </li>
                       }
                     </ul>
                   }
@@ -254,7 +282,7 @@
                     [placeholder]="t('editor.propertyList.newName')"
                     [readonly]="isCreating()"
                     [ngModel]="newName()"
-                    (ngModelChange)="newName.set($event); creationError.set(null)"
+                    (ngModelChange)="changeNewName($event)"
                     (keydown.enter)="$event.preventDefault(); createInline()"
                     (keydown.escape)="cancelNew($event)"
                     [invalid]="!!creationError()"
@@ -289,7 +317,21 @@
                   </button>
                 </div>
                 @if (creationError(); as message) {
-                  <p id="new-property-error" class="property-row-errors" role="alert">{{ message }}</p>
+                  <p id="new-property-error" class="property-row-errors" role="alert">
+                    {{ message }}
+                    @if (canReviewReplacement()) {
+                      <button
+                        type="button"
+                        class="cursor-pointer font-medium underline underline-offset-2"
+                        [disabled]="isBusy()"
+                        data-review-replacement
+                        (mousedown)="$event.preventDefault()"
+                        (click)="reviewReplacement()"
+                      >
+                        {{ t('editor.sharedAnnotationProperty.review') }}
+                      </button>
+                    }
+                  </p>
                 }
               </div>
             </div>

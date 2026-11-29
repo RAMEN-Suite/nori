@@ -1,3 +1,5 @@
+import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
+import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -112,6 +114,7 @@ export class PropertyListComponent {
   private readonly injector: Injector = inject(Injector);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly projects: ProjectService = inject(ProjectService);
+  private readonly sharing: AnnotationPropertySharingService = inject(AnnotationPropertySharingService);
   private readonly dialogs: DialogService = inject(DialogService);
   protected requestDataTypes(reference: string, modelId: string | undefined = this.workspace.store.currentModel()?.id): void {
     const builtin: boolean = Object.values(DataTypes).some((value): boolean => value === reference);
@@ -368,13 +371,17 @@ export class PropertyListComponent {
   }
 
   protected requestAction(property: Attribute, action: 'remove' | 'duplicate'): void {
-    void this.afterSaves((): void => this[action].emit(property));
+    void this.afterSaves((): void => this[action].emit(property), action === 'remove' ? property.id : undefined);
   }
 
-  private async afterSaves(action: () => void): Promise<void> {
+  private async afterSaves(action: () => void, discardPropertyId?: string): Promise<void> {
     const nodeId: string | null = this.workspace.store.currentNodeId();
     await this.mutationQueue;
     if (this.destroyRef.destroyed || nodeId !== this.workspace.store.currentNodeId()) return;
+    if (discardPropertyId) {
+      this.clearNameDraft(discardPropertyId);
+      if (this.error()?.id === discardPropertyId) this.error.set(null);
+    }
     if (this.guardLeave()) action();
   }
 
@@ -384,7 +391,42 @@ export class PropertyListComponent {
 
   protected changeName(property: Attribute, name: string): void {
     this.drafts.update((drafts): Readonly<Record<string, string>> => ({ ...drafts, [property.id]: name }));
-    this.error.set(null);
+    const message: string | null = this.nameError(name, property);
+    this.error.set(message ? { id: property.id, field: 'name', message } : null);
+  }
+
+  private nameError(value: string, property?: Attribute, allowReplacement: boolean = false): string | null {
+    const name: string = value.trim();
+    if (!name) return this.translations.translate('editor.propertyNameRequired');
+    if (name.length > PROPERTY_NAME_MAX_LENGTH)
+      return this.translations.translate('editor.propertyNameTooLong', { maximum: PROPERTY_NAME_MAX_LENGTH });
+    if (
+      [...this.properties(), ...this.inherited().map((item) => item.attribute)].some(
+        (item) => item.id !== property?.id && item.name === name,
+      )
+    )
+      return this.translations.translate('editor.propertyNameTaken');
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+    return nodeId
+      ? this.sharing.nameError(nodeId, { ...property, name, typeId: property?.typeId ?? this.newType() }, allowReplacement)
+      : null;
+  }
+
+  protected canReviewReplacement(property?: Attribute): boolean {
+    const name: string = (property ? this.name(property) : this.newName()).trim();
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+    if (!name || !nodeId || this.nameError(name, property, true)) return false;
+    return this.sharing.needsConfirmation(nodeId, [{ ...property, name, typeId: property?.typeId ?? this.newType() }]);
+  }
+
+  protected reviewReplacement(property?: Attribute): void {
+    if (property) void this.saveName(property, undefined, true);
+    else void this.createInline(true, true);
+  }
+
+  protected changeNewName(name: string): void {
+    this.newName.set(name);
+    this.creationError.set(name.trim() ? this.nameError(name) : null);
   }
 
   protected cancel(event: Event): void {
@@ -396,13 +438,13 @@ export class PropertyListComponent {
     event.target.blur();
   }
 
-  protected async saveName(property: Attribute, event?: Event): Promise<void> {
+  protected async saveName(property: Attribute, event?: Event, reviewReplacement: boolean = false): Promise<void> {
     event?.preventDefault();
     const name: string | undefined = this.drafts()[property.id]?.trim();
-    if (name === undefined || this.queuedNames.get(property.id) === name) return;
-    if (!event && this.error()?.id === property.id) return;
-    if (!name) {
-      this.error.set({ id: property.id, field: 'name', message: this.translations.translate('editor.propertyNameRequired') });
+    if (name === undefined || !this.maySaveName(property, name, !!event || reviewReplacement)) return;
+    const issue: string | null = this.nameError(name, property, reviewReplacement);
+    if (issue) {
+      this.error.set({ id: property.id, field: 'name', message: issue });
       return;
     }
     if (name === property.name) {
@@ -414,6 +456,12 @@ export class PropertyListComponent {
       if (this.drafts()[property.id]?.trim() === name) this.clearNameDraft(property.id);
     });
     if (this.queuedNames.get(property.id) === name) this.queuedNames.delete(property.id);
+  }
+
+  private maySaveName(property: Attribute, name: string, explicit: boolean): boolean {
+    if (this.queuedNames.get(property.id) === name) return false;
+    const error: ReturnType<typeof this.error> = this.error();
+    return explicit || error?.id !== property.id || error.message === this.nameError(name, property);
   }
 
   private clearNameDraft(id: string): void {
@@ -473,11 +521,16 @@ export class PropertyListComponent {
     this.creationError.set(null);
   }
 
-  protected async createInline(focusNext: boolean = true): Promise<void> {
+  protected async createInline(focusNext: boolean = true, reviewReplacement: boolean = false): Promise<void> {
     const nodeId: string | null = this.workspace.store.currentNodeId();
     const context: WorkspaceContext | null = this.workspace.context();
     const name: string = this.newName().trim();
     if (!nodeId || !context || !name || this.isCreating() || !this.workspace.queries.isNodeEditable()) return;
+    const issue: string | null = this.nameError(name, undefined, reviewReplacement);
+    if (issue) {
+      this.creationError.set(issue);
+      return;
+    }
     const typeId: string = this.newType();
     const multiple: boolean = this.isNewList();
     this.isCreating.set(true);
@@ -485,11 +538,15 @@ export class PropertyListComponent {
       if (!this.isCurrent(context, nodeId)) return;
       this.creationError.set(null);
       try {
-        const property: Attribute = await this.workspace.actions.createAttribute(nodeId, {
-          name,
-          typeId,
-          bounds: { lowerBound: 0, upperBound: multiple ? -1 : 1 },
-        });
+        const properties: readonly Attribute[] | null = await this.sharing.create(nodeId, [
+          {
+            name,
+            typeId,
+            bounds: { lowerBound: 0, upperBound: multiple ? -1 : 1 },
+          },
+        ]);
+        const property: Attribute | undefined = this.createdProperty(properties, context, nodeId);
+        if (!property) return;
         if (!this.isCurrent(context, nodeId)) return;
         this.newName.set('');
         if (this.newType() === typeId) this.newType.set(DataTypes.String);
@@ -503,10 +560,17 @@ export class PropertyListComponent {
     this.isCreating.set(false);
   }
 
+  private createdProperty(
+    properties: readonly Attribute[] | null,
+    context: WorkspaceContext,
+    nodeId: string,
+  ): Attribute | undefined {
+    if (properties === null && this.isCurrent(context, nodeId)) this.resetNewDraft();
+    return properties?.[0];
+  }
+
   private reportCreationError(error: unknown): void {
-    if (error instanceof FieldValidationError) {
-      this.creationError.set(error.message);
-    } else this.projects.reportError(error);
+    this.creationError.set(error instanceof Error ? error.message : String(error));
   }
 
   protected async changeType(property: Attribute, value: unknown): Promise<void> {
@@ -549,18 +613,38 @@ export class PropertyListComponent {
       if (!this.isCurrent(context, nodeId)) return false;
       this.error.set(null);
       try {
-        await this.workspace.actions.updateAttribute(nodeId, property.id, patch);
+        if (!(await this.applyUpdate(property, patch, context, nodeId))) return false;
         if (!this.isCurrent(context, nodeId)) return false;
         saved?.();
         return true;
       } catch (error: unknown) {
         if (!this.isCurrent(context, nodeId)) return false;
-        if (error instanceof FieldValidationError)
-          this.error.set({ id: property.id, field: error.field, message: error.message });
-        else this.projects.reportError(error);
+        this.error.set({
+          id: property.id,
+          field: error instanceof FieldValidationError ? error.field : patch.name !== undefined ? 'name' : 'form',
+          message: error instanceof Error ? error.message : String(error),
+        });
         return false;
       }
     });
+  }
+
+  private async applyUpdate(
+    property: Attribute,
+    patch: UpdateAttributeInput,
+    context: WorkspaceContext,
+    nodeId: string,
+  ): Promise<boolean> {
+    if (patch.name === undefined || patch.name === property.name) {
+      await this.workspace.actions.updateAttribute(nodeId, property.id, patch);
+      return true;
+    }
+    if (await this.sharing.rename(nodeId, property, patch.name)) return true;
+    if (this.isCurrent(context, nodeId)) {
+      this.clearNameDraft(property.id);
+      this.error.set(null);
+    }
+    return false;
   }
 
   private enqueue<T>(operation: () => Promise<T>): Promise<T> {

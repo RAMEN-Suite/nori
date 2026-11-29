@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, type InputSignal } from '@angular/core';
-import { LucideCheck, LucideEraser, LucideX } from '@lucide/angular';
+import { LucideCheck, LucideEraser, LucideX, LucideLayers } from '@lucide/angular';
 import { Button, type ButtonSeverity } from '@sushi-kit/angular';
 import { type AffectedModelLevel, type AffectedRelation, type AffectedProperty } from '../../../../utils/removal-summary';
 import { type ConfirmationMessage } from '../../../../models/ConfirmationMessage';
@@ -10,6 +10,8 @@ export interface ConfirmationOptions {
   title: string;
   message: ConfirmationMessage;
   details?: readonly string[];
+  note?: string;
+  propertyLabels?: { singular: string; plural: string; title: string };
   affectedNodes?: readonly AffectedNode[];
   affectedRelations?: readonly AffectedRelation[];
   affectedLevels?: readonly AffectedModelLevel[];
@@ -19,6 +21,7 @@ export interface ConfirmationOptions {
 
 export interface ConfirmationButton {
   label: string;
+  icon?: 'check' | 'layers';
   severity?: ButtonSeverity;
   variant?: 'outlined' | 'text';
   click?: () => void | Promise<void>;
@@ -27,7 +30,7 @@ export interface ConfirmationButton {
 @Component({
   selector: 'nori-confirmation-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, ConfirmationContentComponent, LucideCheck, LucideEraser, LucideX],
+  imports: [Button, ConfirmationContentComponent, LucideCheck, LucideEraser, LucideX, LucideLayers],
   templateUrl: './confirmation.dialog.html',
 })
 export class ConfirmationDialog {

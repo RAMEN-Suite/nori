@@ -205,8 +205,8 @@
     "modelChanged": "Die geöffnete Modellebene hat sich geändert. Bitte starte die Aktion erneut.",
     "fromModel": "Aus {{name}}",
     "selectTool": "Auswählen",
-    "eraseNamedNode": "Node {{name}} entfernen",
-    "eraseElements": "Nodes und Beziehungen entfernen",
+    "eraseNamedNode": "Knoten {{name}} entfernen",
+    "eraseElements": "Knoten und Beziehungen entfernen",
     "drawConnection": "Beziehung ziehen",
     "removeConnection": "Beziehung entfernen",
     "removeNamedConnection": "{{name}} entfernen",
@@ -215,13 +215,13 @@
     "noRelation": "Für diese Richtung ist keine Beziehung zwischen den Knoten erlaubt.",
     "confirmRemoveConnection": "Möchtest Du {{name}} von {{from}} zu {{to}} entfernen? Beziehungen, die sie verfeinern, werden ebenfalls entfernt.",
     "connectHint": "Zwei Knoten auswählen oder eine Verbindung ziehen",
-    "eraseHint": "Klicke auf den Node oder die Beziehung, die Du entfernen möchtest.",
+    "eraseHint": "Klicke auf den Knoten oder die Beziehung, die du entfernen möchtest.",
     "connectionSourceHint": "Zielknoten für {{name}} wählen",
     "undoModel": "Änderung rückgängig machen",
     "redoModel": "Änderung wiederholen",
     "saveProject": "Projekt speichern",
     "editProject": "Projekt bearbeiten",
-    "updateProjectTitle": "Dein Projekt aktualisieren",
+    "updateProjectTitle": "Projekt bearbeiten",
     "projectNameLength": "Wähle einen aussagekräftigen Projektnamen mit 3–70 Zeichen.",
     "projectNameTooShort": "Gib einen Projektnamen mit mindestens 3 Zeichen ein.",
     "removeConnectionTitle": "Beziehung entfernen?",
@@ -233,13 +233,13 @@
     "affectedRelations": "Betroffene Beziehungen einschließlich Verfeinerungen: {{count}}",
     "removeLevelTitle": "Modellebene entfernen?",
     "removeProperty": "Eigenschaft entfernen",
-    "confirmRemoveProperty": "{{name}} und ihre Constraints entfernen? Verfeinerungen erben diese Eigenschaft danach nicht mehr.",
+    "confirmRemoveProperty": "{{name}} und ihre Regeln entfernen? Verfeinerungen erben diese Eigenschaft danach nicht mehr.",
     "relationExists": "Diese Beziehung besteht bereits zwischen den gewählten Knoten.",
     "validationTitle": "Modellprüfung",
     "validationActionTitle": "Dein Modell enthält ungeklärte Befunde",
     "validationSummarySingle": "{{count}} Befund erfordert deine Aufmerksamkeit.",
     "validationSummary": "{{count}} Befunde erfordern deine Aufmerksamkeit.",
-    "showFindings": "Hinweise ansehen",
+    "showFindings": "Probleme ansehen",
     "noProperties": "Noch keine Eigenschaften.",
     "keyProperty": "Schlüssel",
     "readOnlyProperty": "Schreibgeschützt",
@@ -285,11 +285,11 @@
     "propertyKeyBounds": "Eine Schlüsseleigenschaft muss genau einen Wert haben. Setze Minimum und Maximum auf 1.",
     "propertyChangeInvalid": "Diese Änderung würde das Modell ungültig machen: {{reason}}",
     "annotationRelationshipLimitsConflict": "Änderung nicht gespeichert. Eine Regel für die Annotation {{name}} erlaubt eine Anzahl von Verknüpfungen, die außerhalb der Beziehungsgrenzen liegt. Passe die Regel oder die Beziehungsgrenzen an.",
-    "propertyValues": "Listenverhalten",
+    "propertyValues": "Listeneinstellungen",
     "propertySettings": {
       "general": "Allgemein",
       "validation": "Validierungsregeln",
-      "list": "Listenverhalten"
+      "list": "Listeneinstellungen"
     },
     "propertyBehaviour": "Verwendung",
     "propertyName": "Name der Eigenschaft",
@@ -301,8 +301,8 @@
     "modelVersion": "Modellversion",
     "modelUri": "Modell-URI",
     "invalidLevelName": "Verwende zwischen 3 und 70 Zeichen.",
-    "invalidModelVersion": "Verwende eine semantische Version, z. B. 1.0.0.",
-    "invalidModelUri": "Gib eine absolute URI ein, z. B. https://example.com/.",
+    "invalidModelVersion": "Verwende eine Versionsnummer, z. B. 1.0.0.",
+    "invalidModelUri": "Gib eine vollständige Kennung ein, z. B. https://example.com/.",
     "customColour": "Eigene Farbe",
     "invalidHexColour": "Gib einen gültigen Hex-Farbwert ein, z. B. #6EBEF5.",
     "suggestedColours": "Farbvorschläge",
@@ -310,11 +310,11 @@
     "inspectRemovalItem": "{{name}} im Graph ansehen",
     "nodeRelationshipCount": "{{count}} Beziehungen",
     "nodePropertyCount": "{{count}} Eigenschaften",
-    "nodeConstraintCount": "{{count}} Constraints",
+    "nodeConstraintCount": "{{count}} Regeln",
     "removalLevelGroup": "In {{name}}",
     "nodeRelationshipSingle": "{{count}} Beziehung",
     "nodePropertySingle": "{{count}} Eigenschaft",
-    "nodeConstraintSingle": "{{count}} Constraint",
+    "nodeConstraintSingle": "{{count}} Regel",
     "refinesLabel": "Verfeinert",
     "backToNode": "Zurück zu {{name}}",
     "operationInProgress": "Warte, bis die laufende Aktion abgeschlossen ist.",
@@ -331,7 +331,7 @@
     "outgoingRelationship": "Ausgehend",
     "relationCardinalityLabel": "Kardinalität",
     "relationCardinality": "Kardinalität: {{value}}",
-    "constraints": "Constraints",
+    "constraints": "Regeln",
     "relationUnavailable": "Diese Beziehung ist nicht mehr verfügbar.",
     "selectNamedRelation": "{{name}} von {{from}} nach {{to}} auswählen",
     "affectedLevelRemoval": "1 Modellebene wird entfernt",
@@ -367,19 +367,33 @@
         "hint": "Identifiziert jedes Objekt."
       },
       "minimum": {
-        "label": "Mindestanzahl",
+        "label": "Minimale Werteanzahl",
         "hint": "Mindestens so viele Werte."
       },
       "maximum": {
-        "label": "Höchstanzahl",
+        "label": "Maximale Werteanzahl",
         "hint": "Leer bedeutet unbegrenzt."
       }
     },
     "unlimitedValues": "Unbegrenzt",
     "shapes": {
+      "simpleRules": {
+        "annotates": "Annotiert",
+        "refersTo": "Verweist auf",
+        "kind": "Diese Annotation …",
+        "targets": "Erlaubte Ziele",
+        "total": "Insgesamt",
+        "count": "Wie viele?",
+        "countHint": "Gilt zusammen für alle ausgewählten Ziele.",
+        "noTargets": "Keine passenden Beziehungen in diesem Modell.",
+        "any": "Beliebig viele",
+        "optional": "Optional",
+        "one": "Genau eins",
+        "atLeastOne": "Mindestens eins"
+      },
       "title": "Annotationen",
       "details": "Annotationsdetails",
-      "name": "Name der Annotation",
+      "name": "Annotationstyp",
       "nameHint": "Der Name muss für diesen Knoten einschließlich geerbter Annotationen eindeutig sein.",
       "fromNode": "Gemeinsame Knoteneigenschaften",
       "onShape": "Eigenschaften dieser Annotation",
@@ -388,32 +402,34 @@
       "create": "Annotation erstellen",
       "save": "Annotation speichern",
       "duplicate": "Annotation duplizieren",
-      "addRelation": "Relationsregel hinzufügen",
-      "saveRelation": "Relationsregel speichern",
+      "addRelation": "Beziehungsregel hinzufügen",
+      "saveRelation": "Beziehungsregel speichern",
       "sharedHint": "Diese Eigenschaft kann hier nicht bearbeitet werden. Sie ist definiert auf",
       "inheritedHint": "Diese Annotation kann hier nicht bearbeitet werden, da sie geerbt ist von",
-      "relationRule": "Relationsregel",
+      "relationRule": "Beziehungsregel",
       "direction": "Richtung",
-      "outgoing": "Von dieser Annotation-Node",
-      "incoming": "Zu dieser Annotation-Node",
-      "modelledRelations": "Modellierte Relationen",
-      "noRelations": "In dieser Richtung sind keine modellierten Relationen verfügbar.",
+      "outgoing": "Von diesem Annotationsknoten",
+      "incoming": "Zu diesem Annotationsknoten",
+      "modelledRelations": "Modellierte Beziehungen",
+      "noRelations": "In dieser Richtung sind keine modellierten Beziehungen verfügbar.",
       "cardinality": "Gemeinsame Anzahl der Treffer",
-      "relationHint": "Die ausgewählten Relationen teilen sich diese Anzahl. Constraints der modellierten Relationen gelten weiterhin.",
+      "relationHint": "Die ausgewählten Beziehungen teilen sich diese Anzahl. Regeln der modellierten Beziehungen gelten weiterhin.",
       "remove": {
-        "shape": "Diese Annotation, ihre eigenen Eigenschaften und deren Constraints sowie ihre Relationsregeln entfernen? Gemeinsame Knoteneigenschaften und modellierte Relationen bleiben erhalten.",
-        "property": "Diese Eigenschaft der Annotation und ihre Constraints entfernen?",
-        "relation": "Diese Relationsregel aus der Annotation entfernen? Die modellierten Relationen bleiben erhalten."
+        "shape": "Diese Annotation, ihre eigenen Eigenschaften und deren Regeln sowie ihre Beziehungsregeln entfernen? Gemeinsame Knoteneigenschaften und modellierte Beziehungen bleiben erhalten.",
+        "property": "Diese Eigenschaft der Annotation und ihre Regeln entfernen?",
+        "relation": "Diese Beziehungsregel aus der Annotation entfernen? Die modellierten Beziehungen bleiben erhalten."
       },
       "removeAction": "Entfernen",
+      "removeAnnotation": "Annotation entfernen",
+      "removeRelationRule": "Beziehungsregel entfernen",
       "changes": "Annotationsänderungen",
       "nameTaken": "Eine Annotation mit diesem Namen existiert bereits an diesem Knoten oder seinen Vorfahren.",
-      "relationRules": "Relationsregeln",
+      "relationRules": "Beziehungsregeln",
       "openSource": "Annotationen auf {{name}} öffnen",
       "find": "Annotation suchen…",
       "noMatches": "Keine passenden Annotationen.",
       "vocabularies": {
-        "title": "Vordefinierte Vokabulare",
+        "title": "Annotationsvokabulare",
         "added": "Vorhanden",
         "teiHint": "Kleines, an TEI angelehntes Beispiel. Fügt nur Annotationsnamen hinzu.",
         "textEditor": "Texteditor",
@@ -425,8 +441,8 @@
       "nameRequired": "Gib einen Namen für die Annotation ein.",
       "propertyOf": "Eigenschaft von {{name}}",
       "sharedProperty": "Gemeinsame Knoteneigenschaft",
-      "ruleOf": "Relationsregel von {{name}}",
-      "rulesIntro": "Welche modellierten Relationen diese Annotation setzen darf."
+      "ruleOf": "Beziehungsregel von {{name}}",
+      "rulesIntro": "Welche modellierten Beziehungen diese Annotation setzen darf."
     },
     "description": {
       "add": "Beschreibung hinzufügen",
@@ -471,7 +487,7 @@
       "fullGraph": "Gesamter Graph",
       "title": "Verbindungen",
       "label": "Direkt verbundene Knoten",
-      "empty": "Dieser Knoten hat noch keine Relationen.",
+      "empty": "Dieser Knoten hat noch keine Beziehungen.",
       "navigationHint": "Zum Zoomen scrollen. Den Hintergrund oder einen Knoten durch Ziehen verschieben. Tastatur: Plus, Minus und 0 zum Einpassen."
     },
     "propertyList": {
@@ -540,7 +556,7 @@
       "nameTaken": "Dieser Datentypname wird bereits verwendet.",
       "settings": "Datentyp-Einstellungen",
       "formatRules": "Formatregeln",
-      "format": "JSON-Format",
+      "format": "Werteformat",
       "noFormat": "Beliebiges Format",
       "formats": {
         "email": "E-Mail",
@@ -563,6 +579,20 @@
       "schemaExamples": "Beispiele und Dokumentation"
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
+    "sharedAnnotationProperty": {
+      "review": "Betroffene Eigenschaften prüfen",
+      "conflict": "{{name}} ist bereits in {{count}} Annotationstypen definiert. Als gemeinsame Eigenschaft übernehmen:",
+      "affectedProperty": "{{count}} Eigenschaft wird ersetzt",
+      "affectedProperties": "{{count}} Eigenschaften werden ersetzt",
+      "propertiesTitle": "Ersetzte Eigenschaften",
+
+      "inherited": "Diese Eigenschaft ist auch in geerbten Annotationen definiert: {{names}}. Bearbeite zuerst deren Ursprungsebene.",
+      "title": "Annotationseigenschaft gemeinsam nutzen",
+      "message": "Alle Annotationstypen von {{name}} verwenden künftig {{properties}}. Die einzelnen Eigenschaften werden ersetzt.",
+      "undo": "Die gesamte Änderung lässt sich in einem Schritt rückgängig machen.",
+      "confirm": "Eigenschaft teilen",
+      "changed": "Das Modell hat sich geändert. Schließe diesen Dialog und versuche es erneut."
+    },
     "propertySuggestions": {
       "title": "Property-Vorschläge",
       "provenance": "Provenienz hinzufügen",
@@ -580,6 +610,6 @@
       "format": "Medientyp hinzufügen",
       "formatHint": "z. B. image/png"
     },
-    "annotationDictionaries": "Annotationswörterbücher"
+    "annotationDictionaries": "Annotationsvokabulare"
   }
 }

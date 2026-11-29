@@ -91,7 +91,7 @@ export class ConfirmationContentComponent {
   });
   private readonly translatedMessage: Signal<string> = translateSignal(this.messageKey, this.messageTokens);
 
-  protected readonly impactLabels: Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>> = {
+  private readonly defaultImpactLabels: Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>> = {
     properties: {
       singular: 'editor.dataTypes.affectedProperty',
       plural: 'editor.dataTypes.affectedProperties',
@@ -109,6 +109,17 @@ export class ConfirmationContentComponent {
       title: 'editor.affectedLevelsLabel',
     },
   };
+
+  public readonly propertyLabels: InputSignal<{ singular: string; plural: string; title: string } | null> = input<{
+    singular: string;
+    plural: string;
+    title: string;
+  } | null>(null);
+  protected readonly impactLabels: Signal<Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>>> =
+    computed(() => ({
+      ...this.defaultImpactLabels,
+      properties: this.propertyLabels() ?? this.defaultImpactLabels.properties,
+    }));
 
   protected readonly impactActions: Signal<readonly ImpactAction[]> = computed((): readonly ImpactAction[] =>
     [
@@ -192,7 +203,7 @@ export class ConfirmationContentComponent {
   }
 
   protected impactLabel(action: ImpactAction): string {
-    const labels: { singular: string; plural: string; title: string } = this.impactLabels[action.kind];
+    const labels: { singular: string; plural: string; title: string } = this.impactLabels()[action.kind];
     return action.count === 1 ? labels.singular : labels.plural;
   }
 

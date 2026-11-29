@@ -1,3 +1,5 @@
+@use "../../../../../../styles/relationship-chips";
+@include relationship-chips.node-chip;
 .shape-relation-choice {
   cursor: pointer;
 }
@@ -7,4 +9,14 @@
 .shape-relation-choice[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: var(--sui-disabled-opacity);
+}
+
+.rule-kind.is-selected,
+.shape-relation-choice.is-selected {
+  background: var(--nori-selection-background);
+  color: var(--nori-selection-color);
+}
+.rule-kind.is-selected:hover,
+.shape-relation-choice.is-selected:hover {
+  background: var(--nori-selection-hover-background);
 }

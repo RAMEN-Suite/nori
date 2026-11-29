@@ -40,6 +40,7 @@ import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
+import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
 import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
@@ -135,6 +136,40 @@ export class WorkspaceActionsService {
     for (const input of inputs) this.requirePropertyNameLength(input.name);
     return this.persistValidatedChange((draft: RamenModel): ModelChange<readonly Attribute[]> => {
       const properties: Attribute[] = inputs.map((input): Attribute => draft.createAttribute(nodeId, input).element);
+      return { element: properties, validation: draft.validate() };
+    });
+  }
+
+  public async shareAnnotationProperties(
+    nodeId: string,
+    inputs: readonly AttributeInput[],
+    signature: string,
+    attributeId?: string,
+  ): Promise<readonly Attribute[]> {
+    this.interactions.assertCanMutate();
+    if (attributeId && inputs.length !== 1) throw new Error('Rename requires one property.');
+    for (const input of inputs) this.requirePropertyNameLength(input.name);
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<readonly Attribute[]> => {
+      const plan: AnnotationPropertySharingPlan = planAnnotationPropertySharing(draft, nodeId, inputs);
+      if (plan.inherited.length)
+        throw new FieldValidationError(
+          'name',
+          this.translations.translate('editor.sharedAnnotationProperty.inherited', { names: plan.inherited.join(', ') }),
+        );
+      if (plan.signature !== signature) throw new Error(this.translations.translate('editor.sharedAnnotationProperty.changed'));
+      for (const item of plan.properties) {
+        const owner: RamenModel = draft.openLevel(item.modelId);
+        const shape: AnnotationShape | undefined = owner.getAnnotationShapes().find((shape) => shape.id === item.shapeId);
+        if (!shape) throw new Error(this.translations.translate('editor.sharedAnnotationProperty.changed'));
+        owner.updateAnnotationShape(shape.id, {
+          properties: shape.properties.filter((property) => property.id !== item.property.id),
+        });
+      }
+      const properties: Attribute[] = inputs.map((input) =>
+        attributeId
+          ? draft.updateAttribute(nodeId, attributeId, { name: input.name }).element
+          : draft.createAttribute(nodeId, input).element,
+      );
       return { element: properties, validation: draft.validate() };
     });
   }

@@ -8,6 +8,12 @@
 .shape-list {
   grid-area: annotations;
 }
+.shape-type-list .editor-list-row:not(.selected):is(:hover, :focus-within) {
+  background: var(--sui-color-hover);
+}
+.shape-type-list .editor-list-row .editor-list-entry:is(:hover, :focus-visible) {
+  background: transparent;
+}
 .shape-accordion {
   @include surface-list.editor-fields-accordion;
 }
@@ -25,10 +31,7 @@
 .shape-detail-window:focus {
   outline: none;
 }
-.shape-window [suiDivider] {
-  --sui-divider-margin: 0.75rem 0.875rem;
-  margin-bottom: 0.25rem;
-}
+
 
 @container (max-width: 60rem) {
   .shape-windows.has-detail {

@@ -1,0 +1,51 @@
+<ng-container *transloco="let t">
+  <div class="annotation-rule-row">
+    <button
+      type="button"
+      class="property-list-item annotation-rule col-span-full w-full cursor-pointer rounded-[var(--nori-radius-input)] text-left"
+      (click)="inspect.emit()"
+    >
+      <span class="annotation-rule-groups">
+        @for (group of groups(); track group.name) {
+          <span class="annotation-rule-group">
+            <span class="text-xs font-medium">{{ group.label ? t(group.label) : group.name }}</span>
+            <span class="annotation-rule-targets">
+              @for (node of group.nodes; track node.reference) {
+                <span class="node-chip" [style.--chip-colour]="node.colour"
+                  ><span class="truncate">{{ node.name }}</span></span
+                >
+              }
+            </span>
+          </span>
+        }
+      </span>
+      <span class="flex shrink-0 flex-col items-center gap-1">
+        <span class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.total') }}</span>
+        <span
+          class="cardinality-chip inline-flex shrink-0 items-center justify-center text-xs font-normal tabular-nums"
+          [attr.aria-label]="
+            t('editor.relationCardinality', {
+              value: bounds().lowerBound + '…' + (bounds().upperBound === -1 ? '∞' : bounds().upperBound),
+            })
+          "
+          >{{ bounds().lowerBound }}…{{ bounds().upperBound === -1 ? '∞' : bounds().upperBound }}</span
+        >
+      </span>
+    </button>
+    @if (editable()) {
+      <button
+        suiButton
+        type="button"
+        size="sm"
+        shape="circle"
+        severity="error"
+        variant="text"
+        class="annotation-rule-remove"
+        [noriIconTooltip]="t('editor.shapes.removeRelationRule')"
+        (click)="remove.emit()"
+      >
+        <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+      </button>
+    }
+  </div>
+</ng-container>

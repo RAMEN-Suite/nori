@@ -40,7 +40,6 @@ import { descriptionLength } from '../../../../utils/descriptions';
         fluid
         size="sm"
         rows="3"
-        class="text-base"
         [class.opacity-50]="disabled()"
         data-description-input
         [id]="inputId()"

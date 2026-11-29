@@ -61,7 +61,6 @@ import {
   AccordionActionsTemplate,
   AccordionIndicatorTemplate,
   AccordionItem,
-  Badge,
   Button,
   Input,
   List,
@@ -88,7 +87,8 @@ import { ShapePropertiesComponent } from './shape-properties/shape-properties.co
 import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import { PropertyFormComponent } from '../property-form/property-form.component';
 import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
-import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
+import { AnnotationRelationDialog } from '../../../dialogs/annotation-relation/annotation-relation.dialog';
 
 interface ShapeEntry {
   readonly shape: AnnotationShape;
@@ -117,7 +117,7 @@ interface ShapeGroup {
 }
 
 /** The second window beside an annotation: one of its properties, a shared node property or a relation rule. */
-type ShapeDetail = 'empty' | 'property' | 'shared' | 'relation';
+type ShapeDetail = 'empty' | 'property' | 'shared';
 type ShapeRemoval = 'shape' | 'property' | 'relation';
 type LeaveScope = 'all' | 'detail';
 
@@ -137,7 +137,6 @@ type LeaveScope = 'all' | 'detail';
     AccordionActionsTemplate,
     AccordionIndicatorTemplate,
     AccordionItem,
-    Badge,
     Button,
     Input,
     List,
@@ -147,9 +146,9 @@ type LeaveScope = 'all' | 'detail';
     ScrollHintsComponent,
     IconTooltipDirective,
     ShapePropertiesComponent,
+    AnnotationRuleRowComponent,
     SettingsHeadingDirective,
     PropertyFormComponent,
-    ShapeRelationFormComponent,
     DescriptionFieldComponent,
     LucideArrowLeft,
     LucideBookOpen,
@@ -183,7 +182,6 @@ export class ShapeEditorComponent {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly propertyRows: Signal<ShapePropertiesComponent | undefined> = viewChild(ShapePropertiesComponent);
   protected readonly form: Signal<PropertyFormComponent | undefined> = viewChild(PropertyFormComponent);
-  protected readonly relationForm: Signal<ShapeRelationFormComponent | undefined> = viewChild(ShapeRelationFormComponent);
 
   private readonly nodeContext: Signal<string> = computed(
     (): string =>
@@ -364,9 +362,7 @@ export class ShapeEditorComponent {
   protected readonly attribute: Signal<Attribute | undefined> = computed((): Attribute | undefined =>
     this.selected()?.shape.properties.find((item: Attribute): boolean => item.id === this.propertyId()),
   );
-  public readonly isPending: Signal<boolean> = computed(
-    (): boolean => this.isBusy() || !!this.form()?.isSaving() || !!this.relationForm()?.isSaving(),
-  );
+  public readonly isPending: Signal<boolean> = computed((): boolean => this.isBusy() || !!this.form()?.isSaving());
   protected readonly sharedProperties: Signal<readonly InheritedAttribute[]> = computed((): InheritedAttribute[] => {
     const node: Node | null = this.workspace.queries.currentNode();
     const modelId: string = this.workspace.queries.nodeOwner()?.modelId ?? this.workspace.store.currentModel()?.id ?? '';
@@ -385,7 +381,7 @@ export class ShapeEditorComponent {
   public readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
     const shape: AnnotationShape | undefined = this.active() ? this.selected()?.shape : undefined;
     if (!shape) return new Set();
-    const index: number = this.detail() === 'relation' ? this.relationIndex() : -1;
+    const index: number = this.dialogs.current()?.component === AnnotationRelationDialog ? this.relationIndex() : -1;
     const rules: readonly AnnotationShapeRelation[] = index >= 0 ? shape.relations.slice(index, index + 1) : shape.relations;
     return new Set(rules.flatMap((rule: AnnotationShapeRelation): string[] => rule.relationIds.map(ModelRef.localId)));
   });
@@ -424,8 +420,7 @@ export class ShapeEditorComponent {
   }
 
   protected detailChanged(): boolean {
-    if (this.detail() === 'property') return this.form()?.hasChanges() ?? false;
-    return this.detail() === 'relation' && (this.relationForm()?.hasChanges() ?? false);
+    return this.detail() === 'property' && (this.form()?.hasChanges() ?? false);
   }
 
   protected open(entry: ShapeEntry): void {
@@ -470,20 +465,6 @@ export class ShapeEditorComponent {
     event.preventDefault();
     event.stopPropagation();
     this.changeSearch('');
-  }
-
-  protected relationLabel(rule: AnnotationShapeRelation): string {
-    return this.ruleRelations(rule)
-      .map((relation: Relation): string => relation.name)
-      .join(', ');
-  }
-
-  protected relationTargets(rule: AnnotationShapeRelation): string {
-    const targets: string[] = this.ruleRelations(rule).map((relation: Relation): string => {
-      const reference: string = rule.direction === 'outgoing' ? relation.to.nodeId : relation.from.nodeId;
-      return this.workspace.queries.resolveNodeLabel(reference);
-    });
-    return `${rule.direction === 'outgoing' ? '→' : '←'} ${targets.join(', ')}`;
   }
 
   protected inspectOrigin(): void {
@@ -567,11 +548,21 @@ export class ShapeEditorComponent {
   }
 
   protected selectRelation(index: number): void {
-    if (!this.canLeave('detail')) return;
+    const entry: ShapeEntry | undefined = this.selected();
+    if (!entry || !this.canLeave('detail')) return;
     this.clearDetail();
     this.relationIndex.set(index);
-    this.detail.set('relation');
-    this.focus('.shape-detail-window [role=combobox]');
+    this.dialogs.open(AnnotationRelationDialog, {
+      size: 'form',
+      header: this.translations.translate(index < 0 ? 'editor.shapes.addRelation' : 'editor.shapes.relationRule'),
+      inputValues: { shape: entry.shape, ownerModelId: entry.modelId, index, editable: this.isEditable() },
+    });
+  }
+
+  protected removeRelation(index: number): void {
+    if (!this.canLeave('detail')) return;
+    this.relationIndex.set(index);
+    this.requestRemoval('relation');
   }
 
   protected closeDetail(): void {
@@ -614,8 +605,7 @@ export class ShapeEditorComponent {
 
   protected async saveDetail(): Promise<void> {
     if (this.isPending() || !this.isEditable() || !this.detailChanged()) return;
-    if (this.detail() === 'property') await this.form()?.commit();
-    else await this.relationForm()?.commit();
+    await this.form()?.commit();
   }
 
   protected discardSettings(): void {
@@ -625,8 +615,7 @@ export class ShapeEditorComponent {
   }
 
   protected discardDetail(): void {
-    if (this.detail() === 'relation') this.relationForm()?.reset();
-    else this.form()?.reset();
+    this.form()?.reset();
   }
 
   protected canRemoveEntry(entry: ShapeEntry | undefined): boolean {
@@ -690,11 +679,6 @@ export class ShapeEditorComponent {
   protected savedProperty(id: string): void {
     this.propertyId.set(id);
     this.focus('.shape-detail-window input:not(:disabled)');
-  }
-
-  protected savedRelation(index: number): void {
-    this.relationIndex.set(index);
-    this.focus('.shape-detail-window [role=combobox]');
   }
 
   protected showList(): void {
@@ -770,7 +754,7 @@ export class ShapeEditorComponent {
     return name;
   }
 
-  private ruleRelations(rule: AnnotationShapeRelation): readonly Relation[] {
+  protected ruleRelations(rule: AnnotationShapeRelation): readonly Relation[] {
     const modelId: string = this.selected()?.modelId ?? '';
     return rule.relationIds.flatMap((ref: string): Relation[] => {
       const qualified: string = ModelRef.isQualified(ref) ? ref : ModelRef.qualify(modelId, ref);
