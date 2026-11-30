@@ -75,6 +75,9 @@
       </aside>
       <div
         class="property-main min-h-0 min-w-0 grid-cols-[minmax(0,1fr)]"
+        data-nori-motion
+        [class.suggestions-ready]="editing.section() === 'properties' && suggestionsReady()"
+        [class.suggestions-hidden]="editing.section() === 'properties' && !propertySuggestions()?.hasSuggestions()"
         [style.grid-template-rows]="editing.section() === 'relationships' ? 'minmax(0, 1fr)' : null"
       >
         @switch (editing.section()) {
@@ -163,15 +166,18 @@
         }
         @if (editing.section() !== 'relationships') {
           <section
-            class="property-reserved-panel bg-base-100 h-[calc(7rem+2px)] w-full min-w-0 shrink-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+            class="property-reserved-panel bg-base-100 w-full min-w-0 shrink-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+            data-nori-motion
+            [inert]="editing.section() === 'properties' && !propertySuggestions()?.hasSuggestions()"
+            [attr.aria-hidden]="editing.section() === 'properties' && !propertySuggestions()?.hasSuggestions() ? true : null"
           >
             @if (editing.section() === 'properties') {
               <nori-property-suggestions [disabled]="isActionPending()" (add)="addSuggestedProperties($event)" />
             } @else if (editing.section() === 'shapes') {
-              <h2 class="text-base-content/60 flex items-center gap-2 px-5.5 py-3 text-sm font-medium">
-                <svg lucideBookOpen class="size-4 shrink-0" aria-hidden="true"></svg>
-                {{ t('editor.annotationDictionaries') }}
-              </h2>
+              <nori-annotation-vocabulary-categories
+                [disabled]="isActionPending() || !!shapeEditor()?.isPending()"
+                (open)="shapeEditor()?.openVocabularies($event)"
+              />
             }
           </section>
         }

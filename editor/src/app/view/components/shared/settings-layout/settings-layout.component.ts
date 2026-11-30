@@ -1,19 +1,25 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
+  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
   contentChildren,
   contentChild,
   Directive,
   effect,
+  ElementRef,
   inject,
   input,
   model,
+  signal,
+  computed,
   TemplateRef,
   type InputSignal,
   type InputSignalWithTransform,
   type ModelSignal,
+  type OnChanges,
+  type WritableSignal,
   type Signal,
 } from '@angular/core';
 import {
@@ -23,17 +29,24 @@ import {
   LucideSlidersHorizontal,
   LucideListOrdered,
   LucideShieldCheck,
+  type LucideIconData,
 } from '@lucide/angular';
 import { lucideMask } from '../../../../utils/lucide-mask';
 import { Tab, Tabs } from '@sushi-kit/angular';
 
 /** A settings page definition; Sushi retains tab selection and keyboard navigation. */
 @Directive({ selector: 'ng-template[noriSettingsTab]' })
-export class SettingsTabDirective {
+export class SettingsTabDirective implements OnChanges {
   public readonly value: InputSignal<string> = input.required<string>();
   public readonly label: InputSignal<string> = input.required<string>();
+  public readonly icon: InputSignal<LucideIconData | null> = input<LucideIconData | null>(null);
   public readonly preserveContent: InputSignalWithTransform<boolean, unknown> = input(false, { transform: booleanAttribute });
   public readonly template: TemplateRef<unknown> = inject<TemplateRef<unknown>>(TemplateRef);
+  public readonly ready: WritableSignal<boolean> = signal(false);
+
+  public ngOnChanges(): void {
+    this.ready.set(true);
+  }
 }
 
 /** Optional grouped navigation for settings with a master-detail editor. */
@@ -93,16 +106,30 @@ export class SettingsLayoutComponent {
     list: lucideMask(LucideListOrdered.icon),
     validation: lucideMask(LucideShieldCheck.icon),
   };
-  public readonly menu: InputSignal<'application' | 'property'> = input<'application' | 'property'>('application');
+  public readonly menu: InputSignal<'application' | 'property' | 'custom'> = input<'application' | 'property' | 'custom'>(
+    'application',
+  );
   public readonly ariaLabel: InputSignal<string> = input.required<string>();
   public readonly value: ModelSignal<string> = model('');
   public readonly listSettings: InputSignal<boolean> = input(false);
   public readonly validationRules: InputSignal<boolean> = input(false);
-  protected readonly tabs: Signal<readonly SettingsTabDirective[]> = contentChildren(SettingsTabDirective);
+  private readonly tabDefinitions: Signal<readonly SettingsTabDirective[]> = contentChildren(SettingsTabDirective);
+  protected readonly tabs: Signal<readonly SettingsTabDirective[]> = computed(() =>
+    this.tabDefinitions().filter((tab) => tab.ready()),
+  );
 
   protected readonly sidebar: Signal<SettingsSidebarDirective | undefined> = contentChild(SettingsSidebarDirective);
 
   public constructor() {
+    const element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
+    afterEveryRender((): void => {
+      const headers: NodeListOf<HTMLElement> = element.nativeElement.querySelectorAll('[role="tab"]');
+      this.tabs().forEach((tab, index): void => {
+        const icon: LucideIconData | null = tab.icon();
+        if (icon) headers[index]?.style.setProperty('--nori-settings-tab-icon', lucideMask(icon));
+        else headers[index]?.style.removeProperty('--nori-settings-tab-icon');
+      });
+    });
     effect((): void => {
       const tabs: readonly SettingsTabDirective[] = this.tabs();
       const first: SettingsTabDirective | undefined = tabs[0];

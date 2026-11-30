@@ -115,11 +115,6 @@ interface PropertySuggestion {
               #suggestionGroup
               [attr.data-page]="view.page"
             >
-              @if (!view.items.length) {
-                <p class="absolute inset-0 grid place-items-center text-center text-xs leading-4 text-(--color-base-content)/40">
-                  {{ t('editor.propertySuggestions.none') }}
-                </p>
-              }
               @for (suggestion of view.items; track suggestion.id; let index = $index) {
                 <button
                   suiButton
@@ -203,6 +198,8 @@ export class PropertySuggestionsComponent {
     effect((): void => {
       const desired: SuggestionView = this.suggestionView();
       const motion: boolean = this.appearance.isMotionEnabled();
+      // Keep the last cards visible while the enclosing panel fades and collapses.
+      if (!desired.items.length) return;
       untracked((): void => this.requestView(desired, motion));
     });
     inject(DestroyRef).onDestroy((): void => {
@@ -336,6 +333,7 @@ export class PropertySuggestionsComponent {
     source: () => ({ busy: this.disabled(), items: this.availableSuggestions() }),
     computation: (source, previous): readonly PropertySuggestion[] => (source.busy && previous ? previous.value : source.items),
   });
+  public readonly hasSuggestions: Signal<boolean> = computed((): boolean => this.suggestions().length > 0);
   protected readonly suggestionNodeId: Signal<string | null> = linkedSignal({
     source: () => ({ busy: this.disabled(), nodeId: this.workspace.store.currentNodeId() }),
     computation: (source, previous): string | null => (source.busy && previous ? previous.value : source.nodeId),

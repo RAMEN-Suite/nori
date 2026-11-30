@@ -26,6 +26,7 @@ function option(id: string, direction: 'incoming' | 'outgoing', target: string):
 }
 const choices: readonly RelationOption[] = [
   option('annotates', 'incoming', 'Text'),
+  option('letter', 'incoming', 'Letter'),
   option('person', 'outgoing', 'Person'),
   option('place', 'outgoing', 'Place'),
 ];
@@ -118,4 +119,79 @@ it('does not save a rule without targets', async (): Promise<void> => {
   await fixture.componentInstance.commit();
   expect(fixture.componentInstance.canSubmit()).toBe(false);
   expect(update).not.toHaveBeenCalled();
+});
+
+async function existing(section: 'targets' | 'count'): Promise<ComponentFixture<ShapeRelationFormComponent>> {
+  const fixture: ComponentFixture<ShapeRelationFormComponent> = await create();
+  fixture.componentRef.setInput('shape', {
+    id: 'shape',
+    annotationId: 'annotation',
+    type: 'person',
+    properties: [],
+    relations: [
+      { direction: 'incoming', relationIds: ['annotates'.padEnd(16, '0')], bounds: { lowerBound: 1, upperBound: 1 } },
+      { direction: 'outgoing', relationIds: ['person'.padEnd(16, '0')], bounds: { lowerBound: 1, upperBound: 1 } },
+    ],
+  } satisfies AnnotationShape);
+  fixture.componentRef.setInput('index', 0);
+  fixture.componentRef.setInput('autoSave', true);
+  fixture.componentRef.setInput('section', section);
+  await fixture.whenStable();
+  return fixture;
+}
+it('saves target edits immediately without changing another rule', async (): Promise<void> => {
+  const fixture: ComponentFixture<ShapeRelationFormComponent> = await existing('targets');
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  expect(host.textContent).not.toContain('How many?');
+  host.querySelectorAll<HTMLInputElement>('input[type=checkbox]')[1]?.click();
+  await fixture.whenStable();
+  expect(update).toHaveBeenCalledOnce();
+  expect(update.mock.calls[0]?.[1]).toMatchObject({
+    relations: [
+      {
+        direction: 'incoming',
+        relationIds: [
+          ModelRef.qualify('FaYndUsaDRKAQ7KS', 'annotates'.padEnd(16, '0')),
+          ModelRef.qualify('FaYndUsaDRKAQ7KS', 'letter'.padEnd(16, '0')),
+        ],
+        bounds: { lowerBound: 1, upperBound: 1 },
+      },
+      { direction: 'outgoing', relationIds: ['person'.padEnd(16, '0')], bounds: { lowerBound: 1, upperBound: 1 } },
+    ],
+  });
+});
+it('saves cardinality presets immediately while retaining the selected targets', async (): Promise<void> => {
+  const fixture: ComponentFixture<ShapeRelationFormComponent> = await existing('count');
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  expect(host.querySelector('input[type=checkbox]')).toBeNull();
+  click(host, 'Any number');
+  await fixture.whenStable();
+  expect(update).toHaveBeenCalledOnce();
+  expect(update.mock.calls[0]?.[1]).toMatchObject({
+    relations: [
+      {
+        direction: 'incoming',
+        relationIds: [ModelRef.qualify('FaYndUsaDRKAQ7KS', 'annotates'.padEnd(16, '0'))],
+        bounds: { lowerBound: 0, upperBound: -1 },
+      },
+      { direction: 'outgoing', bounds: { lowerBound: 1, upperBound: 1 } },
+    ],
+  });
+});
+it('explains why the last target cannot be removed instead of saving an empty rule', async (): Promise<void> => {
+  const fixture: ComponentFixture<ShapeRelationFormComponent> = await existing('targets');
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  host.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
+  await fixture.whenStable();
+  expect(update).not.toHaveBeenCalled();
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('Choose at least one target.');
+});
+it('shows failed saves inside the compact editor and keeps the model untouched', async (): Promise<void> => {
+  const fixture: ComponentFixture<ShapeRelationFormComponent> = await existing('count');
+  update.mockRejectedValueOnce(new Error('The count exceeds the modelled relationship.'));
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  click(host, 'Any number');
+  await fixture.whenStable();
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('The count exceeds the modelled relationship.');
+  expect(fixture.componentInstance.hasChanges()).toBe(true);
 });

@@ -1,3 +1,4 @@
+import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
 import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import {
   afterEveryRender,
@@ -18,7 +19,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideBookOpen, LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
+import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
 import {
@@ -95,11 +96,11 @@ interface NodeChangeOptions {
     ScrollOverflowDirective,
     ScrollHintsComponent,
     LucideList,
-    LucideBookOpen,
     LucideSpline,
     LucideTags,
     PropertyListComponent,
     PropertySuggestionsComponent,
+    AnnotationVocabularyCategoriesComponent,
     RelationshipRowComponent,
     ShapeEditorComponent,
     NodeContextPanelComponent,
@@ -127,6 +128,9 @@ export class PropertyEditorComponent {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   protected readonly shapeEditor: Signal<ShapeEditorComponent | undefined> = viewChild(ShapeEditorComponent);
+  protected readonly propertySuggestions: Signal<PropertySuggestionsComponent | undefined> =
+    viewChild(PropertySuggestionsComponent);
+  protected readonly suggestionsReady: WritableSignal<boolean> = signal(false);
   private readonly neighbourhood: Signal<NodeNeighbourhoodComponent | undefined> = viewChild(NodeNeighbourhoodComponent);
   private readonly propertyList: Signal<PropertyListComponent | undefined> = viewChild(PropertyListComponent);
   protected readonly isSwitchingNode: WritableSignal<boolean> = signal(false);
@@ -279,6 +283,7 @@ export class PropertyEditorComponent {
   protected readonly guardProperties: () => boolean = (): boolean => this.canRunAction();
 
   public constructor() {
+    this.initializeSuggestionPanelMotion();
     const openingSelection: ReturnType<PropertyEditingService['current']> = this.editing.current();
     const openingFocus: ReturnType<typeof afterEveryRender> = afterEveryRender((): void => {
       if (
@@ -315,6 +320,32 @@ export class PropertyEditorComponent {
     });
     effect((): void => {
       if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
+    });
+  }
+
+  private initializeSuggestionPanelMotion(): void {
+    effect((): void => {
+      const panel: PropertySuggestionsComponent | undefined = this.propertySuggestions();
+      const nodeId: string | null = this.workspace.store.currentNodeId();
+      const levelIndex: number = this.workspace.store.currentLevelIndex();
+      const changingNode: boolean = this.areControlsUnavailable();
+      this.suggestionsReady.set(false);
+      if (!panel || !nodeId || changingNode) return;
+      afterNextRender(
+        (): void => {
+          if (
+            this.propertySuggestions() !== panel ||
+            this.areControlsUnavailable() ||
+            this.workspace.store.currentNodeId() !== nodeId ||
+            this.workspace.store.currentLevelIndex() !== levelIndex
+          )
+            return;
+          // Commit this node's initial panel size before enabling later availability transitions.
+          this.element.nativeElement.querySelector('.property-reserved-panel')?.getBoundingClientRect();
+          this.suggestionsReady.set(true);
+        },
+        { injector: this.injector },
+      );
     });
   }
 

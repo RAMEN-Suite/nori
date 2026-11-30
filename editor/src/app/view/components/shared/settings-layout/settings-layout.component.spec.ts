@@ -1,3 +1,4 @@
+import { LucideListTree, LucideUsers, type LucideIconData } from '@lucide/angular';
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -68,4 +69,40 @@ it('updates the available tabs when a conditional settings section disappears', 
   await fixture.whenStable();
   expect(host.querySelectorAll('[role=tab]')).toHaveLength(1);
   expect(host.querySelector('[role=tab]')?.getAttribute('aria-selected')).toBe('true');
+});
+
+@Component({
+  imports: [SettingsLayoutComponent, SettingsTabDirective],
+  template: `
+    <nori-settings-layout menu="custom" ariaLabel="Vocabulary categories" value="structure">
+      @for (category of categories; track category.value) {
+        <ng-template noriSettingsTab [value]="category.value" [label]="category.label" [icon]="category.icon">
+          <p>{{ category.content }}</p>
+        </ng-template>
+      }
+    </nori-settings-layout>
+  `,
+})
+class CategorySettings {
+  public readonly categories: readonly { value: string; label: string; icon: LucideIconData; content: string }[] = [
+    { value: 'structure', label: 'Structure', icon: LucideListTree.icon, content: 'Structure presets' },
+    { value: 'entities', label: 'Entities', icon: LucideUsers.icon, content: 'Entity presets' },
+  ];
+}
+
+it('uses standard settings tabs with per-category Lucide icons', async (): Promise<void> => {
+  const fixture: ComponentFixture<CategorySettings> = TestBed.createComponent(CategorySettings);
+  await fixture.whenStable();
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  const tabs: NodeListOf<HTMLButtonElement> = host.querySelectorAll('[role=tab]');
+  expect(tabs).toHaveLength(2);
+  const first: string | undefined = tabs[0]?.style.getPropertyValue('--nori-settings-tab-icon');
+  const second: string | undefined = tabs[1]?.style.getPropertyValue('--nori-settings-tab-icon');
+  expect(first).toContain('data:image/svg+xml');
+  expect(second).toContain('data:image/svg+xml');
+  expect(first).not.toBe(second);
+  tabs[1]?.click();
+  await fixture.whenStable();
+  expect(tabs[1]?.getAttribute('aria-selected')).toBe('true');
+  expect(host.textContent).toContain('Entity presets');
 });

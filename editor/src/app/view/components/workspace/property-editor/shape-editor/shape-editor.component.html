@@ -33,18 +33,6 @@
                     <button
                       suiButton
                       type="button"
-                      severity="neutral"
-                      variant="text"
-                      size="xs"
-                      shape="circle"
-                      [noriIconTooltip]="t('editor.shapes.vocabularies.open')"
-                      (click)="openVocabularies()"
-                    >
-                      <svg lucideBookOpen class="size-3.5" aria-hidden="true"></svg>
-                    </button>
-                    <button
-                      suiButton
-                      type="button"
                       severity="success"
                       variant="text"
                       size="xs"
@@ -189,7 +177,7 @@
               >
                 <svg lucideArrowLeft class="size-4" aria-hidden="true"></svg>{{ t('editor.shapes.title') }}
               </button>
-              <section class="flex min-w-0 flex-col gap-3" aria-labelledby="annotation-general-title">
+              <section class="flex min-w-0 flex-col gap-5" aria-labelledby="annotation-general-title">
                 <h3 id="annotation-general-title" noriSettingsHeading>
                   <svg lucideSlidersHorizontal class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.propertySettings.general') }}
                   <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
@@ -251,40 +239,60 @@
                   <h3 id="annotation-rules-title" noriSettingsHeading class="mb-3">
                     <svg lucideGitBranch class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.shapes.relationRules') }}
                     <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+                    @if (isEditable()) {
+                      <button
+                        suiButton
+                        type="button"
+                        size="xs"
+                        shape="circle"
+                        severity="success"
+                        variant="text"
+                        [suiPopoverTrigger]="newRuleEditor"
+                        [disabled]="isPending()"
+                        [attr.aria-label]="t('editor.shapes.addRelation')"
+                      >
+                        <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+                      </button>
+                      <sui-popover #newRuleEditor="suiPopover" class="contents" [ariaLabel]="t('editor.shapes.addRelation')">
+                        @if (newRuleEditor.open()) {
+                          <div class="max-h-[min(30rem,70vh)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
+                            <nori-shape-relation-form
+                              #newRuleForm
+                              [shape]="entry.shape"
+                              [ownerModelId]="entry.modelId"
+                              section="targets"
+                              [autoSave]="true"
+                              (saved)="newRuleEditor.hide(true)"
+                            />
+                          </div>
+                        }
+                      </sui-popover>
+                    }
                   </h3>
-                  <sui-list
-                    class="editor-list"
-                    size="xs"
-                    [items]="entry.shape.relations"
-                    [trackBy]="trackRule"
-                    [rowHover]="false"
-                    [dividers]="false"
-                    [ariaLabel]="t('editor.shapes.relationRules')"
-                  >
-                    <ng-template [suiListItem]="entry.shape.relations" let-rule let-index="index">
-                      <nori-annotation-rule-row
-                        class="col-span-full"
-                        [relations]="ruleRelations(rule)"
-                        [direction]="rule.direction"
-                        [bounds]="rule.bounds"
-                        [editable]="isEditable()"
-                        (inspect)="selectRelation(index)"
-                        (remove)="removeRelation(index)"
-                      />
-                    </ng-template>
-                  </sui-list>
-                  @if (isEditable()) {
-                    <button
-                      suiButton
-                      type="button"
-                      size="sm"
-                      severity="neutral"
-                      variant="text"
-                      class="mt-2 w-full"
-                      (click)="selectRelation(-1)"
+                  @if (entry.shape.relations.length) {
+                    <sui-list
+                      class="editor-list"
+                      size="xs"
+                      [items]="entry.shape.relations"
+                      [trackBy]="trackRule"
+                      [rowHover]="false"
+                      [dividers]="false"
+                      [ariaLabel]="t('editor.shapes.relationRules')"
                     >
-                      <svg lucidePlus class="size-4" aria-hidden="true"></svg>{{ t('editor.shapes.addRelation') }}
-                    </button>
+                      <ng-template [suiListItem]="entry.shape.relations" let-rule let-index="index">
+                        <nori-annotation-rule-row
+                          class="col-span-full"
+                          [relations]="ruleRelations(rule)"
+                          [direction]="rule.direction"
+                          [bounds]="rule.bounds"
+                          [editable]="isEditable()"
+                          [shape]="entry.shape"
+                          [ownerModelId]="entry.modelId"
+                          [index]="index"
+                          (remove)="removeRelation(index)"
+                        />
+                      </ng-template>
+                    </sui-list>
                   }
                 </section>
               }

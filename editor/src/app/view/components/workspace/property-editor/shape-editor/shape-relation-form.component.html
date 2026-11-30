@@ -1,116 +1,118 @@
 <form *transloco="let t" class="flex min-w-0 flex-col gap-5" (ngSubmit)="submitRequested.emit()" [inert]="isSaving()">
   <button type="submit" hidden [disabled]="!editable() || isSaving() || !canSubmit()">{{ t('common.save') }}</button>
   <fieldset class="flex min-w-0 flex-col gap-5" [disabled]="!editable()">
-    <fieldset class="min-w-0">
-      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.kind') }}</legend>
-      <div class="grid grid-cols-2 gap-2">
-        @for (choice of directions; track choice) {
-          <button
-            suiButton
-            type="button"
-            size="sm"
-            severity="neutral"
-            variant="text"
-            class="rule-kind"
-            [class.is-selected]="direction() === choice"
-            [attr.aria-pressed]="direction() === choice"
-            [disabled]="!editable()"
-            (click)="changeDirection(choice)"
-          >
-            {{ t(modeLabel(choice)) }}
-          </button>
-        }
-      </div>
-    </fieldset>
-    <fieldset class="nori-field-region flex min-w-0 flex-col gap-1">
-      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.targets') }}</legend>
-      @for (option of options(); track option.ref) {
-        <label
-          class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
-          [class.is-selected]="refs().includes(reference(option))"
-          [attr.aria-disabled]="!editable()"
-        >
-          <input
-            suiCheckbox
-            type="checkbox"
-            [invalid]="error()?.field === 'relations'"
-            [touched]="error()?.field === 'relations'"
-            [disabled]="!editable()"
-            [checked]="refs().includes(reference(option))"
-            (change)="toggle(option)"
-          />
-          <span class="node-chip" [style.--chip-colour]="targetColour(option)"
-            ><span class="truncate">{{ option.targetName }}</span></span
-          >
-          @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
-            <span class="truncate opacity-60">{{ option.name }}</span>
+    @if (section() !== 'count') {
+      <fieldset class="min-w-0">
+        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.kind') }}</legend>
+        <div class="grid grid-cols-2 gap-2">
+          @for (choice of directions; track choice) {
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              severity="neutral"
+              variant="text"
+              class="rule-kind"
+              [class.is-selected]="direction() === choice"
+              [attr.aria-pressed]="direction() === choice"
+              [disabled]="!editable()"
+              (click)="changeDirection(choice)"
+            >
+              {{ t(modeLabel(choice)) }}
+            </button>
           }
-        </label>
-      } @empty {
-        <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.noTargets') }}</p>
-      }
-      @if (error()?.field === 'relations') {
-        <span class="nori-field-error" role="alert">{{ error()?.message }}</span>
-      }
-    </fieldset>
-    <fieldset class="nori-field-region flex min-w-0 flex-col gap-2">
-      <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.count') }}</legend>
-      <div class="grid grid-cols-2 gap-1">
-        @for (preset of presets; track preset.label) {
-          <button
-            suiButton
-            type="button"
-            size="sm"
-            severity="neutral"
-            variant="text"
-            class="rule-kind"
-            [class.is-selected]="minimum() === preset.minimum && maximum() === preset.maximum"
-            [attr.aria-pressed]="minimum() === preset.minimum && maximum() === preset.maximum"
-            [disabled]="!editable()"
-            (click)="setCount(preset.minimum, preset.maximum)"
+        </div>
+      </fieldset>
+      <fieldset class="nori-field-region flex min-w-0 flex-col gap-1">
+        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.targets') }}</legend>
+        @for (option of options(); track option.ref) {
+          <label
+            class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
+            [class.is-selected]="refs().includes(reference(option))"
+            [attr.aria-disabled]="!editable()"
           >
-            {{ t('editor.shapes.simpleRules.' + preset.label) }}
-          </button>
+            <input
+              suiCheckbox
+              type="checkbox"
+              [invalid]="error()?.field === 'relations'"
+              [touched]="error()?.field === 'relations'"
+              [disabled]="!editable()"
+              [checked]="refs().includes(reference(option))"
+              (change)="toggle(option)"
+            />
+            <span class="node-chip" [style.--chip-colour]="targetColour(option)"
+              ><span class="truncate">{{ option.targetName }}</span></span
+            >
+            @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
+              <span class="truncate opacity-60">{{ option.name }}</span>
+            }
+          </label>
+        } @empty {
+          <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.noTargets') }}</p>
         }
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <sui-input-number
-          fluid
-          size="sm"
-          [prefix]="t('editor.relationMin')"
-          [ariaLabel]="t('editor.relationMin')"
-          [invalid]="error()?.field === 'minimum'"
-          [disabled]="!editable()"
-          [min]="0"
-          [showButtons]="true"
-          [maxFractionDigits]="0"
-          [value]="minimum()"
-          (valueChange)="setCount($event ?? 0, maximum())"
-        />
-        <sui-input-number
-          fluid
-          size="sm"
-          [prefix]="t('editor.relationMax')"
-          [ariaLabel]="t('editor.relationMax')"
-          [invalid]="error()?.field === 'maximum'"
-          [disabled]="!editable()"
-          placeholder="∞"
-          [min]="minimum()"
-          [showButtons]="true"
-          [maxFractionDigits]="0"
-          [value]="maximum()"
-          (valueChange)="setCount(minimum(), $event)"
-        />
-      </div>
-      <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.countHint') }}</p>
-      @if (error()?.field === 'maximum' || error()?.field === 'minimum') {
-        <span class="nori-field-error" role="alert">{{ error()?.message }}</span>
-      }
-    </fieldset>
+      </fieldset>
+    }
+    @if (section() !== 'targets') {
+      <fieldset class="nori-field-region flex min-w-0 flex-col gap-2">
+        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.count') }}</legend>
+        <div class="grid grid-cols-2 gap-1">
+          @for (preset of presets; track preset.label) {
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              severity="neutral"
+              variant="text"
+              class="rule-kind"
+              [class.is-selected]="minimum() === preset.minimum && maximum() === preset.maximum"
+              [attr.aria-pressed]="minimum() === preset.minimum && maximum() === preset.maximum"
+              [disabled]="!editable()"
+              (click)="setCount(preset.minimum, preset.maximum)"
+            >
+              {{ t('editor.shapes.simpleRules.' + preset.label) }}
+            </button>
+          }
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <sui-input-number
+            fluid
+            size="sm"
+            [prefix]="t('editor.relationMin')"
+            [ariaLabel]="t('editor.relationMin')"
+            [invalid]="error()?.field === 'minimum'"
+            [disabled]="!editable()"
+            [min]="0"
+            [showButtons]="true"
+            [maxFractionDigits]="0"
+            [value]="minimum()"
+            (valueChange)="autoSave() ? minimum.set($event ?? 0) : setCount($event ?? 0, maximum())"
+            (touch)="autoSave() && setCount(minimum(), maximum())"
+            (keydown.enter)="$event.preventDefault(); setCount(minimum(), maximum())"
+          />
+          <sui-input-number
+            fluid
+            size="sm"
+            [prefix]="t('editor.relationMax')"
+            [ariaLabel]="t('editor.relationMax')"
+            [invalid]="error()?.field === 'maximum'"
+            [disabled]="!editable()"
+            placeholder="∞"
+            [min]="minimum()"
+            [showButtons]="true"
+            [maxFractionDigits]="0"
+            [value]="maximum()"
+            (valueChange)="autoSave() ? maximum.set($event) : setCount(minimum(), $event)"
+            (touch)="autoSave() && setCount(minimum(), maximum())"
+            (keydown.enter)="$event.preventDefault(); setCount(minimum(), maximum())"
+          />
+        </div>
+        <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.countHint') }}</p>
+      </fieldset>
+    }
   </fieldset>
   @if (error(); as issue) {
-    @if (issue.field !== 'relations' && issue.field !== 'minimum' && issue.field !== 'maximum') {
-      <span class="nori-field-error" role="alert">{{ issue.message }}</span>
-    }
+    <span class="nori-field-error" role="alert">{{
+      issue.message === 'editor.shapes.simpleRules.chooseTarget' ? t('editor.shapes.simpleRules.chooseTarget') : issue.message
+    }}</span>
   }
 </form>

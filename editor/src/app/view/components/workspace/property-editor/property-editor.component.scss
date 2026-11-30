@@ -40,6 +40,29 @@
   grid-column: 2;
   grid-row: 2;
 }
+.property-reserved-panel {
+  box-sizing: border-box;
+  height: calc(7rem + 2px);
+}
+.suggestions-ready {
+  transition: row-gap 280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  > .property-reserved-panel {
+    transition:
+      height 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease,
+      border-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+.suggestions-hidden {
+  row-gap: 0;
+
+  > .property-reserved-panel {
+    height: 0;
+    opacity: 0;
+    border-block-width: 0;
+  }
+}
 .property-sidebar {
   grid-column: 1;
   grid-row: 1 / 3;

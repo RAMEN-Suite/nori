@@ -1,65 +1,102 @@
 <ng-container *transloco="let t">
-  <nori-settings-layout [ariaLabel]="t('editor.shapes.vocabularies.title')">
-    <ng-template noriSettingsSidebar>
-      <nori-settings-page [navigation]="true">
-        <div class="flex flex-col gap-1">
-          @for (vocabulary of vocabularies; track vocabulary.id) {
-            <button
-              suiButton
-              type="button"
-              severity="neutral"
-              variant="text"
-              class="vocabulary-toggle"
-              [class.selected]="selectedId() === vocabulary.id"
-              [attr.aria-pressed]="selectedId() === vocabulary.id"
-              (click)="selectedId.set(vocabulary.id)"
+  <nori-settings-layout menu="custom" [ariaLabel]="t('editor.shapes.vocabularies.title')" [(value)]="selectedCategory">
+    @for (category of categories; track category.id) {
+      <ng-template
+        noriSettingsTab
+        [value]="category.id"
+        [label]="t('editor.shapes.vocabularies.categories.' + category.id)"
+        [icon]="category.icon"
+      >
+        <nori-settings-page>
+          <div noriSettingsHeader class="vocabulary-header flex min-w-0 flex-col gap-3">
+            <h3 noriSettingsHeading>
+              <span
+                class="size-4 shrink-0 bg-current opacity-60"
+                [style.mask]="category.mask + ' center / contain no-repeat'"
+                aria-hidden="true"
+              ></span>
+              {{ t('editor.shapes.vocabularies.categories.' + category.id) }}
+            </h3>
+            @if (error(); as message) {
+              <div suiMessage severity="error" variant="soft" role="alert">{{ message }}</div>
+            }
+          </div>
+          @if (loading()) {
+            <p class="text-base-content/60 text-xs" role="status">{{ t('editor.shapes.vocabularies.loading') }}</p>
+          } @else {
+            <sui-list
+              size="xs"
+              [items]="filtered()"
+              [rowHover]="false"
+              [dividers]="false"
+              [ariaLabel]="t('editor.shapes.vocabularies.categories.' + category.id)"
             >
-              <svg lucideBookOpen class="size-4 shrink-0" aria-hidden="true"></svg>
-              <span class="min-w-0 truncate">{{ t(vocabulary.nameKey) }}</span>
-            </button>
+              <ng-template [suiListItem]="filtered()" let-annotation>
+                <div class="col-span-full min-w-0">
+                  <button
+                    suiButton
+                    type="button"
+                    variant="text"
+                    severity="neutral"
+                    fluid
+                    class="vocabulary-choice"
+                    [disabled]="pending() || hasType(annotation.type)"
+                    [attr.aria-label]="
+                      hasType(annotation.type)
+                        ? t('editor.shapes.vocabularies.added') + ': ' + annotation.type
+                        : t('editor.shapes.createNamed', { name: annotation.type })
+                    "
+                    (click)="add(annotation)"
+                  >
+                    <svg lucideTags class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
+                    <span class="flex min-w-0 flex-1 flex-col gap-1 text-start">
+                      <span class="text-sm font-medium">{{ annotation.type }}</span>
+                      <span class="text-base-content/60 text-xs font-normal">
+                        {{ describe(annotation.descriptions) }}
+                        @if (annotation.properties.length) {
+                          {{ t('editor.properties') }}: {{ propertyNames(annotation) }}.
+                        }
+                      </span>
+                      @if (isInherited(annotation.type)) {
+                        <span class="text-base-content/60 text-xs font-normal">{{ t('editor.shapes.vocabularies.inherited') }}</span>
+                      }
+                    </span>
+                    @if (hasType(annotation.type)) {
+                      <span class="vocabulary-status" role="status" [attr.aria-label]="t('editor.shapes.vocabularies.added')">
+                        <svg lucideCheck class="size-4" aria-hidden="true"></svg>
+                      </span>
+                    } @else {
+                      <span class="vocabulary-status" aria-hidden="true"><svg lucidePlus class="size-4"></svg></span>
+                    }
+                  </button>
+                </div>
+              </ng-template>
+            </sui-list>
+            @if (!filtered().length) {
+              <p class="text-base-content/60 text-xs">{{ t('editor.shapes.vocabularies.noMatches') }}</p>
+            }
           }
-        </div>
-      </nori-settings-page>
-    </ng-template>
-    <nori-settings-page>
-      @if (selected(); as vocabulary) {
-        <section class="flex min-w-0 flex-col gap-3">
-          <h3 noriSettingsHeading><svg lucideBookOpen class="size-4 opacity-60" aria-hidden="true"></svg>{{ t(vocabulary.nameKey) }}</h3>
-          <p class="text-base-content/60 text-xs">{{ t(vocabulary.hintKey) }}</p>
-          @if (error(); as message) {
-            <div suiMessage severity="error" variant="soft" role="alert">{{ message }}</div>
-          }
-          <sui-list size="sm" [items]="vocabulary.annotations" [rowHover]="false" [dividers]="false" [ariaLabel]="t(vocabulary.nameKey)">
-            <ng-template [suiListItem]="vocabulary.annotations" let-annotation>
-              <div class="vocabulary-choice col-span-full">
-                <svg lucideTags class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
-                <span class="min-w-0 flex-1 text-sm font-medium">{{ annotation.type }}</span>
-                <button
-                  suiButton
-                  type="button"
-                  size="sm"
-                  shape="circle"
-                  severity="success"
-                  variant="text"
-                  [disabled]="pending() || hasType(annotation.type)"
-                  [attr.aria-label]="
-                    hasType(annotation.type)
-                      ? t('editor.shapes.vocabularies.added')
-                      : t('editor.shapes.createNamed', { name: annotation.type })
-                  "
-                  (click)="add(annotation)"
-                >
-                  @if (hasType(annotation.type)) {
-                    <svg lucideCheck class="size-4" aria-hidden="true"></svg>
-                  } @else {
-                    <svg lucidePlus class="size-4" aria-hidden="true"></svg>
-                  }
-                </button>
-              </div>
-            </ng-template>
-          </sui-list>
-        </section>
-      }
-    </nori-settings-page>
+          <div noriSettingsActions class="vocabulary-search">
+            <div class="relative">
+              <input
+                suiInput
+                fluid
+                size="sm"
+                class="pe-10"
+                [ngModel]="search()"
+                (ngModelChange)="search.set($event)"
+                [placeholder]="t('editor.shapes.vocabularies.search')"
+                [attr.aria-label]="t('editor.shapes.vocabularies.search')"
+              />
+              <svg
+                lucideSearch
+                class="text-base-content pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2"
+                aria-hidden="true"
+              ></svg>
+            </div>
+          </div>
+        </nori-settings-page>
+      </ng-template>
+    }
   </nori-settings-layout>
 </ng-container>

@@ -389,7 +389,8 @@
         "any": "Any number",
         "optional": "Optional",
         "one": "Exactly one",
-        "atLeastOne": "At least one"
+        "atLeastOne": "At least one",
+        "chooseTarget": "Choose at least one target."
       },
       "title": "Annotations",
       "details": "Annotation details",
@@ -431,11 +432,43 @@
       "vocabularies": {
         "title": "Annotation Vocabularies",
         "added": "Added",
-        "teiHint": "Small TEI-inspired starter set. Adds annotation names only.",
-        "textEditor": "Text editor",
-        "textEditorHint": "Default text editor mapping. Includes level, cols and rows as optional integer properties.",
-        "tei": "TEI",
-        "open": "Add from vocabulary"
+        "open": "Add from vocabulary",
+        "source": "Vocabulary reference",
+        "categories": {
+          "structure": "Text structure",
+          "editorial": "Textual changes",
+          "entities": "Names & entities",
+          "references": "References",
+          "language": "Language",
+          "layout": "Writing & layout",
+          "correspondence": "Correspondence",
+          "images": "Images & scans"
+        },
+        "tei": "TEI P5",
+        "atag": "ATAG",
+        "cidoc": "CIDOC CRM",
+        "teiCatalogHint": "TEI elements with a small selection of useful editorial properties.",
+        "atagHint": "Simple annotation types inspired by MISO and the Hildegard edition.",
+        "cidocHint": "A small selection for people, places, events and objects.",
+        "search": "Find an annotation type…",
+        "properties": "Properties ({{count}})",
+        "noProperties": "No additional properties.",
+        "noMatches": "No matching annotation types.",
+        "loading": "Loading vocabulary…",
+        "loadError": "The vocabulary could not be loaded. Please open it again.",
+        "removeNamed": "Remove {{name}}",
+        "inherited": "Inherited from another level. Edit it there.",
+        "browse": "Browse vocabularies",
+        "categoryHints": {
+          "structure": "Paragraphs & sections",
+          "correspondence": "Letters & addresses",
+          "editorial": "Corrections & readings",
+          "entities": "People & places",
+          "references": "Links & notes",
+          "language": "Words & sentences",
+          "layout": "Script & breaks",
+          "images": "Figures & marks"
+        }
       },
       "createNamed": "Create: {{name}}",
       "nameRequired": "Enter a name for the annotation.",

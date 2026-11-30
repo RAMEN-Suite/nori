@@ -389,7 +389,8 @@
         "any": "Beliebig viele",
         "optional": "Optional",
         "one": "Genau eins",
-        "atLeastOne": "Mindestens eins"
+        "atLeastOne": "Mindestens eins",
+        "chooseTarget": "Wähle mindestens ein Ziel."
       },
       "title": "Annotationen",
       "details": "Annotationsdetails",
@@ -431,11 +432,43 @@
       "vocabularies": {
         "title": "Annotationsvokabulare",
         "added": "Vorhanden",
-        "teiHint": "Kleines, an TEI angelehntes Beispiel. Fügt nur Annotationsnamen hinzu.",
-        "textEditor": "Texteditor",
-        "textEditorHint": "Standard-Mapping des Texteditors. Enthält level, cols und rows als optionale Integer-Eigenschaften.",
-        "tei": "TEI",
-        "open": "Aus Vokabular hinzufügen"
+        "open": "Aus Vokabular hinzufügen",
+        "source": "Zum Vokabular",
+        "categories": {
+          "structure": "Textaufbau",
+          "editorial": "Texteingriffe",
+          "entities": "Entitäten",
+          "references": "Verweise",
+          "language": "Sprache",
+          "layout": "Schrift & Layout",
+          "correspondence": "Korrespondenz",
+          "images": "Bild & Faksimile"
+        },
+        "tei": "TEI P5",
+        "atag": "ATAG",
+        "cidoc": "CIDOC CRM",
+        "teiCatalogHint": "TEI-Elemente mit wenigen, gezielt ausgewählten editorischen Eigenschaften.",
+        "atagHint": "Einfache Annotationstypen nach MISO und der Hildegard-Edition.",
+        "cidocHint": "Eine kleine Auswahl für Personen, Orte, Ereignisse und Objekte.",
+        "search": "Annotationstyp suchen…",
+        "properties": "Eigenschaften ({{count}})",
+        "noProperties": "Keine zusätzlichen Eigenschaften.",
+        "noMatches": "Keine passenden Annotationstypen.",
+        "loading": "Vokabular wird geladen…",
+        "loadError": "Das Vokabular konnte nicht geladen werden. Öffne es bitte erneut.",
+        "removeNamed": "{{name}} entfernen",
+        "inherited": "Aus einer anderen Ebene übernommen. Dort bearbeiten.",
+        "browse": "Vokabulare durchsuchen",
+        "categoryHints": {
+          "structure": "Absätze & Abschnitte",
+          "correspondence": "Briefe & Adressen",
+          "editorial": "Korrekturen & Lesarten",
+          "entities": "Personen & Orte",
+          "references": "Links & Anmerkungen",
+          "language": "Wörter & Sätze",
+          "layout": "Schrift & Umbrüche",
+          "images": "Bilder & Merkmale"
+        }
       },
       "createNamed": "Anlegen: {{name}}",
       "nameRequired": "Gib einen Namen für die Annotation ein.",

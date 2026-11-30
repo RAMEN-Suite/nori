@@ -1,3 +1,5 @@
+import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -13,6 +15,7 @@ import {
   signal,
   linkedSignal,
   viewChild,
+  viewChildren,
   type InputSignal,
   type OutputEmitterRef,
   type Signal,
@@ -23,7 +26,6 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,
-  LucideBookOpen,
   LucideChevronRight,
   LucideLayers,
   LucideSlidersHorizontal,
@@ -65,6 +67,8 @@ import {
   Input,
   List,
   ListItemTemplate,
+  Popover,
+  PopoverTrigger,
   Message,
   type ListTrackBy,
 } from '@sushi-kit/angular';
@@ -88,7 +92,6 @@ import { SettingsHeadingDirective } from '../../../shared/settings-layout/settin
 import { PropertyFormComponent } from '../property-form/property-form.component';
 import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
-import { AnnotationRelationDialog } from '../../../dialogs/annotation-relation/annotation-relation.dialog';
 
 interface ShapeEntry {
   readonly shape: AnnotationShape;
@@ -141,17 +144,19 @@ type LeaveScope = 'all' | 'detail';
     Input,
     List,
     ListItemTemplate,
+    Popover,
+    PopoverTrigger,
     Message,
     ScrollOverflowDirective,
     ScrollHintsComponent,
     IconTooltipDirective,
     ShapePropertiesComponent,
     AnnotationRuleRowComponent,
+    ShapeRelationFormComponent,
     SettingsHeadingDirective,
     PropertyFormComponent,
     DescriptionFieldComponent,
     LucideArrowLeft,
-    LucideBookOpen,
     LucideChevronRight,
     LucideLayers,
     LucideSlidersHorizontal,
@@ -362,7 +367,15 @@ export class ShapeEditorComponent {
   protected readonly attribute: Signal<Attribute | undefined> = computed((): Attribute | undefined =>
     this.selected()?.shape.properties.find((item: Attribute): boolean => item.id === this.propertyId()),
   );
-  public readonly isPending: Signal<boolean> = computed((): boolean => this.isBusy() || !!this.form()?.isSaving());
+  private readonly ruleRows: Signal<readonly AnnotationRuleRowComponent[]> = viewChildren(AnnotationRuleRowComponent);
+  private readonly newRuleForm: Signal<ShapeRelationFormComponent | undefined> = viewChild('newRuleForm');
+  public readonly isPending: Signal<boolean> = computed(
+    (): boolean =>
+      this.isBusy() ||
+      !!this.form()?.isSaving() ||
+      !!this.newRuleForm()?.isSaving() ||
+      this.ruleRows().some((row) => row.isSaving()),
+  );
   protected readonly sharedProperties: Signal<readonly InheritedAttribute[]> = computed((): InheritedAttribute[] => {
     const node: Node | null = this.workspace.queries.currentNode();
     const modelId: string = this.workspace.queries.nodeOwner()?.modelId ?? this.workspace.store.currentModel()?.id ?? '';
@@ -381,7 +394,10 @@ export class ShapeEditorComponent {
   public readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
     const shape: AnnotationShape | undefined = this.active() ? this.selected()?.shape : undefined;
     if (!shape) return new Set();
-    const index: number = this.dialogs.current()?.component === AnnotationRelationDialog ? this.relationIndex() : -1;
+    const index: number =
+      this.ruleRows()
+        .find((row) => row.isOpen())
+        ?.index() ?? -1;
     const rules: readonly AnnotationShapeRelation[] = index >= 0 ? shape.relations.slice(index, index + 1) : shape.relations;
     return new Set(rules.flatMap((rule: AnnotationShapeRelation): string[] => rule.relationIds.map(ModelRef.localId)));
   });
@@ -439,14 +455,14 @@ export class ShapeEditorComponent {
     this.focus('#annotation-name');
   }
 
-  protected openVocabularies(): void {
+  public openVocabularies(initialCategory: VocabularyCategory = 'structure'): void {
     const nodeId: string | null = this.workspace.store.currentNodeId();
     if (!nodeId || !this.canLeave()) return;
     this.dialogs.open(AnnotationVocabulariesComponent, {
       size: 'settings',
       closeOnBackdrop: true,
       headerKey: 'editor.shapes.vocabularies.title',
-      inputValues: { nodeId, existingTypes: this.existingTypes() },
+      inputValues: { nodeId, existingTypes: this.existingTypes(), initialCategory },
     });
   }
 
@@ -545,18 +561,6 @@ export class ShapeEditorComponent {
     this.shared.set(property);
     this.detail.set('shared');
     this.focus('.shape-detail-window');
-  }
-
-  protected selectRelation(index: number): void {
-    const entry: ShapeEntry | undefined = this.selected();
-    if (!entry || !this.canLeave('detail')) return;
-    this.clearDetail();
-    this.relationIndex.set(index);
-    this.dialogs.open(AnnotationRelationDialog, {
-      size: 'form',
-      header: this.translations.translate(index < 0 ? 'editor.shapes.addRelation' : 'editor.shapes.relationRule'),
-      inputValues: { shape: entry.shape, ownerModelId: entry.modelId, index, editable: this.isEditable() },
-    });
   }
 
   protected removeRelation(index: number): void {

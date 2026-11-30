@@ -35,6 +35,8 @@ export class ShapeRelationFormComponent {
   public readonly ownerModelId: InputSignal<string> = input.required();
   public readonly index: InputSignal<number> = input(-1);
   public readonly editable: InputSignal<boolean> = input(true);
+  public readonly section: InputSignal<'all' | 'targets' | 'count'> = input<'all' | 'targets' | 'count'>('all');
+  public readonly autoSave: InputSignal<boolean> = input(false);
   public readonly saved: OutputEmitterRef<number> = output();
   public readonly submitRequested: OutputEmitterRef<void> = output();
   protected readonly error: WritableSignal<{ readonly field: string; readonly message: string } | null> = linkedSignal({
@@ -105,10 +107,11 @@ export class ShapeRelationFormComponent {
     return this.workspace.store.currentNodeColours()[key] ?? 'var(--color-base-content)';
   }
 
-  protected setCount(minimum: number, maximum: number | null): void {
+  protected async setCount(minimum: number, maximum: number | null): Promise<void> {
     this.error.set(null);
     this.minimum.set(minimum);
     this.maximum.set(maximum === null ? null : Math.max(minimum, maximum));
+    if (this.autoSave()) await this.commit();
   }
 
   public reset(): void {
@@ -143,7 +146,7 @@ export class ShapeRelationFormComponent {
     return ModelRef.isQualified(option.ref) ? option.ref : ModelRef.qualify(option.modelId, option.ref);
   }
 
-  protected toggle(option: RelationOption): void {
+  protected async toggle(option: RelationOption): Promise<void> {
     this.error.set(null);
     const ref: string = this.reference(option);
     if (this.index() < 0 && !this.refs().length) {
@@ -153,6 +156,10 @@ export class ShapeRelationFormComponent {
     this.refs.update((refs: readonly string[]): readonly string[] =>
       refs.includes(ref) ? refs.filter((item: string): boolean => item !== ref) : [...refs, ref],
     );
+    if (this.autoSave()) {
+      if (!this.refs().length) this.error.set({ field: 'relations', message: 'editor.shapes.simpleRules.chooseTarget' });
+      else await this.commit();
+    }
   }
 
   public async commit(): Promise<void> {

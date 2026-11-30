@@ -389,7 +389,8 @@
         "any": "Qualsiasi numero",
         "optional": "Opzionale",
         "one": "Esattamente una",
-        "atLeastOne": "Almeno una"
+        "atLeastOne": "Almeno una",
+        "chooseTarget": "Scegli almeno una destinazione."
       },
       "title": "Annotazioni",
       "details": "Dettagli dell’annotazione",
@@ -431,11 +432,43 @@
       "vocabularies": {
         "title": "Vocabolari di annotazione",
         "added": "Presente",
-        "teiHint": "Piccolo esempio ispirato a TEI. Aggiunge solo i nomi delle annotazioni.",
-        "textEditor": "Editor di testo",
-        "textEditorHint": "Mapping predefinito dell’editor di testo. Include level, cols e rows come proprietà intere facoltative.",
-        "tei": "TEI",
-        "open": "Aggiungi da vocabolario"
+        "open": "Aggiungi da vocabolario",
+        "source": "Riferimento al vocabolario",
+        "categories": {
+          "structure": "Struttura del testo",
+          "editorial": "Interventi",
+          "entities": "Entità",
+          "references": "Rimandi",
+          "language": "Lingua",
+          "layout": "Scrittura e impaginazione",
+          "correspondence": "Corrispondenza",
+          "images": "Immagini"
+        },
+        "tei": "TEI P5",
+        "atag": "ATAG",
+        "cidoc": "CIDOC CRM",
+        "teiCatalogHint": "Elementi TEI con poche proprietà editoriali selezionate.",
+        "atagHint": "Tipi di annotazione semplici ispirati a MISO e all’edizione di Hildegard.",
+        "cidocHint": "Una piccola selezione per persone, luoghi, eventi e oggetti.",
+        "search": "Cerca un tipo di annotazione…",
+        "properties": "Proprietà ({{count}})",
+        "noProperties": "Nessuna proprietà aggiuntiva.",
+        "noMatches": "Nessun tipo di annotazione corrispondente.",
+        "loading": "Caricamento del vocabolario…",
+        "loadError": "Impossibile caricare il vocabolario. Aprilo di nuovo.",
+        "removeNamed": "Rimuovi {{name}}",
+        "inherited": "Ereditato da un altro livello. Modificalo lì.",
+        "browse": "Sfoglia i vocabolari",
+        "categoryHints": {
+          "structure": "Paragrafi e sezioni",
+          "correspondence": "Lettere e indirizzi",
+          "editorial": "Correzioni e letture",
+          "entities": "Persone e luoghi",
+          "references": "Rimandi e note",
+          "language": "Parole e frasi",
+          "layout": "Scrittura e interruzioni",
+          "images": "Figure e segni"
+        }
       },
       "createNamed": "Crea: {{name}}",
       "nameRequired": "Inserisci un nome per l’annotazione.",

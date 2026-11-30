@@ -5,15 +5,20 @@ import {
   inject,
   input,
   output,
+  signal,
+  viewChildren,
   type InputSignal,
   type Signal,
   type OutputEmitterRef,
+  type WritableSignal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideTrash } from '@lucide/angular';
-import { Button } from '@sushi-kit/angular';
+import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
+import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { Button, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
-import type { AnnotationShapeRelation } from '@ramen-suite/core/ramen';
+import type { AnnotationShape, AnnotationShapeRelation } from '@ramen-suite/core/ramen';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 
@@ -31,7 +36,7 @@ interface RuleGroup {
 @Component({
   selector: 'nori-annotation-rule-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, LucideTrash, Button, IconTooltipDirective],
+  imports: [TranslocoDirective, LucideTrash, Button, IconTooltipDirective, Popover, PopoverTrigger, ShapeRelationFormComponent],
   templateUrl: './annotation-rule-row.component.html',
   styleUrl: './annotation-rule-row.component.scss',
 })
@@ -41,7 +46,23 @@ export class AnnotationRuleRowComponent {
   public readonly direction: InputSignal<'incoming' | 'outgoing'> = input.required<'incoming' | 'outgoing'>();
   public readonly bounds: InputSignal<AnnotationShapeRelation['bounds']> = input.required<AnnotationShapeRelation['bounds']>();
   public readonly editable: InputSignal<boolean> = input(false);
-  public readonly inspect: OutputEmitterRef<void> = output();
+  public readonly shape: InputSignal<AnnotationShape> = input.required();
+  public readonly ownerModelId: InputSignal<string> = input.required();
+  public readonly index: InputSignal<number> = input.required();
+  private readonly popovers: Signal<readonly Popover[]> = viewChildren(Popover);
+  public readonly isOpen: Signal<boolean> = computed(() => this.popovers().some((popover) => popover.open()));
+  private readonly editors: Signal<readonly ShapeRelationFormComponent[]> = viewChildren(ShapeRelationFormComponent);
+  public readonly isSaving: Signal<boolean> = computed(() => this.editors().some((editor) => editor.isSaving()));
+  private readonly focusMonitor: FocusMonitor = inject(FocusMonitor);
+  private readonly modality: InputModalityDetector = inject(InputModalityDetector);
+  protected readonly pointerRestoredFocus: WritableSignal<boolean> = signal(false);
+
+  protected restoreFocus(open: boolean, trigger: HTMLButtonElement): void {
+    if (open) return;
+    const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
+    this.pointerRestoredFocus.set(!keyboard);
+    this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
+  }
   public readonly remove: OutputEmitterRef<void> = output();
 
   protected readonly groups: Signal<readonly RuleGroup[]> = computed(() => {
