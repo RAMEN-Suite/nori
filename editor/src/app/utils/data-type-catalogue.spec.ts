@@ -18,13 +18,13 @@ it('includes types from every level and keeps their qualified identities', (): v
   expect(types.filter((type: DataTypeSuggestion): boolean => !type.modelId)).toHaveLength(5);
 });
 
-it('finds local and imported property usages without confusing equally named types', (): void => {
+it('finds local and imported property usages by qualified identity', (): void => {
   const base: RamenModel = RamenModel.create('Base');
   const first: DataType = base.createDataType({ name: 'Code', baseType: 'String' }).element;
   const node: Node = base.createNode({ name: 'BaseText', refines: RAMEN_ELEMENT.CONTENT }).element;
   base.createAttribute(node.id, { name: 'code', typeId: first.id });
   const child: RamenModel = base.createNextLevel('Edition');
-  const other: DataType = child.createDataType({ name: 'Code', baseType: 'String' }).element;
+  const other: DataType = child.createDataType({ name: 'LocalCode', baseType: 'String' }).element;
   const refined: Node = child.createNode({ name: 'LetterText', refines: ModelRef.qualify(base.getModel().id, node.id) }).element;
   child.createAttribute(refined.id, { name: 'importedCode', typeId: ModelRef.qualify(base.getModel().id, first.id) });
   child.createAttribute(refined.id, { name: 'localCode', typeId: other.id });

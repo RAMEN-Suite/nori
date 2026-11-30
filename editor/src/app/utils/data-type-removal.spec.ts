@@ -12,10 +12,10 @@ it('previews exact property replacements and lost rules without changing the ori
     constraints: writeValueRules([], { ...EMPTY_VALUE_RULES, hasRange: true, maximum: 20 }, 'String', 'Length'),
   }).element;
   const child: RamenModel = base.createNextLevel('Edition');
-  const sameName: DataType = child.createDataType({ name: 'Code', baseType: 'Integer' }).element;
+  const localType: DataType = child.createDataType({ name: 'LocalCode', baseType: 'Integer' }).element;
   const node: Node = child.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
   child.createAttribute(node, { name: 'imported', typeId: ModelRef.qualify(base.getModel().id, type.id) });
-  child.createAttribute(node, { name: 'local', typeId: sameName.id });
+  child.createAttribute(node, { name: 'local', typeId: localType.id });
   const models: readonly Model[] = child.getModels();
   const target: DataTypeSuggestion = typeReference(base, type);
 
@@ -40,7 +40,7 @@ it('previews exact property replacements and lost rules without changing the ori
     first,
     plan.models.filter((model): boolean => model.id !== first.id),
   );
-  expect(updated.getNode(node.id)?.attributes.map((attribute): string => attribute.typeId)).toEqual(['String', sameName.id]);
+  expect(updated.getNode(node.id)?.attributes.map((attribute): string => attribute.typeId)).toEqual(['String', localType.id]);
 });
 
 function typeReference(level: RamenModel, type: DataType): DataTypeSuggestion {

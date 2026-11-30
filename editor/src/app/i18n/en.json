@@ -535,7 +535,7 @@
     "dataTypes": {
       "nameRequired": "Enter a data type name.",
       "advanced": "Advanced",
-      "nameHint": "Used in property lists.",
+      "nameHint": "1–40 characters, starting with a letter.",
       "baseTypeHint": "Underlying built-in type.",
       "formatHint": "Expected value format.",
       "jsonSchema": "JSON Schema",
@@ -576,7 +576,8 @@
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes",
-      "schemaExamples": "Examples and documentation"
+      "schemaExamples": "Examples and documentation",
+      "nameReserved": "This name is reserved for a built-in data type. Choose another name."
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",
     "sharedAnnotationProperty": {
@@ -585,7 +586,6 @@
       "affectedProperty": "{{count}} property will be replaced",
       "affectedProperties": "{{count}} properties will be replaced",
       "propertiesTitle": "Property replacements",
-
       "inherited": "Cannot share this property here because it is also declared by inherited annotations: {{names}}. Edit their defining level first.",
       "title": "Share annotation property",
       "message": "All annotation types on {{name}} will use {{properties}}. Their separate properties will be replaced.",
@@ -610,6 +610,8 @@
       "format": "Add Media Type",
       "formatHint": "e.g. image/png"
     },
-    "annotationDictionaries": "Annotation Vocabularies"
+    "annotationDictionaries": "Annotation Vocabularies",
+    "classifierNameInvalid": "Use 1–40 characters. Start with a letter; use letters, numbers or underscores.",
+    "classifierNameTaken": "This name is already used by a node or data type available here. Choose another name."
   }
 }

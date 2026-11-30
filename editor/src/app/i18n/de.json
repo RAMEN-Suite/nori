@@ -535,7 +535,7 @@
     "dataTypes": {
       "nameRequired": "Gib einen Datentypnamen ein.",
       "advanced": "Erweitert",
-      "nameHint": "Name für Eigenschaften.",
+      "nameHint": "1–40 Zeichen, beginnend mit einem Buchstaben.",
       "baseTypeHint": "Zugrunde liegender eingebauter Typ.",
       "formatHint": "Erwartetes Wertformat.",
       "jsonSchema": "JSON Schema",
@@ -576,7 +576,8 @@
       "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
       "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
       "changedProperties": "Änderungen an Eigenschaften",
-      "schemaExamples": "Beispiele und Dokumentation"
+      "schemaExamples": "Beispiele und Dokumentation",
+      "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen."
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
     "sharedAnnotationProperty": {
@@ -585,7 +586,6 @@
       "affectedProperty": "{{count}} Eigenschaft wird ersetzt",
       "affectedProperties": "{{count}} Eigenschaften werden ersetzt",
       "propertiesTitle": "Ersetzte Eigenschaften",
-
       "inherited": "Diese Eigenschaft ist auch in geerbten Annotationen definiert: {{names}}. Bearbeite zuerst deren Ursprungsebene.",
       "title": "Annotationseigenschaft gemeinsam nutzen",
       "message": "Alle Annotationstypen von {{name}} verwenden künftig {{properties}}. Die einzelnen Eigenschaften werden ersetzt.",
@@ -610,6 +610,8 @@
       "format": "Medientyp hinzufügen",
       "formatHint": "z. B. image/png"
     },
-    "annotationDictionaries": "Annotationsvokabulare"
+    "annotationDictionaries": "Annotationsvokabulare",
+    "classifierNameInvalid": "Verwende 1–40 Zeichen. Beginne mit einem Buchstaben; erlaubt sind Buchstaben, Zahlen und Unterstriche.",
+    "classifierNameTaken": "Dieser Name wird hier bereits von einem Knoten oder Datentyp verwendet. Wähle einen anderen Namen."
   }
 }

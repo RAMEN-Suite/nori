@@ -10,6 +10,8 @@ import {
   type Diagnostic,
   DiagnosticPath,
   ModelFactory,
+  ModelNames,
+  ModelRef,
   type Model,
   type ModelChange,
   type ModelInput,
@@ -47,6 +49,14 @@ import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
 export type UpdateLevelInput = CreateLevelInput;
 
+const CLASSIFIER_NAME_MESSAGES: Readonly<Record<string, string>> = {
+  CLASSIFIER_NAME_INVALID: 'editor.classifierNameInvalid',
+  CLASSIFIER_NAME_DUPLICATE: 'editor.classifierNameTaken',
+  NODE_NAME_DUPLICATE: 'editor.classifierNameTaken',
+  DATATYPE_NAME_DUPLICATE: 'editor.classifierNameTaken',
+  DATATYPE_NAME_RESERVED: 'editor.dataTypes.nameReserved',
+};
+
 /** Applies model changes through RAMEN Core and persists the resulting workspace. */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceActionsService {
@@ -60,15 +70,11 @@ export class WorkspaceActionsService {
   private pendingSave: Promise<void> = Promise.resolve();
 
   public async createNode(input: CreateNodeInput): Promise<Node> {
-    return this.mutate(async (): Promise<Node> => {
-      this.requireAvailableNodeName(input.name);
-      const change: ModelChange<Node> = this.store
-        .getDraft()
-        .createNode({ name: input.name, description: input.description, refines: input.baseNodeId });
-      await this.saveWorkspace();
-
-      return change.element;
-    });
+    this.interactions.assertCanMutate();
+    this.requireAvailableNodeName(input.name);
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<Node> =>
+      draft.createNode({ name: input.name, description: input.description, refines: input.baseNodeId }),
+    );
   }
 
   public async updateNode(nodeId: string, patch: UpdateNodeInput): Promise<void> {
@@ -80,11 +86,13 @@ export class WorkspaceActionsService {
 
   public getAvailableNodeName(preferred: string): string {
     const names: ReadonlySet<string> = this.usedNodeNames();
-    let name: string = preferred.slice(0, 40);
+    let name: string = Array.from(preferred).slice(0, ModelNames.CLASSIFIER_MAX_LENGTH).join('');
     let suffix: number = 2;
     while (names.has(name)) {
       const ending: string = String(suffix++);
-      name = `${preferred.slice(0, 40 - ending.length)}${ending}`;
+      name = `${Array.from(preferred)
+        .slice(0, ModelNames.CLASSIFIER_MAX_LENGTH - ending.length)
+        .join('')}${ending}`;
     }
     return name;
   }
@@ -612,6 +620,7 @@ export class WorkspaceActionsService {
 
     const messageKeys: Record<string, string> = {
       RAMEN_ANNOTATION_TYPE_DUPLICATE: 'editor.shapes.nameTaken',
+      ...CLASSIFIER_NAME_MESSAGES,
       ATTRIBUTE_NAME_DUPLICATE: 'editor.propertyNameTaken',
       ATTRIBUTE_NAME_SHADOWS_SUPERTYPE: 'editor.propertyNameTaken',
       ATTRIBUTE_MULTIPLE_KEYS: 'editor.propertyMultipleKeys',
@@ -624,6 +633,10 @@ export class WorkspaceActionsService {
       RAMEN_ANNOTATION_TYPE_EMPTY: 'name',
       RAMEN_ANNOTATION_TYPE_DUPLICATE: 'name',
       NODE_NAME_DUPLICATE: 'name',
+      CLASSIFIER_NAME_INVALID: 'name',
+      CLASSIFIER_NAME_DUPLICATE: 'name',
+      DATATYPE_NAME_DUPLICATE: 'name',
+      DATATYPE_NAME_RESERVED: 'name',
       ATTRIBUTE_NAME_DUPLICATE: 'name',
       ATTRIBUTE_NAME_SHADOWS_SUPERTYPE: 'name',
       ATTRIBUTE_MULTIPLE_KEYS: 'key',
@@ -657,8 +670,11 @@ export class WorkspaceActionsService {
   }
 
   private requireAvailableNodeName(name: string, excludedId?: string): void {
-    if (this.usedNodeNames(excludedId).has(name)) {
-      throw new FieldValidationError('name', this.translations.translate('editor.nodeNameTaken', { name }));
+    if (!ModelNames.isClassifierName(name)) {
+      throw new FieldValidationError('name', this.translations.translate('editor.classifierNameInvalid'));
+    }
+    if (this.usedNodeNames(excludedId).has(ModelNames.normaliseClassifierName(name))) {
+      throw new FieldValidationError('name', this.translations.translate('editor.classifierNameTaken'));
     }
   }
 
@@ -667,8 +683,8 @@ export class WorkspaceActionsService {
     const model: Model = draft.getModel();
     const names: Set<string> = new Set(
       model.classifiers
-        .filter((item): item is Node => item.kind === 'Node' && item.id !== excludedId)
-        .map((node: Node): string => node.name),
+        .filter((item): boolean => item.id !== (excludedId ? ModelRef.localId(excludedId) : undefined))
+        .map((item): string => ModelNames.normaliseClassifierName(item.name)),
     );
 
     const references: readonly string[] = [

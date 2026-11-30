@@ -1,3 +1,4 @@
+import { FieldValidationError } from '../../../../models/FieldValidationError';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
 import { ProjectService } from '../../../../services/projects/project.service';
@@ -26,7 +27,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { translateSignal, TranslocoDirective } from '@jsverse/transloco';
+import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideChevronRight,
   LucideWrench,
@@ -41,6 +42,7 @@ import {
 } from '@lucide/angular';
 import {
   DataTypes,
+  ModelNames,
   type BuiltinType,
   type Constraint,
   type DataType,
@@ -136,6 +138,8 @@ interface DataTypeDraft {
 })
 export class DataTypesDialog implements OnDestroy {
   protected readonly appearance: ApplicationState = inject(ApplicationState);
+  private readonly translations: TranslocoService = inject(TranslocoService);
+  private readonly saveNameError: WritableSignal<{ ref: string; name: string; message: string } | null> = signal(null);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly injector: Injector = inject(Injector);
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -270,11 +274,32 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly baseTypes: readonly AutocompleteOption[] = Object.values(DataTypes).map(
     (type: BuiltinType): AutocompleteOption => ({ label: type, value: type }),
   );
+  protected readonly nameError: Signal<string | null> = computed(() => {
+    if (!this.canEdit()) return null;
+    const name: string = ModelNames.normaliseClassifierName(this.draft().name.trim());
+    if (!name) return this.translations.translate('editor.dataTypes.nameRequired');
+    if (!ModelNames.isClassifierName(name)) return this.translations.translate('editor.classifierNameInvalid');
+    if (Object.values(DataTypes).some((type) => ModelNames.foldClassifierName(type) === ModelNames.foldClassifierName(name)))
+      return this.translations.translate('editor.dataTypes.nameReserved');
+    if (
+      this.model()?.classifiers.some(
+        (item) => item.id !== this.selection()?.dataTypeId && ModelNames.normaliseClassifierName(item.name) === name,
+      )
+    )
+      return this.translations.translate('editor.classifierNameTaken');
+    const issue: { ref: string; name: string; message: string } | null = this.saveNameError();
+    return issue?.ref === this.selection()?.ref && issue?.name === this.draft().name.trim() ? issue.message : null;
+  });
+  private readonly modelValid: Signal<boolean> = computed(() => {
+    return this.workspace.store
+      .models()
+      .every((model) => !RamenModelFormat.isDocument(model) || this.workspace.store.getDraft(model.id).validate().valid);
+  });
+
   protected readonly isValid: Signal<boolean> = computed(
     (): boolean =>
       this.canEdit() &&
-      !!this.draft().name.trim() &&
-      this.draft().name.trim().length <= 70 &&
+      !this.nameError() &&
       isDescriptionValid(this.draft().description) &&
       this.valueRulesValid() &&
       this.schemaValid(),
@@ -284,6 +309,7 @@ export class DataTypesDialog implements OnDestroy {
     const type: DataTypeSuggestion | null = this.selection();
     return (
       this.canEdit() &&
+      this.modelValid() &&
       !!type?.modelId &&
       !this.selectedType()?.literals?.length &&
       !this.draft().constraints.length &&
@@ -376,21 +402,28 @@ export class DataTypesDialog implements OnDestroy {
   }
 
   private availableTypeName(modelId: string): string {
-    const base: string = this.unnamedLabel();
+    const base: string = ModelNames.toPascalName(this.unnamedLabel());
     const names: ReadonlySet<string> = new Set([
-      ...this.suggestions().map((type) => type.name.trim().toLowerCase()),
+      ...this.suggestions().map((type) => ModelNames.foldClassifierName(type.name.trim())),
       ...(this.workspace.store
         .models()
         .find((model: Model): boolean => model.id === modelId)
-        ?.classifiers.map((item): string => item.name.trim().toLowerCase()) ?? []),
+        ?.classifiers.map((item): string => ModelNames.foldClassifierName(item.name.trim())) ?? []),
     ]);
     let name: string = base;
     let suffix: number = 2;
-    while (names.has(name.trim().toLowerCase())) name = `${base} ${suffix++}`;
+    while (names.has(ModelNames.foldClassifierName(name))) {
+      const ending: string = String(suffix++);
+      name =
+        Array.from(base)
+          .slice(0, ModelNames.CLASSIFIER_MAX_LENGTH - ending.length)
+          .join('') + ending;
+    }
     return name;
   }
 
   protected update(patch: Partial<DataTypeDraft>): void {
+    if (patch.name !== undefined) this.saveNameError.set(null);
     this.draft.update((draft: DataTypeDraft): DataTypeDraft => ({ ...draft, ...patch }));
     this.scheduleSave();
   }
@@ -447,7 +480,10 @@ export class DataTypesDialog implements OnDestroy {
       );
       if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
     } catch (error: unknown) {
-      if (this.dialogs.current() === dialog) this.dialogs.error.set(error instanceof Error ? error.message : String(error));
+      if (error instanceof FieldValidationError && error.field === 'name') {
+        this.saveNameError.set({ ref: selected.ref, name: input.name, message: error.message });
+      } else if (this.dialogs.current() === dialog)
+        this.dialogs.error.set(error instanceof Error ? error.message : String(error));
       else this.projects.reportError(error);
     }
   }

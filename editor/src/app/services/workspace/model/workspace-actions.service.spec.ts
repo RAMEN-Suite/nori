@@ -428,17 +428,37 @@ it('manages data types in a project level while the read-only RAMEN level is sel
   expect(store.currentModel()?.id).toBe(selectedId);
 });
 
-it('preserves distinct identities for data types with the same name, including a built-in name', async (): Promise<void> => {
+it('rejects duplicate, built-in and node-conflicting data type names without changing the model', async (): Promise<void> => {
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
-  const first: DataType = await actions.createDataType({ name: 'String', baseType: 'String' });
-  const second: DataType = await actions.createDataType({ name: 'String', baseType: 'String' });
-  expect(first.id).not.toBe(second.id);
-  await actions.updateDataType(second.id, { name: 'EditorialCode' });
-  await actions.updateDataType(second.id, { name: 'String' });
-  expect(store.getDraft().getDataType(first.id)?.name).toBe('String');
-  expect(store.getDraft().getDataType(second.id)?.name).toBe('String');
+  const first: DataType = await actions.createDataType({ name: 'EditorialCode', baseType: 'String' });
+  const second: DataType = await actions.createDataType({ name: 'OtherCode', baseType: 'String' });
+  for (const name of ['String', 'string', 'EditorialCode']) {
+    await expect(actions.createDataType({ name, baseType: 'String' })).rejects.toMatchObject({ field: 'name' });
+  }
+  await expect(actions.updateDataType(second.id, { name: first.name })).rejects.toMatchObject({ field: 'name' });
+  expect(store.getDraft().getDataType(second.id)?.name).toBe('OtherCode');
+  const node: Node = store.getDraft().createNode({ name: 'Person', refines: RAMEN_ELEMENT.ENTITY }).element;
+  store.notifyChange();
+  await expect(actions.updateDataType(second.id, { name: node.name })).rejects.toMatchObject({ field: 'name' });
+  await expect(actions.createNode({ name: first.name, baseNodeId: RAMEN_ELEMENT.CONTENT })).rejects.toMatchObject({
+    field: 'name',
+  });
   expect(store.getDraft().validate().valid).toBe(true);
+});
+it('keeps case-only name differences as Core warnings and rejects invalid identifier syntax', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  await actions.createDataType({ name: 'Code', baseType: 'String' });
+  await actions.createDataType({ name: 'code', baseType: 'String' });
+  expect(store.getDraft().validate().valid).toBe(true);
+  expect(
+    store
+      .getDraft()
+      .validate()
+      .diagnostics.some((issue) => issue.code === 'CLASSIFIER_NAME_CASE_CONFLICT'),
+  ).toBe(true);
+  await expect(actions.createDataType({ name: 'Some code', baseType: 'String' })).rejects.toMatchObject({ field: 'name' });
 });
 
 it('promotes matching shape properties atomically and undoes the whole promotion in one step', async (): Promise<void> => {

@@ -535,7 +535,7 @@
     "dataTypes": {
       "nameRequired": "Inserisci un nome per il tipo di dati.",
       "advanced": "Avanzate",
-      "nameHint": "Nome nelle proprietà.",
+      "nameHint": "1–40 caratteri, iniziando con una lettera.",
       "baseTypeHint": "Tipo incorporato sottostante.",
       "formatHint": "Formato dei valori.",
       "jsonSchema": "JSON Schema",
@@ -576,7 +576,8 @@
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà",
-      "schemaExamples": "Esempi e documentazione"
+      "schemaExamples": "Esempi e documentazione",
+      "nameReserved": "Questo nome è riservato a un tipo di dato integrato. Scegli un altro nome."
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
     "sharedAnnotationProperty": {
@@ -585,7 +586,6 @@
       "affectedProperty": "{{count}} proprietà verrà sostituita",
       "affectedProperties": "{{count}} proprietà verranno sostituite",
       "propertiesTitle": "Proprietà sostituite",
-
       "inherited": "La proprietà è definita anche da annotazioni ereditate: {{names}}. Modifica prima il livello di origine.",
       "title": "Condividi proprietà di annotazione",
       "message": "Tutti i tipi di annotazione di {{name}} useranno {{properties}}. Le singole proprietà verranno sostituite.",
@@ -610,6 +610,8 @@
       "format": "Aggiungi tipo di media",
       "formatHint": "es. image/png"
     },
-    "annotationDictionaries": "Vocabolari di annotazione"
+    "annotationDictionaries": "Vocabolari di annotazione",
+    "classifierNameInvalid": "Usa 1–40 caratteri. Inizia con una lettera; usa lettere, numeri o trattini bassi.",
+    "classifierNameTaken": "Questo nome è già usato da un nodo o tipo di dato disponibile qui. Scegli un altro nome."
   }
 }

@@ -1,4 +1,4 @@
-import type { DataTypeSuggestion } from '@ramen-suite/core/model';
+import { ModelNames, type DataTypeSuggestion } from '@ramen-suite/core/model';
 
 export interface DataTypeOption {
   readonly label: string;
@@ -13,11 +13,12 @@ export function dataTypeOptions(
   builtinLabel: string,
 ): DataTypeOption[] {
   const counts: Map<string, number> = new Map();
-  for (const type of types) counts.set(type.name.toLowerCase(), (counts.get(type.name.toLowerCase()) ?? 0) + 1);
+  for (const type of types)
+    counts.set(ModelNames.foldClassifierName(type.name), (counts.get(ModelNames.foldClassifierName(type.name)) ?? 0) + 1);
   return types.map((type) => ({
     label: type.name,
     value: type.ref,
-    ...((counts.get(type.name.toLowerCase()) ?? 0) > 1
+    ...((counts.get(ModelNames.foldClassifierName(type.name)) ?? 0) > 1
       ? {
           origin: type.modelId ? modelName(type.modelId) : builtinLabel,
         }

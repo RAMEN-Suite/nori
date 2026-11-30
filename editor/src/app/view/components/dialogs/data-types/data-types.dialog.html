@@ -129,22 +129,19 @@
                         size="sm"
                         name="typeName"
                         #typeName
-                        #typeNameModel="ngModel"
-                        [invalid]="typeNameModel.touched && !draft().name.trim()"
-                        [touched]="typeNameModel.touched"
-                        [attr.aria-invalid]="typeNameModel.touched && !draft().name.trim() ? 'true' : null"
+                        [invalid]="!!nameError()"
+                        [touched]="!!nameError()"
+                        [attr.aria-invalid]="!!nameError() ? 'true' : null"
                         id="data-type-name"
                         required
-                        maxlength="70"
-                        [attr.aria-describedby]="
-                          'data-type-name-hint' + (typeNameModel.touched && !draft().name.trim() ? ' data-type-name-error' : '')
-                        "
+                        [attr.aria-describedby]="'data-type-name-hint' + (!!nameError() ? ' data-type-name-error' : '')"
                         [ngModel]="draft().name"
                         (ngModelChange)="update({ name: $event })"
+                        (blur)="flushChanges()"
                       />
                     </div>
-                    @if (typeNameModel.touched && !draft().name.trim()) {
-                      <span id="data-type-name-error" class="nori-field-error" role="alert">{{ t('editor.dataTypes.nameRequired') }}</span>
+                    @if (!!nameError()) {
+                      <span id="data-type-name-error" class="nori-field-error" role="alert">{{ nameError() }}</span>
                     }
                   } @else if (field === 'baseType') {
                     <span class="property-option-text">

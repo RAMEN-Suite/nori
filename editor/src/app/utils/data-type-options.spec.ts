@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { dataTypeOptions } from './data-type-options';
+import { dataTypeOptions, type DataTypeOption } from './data-type-options';
 
 it('adds origins only for duplicate names and preserves each distinct reference', (): void => {
   expect(
@@ -17,4 +17,17 @@ it('adds origins only for duplicate names and preserves each distinct reference'
     { label: 'String', value: 'edition:custom', origin: 'Edition' },
     { label: 'Code', value: 'edition:code' },
   ]);
+});
+
+it('uses Core Unicode comparison keys to distinguish visually equal names from different levels', (): void => {
+  const options: readonly DataTypeOption[] = dataTypeOptions(
+    [
+      { name: 'Café', ref: 'first:code', dataTypeId: 'code', modelId: 'first', baseType: 'String' },
+      { name: 'Cafe\u0301', ref: 'second:code', dataTypeId: 'code', modelId: 'second', baseType: 'String' },
+    ],
+    (id) => id,
+    'Built-in types',
+  );
+  expect(options.map((option) => option.origin)).toEqual(['first', 'second']);
+  expect(options.map((option) => option.value)).toEqual(['first:code', 'second:code']);
 });

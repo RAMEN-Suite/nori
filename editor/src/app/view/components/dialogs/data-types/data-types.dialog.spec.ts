@@ -263,15 +263,35 @@ it('selects the data type supplied by a field for local, qualified and built-in 
   expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('UUID');
 });
 
-it('allows a custom String and displays the built-in String without a false name conflict', async (): Promise<void> => {
+it('shows reserved and duplicate names immediately at the editable field, without flagging built-ins', async (): Promise<void> => {
   const { fixture, type, host } = await existingType();
   await enter(fixture, '#data-type-name', 'String');
-  await vi.waitFor((): void => expect(level.getDataType(type.id)?.name).toBe('String'));
+  expect(host.querySelector('#data-type-name')?.getAttribute('aria-invalid')).toBe('true');
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('reserved');
+  expect(updateType).not.toHaveBeenCalled();
+  expect(level.getDataType(type.id)?.name).toBe('EditorialStatus');
   fixture.componentRef.setInput('typeRef', 'String');
   await fixture.whenStable();
-  expect(host.querySelector('.editor-list-entry[aria-pressed=true]')?.textContent.trim()).toBe('String');
   expect(host.querySelector<HTMLInputElement>('#data-type-name')?.matches(':disabled')).toBe(true);
   expect(host.querySelector('#data-type-name')?.getAttribute('aria-invalid')).not.toBe('true');
+  expect(host.querySelector('[role=alert]')).toBeNull();
+  fixture.componentRef.setInput('typeRef', type.id);
+  await fixture.whenStable();
+  level.createDataType({ name: 'OtherCode', baseType: 'String' });
+  refreshModels(level);
+  await enter(fixture, '#data-type-name', 'OtherCode');
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('already used');
+  expect(updateType).not.toHaveBeenCalled();
+});
+it('validates names with the Core Unicode and length rules and saves after correction', async (): Promise<void> => {
+  const { fixture, type, host } = await existingType();
+  for (const name of ['Some code', '123Code', 'A'.repeat(41)]) {
+    await enter(fixture, '#data-type-name', name);
+    expect(host.querySelector('#data-type-name')?.getAttribute('aria-invalid')).toBe('true');
+    expect(updateType).not.toHaveBeenCalled();
+  }
+  await enter(fixture, '#data-type-name', 'Édition_2');
+  await vi.waitFor((): void => expect(level.getDataType(type.id)?.name).toBe('Édition_2'));
   expect(host.querySelector('[role=alert]')).toBeNull();
 });
 
@@ -286,5 +306,20 @@ it('chooses a free initial name across model levels', async (): Promise<void> =>
   if (!add) throw new Error('Missing create action');
   add.click();
   await fixture.whenStable();
-  expect(createType).toHaveBeenCalledWith({ name: 'Unnamed 2', baseType: 'String' }, child.getModel().id);
+  expect(createType).toHaveBeenCalledWith({ name: 'Unnamed2', baseType: 'String' }, child.getModel().id);
+});
+
+it('can repair a reserved name in an older model without crashing the dialog', async (): Promise<void> => {
+  const type: DataType = level.createDataType({ name: 'String', baseType: 'String' }).element;
+  expect(level.validate().valid).toBe(false);
+  refreshModels(level);
+  const fixture: ComponentFixture<DataTypesDialog> = TestBed.createComponent(DataTypesDialog);
+  fixture.componentRef.setInput('typeRef', type.id);
+  await fixture.whenStable();
+  const host: HTMLElement = fixture.nativeElement as HTMLElement;
+  expect(host.querySelector('[role=alert]')?.textContent).toContain('reserved');
+  await enter(fixture, '#data-type-name', 'RepairedText');
+  await vi.waitFor((): void => expect(level.getDataType(type.id)?.name).toBe('RepairedText'));
+  expect(level.validate().valid).toBe(true);
+  expect(host.querySelector('[role=alert]')).toBeNull();
 });
