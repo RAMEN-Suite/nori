@@ -565,7 +565,9 @@ export class PropertyListComponent {
     context: WorkspaceContext,
     nodeId: string,
   ): Attribute | undefined {
-    if (properties === null && this.isCurrent(context, nodeId)) this.resetNewDraft();
+    if (properties === null && this.isCurrent(context, nodeId)) {
+      this.creationError.set(this.newName().trim() ? this.nameError(this.newName()) : null);
+    }
     return properties?.[0];
   }
 
@@ -641,8 +643,8 @@ export class PropertyListComponent {
     }
     if (await this.sharing.rename(nodeId, property, patch.name)) return true;
     if (this.isCurrent(context, nodeId)) {
-      this.clearNameDraft(property.id);
-      this.error.set(null);
+      const message: string | null = this.nameError(this.name(property), property);
+      this.error.set(message ? { id: property.id, field: 'name', message } : null);
     }
     return false;
   }

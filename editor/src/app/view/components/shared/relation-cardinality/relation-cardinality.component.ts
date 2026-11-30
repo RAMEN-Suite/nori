@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  type ElementRef,
   inject,
   input,
   signal,
@@ -11,6 +12,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
 import { type Bounds, type Relation } from '@ramen-suite/core/model';
 import { Button, Divider, InputNumber, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import { ProjectService } from '../../../../services/projects/project.service';
@@ -29,7 +31,11 @@ type RelationEnd = 'from' | 'to';
 export class RelationCardinalityComponent {
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly projects: ProjectService = inject(ProjectService);
+  private readonly focusMonitor: FocusMonitor = inject(FocusMonitor);
+  private readonly modality: InputModalityDetector = inject(InputModalityDetector);
+  protected readonly pointerRestoredFocus: WritableSignal<boolean> = signal(false);
   private readonly editor: Signal<Popover | undefined> = viewChild(Popover);
+  private readonly trigger: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild('trigger');
   public readonly relation: InputSignal<Relation> = input.required();
   public readonly end: InputSignal<RelationEnd> = input.required();
   public readonly isReadOnly: InputSignal<boolean> = input.required();
@@ -54,6 +60,15 @@ export class RelationCardinalityComponent {
 
   protected sameBounds(left: Bounds, right: Bounds): boolean {
     return left.lowerBound === right.lowerBound && left.upperBound === right.upperBound;
+  }
+
+  protected restoreTriggerFocus(open: boolean): void {
+    const trigger: HTMLButtonElement | undefined = this.trigger()?.nativeElement;
+    if (open || !trigger) return;
+    // The popover backdrop intercepts the closing click, so the button does not receive focus itself.
+    const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
+    this.pointerRestoredFocus.set(!keyboard);
+    this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
   }
 
   protected async selectPreset(end: RelationEnd, bounds: Bounds, editor: Popover): Promise<void> {

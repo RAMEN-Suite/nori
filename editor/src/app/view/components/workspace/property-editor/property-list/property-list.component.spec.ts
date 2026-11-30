@@ -43,6 +43,9 @@ class PropertyListHarness extends PropertyListComponent {
   public async reviewNew(): Promise<void> {
     await this.createInline(false, true);
   }
+  public async reviewName(property: Attribute): Promise<void> {
+    await this.saveName(property, undefined, true);
+  }
   public requestRemove(property: Attribute): void {
     this.requestAction(property, 'remove');
   }
@@ -183,12 +186,16 @@ it('shows a confirmable shape conflict while typing but still opens the replacem
   expect(create).not.toHaveBeenCalled();
   await list.reviewNew();
   expect(create).toHaveBeenCalledTimes(1);
-  expect(list.creationName()).toBe('');
-  expect(list.creationMessage()).toBeNull();
+  expect(list.creationName()).toBe('text');
+  expect(list.creationMessage()).toBe('Review the shape replacement.');
 });
-it('restores the previous property name when replacement confirmation is cancelled', async (): Promise<void> => {
+it('keeps the rename draft and its conflict when replacement confirmation is cancelled', async (): Promise<void> => {
   const sharing: AnnotationPropertySharingService = TestBed.inject(AnnotationPropertySharingService);
-  Object.assign(sharing, { rename: (): Promise<boolean> => Promise.resolve(false) });
+  Object.assign(sharing, {
+    rename: (): Promise<boolean> => Promise.resolve(false),
+    nameError: (_nodeId: string, _input: unknown, allowReplacement: boolean): string | null =>
+      allowReplacement ? null : 'Review the shape replacement.',
+  });
   const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
   const property: Attribute = {
     id: 'property',
@@ -196,8 +203,11 @@ it('restores the previous property name when replacement confirmation is cancell
     typeId: DataTypes.String,
     bounds: { lowerBound: 0, upperBound: 1 },
   };
-  await list.rename(property, 'text');
-  expect(list.draftName(property)).toBe('value');
-  expect(list.updateMessage()).toBeUndefined();
+  list.typeName(property, 'text');
+  expect(list.updateMessage()).toBe('Review the shape replacement.');
+  await list.reviewName(property);
+  expect(list.draftName(property)).toBe('text');
+  expect(list.updateMessage()).toBe('Review the shape replacement.');
+  expect(property.name).toBe('value');
   expect(update).not.toHaveBeenCalled();
 });

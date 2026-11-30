@@ -14,6 +14,7 @@
     >
   } @else {
     <button
+      #trigger
       suiButton
       type="button"
       size="xs"
@@ -21,12 +22,15 @@
       variant="outlined"
       class="cardinality-chip cardinality-control w-14 min-w-0 shrink-0 px-1.5 font-normal tabular-nums"
       [suiPopoverTrigger]="editor"
+      [class.pointer-restored-focus]="pointerRestoredFocus()"
+      (keydown)="pointerRestoredFocus.set(false)"
+      (blur)="pointerRestoredFocus.set(false)"
       [disabled]="isDisabled()"
       [attr.aria-label]="endLabel + ' · ' + name + ' · ' + accessibleRange"
     >
       <span class="truncate">{{ range }}</span>
     </button>
-    <sui-popover #editor="suiPopover" class="contents" [ariaLabel]="endLabel + ' · ' + name">
+    <sui-popover #editor="suiPopover" class="contents" [ariaLabel]="endLabel + ' · ' + name" (openChange)="restoreTriggerFocus($event)">
       @if (editor.open()) {
         <div class="nori-cardinality-options grid w-64 max-w-[calc(100vw-2rem)] gap-0.5" [attr.aria-busy]="isSaving()">
           <div class="grid grid-cols-2 gap-2">

@@ -2,6 +2,10 @@
 
 @include relationship-chips.cardinality-chip;
 
+.cardinality-control.pointer-restored-focus:focus-visible {
+  outline: none;
+}
+
 .cardinality-control:not(:hover, :focus-visible) {
   border-color: var(--nori-border);
 }
