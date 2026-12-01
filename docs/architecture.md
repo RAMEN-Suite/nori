@@ -9,7 +9,7 @@ Two packages do the heavy lifting: **RAMEN Core** (`@ramen-suite/core`) owns sch
 
 ## Overview
 
-![Nori architecture: the editor has three layers – view, workspace services and projects – and stores projects in the browser. Sushi supplies the UI, RAMEN Core the model rules. The desktop app optionally wraps the same editor.](images/architecture-overview.svg)
+<img src="images/architecture-overview.svg" width="960" height="600" alt="Nori architecture: the editor has three layers – view, workspace services and projects – and stores projects in the browser. Sushi supplies the UI, RAMEN Core the model rules. The desktop app optionally wraps the same editor." />
 
 - **View** shows the model and collects input. It changes the model only by calling workspace services.
 - **Workspace services** run every change: they check it with RAMEN Core, save it and record an undo step.
@@ -18,7 +18,7 @@ Two packages do the heavy lifting: **RAMEN Core** (`@ramen-suite/core`) owns sch
 
 ## How a change is saved
 
-![The five steps of a change: edit, check that nothing else is running, validate with RAMEN Core, save to the browser database, then record one undo step. If validation or saving fails, the model is restored and the error appears at the field.](images/command-flow.svg)
+<img src="images/command-flow.svg" width="960" height="330" alt="The five steps of a change: edit, check that nothing else is running, validate with RAMEN Core, save to the browser database, then record one undo step. If validation or saving fails, the model is restored and the error appears at the field." />
 
 Every change follows these steps in `WorkspaceActionsService`. Undo and redo use the same path, so a failed undo is rolled back too.
 
@@ -38,7 +38,7 @@ Paths start at `editor/src/app/`.
 | `services/persistence/`  | File export and local storage                                                                                                    |
 | `utils/`                 | Pure helpers without Angular dependencies; most have a spec beside them                                                          |
 | `directives/`            | Small reusable behaviours: tooltips, autoselect, external links, scroll hints, refinement chips                                  |
-| `i18n/`                  | `en`, `de` and `it` catalogues and the loader                                                                                    |
+| `i18n/`                  | `en`, `de`, `es`, `fr` and `it` catalogues and the loader                                                                        |
 | `examples/`              | The correspondence example model offered when a project is created                                                               |
 | `view/screens/`          | Routed pages: home, project entry and the workspace                                                                              |
 | `view/components/`       | Everything else, grouped by area (table below)                                                                                   |
@@ -65,6 +65,7 @@ Keep a component's template, styles and spec beside it in its own folder.
 ## State and service boundaries
 
 - **Projects.** `ProjectService` coordinates selection and persistence. `ProjectRepositoryService` and `AppDatabase` own IndexedDB transactions and migrations. Project metadata (`Manifest`) is stored separately from model levels (`ModelRecord`).
+- **Preferences.** Appearance and language use `nori.application`; keyboard bindings use `nori.shortcuts`. When the namespaced key is absent, `LocalStorageService` copies the legacy value once. Existing namespaced settings win, and legacy keys are retained for other applications sharing the origin. Projects remain in the `nori` IndexedDB database.
 - **Workspace.** `WorkspaceService` is the façade components inject. It exposes `store` (`WorkspaceStore`: loaded Core facades and selection), `queries` (`WorkspaceQueriesService`: derived information) and `actions` (`WorkspaceActionsService`: edits and persistence).
 - **Editing sessions.** `PropertyEditingService` owns the open node editor. Node, relation and graph tool services add choosers, confirmations and navigation around actions. The neighbourhood view and the main graph share rendering primitives but keep their own viewport.
 - **History.** `ModelHistoryService` records successful commands, keeps the last 50 steps per session and restores snapshots. Keep validation, rollback and history inside the shared command path.

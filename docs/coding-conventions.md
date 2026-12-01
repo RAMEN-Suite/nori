@@ -70,7 +70,7 @@ When you copy markup or logic a second time, extract it. If the pattern would he
 - Use Sushi tokens and the type scale in `styles/tailwind.css`. Prefer Tailwind utilities in templates; put repeated or stateful styling in the component stylesheet or a shared partial.
 - Use semantic controls with translated labels. Icon-only buttons need an accessible name. Preserve keyboard focus, reduced motion and overflow behaviour. Submit a form through the same guarded action for Enter and the primary button.
 - Keep statuses transient, actions visible until resolved and hints contextual.
-- Visible copy goes into all three catalogues (`en`, `de`, `it`). Titles and short labels have no trailing full stop. Emphasise affected names in confirmations with markup and keep accessible labels plain.
+- Visible copy goes into all supported catalogues (`en`, `de`, `es`, `fr`, `it`). Titles and short labels have no trailing full stop. Emphasise affected names in confirmations with markup and keep accessible labels plain.
 
 ## Comments
 
