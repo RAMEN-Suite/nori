@@ -23,7 +23,7 @@ import { Button, Checkbox, Toggle, InputNumber } from '@sushi-kit/angular';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { describeAnnotationRule } from './annotation-rule-summary';
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 
 @Component({

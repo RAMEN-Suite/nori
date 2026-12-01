@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { type ActivatedRoute, type NavigationExtras, Router, type UrlTree } from '@angular/router';
-import { type WorkspaceLocation } from '../../models/WorkspaceLocation';
+import { type WorkspaceLocation } from '../../models/workspace-location';
 import { PARAMETERS } from '../../app-route-parameters';
 
 /** Builds project, model-level, node and relation navigation from the current route. */

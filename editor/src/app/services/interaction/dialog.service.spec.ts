@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it } from 'vitest';
-import { InteractionBlockedError } from '../../models/InteractionBlockedError';
+import { InteractionBlockedError } from '../../models/interaction-blocked-error';
 import { DialogService } from './dialog.service';
 
 beforeEach((): void => {

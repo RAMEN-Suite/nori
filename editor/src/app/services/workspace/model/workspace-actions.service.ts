@@ -35,8 +35,8 @@ import {
   type AnnotationShapeUpdate,
 } from '@ramen-suite/core/ramen';
 import { type DataTypeSuggestion } from '@ramen-suite/core/model';
-import { FieldValidationError } from '../../../models/FieldValidationError';
-import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/ModelRecord';
+import { FieldValidationError } from '../../../models/field-validation-error';
+import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/model-record';
 import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';

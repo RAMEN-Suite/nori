@@ -45,7 +45,7 @@ import { SettingsLayoutComponent, SettingsTabDirective } from '../../shared/sett
 import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
-import { type APP_THEME, APP_THEMES, LIGHT_THEME, type AppTheme } from '../../../../models/Appearance';
+import { type APP_THEME, APP_THEMES, LIGHT_THEME, type AppTheme } from '../../../../models/appearance';
 import { Languages, type AppLanguage } from '../../../../i18n/languages';
 import {
   EDITOR_SHORTCUTS,

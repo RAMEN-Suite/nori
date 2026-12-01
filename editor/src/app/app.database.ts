@@ -1,6 +1,6 @@
 import Dexie, { type Table, type Transaction } from 'dexie';
-import { type Manifest } from './models/Manifest';
-import { type ModelRecord } from './models/ModelRecord';
+import { type Manifest } from './models/manifest';
+import { type ModelRecord } from './models/model-record';
 
 type LegacyModelRecord = Omit<ModelRecord, 'levelIndex'> & { slot?: number; levelIndex?: number };
 

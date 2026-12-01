@@ -5,7 +5,7 @@ import { type AttributeInput, type Node, type DataTypeSuggestion } from '@ramen-
 import { RamenModel, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ApplicationState } from '../../../../../states/application.state';
-import { type NodeDefinition, type InheritedAttribute } from '../../../../../models/WorkspaceDetails';
+import { type NodeDefinition, type InheritedAttribute } from '../../../../../models/workspace-details';
 import { ModelQueries } from '../../../../../utils/model-queries';
 import en from '../../../../../i18n/en.json';
 import { TranslationLoader } from '../../../../../i18n/translation-loader';

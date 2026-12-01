@@ -37,7 +37,7 @@ import {
 import { Button, Card, Divider, Menu, MenuTrigger, MenuItemTemplate, type MenuItem } from '@sushi-kit/angular';
 import { toCamelName } from '../../../../utils/model-names';
 import { IconTooltipDirective, TooltipDirective } from '../../../../directives/tooltip.directive';
-import { type Manifest } from '../../../../models/Manifest';
+import { type Manifest } from '../../../../models/manifest';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { type ShortcutAction } from '../../../../utils/shortcuts/definitions';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';

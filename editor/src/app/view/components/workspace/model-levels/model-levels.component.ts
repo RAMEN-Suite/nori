@@ -17,7 +17,7 @@ import { InlineRename } from '../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../shared/inline-name-input/inline-name-input.component';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
-import { type ModelRecord } from '../../../../models/ModelRecord';
+import { type ModelRecord } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';

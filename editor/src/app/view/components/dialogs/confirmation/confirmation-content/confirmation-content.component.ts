@@ -21,8 +21,8 @@ import {
   type AffectedRelation,
 } from '../../../../../utils/removal-summary';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
-import { type WorkspaceLocation } from '../../../../../models/WorkspaceLocation';
-import { type ConfirmationMessage } from '../../../../../models/ConfirmationMessage';
+import { type WorkspaceLocation } from '../../../../../models/workspace-location';
+import { type ConfirmationMessage } from '../../../../../models/confirmation-message';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { RemovalReviewService } from '../../../../../services/workspace/workflows/removal-review.service';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';

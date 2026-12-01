@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 
-import { type FeedbackSeverity } from '../../models/Feedback';
+import { type FeedbackSeverity } from '../../models/feedback';
 
 export type NotificationStatus = FeedbackSeverity;
 

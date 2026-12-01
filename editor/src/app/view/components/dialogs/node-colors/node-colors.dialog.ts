@@ -6,7 +6,7 @@ import { type Node } from '@ramen-suite/core/model';
 import { Button, ColorPicker, List, ListItemTemplate, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import { getDefaultNodeColours } from '../../../../utils/node-colours';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
-import { type NodeColours } from '../../../../models/ModelRecord';
+import { type NodeColours } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';

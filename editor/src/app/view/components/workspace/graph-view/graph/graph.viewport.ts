@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { type GraphView } from '../../../../../models/ModelRecord';
+import { type GraphView } from '../../../../../models/model-record';
 import { getFitViewport, getViewportSize } from './graph.layout';
 import {
   type GraphPadding,

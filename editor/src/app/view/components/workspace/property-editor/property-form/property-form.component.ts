@@ -45,7 +45,7 @@ import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-
 import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';

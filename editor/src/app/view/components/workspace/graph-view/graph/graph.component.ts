@@ -25,7 +25,7 @@ import { toCamelName, toPascalName } from '../../../../../utils/model-names';
 import type { GraphData } from './model-graph';
 import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
-import { type GraphView, type ModelRecord } from '../../../../../models/ModelRecord';
+import { type GraphView, type ModelRecord } from '../../../../../models/model-record';
 import { NavigationService } from '../../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { ExportService } from '../../../../../services/persistence/export.service';

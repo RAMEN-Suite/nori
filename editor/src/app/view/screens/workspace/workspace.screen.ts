@@ -19,8 +19,8 @@ import { LucideBoxes, LucideGitBranch, LucideLayers, LucideScanEye } from '@luci
 import { ActionFeedbackComponent } from '../../components/shell/action-feedback/action-feedback.component';
 import { NotificationsComponent } from '../../components/shell/notifications/notifications.component';
 import { PARAMETERS } from '../../../app-route-parameters';
-import { type Manifest } from '../../../models/Manifest';
-import { type ModelRecord } from '../../../models/ModelRecord';
+import { type Manifest } from '../../../models/manifest';
+import { type ModelRecord } from '../../../models/model-record';
 import { NavigationService } from '../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../services/projects/project.service';
 import { NodeEditingService } from '../../../services/workspace/editing/node-editing.service';

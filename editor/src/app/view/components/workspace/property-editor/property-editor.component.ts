@@ -31,8 +31,8 @@ import {
 import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
 import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
-import type { InheritedAttribute, NodeDefinition } from '../../../../models/WorkspaceDetails';
-import type { WorkspaceLocation } from '../../../../models/WorkspaceLocation';
+import type { InheritedAttribute, NodeDefinition } from '../../../../models/workspace-details';
+import type { WorkspaceLocation } from '../../../../models/workspace-location';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
 import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';

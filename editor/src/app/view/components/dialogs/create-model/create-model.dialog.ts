@@ -18,7 +18,7 @@ import { RAMEN_MODEL } from '@ramen-suite/core/ramen';
 import { Button, Input } from '@sushi-kit/angular';
 import { isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
-import { type ModelRecord } from '../../../../models/ModelRecord';
+import { type ModelRecord } from '../../../../models/model-record';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';

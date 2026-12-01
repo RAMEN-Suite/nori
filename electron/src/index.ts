@@ -1,7 +1,7 @@
 import { app } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
-import { Application } from './core/Application';
-import { ApplicationListener } from './core/listener/ApplicationListener';
+import { Application } from './core/application';
+import { ApplicationListener } from './core/listener/application-listener';
 
 if (squirrelStartup) app.quit();
 else {

@@ -55,8 +55,8 @@ import { WorkspaceService, type WorkspaceContext } from '../../../../../services
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
-import type { InheritedAttribute } from '../../../../../models/WorkspaceDetails';
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import type { InheritedAttribute } from '../../../../../models/workspace-details';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { PropertyDetailsDialog } from '../../../dialogs/property-details/property-details.dialog';
 import { PropertyTypeComponent } from './property-type/property-type.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';

@@ -1,6 +1,6 @@
 import { ModelRef, type Model, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
-import { type NodeColours } from '../models/ModelRecord';
+import { type NodeColours } from '../models/model-record';
 
 const PASTEL_PALETTE: readonly string[] = [
   '#d6ecd4',

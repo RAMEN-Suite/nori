@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { APPLICATION_IPC } from './static/IPC_EVENTS';
+import { APPLICATION_IPC } from './static/ipc-events';
 
 contextBridge.exposeInMainWorld('platform', process.platform);
 contextBridge.exposeInMainWorld('electron', {

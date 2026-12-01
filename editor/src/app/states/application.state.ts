@@ -12,7 +12,7 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { Languages, type AppLanguage, type TranslationLanguage } from '../i18n/languages';
 import { LocalStorageService } from '../services/persistence/local-storage.service';
-import { APP_THEME, APP_THEMES, DEFAULT_THEME, LIGHT_THEME, type AppTheme } from '../models/Appearance';
+import { APP_THEME, APP_THEMES, DEFAULT_THEME, LIGHT_THEME, type AppTheme } from '../models/appearance';
 
 interface State {
   readonly theme: APP_THEME;

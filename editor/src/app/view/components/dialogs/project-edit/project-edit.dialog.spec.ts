@@ -1,7 +1,7 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { Manifest, UpdateManifest } from '../../../../models/Manifest';
+import type { Manifest, UpdateManifest } from '../../../../models/manifest';
 import { TranslationLoader } from '../../../../i18n/translation-loader';
 import en from '../../../../i18n/en.json';
 import { DialogService } from '../../../../services/interaction/dialog.service';

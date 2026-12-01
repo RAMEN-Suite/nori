@@ -13,7 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideChevronLeft, LucideChevronRight, LucideInfo } from '@lucide/angular';
 import { ModelRef, type Node } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
-import type { NodeDefinition } from '../../../../../models/WorkspaceDetails';
+import type { NodeDefinition } from '../../../../../models/workspace-details';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';

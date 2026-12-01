@@ -1,5 +1,5 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
-import { type WorkspaceLocation } from '../../../models/WorkspaceLocation';
+import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { NavigationService } from '../../interaction/navigation.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';

@@ -1,6 +1,6 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { type LucideIconData } from '@lucide/angular';
-import { type ActionFeedbackOwner, type FeedbackSeverity } from '../../models/Feedback';
+import { type ActionFeedbackOwner, type FeedbackSeverity } from '../../models/feedback';
 import { NotificationService } from './notification.service';
 
 export interface ActionFeedbackOptions {

@@ -1,6 +1,6 @@
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import type { GraphData, GraphLink, GraphNode } from './model-graph';
-import type { GraphView } from '../../../../../models/ModelRecord';
+import type { GraphView } from '../../../../../models/model-record';
 import {
   GRAPH_NODE_WIDTH,
   GRAPH_NODE_HEIGHT,

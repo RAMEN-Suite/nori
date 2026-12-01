@@ -6,8 +6,8 @@ import {
   type Node,
   type Relation,
 } from '@ramen-suite/core/model';
-import { type ModelRecord } from '../models/ModelRecord';
-import { type WorkspaceLocation } from '../models/WorkspaceLocation';
+import { type ModelRecord } from '../models/model-record';
+import { type WorkspaceLocation } from '../models/workspace-location';
 
 type ModelLevel = Pick<ModelRecord, 'gmodel' | 'levelIndex' | 'projectId'>;
 

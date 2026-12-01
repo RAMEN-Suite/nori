@@ -1,6 +1,6 @@
 import { inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
-import { InteractionBlockedError } from '../../models/InteractionBlockedError';
+import { InteractionBlockedError } from '../../models/interaction-blocked-error';
 
 export type InteractionState = { readonly phase: 'ready' } | { readonly phase: 'executing'; readonly projectId: string };
 

@@ -12,8 +12,8 @@ import {
 import { Modeller, type Id, type Model } from '@ramen-suite/core/model';
 import { RamenModel, RamenModelFormat, type RamenFile } from '@ramen-suite/core/ramen';
 import { getDefaultNodeColours } from '../utils/node-colours';
-import { type ModelRecord, type NodeColours } from '../models/ModelRecord';
-import { type Manifest } from '../models/Manifest';
+import { type ModelRecord, type NodeColours } from '../models/model-record';
+import { type Manifest } from '../models/manifest';
 import { ProjectService } from '../services/projects/project.service';
 
 /** Owns the loaded Core workspace, selected elements and model change notifications. */

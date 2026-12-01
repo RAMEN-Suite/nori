@@ -58,7 +58,7 @@ import {
   Autocomplete,
   type AutocompleteOption,
 } from '@sushi-kit/angular';
-import { FieldValidationError } from '../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../models/field-validation-error';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
 import { ProjectService } from '../../../../services/projects/project.service';

@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal, type Signal, type WritableSignal 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModelRef, type Model, type Node, type Relation } from '@ramen-suite/core/model';
 import { RamenModelFormat, type AnnotationShape } from '@ramen-suite/core/ramen';
-import { type ModelRecord, type ViewSettings } from '../../../models/ModelRecord';
+import { type ModelRecord, type ViewSettings } from '../../../models/model-record';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';

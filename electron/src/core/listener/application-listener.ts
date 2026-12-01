@@ -1,6 +1,6 @@
 import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent, type BrowserWindow } from 'electron';
-import { type Application } from '../Application';
-import { APPLICATION_IPC } from '../../static/IPC_EVENTS';
+import { type Application } from '../application';
+import { APPLICATION_IPC } from '../../static/ipc-events';
 
 /** Validates editor IPC requests and dispatches desktop window and external-link actions. */
 export class ApplicationListener {

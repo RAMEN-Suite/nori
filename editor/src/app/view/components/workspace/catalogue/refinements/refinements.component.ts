@@ -39,7 +39,7 @@ import { ProjectService } from '../../../../../services/projects/project.service
 import { NodeEditingService, type CreatedRefinement } from '../../../../../services/workspace/editing/node-editing.service';
 import { updateSetMembership } from '../../../../../utils/collections';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
-import { type NodeDefinition } from '../../../../../models/WorkspaceDetails';
+import { type NodeDefinition } from '../../../../../models/workspace-details';
 import { ApplicationState } from '../../../../../states/application.state';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 

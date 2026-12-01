@@ -4,7 +4,7 @@ import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import type { Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
-import type { ModelRecord } from '../../../../models/ModelRecord';
+import type { ModelRecord } from '../../../../models/model-record';
 import { TranslationLoader } from '../../../../i18n/translation-loader';
 import en from '../../../../i18n/en.json';
 import { DialogService } from '../../../../services/interaction/dialog.service';

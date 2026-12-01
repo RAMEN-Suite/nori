@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ActionFeedbackService } from '../../interaction/action-feedback.service';
-import { type WorkspaceLocation } from '../../../models/WorkspaceLocation';
+import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { DialogService } from '../../interaction/dialog.service';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';

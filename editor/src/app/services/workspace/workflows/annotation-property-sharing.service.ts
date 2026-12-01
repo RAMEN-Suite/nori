@@ -3,7 +3,7 @@ import { ModelRef, type Attribute, type AttributeInput } from '@ramen-suite/core
 import { TranslocoService } from '@jsverse/transloco';
 import { ProjectService } from '../../projects/project.service';
 import { type AffectedProperty } from '../../../utils/removal-summary';
-import { FieldValidationError } from '../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../models/field-validation-error';
 import { DialogService, type OpenDialog } from '../../interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';

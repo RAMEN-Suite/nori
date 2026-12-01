@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import en from '../../../../../i18n/en.json';

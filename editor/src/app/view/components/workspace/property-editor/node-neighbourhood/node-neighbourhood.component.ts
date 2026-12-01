@@ -28,7 +28,7 @@ import {
   type AutocompleteOption,
 } from '@sushi-kit/angular';
 import * as d3 from 'd3';
-import type { GraphView, ModelRecord } from '../../../../../models/ModelRecord';
+import type { GraphView, ModelRecord } from '../../../../../models/model-record';
 import { ApplicationState } from '../../../../../states/application.state';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
@@ -62,8 +62,8 @@ import {
 
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { ModelQueries } from '../../../../../utils/model-queries';
-import { type NodeDefinition } from '../../../../../models/WorkspaceDetails';
-import { type WorkspaceLocation } from '../../../../../models/WorkspaceLocation';
+import { type NodeDefinition } from '../../../../../models/workspace-details';
+import { type WorkspaceLocation } from '../../../../../models/workspace-location';
 
 import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
 import { ExportService } from '../../../../../services/persistence/export.service';

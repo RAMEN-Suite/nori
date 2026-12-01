@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, type InputSignal } f
 import { LucideCheck, LucideEraser, LucideX, LucideLayers } from '@lucide/angular';
 import { Button, type ButtonSeverity } from '@sushi-kit/angular';
 import { type AffectedModelLevel, type AffectedRelation, type AffectedProperty } from '../../../../utils/removal-summary';
-import { type ConfirmationMessage } from '../../../../models/ConfirmationMessage';
+import { type ConfirmationMessage } from '../../../../models/confirmation-message';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ConfirmationContentComponent, type AffectedNode } from './confirmation-content/confirmation-content.component';
 

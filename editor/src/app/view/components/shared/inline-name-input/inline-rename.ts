@@ -1,5 +1,5 @@
 import { afterNextRender, DestroyRef, inject, Injector, signal, type Signal, type WritableSignal } from '@angular/core';
-import { FieldValidationError } from '../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../models/field-validation-error';
 
 export class InlineRename<T> {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);

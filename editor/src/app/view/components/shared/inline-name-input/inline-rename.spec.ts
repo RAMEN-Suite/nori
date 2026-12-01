@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
-import { FieldValidationError } from '../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../models/field-validation-error';
 import { InlineRename } from './inline-rename';
 
 it('keeps a name error at the edited field and clears it when the user types again', async (): Promise<void> => {

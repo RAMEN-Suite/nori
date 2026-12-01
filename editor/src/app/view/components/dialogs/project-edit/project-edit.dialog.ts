@@ -11,7 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Input } from '@sushi-kit/angular';
-import { type Manifest, type UpdateManifest } from '../../../../models/Manifest';
+import { type Manifest, type UpdateManifest } from '../../../../models/manifest';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { isDescriptionValid } from '../../../../utils/descriptions';

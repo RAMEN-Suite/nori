@@ -6,7 +6,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import en from '../../../../../i18n/en.json';
 import { TranslationLoader } from '../../../../../i18n/translation-loader';
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';

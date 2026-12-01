@@ -20,7 +20,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucidePlus, LucideSettings2, LucideTrash, LucideCopy, LucideGripVertical } from '@lucide/angular';
 import { Button, Input, OrderList, OrderListItemTemplate, type OrderListReorderEvent } from '@sushi-kit/angular';
 import { DataTypes, ModelFactory, type Attribute, type AttributeInput } from '@ramen-suite/core/model';
-import { FieldValidationError } from '../../../../../../models/FieldValidationError';
+import { FieldValidationError } from '../../../../../../models/field-validation-error';
 import { dataTypeOptions, type DataTypeOption } from '../../../../../../utils/data-type-options';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
 import { DialogService } from '../../../../../../services/interaction/dialog.service';

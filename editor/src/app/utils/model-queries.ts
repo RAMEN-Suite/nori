@@ -8,8 +8,8 @@ import {
   type RelationSuggestion,
 } from '@ramen-suite/core/model';
 import { type RamenModel } from '@ramen-suite/core/ramen';
-import { type ModelRecord } from '../models/ModelRecord';
-import { type InheritedAttribute, type NodeDefinition } from '../models/WorkspaceDetails';
+import { type ModelRecord } from '../models/model-record';
+import { type InheritedAttribute, type NodeDefinition } from '../models/workspace-details';
 
 /** Adapts Core model queries to editor lists without reading or changing application state. */
 export class ModelQueries {

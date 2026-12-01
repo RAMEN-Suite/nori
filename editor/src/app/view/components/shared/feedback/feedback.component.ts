@@ -7,7 +7,7 @@ import {
   LucideTriangleExclamationPoint,
   type LucideIconData,
 } from '@lucide/angular';
-import { type FeedbackKind, type FeedbackSeverity } from '../../../../models/Feedback';
+import { type FeedbackKind, type FeedbackSeverity } from '../../../../models/feedback';
 
 /** Shared feedback presentation; consumers own placement, lifetime and actions. */
 @Component({

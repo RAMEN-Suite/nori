@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { APP_THEME } from '../models/Appearance';
+import { APP_THEME } from '../models/appearance';
 import { LocalStorageService } from '../services/persistence/local-storage.service';
 import { ApplicationState } from './application.state';
 

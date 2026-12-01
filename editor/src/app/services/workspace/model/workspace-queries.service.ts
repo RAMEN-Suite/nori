@@ -11,8 +11,8 @@ import {
   type RelationSuggestion,
 } from '@ramen-suite/core/model';
 import { RamenModelFormat, type RamenModel } from '@ramen-suite/core/ramen';
-import { type ModelRecord } from '../../../models/ModelRecord';
-import { type InheritedAttribute, type NodeDefinition } from '../../../models/WorkspaceDetails';
+import { type ModelRecord } from '../../../models/model-record';
+import { type InheritedAttribute, type NodeDefinition } from '../../../models/workspace-details';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { indexBy } from '../../../utils/collections';
 import { ModelQueries } from '../../../utils/model-queries';

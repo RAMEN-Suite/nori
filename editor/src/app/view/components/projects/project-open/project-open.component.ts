@@ -19,7 +19,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideCopy, LucideFolderOpen, LucideSearch, LucideTrash } from '@lucide/angular';
 import { Button, Card, Input, List, ListItemTemplate, Message } from '@sushi-kit/angular';
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
-import { type Manifest } from '../../../../models/Manifest';
+import { type Manifest } from '../../../../models/manifest';
 import { DialogService, type DialogRef } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';

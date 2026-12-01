@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { type Model, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { type WorkspaceLocation } from '../../../models/WorkspaceLocation';
+import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { ApplicationState } from '../../../states/application.state';
 import { DialogService } from '../../interaction/dialog.service';
 import { NavigationService } from '../../interaction/navigation.service';

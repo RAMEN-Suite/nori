@@ -14,7 +14,7 @@ import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { ApplicationState } from '../../../states/application.state';
 import { features } from '../../../../environments/features';
-import type { WorkspaceLocation } from '../../../models/WorkspaceLocation';
+import type { WorkspaceLocation } from '../../../models/workspace-location';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
 import { DialogService } from '../../interaction/dialog.service';

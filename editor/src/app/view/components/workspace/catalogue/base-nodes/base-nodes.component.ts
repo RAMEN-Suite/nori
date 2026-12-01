@@ -26,7 +26,7 @@ import {
 } from '@sushi-kit/angular';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { TooltipDirective } from '../../../../../directives/tooltip.directive';
-import { type ModelRecord } from '../../../../../models/ModelRecord';
+import { type ModelRecord } from '../../../../../models/model-record';
 import { NavigationService } from '../../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { NodeEditingService } from '../../../../../services/workspace/editing/node-editing.service';
