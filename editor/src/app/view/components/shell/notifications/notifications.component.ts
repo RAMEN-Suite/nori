@@ -23,40 +23,7 @@ import { ApplicationState } from '../../../../states/application.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   imports: [FeedbackOverlayDirective, FeedbackComponent, Button, TranslocoPipe, LucideX],
-  template: `
-    <section class="notification-region" [attr.aria-label]="'common.notifications' | transloco">
-      @if (notifications.current(); as notification) {
-        <nori-feedback
-          class="notification-window"
-          *noriFeedbackOverlay="visible()"
-          kind="status"
-          [severity]="notification.status"
-          [title]="notification.title"
-          [description]="notification.message"
-          [animate.enter]="appearance.isMotionEnabled() ? 'feedback-enter' : ''"
-          [animate.leave]="appearance.isMotionEnabled() ? 'feedback-leave' : ''"
-          (pointerenter)="setInteraction('hover', true)"
-          (pointerleave)="setInteraction('hover', false)"
-          (focusin)="setInteraction('focus', true)"
-          (focusout)="handleFocusOut($event)"
-        >
-          <button
-            feedbackDismiss
-            suiButton
-            type="button"
-            size="sm"
-            shape="circle"
-            variant="text"
-            severity="neutral"
-            [attr.aria-label]="'common.close' | transloco"
-            (click)="notifications.dismiss(notification.id)"
-          >
-            <svg lucideX class="size-4" aria-hidden="true"></svg>
-          </button>
-        </nori-feedback>
-      }
-    </section>
-  `,
+  templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.scss',
 })
 export class NotificationsComponent {

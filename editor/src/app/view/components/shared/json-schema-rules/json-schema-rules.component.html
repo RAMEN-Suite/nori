@@ -1,0 +1,47 @@
+<section *transloco="let t" class="flex min-w-0 flex-col gap-3">
+  @if (sectionHeading()) {
+    <h3 noriSettingsHeading><svg lucideBraces class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.dataTypes.jsonSchema') }}</h3>
+  } @else {
+    <label class="nori-field-label" for="data-type-schema-0">{{ t('editor.dataTypes.jsonSchema') }}</label>
+  }
+  @for (draft of drafts(); track $index; let index = $index) {
+    <div class="nori-field-region nori-field-block flex min-w-0 flex-col gap-2" [class.has-field-error]="!!error(draft.text)">
+      @if (drafts().length > 1) {
+        <label class="nori-field-label" [for]="'data-type-schema-' + index">{{ draft.rule?.name }}</label>
+      }
+      <textarea
+        suiTextarea
+        fluid
+        size="sm"
+        rows="7"
+        class="font-mono text-xs"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        [id]="'data-type-schema-' + index"
+        [attr.aria-label]="t('editor.dataTypes.jsonSchema')"
+        [attr.aria-describedby]="'data-type-schema-hint' + (error(draft.text) ? ' data-type-schema-error-' + index : '')"
+        [disabled]="disabled()"
+        [invalid]="!!error(draft.text)"
+        [touched]="!!error(draft.text)"
+        [attr.aria-invalid]="error(draft.text) ? 'true' : null"
+        [ngModelOptions]="{ standalone: true }"
+        [ngModel]="disabled() ? draft.text || '{}' : draft.text"
+        (ngModelChange)="update(index, $event)"
+        (blur)="commit()"
+        [placeholder]="placeholder()"
+      ></textarea>
+      @if (error(draft.text); as reason) {
+        <p class="nori-field-error" role="alert" [id]="'data-type-schema-error-' + index">{{ reason }}</p>
+      }
+    </div>
+  }
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+    <p id="data-type-schema-hint" class="text-base-content/65">{{ t('editor.dataTypes.schemaHint') }}</p>
+    <a
+      noriExternalLink="https://json-schema.org/learn/getting-started-step-by-step"
+      class="text-base-content/65 hover:text-base-content underline underline-offset-2"
+      >{{ t('editor.dataTypes.schemaExamples') }}</a
+    >
+  </div>
+</section>

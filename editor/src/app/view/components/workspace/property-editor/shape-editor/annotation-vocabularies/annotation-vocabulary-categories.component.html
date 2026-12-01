@@ -1,0 +1,59 @@
+<section *transloco="let t" class="flex h-full min-w-0 flex-col gap-2" [attr.aria-label]="t('editor.annotationDictionaries')">
+  <h2 class="text-base-content/60 flex items-center gap-2 text-sm font-medium">
+    <svg lucideBookOpen class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.annotationDictionaries') }}
+  </h2>
+  <div class="flex min-h-0 min-w-0 flex-1 items-center gap-2">
+    <button
+      suiButton
+      type="button"
+      size="xs"
+      severity="neutral"
+      variant="text"
+      shape="circle"
+      [disabled]="page() === 0"
+      [attr.aria-label]="t('editor.propertySuggestions.previous')"
+      (click)="page.set(page() - 1)"
+    >
+      <svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>
+    </button>
+    <div class="grid h-14 min-w-0 flex-1 grid-cols-4 gap-2">
+      @for (category of visible(); track category.id) {
+        <button
+          suiButton
+          type="button"
+          size="sm"
+          severity="neutral"
+          variant="soft"
+          class="h-14 w-full min-w-0 justify-start gap-2.5 overflow-hidden px-4 py-2 text-left"
+          [attr.data-vocabulary-category]="category.id"
+          (click)="open.emit(category.id)"
+        >
+          <span
+            class="text-base-content/60 size-4 shrink-0 bg-current"
+            aria-hidden="true"
+            [style.mask]="category.mask + ' center / contain no-repeat'"
+          ></span>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="truncate text-xs font-medium">{{ t('editor.shapes.vocabularies.categories.' + category.id) }}</span>
+            <span class="text-base-content/60 truncate text-[0.625rem] font-normal">{{
+              t('editor.shapes.vocabularies.categoryHints.' + category.id)
+            }}</span>
+          </span>
+        </button>
+      }
+    </div>
+    <button
+      suiButton
+      type="button"
+      size="xs"
+      severity="neutral"
+      variant="text"
+      shape="circle"
+      [disabled]="page() >= lastPage"
+      [attr.aria-label]="t('editor.propertySuggestions.next')"
+      (click)="page.set(page() + 1)"
+    >
+      <svg lucideChevronRight class="size-4" aria-hidden="true"></svg>
+    </button>
+  </div>
+</section>

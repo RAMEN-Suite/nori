@@ -1,0 +1,97 @@
+<section *transloco="let t" class="flex h-full min-w-0 flex-col gap-2" [attr.aria-label]="t('editor.propertySuggestions.title')">
+  <header class="flex min-w-0 shrink-0 flex-col gap-0.5">
+    <h2 class="text-base-content/60 flex items-center gap-2 text-sm font-medium">
+      <svg lucideLightbulb class="size-4 shrink-0" aria-hidden="true"></svg>
+      {{ t('editor.propertySuggestions.title') }}
+    </h2>
+  </header>
+  <div class="flex min-h-0 min-w-0 flex-1 items-center gap-2">
+    <button
+      suiButton
+      type="button"
+      size="xs"
+      severity="neutral"
+      variant="text"
+      shape="circle"
+      class="shrink-0"
+      [disabled]="page() === 0"
+      [attr.aria-label]="t('editor.propertySuggestions.previous')"
+      (click)="movePage(-1)"
+    >
+      <svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>
+    </button>
+    <div
+      class="suggestion-viewport relative h-14 min-w-0 flex-1 overflow-hidden"
+      tabindex="0"
+      (keydown.arrowleft)="onArrow($event, -1)"
+      (keydown.arrowright)="onArrow($event, 1)"
+      (pointerdown)="startSwipe($event)"
+      (pointerup)="endSwipe($event)"
+      (pointercancel)="swipeStart.set(null)"
+    >
+      @for (view of renderedView() ? [renderedView()!] : []; track view.key) {
+        <div class="suggestion-context grid h-14 w-full grid-cols-4 items-center gap-2" #suggestionGroup [attr.data-page]="view.page">
+          @for (suggestion of view.items; track suggestion.id; let index = $index) {
+            <button
+              suiButton
+              type="button"
+              size="sm"
+              severity="neutral"
+              variant="soft"
+              class="suggestion-item h-14 w-full max-w-64 min-w-0 justify-start gap-2.5 overflow-hidden px-4 py-2 text-left"
+              [attr.data-suggestion-id]="suggestion.id"
+              [style.grid-column]="index + 1"
+              [style.grid-row]="1"
+              [disabled]="!isEditable()"
+              [noriTooltip]="t('editor.propertySuggestions.adds', { properties: propertyNames(suggestion) })"
+              [noriTooltipSuspended]="disabled()"
+              placement="bottom"
+              [showDelay]="600"
+              [offset]="10"
+              (click)="addSuggestion(suggestion)"
+            >
+              @switch (suggestion.id) {
+                @case ('provenance') {
+                  <svg lucideFingerprintPattern class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                }
+                @case ('text') {
+                  <svg lucideType class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                }
+                @case ('language') {
+                  <svg lucideLanguages class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                }
+                @case ('format') {
+                  <svg lucideFileCode class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                }
+                @case ('image') {
+                  <svg lucideImage class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                }
+              }
+              <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span class="truncate text-xs font-medium">{{ t('editor.propertySuggestions.' + suggestion.id) }}</span>
+                <span class="text-base-content/65 truncate text-[0.625rem] leading-3.5 font-normal">{{
+                  t('editor.propertySuggestions.' + suggestion.id + 'Hint')
+                }}</span>
+              </span>
+              <svg lucidePlus class="size-3.5 shrink-0" aria-hidden="true"></svg>
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <button
+      suiButton
+      type="button"
+      size="xs"
+      severity="neutral"
+      variant="text"
+      shape="circle"
+      class="shrink-0"
+      [disabled]="page() >= pages().length - 1"
+      [attr.aria-label]="t('editor.propertySuggestions.next')"
+      (click)="movePage(1)"
+    >
+      <svg lucideChevronRight class="size-4" aria-hidden="true"></svg>
+    </button>
+  </div>
+</section>

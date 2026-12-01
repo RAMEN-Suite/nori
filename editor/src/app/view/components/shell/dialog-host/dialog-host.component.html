@@ -1,0 +1,46 @@
+@for (frame of frames(); track frame.component) {
+  <sui-dialog
+    #dialog="suiDialog"
+    [class.nori-confirmation-host]="isConfirmation()"
+    [class.nori-settings-host]="isSettingsLayout()"
+    [class.nori-confirmation-expanded]="isConfirmation() && isPositionReady() && dialogs.isDetailsOpen()"
+    [draggable]="false"
+    [position]="isContentReady() ? dialogPosition() : 'top'"
+    (keydown.escape)="handleEscape($event)"
+    [class.nori-dialog-motion]="appearance.isMotionEnabled()"
+    [class.nori-dialog-enter-ready]="isPositionReady()"
+    style="
+      --sui-dialog-radius: var(--nori-radius);
+      --sui-dialog-border-color: var(--nori-border);
+      --sui-dialog-shadow: none;
+      --sui-dialog-enter-duration: var(--nori-dialog-enter-duration);
+      --sui-dialog-exit-duration: var(--nori-dialog-exit-duration);
+      --sui-dialog-motion-easing: var(--nori-dialog-ease);
+    "
+    [style.--sui-dialog-width]="isConfirmation() ? '24rem' : (content()?.width ?? 'var(--nori-dialog-width)')"
+    [open]="dialogs.current() !== null && isContentReady()"
+    [ariaLabel]="content()?.title || (content()?.titleKey || 'common.confirm' | transloco)"
+    [closeLabel]="'common.close' | transloco"
+    [motion]="appearance.isMotionEnabled() ? 'fade' : 'none'"
+    [closeOnEscape]="!dialogs.isPending()"
+    [closeOnBackdrop]="!!content()?.closeOnBackdrop && !dialogs.isPending()"
+    (closed)="handleClosed(dialog)"
+  >
+    @if (content(); as current) {
+      <header suiDialogHeader class="min-h-14">
+        {{ current.titleKey ? (current.titleKey | transloco) : current.title }}
+      </header>
+    }
+    <div #dialogBody suiDialogBody>
+      @if (content(); as current) {
+        @if (dialogs.error(); as error) {
+          <div suiMessage severity="error" variant="soft" class="mb-4 flex items-center gap-3" role="alert">
+            <svg lucideCircleExclamationPoint class="size-5 shrink-0" aria-hidden="true"></svg>
+            <p class="text-sm leading-relaxed">{{ error }}</p>
+          </div>
+        }
+        <ng-container [ngComponentOutlet]="current.component" [ngComponentOutletInputs]="current.inputs" />
+      }
+    </div>
+  </sui-dialog>
+}

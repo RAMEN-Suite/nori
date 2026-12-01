@@ -1,0 +1,33 @@
+@if (sidebar(); as navigation) {
+  <div class="settings-tabs settings-master-detail">
+    <aside class="settings-sidebar" [attr.aria-label]="ariaLabel()">
+      <ng-container [ngTemplateOutlet]="navigation.template" />
+    </aside>
+    <section class="settings-detail"><ng-content /></section>
+  </div>
+} @else {
+  <sui-tabs
+    class="settings-tabs"
+    [style.--nori-settings-palette]="tabIcons.palette"
+    [style.--nori-settings-keyboard]="tabIcons.keyboard"
+    [style.--nori-settings-help]="tabIcons.help"
+    [style.--nori-settings-general]="tabIcons.general"
+    [style.--nori-settings-list]="tabIcons.list"
+    [style.--nori-settings-validation]="tabIcons.validation"
+    [attr.data-settings-menu]="menu()"
+    [attr.data-list-settings]="listSettings()"
+    [attr.data-validation-rules]="validationRules()"
+    style="--sui-tabs-panel-padding: 0"
+    [(value)]="value"
+    orientation="vertical"
+    variant="plain"
+    size="md"
+    [ariaLabel]="ariaLabel()"
+  >
+    @for (tab of tabs(); track tab.value()) {
+      <ng-template suiTab [value]="tab.value()" [label]="tab.label()" [preserveContent]="tab.preserveContent()">
+        <ng-container [ngTemplateOutlet]="tab.template" />
+      </ng-template>
+    }
+  </sui-tabs>
+}

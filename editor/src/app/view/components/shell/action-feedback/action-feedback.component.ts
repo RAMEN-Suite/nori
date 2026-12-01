@@ -13,50 +13,7 @@ import { ApplicationState } from '../../../../states/application.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   imports: [FeedbackOverlayDirective, FeedbackComponent, TranslocoPipe, Button, LucideDynamicIcon, LucideX],
-  template: `
-    @if (actions.current(); as action) {
-      <nori-feedback
-        class="action-window"
-        *noriFeedbackOverlay="visible()"
-        kind="action"
-        [severity]="action.severity"
-        [title]="action.title"
-        [description]="action.description"
-        [icon]="action.icon"
-        [animate.enter]="appearance.isMotionEnabled() ? 'feedback-enter' : ''"
-        [animate.leave]="appearance.isMotionEnabled() ? 'feedback-leave' : ''"
-      >
-        <button
-          feedbackActions
-          suiButton
-          size="sm"
-          severity="neutral"
-          variant="outlined"
-          [disabled]="actions.isPending()"
-          [loading]="actions.isPending()"
-          (click)="actions.run(action)"
-        >
-          @if (action.buttonIcon; as icon) {
-            <svg [lucideIcon]="icon" class="size-4" aria-hidden="true"></svg>
-          }
-          {{ action.label }}
-        </button>
-        <button
-          feedbackDismiss
-          suiButton
-          size="sm"
-          severity="neutral"
-          variant="text"
-          shape="circle"
-          [disabled]="actions.isPending()"
-          [attr.aria-label]="'common.close' | transloco"
-          (click)="actions.cancel(action)"
-        >
-          <svg lucideX class="size-4" aria-hidden="true"></svg>
-        </button>
-      </nori-feedback>
-    }
-  `,
+  templateUrl: './action-feedback.component.html',
   styleUrl: './action-feedback.component.scss',
 })
 export class ActionFeedbackComponent {

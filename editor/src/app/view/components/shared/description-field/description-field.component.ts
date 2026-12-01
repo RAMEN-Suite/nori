@@ -21,52 +21,7 @@ import { descriptionLength } from '../../../../utils/descriptions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SettingsHeadingDirective, FormsModule, TranslocoDirective, Textarea, LucideTextAlignStart],
   host: { class: 'block min-w-0' },
-  template: `
-    <div
-      *transloco="let t"
-      class="nori-field-region nori-field-block flex min-w-0 flex-col gap-1.5 text-xs"
-      [class.has-field-error]="isTooLong()"
-    >
-      <label [for]="inputId()" noriSettingsHeading>
-        @if (showIcon()) {
-          <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
-        }
-        <span
-          >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
-        >
-      </label>
-      <textarea
-        suiTextarea
-        fluid
-        size="sm"
-        rows="3"
-        [class.opacity-50]="disabled()"
-        data-description-input
-        [id]="inputId()"
-        [ngModel]="value()"
-        (ngModelChange)="value.set($event)"
-        [ngModelOptions]="{ standalone: true }"
-        [disabled]="disabled()"
-        [invalid]="isTooLong()"
-        [touched]="isTooLong()"
-        [attr.aria-invalid]="isTooLong() ? 'true' : null"
-        [attr.aria-describedby]="inputId() + '-count' + (isTooLong() ? ' ' + inputId() + '-error' : '')"
-      ></textarea>
-      @if (isTooLong()) {
-        <span [id]="inputId() + '-error'" class="nori-field-error" role="alert">{{
-          t('editor.description.tooLong', { maximum: limit })
-        }}</span>
-      }
-      <div class="flex items-start justify-between gap-3 font-normal" [class.opacity-50]="disabled()">
-        <span
-          [id]="inputId() + '-count'"
-          class="text-base-content/50 ml-auto shrink-0 tabular-nums"
-          [class.text-error]="isTooLong()"
-          >{{ length() }} / {{ limit }}</span
-        >
-      </div>
-    </div>
-  `,
+  templateUrl: './description-field.component.html',
 })
 export class DescriptionFieldComponent {
   public readonly inputId: InputSignal<string> = input.required();

@@ -25,44 +25,7 @@ const evaluator: FormatEvaluator = new FormatEvaluator();
   imports: [TranslocoDirective, LucideFingerprintPattern, SettingsHeadingDirective, Card, List, ListItemTemplate, Select],
   host: { class: 'block min-w-0' },
   styleUrl: './format-rules.component.scss',
-  template: `
-    <section *transloco="let t" class="flex min-w-0 flex-col gap-3">
-      <h3 noriSettingsHeading>
-        <svg lucideFingerprintPattern class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.dataTypes.formatRules') }}
-      </h3>
-      <sui-card size="xs" variant="border">
-        <sui-list
-          size="xs"
-          [items]="entries()"
-          [dividers]="false"
-          [rowHover]="false"
-          [ariaLabel]="t('editor.dataTypes.formatRules')"
-        >
-          <ng-template [suiListItem]="entries()" let-rule>
-            <div class="format-rule-row col-span-full">
-              <span class="property-option-text">
-                <span class="property-option-label min-w-0 truncate">{{ t('editor.dataTypes.format') }}</span>
-                <span class="property-hint" [id]="'data-type-format-hint-' + (rule?.id ?? 'new')">{{
-                  t('editor.dataTypes.formatHint')
-                }}</span>
-              </span>
-              <sui-select
-                class="min-w-0"
-                [fluid]="true"
-                size="sm"
-                [ariaLabel]="t('editor.dataTypes.format')"
-                [ariaDescribedby]="'data-type-format-hint-' + (rule?.id ?? 'new')"
-                [options]="options()"
-                [value]="value(rule)"
-                [disabled]="disabled()"
-                (valueChange)="change(rule, $event)"
-              />
-            </div>
-          </ng-template>
-        </sui-list>
-      </sui-card>
-    </section>
-  `,
+  templateUrl: './format-rules.component.html',
 })
 export class FormatRulesComponent {
   private readonly translations: TranslocoService = inject(TranslocoService);

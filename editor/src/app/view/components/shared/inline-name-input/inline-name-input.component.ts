@@ -17,33 +17,7 @@ import { AutoselectDirective } from '../../../../directives/autoselect.directive
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, Input, AutoselectDirective],
   host: { class: 'contents' },
-  template: `
-    <div class="nori-field-region flex min-w-0 flex-1 flex-col gap-1" [class.has-field-error]="!!error()">
-      <input
-        suiInput
-        fluid
-        [class]="fieldClass()"
-        [attr.name]="name()"
-        noriAutoselect
-        size="sm"
-        [attr.maxlength]="maxLength()"
-        [attr.aria-label]="label()"
-        [ngModel]="value()"
-        (ngModelChange)="value.set($event)"
-        [readOnly]="readOnly()"
-        [invalid]="!!error()"
-        [touched]="!!error()"
-        [attr.aria-invalid]="error() ? 'true' : null"
-        [attr.aria-describedby]="error() ? errorId : null"
-        (keydown.enter)="$event.preventDefault(); submitted.emit()"
-        (keydown.escape)="$event.stopPropagation(); cancelled.emit()"
-        (blur)="focusLeft.emit()"
-      />
-      @if (error(); as message) {
-        <span class="nori-field-error" [id]="errorId" role="alert">{{ message }}</span>
-      }
-    </div>
-  `,
+  templateUrl: './inline-name-input.component.html',
 })
 export class InlineNameInputComponent {
   private static nextId: number = 0;

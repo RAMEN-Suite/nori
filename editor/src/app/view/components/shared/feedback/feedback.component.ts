@@ -14,38 +14,7 @@ import { type FeedbackKind, type FeedbackSeverity } from '../../../../models/fee
   selector: 'nori-feedback',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideDynamicIcon],
-  template: `
-    <div
-      class="feedback-frame"
-      [attr.data-kind]="kind()"
-      [attr.data-severity]="severity()"
-      [attr.role]="
-        kind() === 'action'
-          ? 'region'
-          : kind() === 'status' && (severity() === 'error' || severity() === 'warning')
-            ? 'alert'
-            : 'status'
-      "
-      [attr.aria-label]="kind() === 'action' ? title() : null"
-      aria-atomic="true"
-    >
-      <span class="feedback-icon" aria-hidden="true"><svg [lucideIcon]="resolvedIcon()" class="size-4"></svg></span>
-      <div class="feedback-content" [attr.role]="kind() === 'action' ? 'status' : null" aria-atomic="true">
-        <strong class="feedback-title">{{ title() }}</strong>
-        @if (description()) {
-          <span class="feedback-description">{{ description() }}</span>
-        }
-      </div>
-      @if (kind() !== 'hint') {
-        <div class="feedback-actions">
-          @if (kind() === 'action') {
-            <ng-content select="[feedbackActions]" />
-          }
-          <ng-content select="[feedbackDismiss]" />
-        </div>
-      }
-    </div>
-  `,
+  templateUrl: './feedback.component.html',
   styleUrl: './feedback.component.scss',
 })
 export class FeedbackComponent {
