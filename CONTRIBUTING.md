@@ -51,14 +51,28 @@ npm run verify:e2e
 | `npm run make:mac` / `npm run make:win`    | Unsigned desktop packages                                                |
 | `npm run make:mac:signed`                  | Signed and notarised macOS distribution; requires local signing settings |
 
-## Commits and review
+## Branches and commits
 
-Keep changes focused and use scoped [Conventional Commits](https://www.conventionalcommits.org). The hook checks commit messages.
+Branch from the latest `main` and write scoped [Conventional Commits](https://www.conventionalcommits.org):
+
+```text
+fix(editor): preserve annotation fields when cancelling a review
+```
 
 - Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`, `style`.
 - Scopes: `editor`, `desktop`, `tools`, `deps`, `release`; combine scopes for a change spanning layers.
-- Explain the problem, resulting behaviour and verification. Include screenshots for visual changes and call out model, persistence, accessibility, dependency and packaging changes.
-- Use a pull request for contributed changes. Passing checks do not replace review.
+- Keep commits focused and use the same convention for pull request titles.
+
+The local commit hook checks commit messages after `npm run prepare`. CI currently checks the application, configuration and browser workflows; it does not lint commit messages or pull request titles. Nori does not currently generate a changelog from commit types.
+
+## Review checklist
+
+- Explain the user problem, resulting behaviour and verification.
+- Call out model, persistence, accessibility, theming, dependency and packaging changes.
+- Include screenshots when visual behaviour changes.
+- Keep unrelated refactors out of the change.
 - Do not commit generated output, reports, traces, local configuration or credentials.
 
-Review AI-assisted contributions as described in the [Code of Conduct](CODE_OF_CONDUCT.md). Nori uses the [Apache-2.0 licence](LICENSE); do not copy package-release or branch-protection claims from the library repositories unless they are configured here.
+Use a pull request for contributed changes. Passing checks do not replace review. Review AI-assisted contributions as described in the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Contributions are licensed under the repository's [Apache-2.0 licence](LICENSE).

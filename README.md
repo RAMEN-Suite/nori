@@ -24,18 +24,18 @@ Run `npm run verify:e2e` before review. It checks lint, formatting, types, units
 
 ## Repository layout
 
-| Path                  | Contents                                                                        |
-| --------------------- | ------------------------------------------------------------------------------- |
-| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md)         |
-| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage                    |
-| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share               |
-| `editor/public/`      | Static assets: fonts, images, the intro video and vocabulary notices            |
-| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge                     |
-| `tools/`              | Build and packaging scripts, the local ESLint rule and the vocabulary generator |
-| `e2e/`                | Playwright model workflows and their browser configuration                      |
-| `shared/`             | Type-only contracts used by the editor and desktop host                         |
-| `docs/`               | Architecture, coding conventions and testing guide                              |
-| `icons/`              | Desktop application icons                                                       |
+| Path                  | Contents                                                                |
+| --------------------- | ----------------------------------------------------------------------- |
+| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md) |
+| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage            |
+| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share       |
+| `editor/public/`      | Static assets: fonts, images, the intro video and vocabulary notices    |
+| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge             |
+| `tools/`              | Build and packaging scripts and the local ESLint rule                   |
+| `e2e/`                | Playwright model workflows and their browser configuration              |
+| `shared/`             | Type-only contracts used by the editor and desktop host                 |
+| `docs/`               | Architecture, coding conventions and testing guide                      |
+| `icons/`              | Desktop application icons                                               |
 
 ## Documentation
 

@@ -31,16 +31,11 @@ The settings navigation groups all sources into semantic categories with categor
 
 TEI-specific XML validation, nesting, Schematron and datatype patterns are not imported as RAMEN rules. TEI lexical unions and partial dates remain strings where narrowing their datatype would reject legitimate readings.
 
-## Rebuild raw source data
+## Bundled snapshot
 
-Download the two pinned sources linked above, then run from the repository root:
+The catalogs remain fixed at the source versions listed above. They are checked into the repository and require no download or generation step. The curated selection is maintained separately in the preset files.
 
-```sh
-python3 tools/generate-annotation-vocabularies.py /path/p5subset.xml /path/CIDOC_CRM_v7.1.3.rdfs
-npx prettier --write editor/src/app/view/components/workspace/property-editor/shape-editor/annotation-vocabularies/catalogs/*.json
-```
-
-Each raw catalog records its source SHA-256. Attribution and license terms ship in `editor/public/vocabulary-notices.txt`. Review the editorial policy separately when updating a source catalog.
+Each raw catalog records its source SHA-256. Attribution and license terms ship in `editor/public/vocabulary-notices.txt`.
 
 ## Editor integration
 
