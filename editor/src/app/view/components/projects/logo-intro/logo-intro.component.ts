@@ -29,11 +29,13 @@ export class LogoIntroComponent implements OnInit {
 
   public ngOnInit(): void {
     const timeout: ReturnType<typeof setTimeout> = setTimeout((): void => this.reveal(), 6000);
+
     this.destroyRef.onDestroy((): void => clearTimeout(timeout));
   }
 
   protected reveal(): void {
     if (this.isLeaving()) return;
+
     this.isLeaving.set(true);
     this.revealing.emit();
   }

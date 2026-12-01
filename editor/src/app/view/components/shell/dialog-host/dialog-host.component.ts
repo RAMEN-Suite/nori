@@ -16,9 +16,11 @@ import {
   type Signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideCircleExclamationPoint } from '@lucide/angular';
 import { Dialog, DialogHeader, DialogBody, Message, type DialogPosition, type DialogCoordinates } from '@sushi-kit/angular';
+
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ApplicationState } from '../../../../states/application.state';
 import { NodeColoursDialog } from '../../dialogs/node-colors/node-colors.dialog';
@@ -43,6 +45,7 @@ export class DialogHostComponent {
 
   protected readonly frames: Signal<readonly OpenDialog[]> = computed((): readonly OpenDialog[] => {
     const content: OpenDialog | null = this.content();
+
     return content ? [content] : [];
   });
   protected readonly isConfirmation: Signal<boolean> = computed((): boolean => this.content()?.component === ConfirmationDialog);
@@ -70,15 +73,19 @@ export class DialogHostComponent {
     inject(DestroyRef).onDestroy((): void => this.sizeObserver?.disconnect());
     effect((): void => {
       const current: OpenDialog | null = this.dialogs.current();
+
       this.isContentReady.set(false);
       this.isPositionReady.set(false);
       this.sizeObserver?.disconnect();
       this.colourPosition.set('center');
+
       if (!current) return;
+
       this.content.set(current);
       afterNextRender(
         (): void => {
           if (this.dialogs.current() !== current) return;
+
           // Sushi locks the dialog bounds on open. Render the projected content first.
           this.isContentReady.set(true);
           this.observeColourSize(current);
@@ -96,13 +103,19 @@ export class DialogHostComponent {
 
   private observeColourSize(current: OpenDialog): void {
     if (current.component !== NodeColoursDialog) return;
+
     const body: HTMLDivElement | undefined = this.dialogBody()?.nativeElement;
     const dialog: HTMLDialogElement | null | undefined = body?.closest('dialog');
+
     if (!body || !dialog) return;
+
     this.sizeObserver = new ResizeObserver((): void => {
       if (!dialog.open || this.dialogs.current() !== current) return;
+
       const viewport: Window | null = dialog.ownerDocument.defaultView;
+
       if (!viewport) return;
+
       const bounds: DOMRect = dialog.getBoundingClientRect();
       // Sushi locks the rendered bounds after positioning; compensate for the entrance scale.
       const scaleOffsetX: number = (dialog.offsetWidth - bounds.width) / 2;
@@ -112,6 +125,7 @@ export class DialogHostComponent {
         top: Math.max(16, (viewport.innerHeight - dialog.offsetHeight) / 2) - scaleOffsetY,
       };
       const previous: DialogPosition = this.colourPosition();
+
       if (typeof previous === 'string' || previous.left !== position.left || previous.top !== position.top) {
         this.colourPosition.set(position);
       }
@@ -122,6 +136,7 @@ export class DialogHostComponent {
 
   protected handleEscape(event: Event): void {
     if (!this.dialogs.isDetailsOpen()) return;
+
     event.preventDefault();
     event.stopPropagation();
     this.dialogs.isDetailsOpen.set(false);
@@ -130,6 +145,7 @@ export class DialogHostComponent {
   protected handleClosed(dialog: Dialog): void {
     if (this.dialogs.isPending()) {
       dialog.show();
+
       return;
     }
 

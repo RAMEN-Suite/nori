@@ -8,9 +8,11 @@ export class LocalStorageService {
   public get(key: string): unknown {
     try {
       const raw: string | null = localStorage.getItem(key);
+
       return raw === null ? null : JSON.parse(raw);
     } catch (error: unknown) {
       console.warn(`[LocalStorage] Failed to read key "${key}".`, error);
+
       return null;
     }
   }

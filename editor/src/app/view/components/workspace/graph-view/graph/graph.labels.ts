@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+
 import { getLinkLabelPosition } from './graph.geometry';
 import {
   GRAPH_NODE_WIDTH,
@@ -27,9 +28,12 @@ function captionBox(point: Point, width: number, height: number, self: boolean):
 
 function captionCandidates(path: SVGPathElement, link: ResolvedLink): Point[] {
   if (link.source === link.target) return [getLinkLabelPosition(link)];
+
   const length: number = path.getTotalLength();
+
   return [0.65, 0.35, 0.5, 0.2, 0.8].map((fraction: number): Point => {
     const point: DOMPoint = path.getPointAtLength(length * fraction);
+
     return { x: point.x, y: point.y - 10 };
   });
 }
@@ -42,12 +46,15 @@ export function positionLinkLabels(root: RootSelection, paths: LinkSelection, no
     height: GRAPH_NODE_HEIGHT + 8,
   }));
   const byId: Map<string, SVGPathElement> = new Map();
+
   paths.each(function (this: SVGPathElement, link: ResolvedLink): void {
     byId.set(link.id, this);
   });
   root.selectAll<SVGTextElement, ResolvedLink>('text.link-label').each(function (this: SVGTextElement, link: ResolvedLink): void {
     const path: SVGPathElement | undefined = byId.get(link.id);
+
     if (!path) return;
+
     const self: boolean = link.source === link.target && !link.loopSide;
     const size: DOMRect = this.getBBox();
     const candidates: Point[] = captionCandidates(path, link);
@@ -56,6 +63,7 @@ export function positionLinkLabels(root: RootSelection, paths: LinkSelection, no
         (candidate: Point): boolean =>
           !occupied.some((box: Box): boolean => overlaps(captionBox(candidate, size.width, size.height, self), box)),
       ) ?? getLinkLabelPosition(link);
+
     d3.select(this)
       .attr('x', point.x)
       .attr('y', point.y)

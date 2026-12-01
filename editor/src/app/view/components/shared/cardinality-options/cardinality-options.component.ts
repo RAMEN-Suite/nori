@@ -8,6 +8,7 @@ import {
   DestroyRef,
   inject,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, Divider, InputNumber } from '@sushi-kit/angular';
 import type { Bounds } from '@ramen-suite/core/model';
@@ -47,6 +48,7 @@ export class CardinalityOptionsComponent {
   }
   protected async saveCustom(minimum: InputNumber, maximum: InputNumber): Promise<void> {
     if (this.disabled()) return;
+
     const previous: Bounds = this.bounds();
     const minimumValue: number | null = minimum.value();
     const maximumValue: number | null = maximum.value();
@@ -54,13 +56,17 @@ export class CardinalityOptionsComponent {
     const upper: number = this.readCount(maximumValue, -1, previous.upperBound);
     const bounds: Bounds = { lowerBound, upperBound: upper === -1 ? -1 : Math.max(lowerBound, upper) };
     const saved: boolean = await this.save()(bounds);
+
     if (minimum.value() !== minimumValue || maximum.value() !== maximumValue) return;
+
     const displayed: Bounds = saved ? bounds : this.bounds();
+
     minimum.value.set(displayed.lowerBound);
     maximum.value.set(displayed.upperBound === -1 ? null : displayed.upperBound);
   }
   private readCount(value: number | null, empty: number, previous: number): number {
     if (value === null) return empty;
+
     return Number.isFinite(value) ? Math.max(0, Math.round(value)) : previous;
   }
 }

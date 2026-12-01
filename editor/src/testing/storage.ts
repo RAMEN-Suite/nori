@@ -1,4 +1,5 @@
 import { type ValueProvider } from '@angular/core';
+
 import { LocalStorageService } from '../app/services/persistence/local-storage.service';
 
 /** In-memory replacement for {@link LocalStorageService}; `read()` exposes the last written value. */
@@ -10,6 +11,7 @@ export interface MemoryStorage {
 
 export function memoryStorage(initial: unknown = null): MemoryStorage {
   let stored: unknown = initial;
+
   return {
     provider: {
       provide: LocalStorageService,

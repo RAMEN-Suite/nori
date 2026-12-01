@@ -11,10 +11,12 @@ import {
   type OutputEmitterRef,
   type Signal,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideMousePointer2, LucidePlus } from '@lucide/angular';
-import { ModelRef, type Model, type NodeSuggestion } from '@ramen-suite/core/model';
+import { ModelRef, type Model, type NodeSuggestion, type Node } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
+
 import { areGraphsEqual, buildVisibleModelGraph, type GraphData } from './graph/model-graph';
 import { DialogService, type DialogRef } from '../../../../services/interaction/dialog.service';
 import { NodeEditingService } from '../../../../services/workspace/editing/node-editing.service';
@@ -60,15 +62,22 @@ export class GraphViewComponent {
       const permitted: ReadonlySet<string> = new Set(
         this.workspace.queries.nodeSuggestions().map((node: NodeSuggestion): string => node.ref),
       );
+
       return buildVisibleModelGraph(model, this.workspace.store.getModels(), visible, permitted);
     },
     { equal: areGraphsEqual },
   );
-  protected readonly startingNodes: Signal<readonly { name: string; ref: string }[]> = computed(() => {
-    const model: Model | null = this.workspace.queries.baseModel();
-    if (!model) return [];
-    return this.workspace.queries.baseNodes().map((node) => ({ name: node.name, ref: ModelRef.qualify(model.id, node.id) }));
-  });
+  protected readonly startingNodes: Signal<readonly { name: string; ref: string }[]> = computed(
+    (): { name: string; ref: string }[] => {
+      const model: Model | null = this.workspace.queries.baseModel();
+
+      if (!model) return [];
+
+      return this.workspace.queries
+        .baseNodes()
+        .map((node: Node): { name: string; ref: string } => ({ name: node.name, ref: ModelRef.qualify(model.id, node.id) }));
+    },
+  );
 
   public constructor() {
     this.destroyRef.onDestroy((): void => {

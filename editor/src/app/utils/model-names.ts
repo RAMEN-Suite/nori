@@ -21,10 +21,13 @@ export function truncateName(name: string, maxLength: number): string {
  */
 export function availableName(preferred: string, isTaken: (name: string) => boolean, maxLength: number): string {
   let name: string = truncateName(preferred, maxLength);
+
   for (let suffix: number = 2; isTaken(name); suffix++) {
     const ending: string = String(suffix);
+
     name = truncateName(preferred, maxLength - ending.length) + ending;
   }
+
   return name;
 }
 

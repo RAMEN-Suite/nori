@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+
 import { Avatar, Card } from '@sushi-kit/angular';
 
 interface BrandNode {
@@ -53,7 +54,7 @@ export class BrandIllustrationComponent {
     { x: 350, y: 80, radius: 9, floatDelay: '-33s' },
   ];
 
-  protected readonly nodeArrivalDelays: readonly number[] = this.graphNodes.map((node): number =>
+  protected readonly nodeArrivalDelays: readonly number[] = this.graphNodes.map((node: BrandNode): number =>
     Math.round(Math.hypot(node.x - 320, node.y - 280) * 2.8),
   );
 }

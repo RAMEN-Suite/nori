@@ -1,4 +1,5 @@
-import { ModelRef, type Model, type Node, type Relation } from '@ramen-suite/core/model';
+import { ModelRef, type Model, type Node, type Relation, type Classifier, type QualifiedParts } from '@ramen-suite/core/model';
+
 import { ModelQueries } from '../../../../../utils/model-queries';
 
 export interface GraphNode {
@@ -32,17 +33,23 @@ export function buildModelGraph(
 
   const nodes: Map<string, GraphNode> = new Map();
   const definitions: Map<string, Model> = new Map(models.map((item: Model): [string, Model] => [item.id, item]));
+
   for (const item of model.classifiers) {
     if (item.kind === 'Node') nodes.set(item.id, projectNode(item, item.id, model.id, definitions));
   }
+
   const references: Set<string> = new Set(visibleNodeRefs);
+
   for (const relation of model.relations) {
     references.add(relation.from.nodeId);
     references.add(relation.to.nodeId);
   }
+
   for (const ref of references) {
     if (nodes.has(ref)) continue;
+
     const node: GraphNode | null = projectReference(ref, model.id, definitions);
+
     if (node) nodes.set(ref, node);
   }
 
@@ -53,6 +60,7 @@ export function buildModelGraph(
     kind: 'Relation',
     label: relation.name,
   }));
+
   return { nodes: [...nodes.values()], links };
 }
 
@@ -74,17 +82,21 @@ export function buildVisibleModelGraph(
 export function buildNeighbourhoodGraph(data: GraphData, nodeId: string): GraphData {
   const links: GraphLink[] = data.links.filter((link: GraphLink): boolean => link.source === nodeId || link.target === nodeId);
   const ids: Set<string> = new Set([nodeId, ...links.flatMap((link: GraphLink): string[] => [link.source, link.target])]);
+
   return { nodes: data.nodes.filter((node: GraphNode): boolean => ids.has(node.id)), links };
 }
 
 function projectReference(ref: string, currentModelId: string, models: ReadonlyMap<string, Model>): GraphNode | null {
   if (!ModelRef.isQualified(ref)) return null;
-  const { modelId, refId } = ModelRef.splitQualified(ref);
+
+  const { modelId, refId }: QualifiedParts = ModelRef.splitQualified(ref);
+
   if (modelId === currentModelId) return null;
 
   const node: Node | undefined = models
     .get(modelId)
-    ?.classifiers.find((item): item is Node => item.kind === 'Node' && item.id === refId);
+    ?.classifiers.find((item: Classifier): item is Node => item.kind === 'Node' && item.id === refId);
+
   return node ? projectNode(node, ref, modelId, models) : null;
 }
 

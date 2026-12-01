@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+
 import { type GraphView } from '../../../../../models/model-record';
 import { getFitViewport, getViewportSize } from './graph.layout';
 import {
@@ -55,25 +56,34 @@ export class GraphViewport {
 
   public fit(padding: GraphPadding, duration: number, maxScale?: number): void {
     const root: SVGGElement | null = this.root.node();
+
     if (!root) return;
+
     const bounds: DOMRect = root.getBBox();
+
     if (bounds.width <= 0 || bounds.height <= 0) return;
+
     const target: GraphView['viewport'] | null = getFitViewport(getViewportSize(this.host), padding, bounds, maxScale);
+
     if (target) this.applyTransform(d3.zoomIdentity.translate(target.x, target.y).scale(target.scale), duration);
   }
 
   public zoomBy(factor: number, duration: number): void {
     this.svg.interrupt();
+
     if (duration === 0) this.svg.call(this.zoom.scaleBy, factor);
     else this.svg.transition().duration(duration).ease(d3.easeCubicInOut).call(this.zoom.scaleBy, factor);
   }
 
   public applyTransform(transform: d3.ZoomTransform, duration: number): void {
     this.svg.interrupt();
+
     if (duration === 0) {
       this.svg.call(this.zoom.transform, transform);
+
       return;
     }
+
     this.svg
       .transition()
       .duration(duration)
@@ -84,13 +94,16 @@ export class GraphViewport {
 
   public destroy(): void {
     this.resizeObserver.disconnect();
+
     if (this.resizeFrame !== null) window.cancelAnimationFrame(this.resizeFrame);
+
     this.resizeFrame = null;
     this.svg.interrupt().on('.zoom', null);
   }
 
   private scheduleResize(): void {
     if (this.resizeFrame !== null) return;
+
     this.resizeFrame = window.requestAnimationFrame((): void => {
       this.resizeFrame = null;
       this.updateViewBox();
@@ -99,6 +112,7 @@ export class GraphViewport {
 
   private updateViewBox(): void {
     const size: ViewportSize = getViewportSize(this.host);
+
     this.svg.attr('viewBox', `0 0 ${size.width} ${size.height}`);
   }
 }

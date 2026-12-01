@@ -8,8 +8,10 @@ import {
   type ResolvedElement,
   type DataType,
   type ProjectGraph,
+  type Diagnostic,
 } from '@ramen-suite/core/model';
-import { RamenModel, RamenModelFormat } from '@ramen-suite/core/ramen';
+import { RamenModel, RamenModelFormat, type RamenModelDocument, type AnnotationShape } from '@ramen-suite/core/ramen';
+
 import { type AffectedProperty } from './removal-summary';
 
 export interface DataTypeRemovalPlan {
@@ -26,7 +28,9 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
   const validator: ModelValidator = new ModelValidator();
   const changed: readonly Model[] = models.map((model: Model): Model => {
     const result: ProjectValidationResult = validator.validateModels(model.id, models);
-    if (!result.valid) throw new Error(result.diagnostics.map((issue): string => issue.message).join('\n'));
+
+    if (!result.valid) throw new Error(result.diagnostics.map((issue: Diagnostic): string => issue.message).join('\n'));
+
     const replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string, shapeType?: string) => Attribute = (
       attribute: Attribute,
       node: string,
@@ -35,8 +39,11 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
       shapeType?: string,
     ): Attribute => {
       const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, attribute.typeId);
+
       if (!resolved || resolved.modelId !== target.modelId || resolved.element.id !== target.dataTypeId) return attribute;
+
       if (!RamenModelFormat.isDocument(model)) throw new Error('A read-only model uses this data type.');
+
       properties.push({
         name: node,
         nodeId,
@@ -49,10 +56,13 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
         previousType: type.name,
         replacementType: type.baseType,
       });
+
       return { ...attribute, typeId: type.baseType };
     };
+
     return replaceProperties(model, target, replace, result.graph);
   });
+
   return {
     models: changed,
     properties,
@@ -64,14 +74,14 @@ export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSu
 function validationErrors(models: readonly Model[]): readonly string[] {
   return [
     ...new Set(
-      models.filter(RamenModelFormat.isDocument).flatMap((model): string[] =>
+      models.filter(RamenModelFormat.isDocument).flatMap((model: RamenModelDocument): string[] =>
         RamenModel.load(
           model,
-          models.filter((dependency): boolean => dependency.id !== model.id),
+          models.filter((dependency: Model): boolean => dependency.id !== model.id),
         )
           .validate()
-          .diagnostics.filter((issue): boolean => issue.severity === 'error')
-          .map((issue): string => issue.message),
+          .diagnostics.filter((issue: Diagnostic): boolean => issue.severity === 'error')
+          .map((issue: Diagnostic): string => issue.message),
       ),
     ),
   ];
@@ -84,10 +94,13 @@ function replaceProperties(
   graph: ProjectGraph,
 ): Model {
   const classifiers: Classifier[] = model.classifiers
-    .filter((item): boolean => model.id !== target.modelId || item.id !== target.dataTypeId)
-    .map((item) =>
+    .filter((item: Classifier): boolean => model.id !== target.modelId || item.id !== target.dataTypeId)
+    .map((item: Classifier): Classifier =>
       item.kind === 'Node'
-        ? { ...item, attributes: item.attributes.map((attribute): Attribute => replace(attribute, item.name, item.id)) }
+        ? {
+            ...item,
+            attributes: item.attributes.map((attribute: Attribute): Attribute => replace(attribute, item.name, item.id)),
+          }
         : item,
     );
   const updated: Model = RamenModelFormat.isDocument(model)
@@ -95,9 +108,9 @@ function replaceProperties(
         ...model,
         classifiers,
         ...{
-          annotations: model.annotations.map((shape) => ({
+          annotations: model.annotations.map((shape: AnnotationShape): AnnotationShape => ({
             ...shape,
-            properties: shape.properties.map((attribute): Attribute =>
+            properties: shape.properties.map((attribute: Attribute): Attribute =>
               replace(
                 attribute,
                 graph.resolveNode(model.id, shape.annotationId)?.element.name ?? shape.type,
@@ -110,14 +123,17 @@ function replaceProperties(
         },
       }
     : { ...model, classifiers };
+
   return updated;
 }
 
 function editableType(models: readonly Model[], target: DataTypeSuggestion): DataType {
-  const owner: Model | undefined = models.find((model): boolean => model.id === target.modelId);
+  const owner: Model | undefined = models.find((model: Model): boolean => model.id === target.modelId);
   const type: Classifier | undefined = owner?.classifiers.find(
-    (item): boolean => item.kind === 'DataType' && item.id === target.dataTypeId,
+    (item: Classifier): boolean => item.kind === 'DataType' && item.id === target.dataTypeId,
   );
+
   if (!RamenModelFormat.isDocument(owner) || type?.kind !== 'DataType') throw new Error('Data type is not editable.');
+
   return type;
 }

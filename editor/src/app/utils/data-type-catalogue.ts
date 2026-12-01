@@ -1,4 +1,4 @@
-import { RamenModelFormat } from '@ramen-suite/core/ramen';
+import { RamenModelFormat, type AnnotationShape } from '@ramen-suite/core/ramen';
 import {
   DataTypes,
   ModelRef,
@@ -11,6 +11,8 @@ import {
   type BuiltinType,
   type Attribute,
   type ProjectGraph,
+  type Classifier,
+  type Diagnostic,
 } from '@ramen-suite/core/model';
 
 export interface DataTypeUsage {
@@ -29,7 +31,7 @@ export function catalogueDataTypes(models: readonly Model[]): readonly DataTypeS
       baseType: type,
     })),
     ...models.flatMap((model: Model): DataTypeSuggestion[] =>
-      model.classifiers.flatMap((type): DataTypeSuggestion[] =>
+      model.classifiers.flatMap((type: Classifier): DataTypeSuggestion[] =>
         type.kind === 'DataType'
           ? [
               {
@@ -49,17 +51,23 @@ export function catalogueDataTypes(models: readonly Model[]): readonly DataTypeS
 /** Resolve property references through Core, including local and imported types. */
 export function dataTypeUsages(models: readonly Model[], type: DataTypeSuggestion): readonly DataTypeUsage[] {
   if (!type.modelId) return [];
+
   const usages: DataTypeUsage[] = [];
   const validator: ModelValidator = new ModelValidator();
+
   for (const model of models) {
     const result: ProjectValidationResult = validator.validateModels(model.id, models);
-    if (!result.valid) throw new Error(result.diagnostics.map((issue): string => issue.message).join('\n'));
+
+    if (!result.valid) throw new Error(result.diagnostics.map((issue: Diagnostic): string => issue.message).join('\n'));
+
     for (const entry of propertyDeclarations(model, result.graph)) {
       const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, entry.property.typeId);
+
       if (resolved?.modelId === type.modelId && resolved.element.id === type.dataTypeId)
         usages.push({ model: model.name, node: entry.node, property: entry.property.name });
     }
   }
+
   return usages.sort((a: DataTypeUsage, b: DataTypeUsage): number =>
     `${a.model}.${a.node}.${a.property}`.localeCompare(`${b.model}.${b.node}.${b.property}`),
   );
@@ -71,17 +79,20 @@ interface PropertyDeclaration {
 }
 
 function propertyDeclarations(model: Model, graph: ProjectGraph): readonly PropertyDeclaration[] {
-  const nodes: PropertyDeclaration[] = model.classifiers.flatMap((node): PropertyDeclaration[] =>
+  const nodes: PropertyDeclaration[] = model.classifiers.flatMap((node: Classifier): PropertyDeclaration[] =>
     node.kind === 'Node'
       ? node.attributes.map((property: Attribute): PropertyDeclaration => ({ node: node.name, property }))
       : [],
   );
+
   if (!RamenModelFormat.isDocument(model)) return nodes;
-  const shapes: PropertyDeclaration[] = model.annotations.flatMap((shape): PropertyDeclaration[] =>
+
+  const shapes: PropertyDeclaration[] = model.annotations.flatMap((shape: AnnotationShape): PropertyDeclaration[] =>
     shape.properties.map((property: Attribute): PropertyDeclaration => ({
       node: `${graph.resolveNode(model.id, shape.annotationId)?.element.name ?? shape.annotationId} [${shape.type}]`,
       property,
     })),
   );
+
   return [...nodes, ...shapes];
 }

@@ -63,12 +63,14 @@ function createAnnotations(
       ],
     });
   }
+
   edition.createAnnotationShape({
     node: annotation,
     type: 'paragraph',
     description: 'A paragraph in the letter text.',
     relations: [{ relation: connections.text, direction: 'incoming', bounds: { lowerBound: 1, upperBound: 1 } }],
   });
+
   for (const [type, relation] of [
     ['person', connections.person],
     ['place', connections.place],

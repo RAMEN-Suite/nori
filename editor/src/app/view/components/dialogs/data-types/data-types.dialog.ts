@@ -17,6 +17,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideChevronRight,
@@ -38,6 +39,7 @@ import {
   type DataType,
   type DataTypeSuggestion,
   type Model,
+  type Classifier,
 } from '@ramen-suite/core/model';
 import { RamenModelFormat } from '@ramen-suite/core/ramen';
 import {
@@ -58,6 +60,7 @@ import {
   Autocomplete,
   type AutocompleteOption,
 } from '@sushi-kit/angular';
+
 import { FieldValidationError } from '../../../../models/field-validation-error';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
@@ -77,6 +80,7 @@ import { ValueRulesComponent } from '../../shared/value-rules/value-rules.compon
 import { catalogueDataTypes, dataTypeUsages } from '../../../../utils/data-type-catalogue';
 import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
 import { availableName } from '../../../../utils/model-names';
+import { type AffectedProperty } from '../../../../utils/removal-summary';
 
 interface DataTypeGroup {
   readonly id: string;
@@ -153,7 +157,7 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly removalPositionReady: WritableSignal<boolean> = signal(false);
   public readonly typeRef: InputSignal<string | undefined> = input<string>();
   public readonly modelId: InputSignal<string | undefined> = input<string>();
-  private readonly initialModel: Signal<Model | undefined | null> = computed(() =>
+  private readonly initialModel: Signal<Model | undefined | null> = computed((): Model | null | undefined =>
     this.modelId()
       ? this.workspace.store.models().find((model: Model): boolean => model.id === this.modelId())
       : this.workspace.store.currentModel(),
@@ -166,12 +170,15 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly removalTarget: WritableSignal<DataTypeSuggestion | null> = signal<DataTypeSuggestion | null>(null);
   protected readonly removalPlan: Signal<DataTypeRemovalPlan | null> = computed((): DataTypeRemovalPlan | null => {
     const target: DataTypeSuggestion | null = this.removalTarget();
-    if (!target || !this.suggestions().some((type): boolean => type.ref === target.ref)) return null;
+
+    if (!target || !this.suggestions().some((type: DataTypeSuggestion): boolean => type.ref === target.ref)) return null;
+
     const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.workspace.store.models(), target);
     const projectId: string | undefined = this.context?.projectId;
+
     return {
       ...plan,
-      properties: plan.properties.map((property) => ({
+      properties: plan.properties.map((property: AffectedProperty): AffectedProperty => ({
         ...property,
         location:
           projectId && property.modelLevelIndex !== null
@@ -192,15 +199,30 @@ export class DataTypesDialog implements OnDestroy {
       modelId: this.initialModel()?.id,
       typeRef: this.typeRef(),
     }),
-    computation: ({ types, modelId, typeRef }, previous): DataTypeSuggestion | null => {
+    computation: (
+      {
+        types,
+        modelId,
+        typeRef,
+      }: NoInfer<{ types: readonly DataTypeSuggestion[]; modelId: string | undefined; typeRef: string | undefined }>,
+      previous:
+        | {
+            source: NoInfer<{ types: readonly DataTypeSuggestion[]; modelId: string | undefined; typeRef: string | undefined }>;
+            value: NoInfer<DataTypeSuggestion | null>;
+          }
+        | undefined,
+    ): DataTypeSuggestion | null => {
       if (previous && previous.source.modelId === modelId && previous.source.typeRef === typeRef) {
         if (!previous.value) return null;
+
         const reference: string = previous.value.ref;
         const retained: DataTypeSuggestion | undefined = types.find(
           (type: DataTypeSuggestion): boolean => type.ref === reference,
         );
+
         if (retained) return retained;
       }
+
       return (
         types.find(
           (type: DataTypeSuggestion): boolean =>
@@ -215,6 +237,7 @@ export class DataTypesDialog implements OnDestroy {
   });
   private readonly model: Signal<Model | undefined> = computed((): Model | undefined => {
     const id: string | undefined = this.selection()?.modelId ?? this.initialModelId();
+
     return this.workspace.store.models().find((model: Model): boolean => model.id === id);
   });
   protected readonly isModelEditable: Signal<boolean> = computed((): boolean => RamenModelFormat.isDocument(this.model()));
@@ -226,6 +249,7 @@ export class DataTypesDialog implements OnDestroy {
   private readonly builtinsLabel: Signal<string> = translateSignal('editor.dataTypes.builtins');
   protected readonly selectedType: Signal<DataType | undefined> = computed((): DataType | undefined => {
     const selected: DataTypeSuggestion | null = this.selection();
+
     return selected?.modelId ? this.findType(selected) : undefined;
   });
   protected readonly draft: WritableSignal<DataTypeDraft> = linkedSignal({
@@ -233,13 +257,19 @@ export class DataTypesDialog implements OnDestroy {
       selected: this.selection(),
       type: this.selectedType(),
     }),
-    computation: (source, previous): DataTypeDraft => {
+    computation: (
+      source: NoInfer<{ selected: DataTypeSuggestion | null; type: DataType | undefined }>,
+      previous:
+        | { source: NoInfer<{ selected: DataTypeSuggestion | null; type: DataType | undefined }>; value: NoInfer<DataTypeDraft> }
+        | undefined,
+    ): DataTypeDraft => {
       if (
         previous &&
         previous.source.selected?.ref === source.selected?.ref &&
         this.snapshot(previous.value) !== this.snapshot(this.typeDraft(previous.source.selected, previous.source.type))
       )
         return previous.value;
+
       return this.typeDraft(source.selected, source.type);
     },
   });
@@ -248,6 +278,7 @@ export class DataTypesDialog implements OnDestroy {
   );
   protected readonly groups: Signal<readonly DataTypeGroup[]> = computed((): readonly DataTypeGroup[] => {
     const types: readonly DataTypeSuggestion[] = this.suggestions();
+
     return [
       ...[...this.workspace.store.models()].reverse().map((model: Model): DataTypeGroup => ({
         id: model.id,
@@ -272,26 +303,42 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly baseTypes: readonly AutocompleteOption[] = Object.values(DataTypes).map(
     (type: BuiltinType): AutocompleteOption => ({ label: type, value: type }),
   );
-  protected readonly nameError: Signal<string | null> = computed(() => {
+  protected readonly nameError: Signal<string | null> = computed((): string | null => {
     if (!this.canEdit()) return null;
+
     const name: string = ModelNames.normaliseClassifierName(this.draft().name.trim());
+
     if (!name) return this.translations.translate('editor.dataTypes.nameRequired');
+
     if (!ModelNames.isClassifierName(name)) return this.translations.translate('editor.classifierNameInvalid');
-    if (Object.values(DataTypes).some((type) => ModelNames.foldClassifierName(type) === ModelNames.foldClassifierName(name)))
+
+    if (
+      Object.values(DataTypes).some(
+        (type: 'String' | 'Boolean' | 'Integer' | 'Float' | 'Object'): boolean =>
+          ModelNames.foldClassifierName(type) === ModelNames.foldClassifierName(name),
+      )
+    )
       return this.translations.translate('editor.dataTypes.nameReserved');
+
     if (
       this.model()?.classifiers.some(
-        (item) => item.id !== this.selection()?.dataTypeId && ModelNames.normaliseClassifierName(item.name) === name,
+        (item: Classifier): boolean =>
+          item.id !== this.selection()?.dataTypeId && ModelNames.normaliseClassifierName(item.name) === name,
       )
     )
       return this.translations.translate('editor.classifierNameTaken');
+
     const issue: { ref: string; name: string; message: string } | null = this.saveNameError();
+
     return issue?.ref === this.selection()?.ref && issue?.name === this.draft().name.trim() ? issue.message : null;
   });
-  private readonly modelValid: Signal<boolean> = computed(() => {
+  private readonly modelValid: Signal<boolean> = computed((): boolean => {
     return this.workspace.store
       .models()
-      .every((model) => !RamenModelFormat.isDocument(model) || this.workspace.store.getDraft(model.id).validate().valid);
+      .every(
+        (model: Model): boolean =>
+          !RamenModelFormat.isDocument(model) || this.workspace.store.getDraft(model.id).validate().valid,
+      );
   });
 
   protected readonly isValid: Signal<boolean> = computed(
@@ -305,6 +352,7 @@ export class DataTypesDialog implements OnDestroy {
 
   protected readonly canChangeBase: Signal<boolean> = computed((): boolean => {
     const type: DataTypeSuggestion | null = this.selection();
+
     return (
       this.canEdit() &&
       this.modelValid() &&
@@ -324,8 +372,11 @@ export class DataTypesDialog implements OnDestroy {
   public constructor() {
     effect((): void => {
       const target: DataTypeSuggestion | null = this.removalTarget();
+
       this.removalPositionReady.set(false);
+
       if (!target) return;
+
       afterNextRender(
         (): void => {
           if (this.removalTarget()?.ref === target.ref) this.removalPositionReady.set(true);
@@ -355,25 +406,30 @@ export class DataTypesDialog implements OnDestroy {
   private findType(selected: DataTypeSuggestion): DataType | undefined {
     return this.workspace.store
       .models()
-      .find((model): boolean => model.id === selected.modelId)
-      ?.classifiers.find((type): type is DataType => type.kind === 'DataType' && type.id === selected.dataTypeId);
+      .find((model: Model): boolean => model.id === selected.modelId)
+      ?.classifiers.find((type: Classifier): type is DataType => type.kind === 'DataType' && type.id === selected.dataTypeId);
   }
 
   protected async create(modelId: string): Promise<void> {
     if (!this.groups().some((group: DataTypeGroup): boolean => group.id === modelId && group.editable)) return;
+
     this.flushChanges();
     await this.saveQueue;
+
     if (!this.context || !this.workspace.isCurrent(this.context)) return;
+
     await this.dialogs.run(
       async (): Promise<void> => {
         const created: DataType = await this.workspace.actions.createDataType(
           { name: this.availableTypeName(modelId), baseType: 'String' },
           modelId,
         );
+
         this.expandGroup(modelId, [modelId]);
         const selected: DataTypeSuggestion | undefined = this.suggestions().find(
           (type: DataTypeSuggestion): boolean => type.dataTypeId === created.id && type.modelId === modelId,
         );
+
         if (selected) this.choose(selected);
       },
       { closeOnSuccess: false },
@@ -390,8 +446,10 @@ export class DataTypesDialog implements OnDestroy {
   protected expandGroup(id: string, values: readonly string[]): void {
     this.collapsedGroups.update((groups: ReadonlySet<string>): ReadonlySet<string> => {
       const next: Set<string> = new Set(groups);
+
       if (values.includes(id)) next.delete(id);
       else next.add(id);
+
       return next;
     });
   }
@@ -406,12 +464,13 @@ export class DataTypesDialog implements OnDestroy {
   private availableTypeName(modelId: string): string {
     const base: string = ModelNames.toPascalName(this.unnamedLabel());
     const names: ReadonlySet<string> = new Set([
-      ...this.suggestions().map((type) => ModelNames.foldClassifierName(type.name.trim())),
+      ...this.suggestions().map((type: DataTypeSuggestion): string => ModelNames.foldClassifierName(type.name.trim())),
       ...(this.workspace.store
         .models()
         .find((model: Model): boolean => model.id === modelId)
-        ?.classifiers.map((item): string => ModelNames.foldClassifierName(item.name.trim())) ?? []),
+        ?.classifiers.map((item: Classifier): string => ModelNames.foldClassifierName(item.name.trim())) ?? []),
     ]);
+
     return availableName(
       base,
       (name: string): boolean => names.has(ModelNames.foldClassifierName(name)),
@@ -421,13 +480,16 @@ export class DataTypesDialog implements OnDestroy {
 
   protected update(patch: Partial<DataTypeDraft>): void {
     if (patch.name !== undefined) this.saveNameError.set(null);
+
     this.draft.update((draft: DataTypeDraft): DataTypeDraft => ({ ...draft, ...patch }));
     this.scheduleSave();
   }
 
   protected changeBase(value: unknown): void {
     if (!this.canChangeBase() || typeof value !== 'string') return;
+
     const baseType: BuiltinType | undefined = builtinType(value);
+
     if (baseType) this.update({ baseType });
   }
 
@@ -444,15 +506,19 @@ export class DataTypesDialog implements OnDestroy {
   protected flushChanges(): void {
     clearTimeout(this.timer);
     const selected: DataTypeSuggestion | null = this.selection();
+
     if (!selected?.modelId || !this.context || !this.workspace.isCurrent(this.context) || !this.isValid()) return;
+
     const input: DataTypeDraft = {
       ...this.draft(),
       name: this.draft().name.trim(),
       description: descriptionValue(this.draft().description),
     };
     const snapshot: string = this.snapshot(input);
+
     this.latestDrafts.set(selected.ref, snapshot);
     const dialog: OpenDialog | null = this.dialogs.current();
+
     this.saveQueue = this.saveQueue.then((): Promise<void> => this.persistDraft(selected, input, snapshot, dialog));
   }
 
@@ -463,18 +529,22 @@ export class DataTypesDialog implements OnDestroy {
     dialog: OpenDialog | null,
   ): Promise<void> {
     if (!this.context || !this.workspace.isCurrent(this.context) || this.latestDrafts.get(selected.ref) !== snapshot) return;
+
     const current: DataType | undefined = this.findType(selected);
+
     if (
       !current ||
       this.snapshot(this.typeDraft({ ...selected, name: current.name, baseType: current.baseType }, current)) === snapshot
     )
       return;
+
     try {
       await this.workspace.actions.updateDataType(
         selected.dataTypeId,
         { ...input, constraints: [...input.constraints] },
         selected.modelId,
       );
+
       if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
     } catch (error: unknown) {
       if (error instanceof FieldValidationError && error.field === 'name') {
@@ -487,7 +557,9 @@ export class DataTypesDialog implements OnDestroy {
 
   protected remove(type: DataTypeSuggestion): void {
     if (!this.context || !this.workspace.isCurrent(this.context)) return;
+
     if (!this.groups().some((group: DataTypeGroup): boolean => group.id === type.modelId && group.editable)) return;
+
     this.flushChanges();
     this.dialogs.isDetailsOpen.set(false);
     this.removalTarget.set(type);
@@ -495,7 +567,9 @@ export class DataTypesDialog implements OnDestroy {
 
   protected async confirmRemoval(): Promise<void> {
     const type: DataTypeSuggestion | null = this.removalTarget();
+
     if (!type || this.removalPlan()?.errors.length || !this.context || !this.workspace.isCurrent(this.context)) return;
+
     await this.dialogs.run(
       async (): Promise<void> => {
         await this.saveQueue;

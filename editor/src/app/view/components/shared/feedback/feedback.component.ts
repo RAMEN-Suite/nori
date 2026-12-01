@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, type InputSignal, type Signal } from '@angular/core';
+
 import {
   LucideCircleCheck,
   LucideCircleX,
@@ -7,6 +8,7 @@ import {
   LucideTriangleExclamationPoint,
   type LucideIconData,
 } from '@lucide/angular';
+
 import { type FeedbackKind, type FeedbackSeverity } from '../../../../models/feedback';
 
 /** Shared feedback presentation; consumers own placement, lifetime and actions. */
@@ -29,5 +31,7 @@ export class FeedbackComponent {
     info: LucideInfo.icon,
     success: LucideCircleCheck.icon,
   };
-  protected readonly resolvedIcon: Signal<LucideIconData> = computed(() => this.icon() ?? this.statusIcons[this.severity()]);
+  protected readonly resolvedIcon: Signal<LucideIconData> = computed(
+    (): LucideIconData => this.icon() ?? this.statusIcons[this.severity()],
+  );
 }

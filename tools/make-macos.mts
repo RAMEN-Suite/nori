@@ -14,22 +14,29 @@ function checkSigning(): void {
   for (const name of ['NORI_MAC_BUNDLE_ID', 'NORI_MAC_SIGN_IDENTITY', 'NORI_MAC_NOTARY_PROFILE']) {
     if (!environment[name]?.trim()) throw new Error(`Set ${name} before running make:mac:signed. See README.md.`);
   }
+
   const identity: string = environment['NORI_MAC_SIGN_IDENTITY']?.trim() ?? '';
+
   if (!identity.startsWith('Developer ID Application:')) {
     throw new Error('NORI_MAC_SIGN_IDENTITY must be the full Developer ID Application certificate name.');
   }
+
   const identities: string = execFileSync('security', ['find-identity', '-v', '-p', 'codesigning'], { encoding: 'utf8' });
+
   if (!identities.includes(`"${identity}"`)) {
     throw new Error('The Developer ID Application certificate and private key must be installed in your keychain.');
   }
+
   execFileSync('xcrun', ['--find', 'notarytool'], { stdio: 'ignore' });
 }
 
 function makeMac(): void {
   if (process.platform !== 'darwin') throw new Error('Build the macOS application on a Mac.');
+
   if (process.argv.slice(2).some((argument: string): boolean => argument !== '--signed')) {
     throw new Error('Usage: npm run make:mac or npm run make:mac:signed. Both build Apple Silicon (arm64).');
   }
+
   if (signed) checkSigning();
 
   run('npm', ['run', 'build']);
@@ -39,12 +46,15 @@ function makeMac(): void {
     '--platform=darwin',
     '--arch=arm64',
   ]);
+
   if (signed) {
     const appPath: string = path.join(projectRoot, 'out/Nori-darwin-arm64/Nori.app');
+
     run('codesign', ['--verify', '--deep', '--strict', '--verbose=2', appPath]);
     run('xcrun', ['stapler', 'validate', appPath]);
     run('spctl', ['--assess', '--type', 'execute', '--verbose=2', appPath]);
   }
+
   console.info(
     signed
       ? 'Signed and notarized Apple Silicon ZIP ready in out/make/zip/darwin/arm64.'

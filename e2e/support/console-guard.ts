@@ -1,4 +1,4 @@
-import { test as base, expect, type ConsoleMessage, type JSHandle } from '@playwright/test';
+import { test as base, expect, type ConsoleMessage, type JSHandle, type Page, type TestInfo } from '@playwright/test';
 
 export type AppTarget = 'production' | 'development';
 
@@ -12,6 +12,13 @@ interface ErrorDetails {
   readonly name: string;
   readonly message: string;
 }
+
+interface ConsoleEntry {
+  readonly text: string;
+  readonly errors: readonly ErrorDetails[];
+}
+
+type ConsoleGuardContext = Pick<Fixtures, 'appTarget'> & { readonly page: Page };
 
 // Angular logs intentional transition aborts in development; production and page errors have no exception.
 const SKIPPED_TRANSITION_MESSAGES: ReadonlySet<string> = new Set([
@@ -32,18 +39,23 @@ async function errorDetails(argument: JSHandle): Promise<ErrorDetails | null> {
   }
 }
 
-async function describe(message: ConsoleMessage): Promise<{ text: string; errors: readonly ErrorDetails[] }> {
+async function describe(message: ConsoleMessage): Promise<ConsoleEntry> {
   const details: readonly (ErrorDetails | null)[] = await Promise.all(message.args().map(errorDetails));
-  const errors: readonly ErrorDetails[] = details.filter((detail): detail is ErrorDetails => detail !== null);
+  const errors: readonly ErrorDetails[] = details.filter(
+    (detail: ErrorDetails | null): detail is ErrorDetails => detail !== null,
+  );
   const text: string = errors.length
-    ? errors.map((error): string => `${error.name}: ${error.message}`).join(' ')
+    ? errors.map((error: ErrorDetails): string => `${error.name}: ${error.message}`).join(' ')
     : message.text();
-  const { url, lineNumber } = message.location();
+  const { url, lineNumber }: { url: string; line: number; column: number; lineNumber: number; columnNumber: number } =
+    message.location();
+
   return { text: `${text}${url ? ` (${url}:${String(lineNumber)})` : ''}`, errors };
 }
 
 function isExpectedDevelopmentError(target: AppTarget, message: ConsoleMessage, errors: readonly ErrorDetails[]): boolean {
-  const [error] = errors;
+  const [error]: readonly ErrorDetails[] = errors;
+
   return (
     target === 'development' &&
     message.args().length === 1 &&
@@ -59,34 +71,44 @@ function isExpectedDevelopmentError(target: AppTarget, message: ConsoleMessage, 
 export const test: ReturnType<typeof base.extend<Fixtures>> = base.extend<Fixtures>({
   appTarget: ['production', { option: true }],
   consoleGuard: [
-    async ({ page, appTarget }, use, testInfo): Promise<void> => {
+    async (
+      { page, appTarget }: ConsoleGuardContext,
+      use: (value: undefined) => Promise<void>,
+      testInfo: TestInfo,
+    ): Promise<void> => {
       const errors: string[] = [];
       const warnings: string[] = [];
       // Arguments must be read while the page is alive, so collect the reads and await them after the test.
       const pending: Promise<void>[] = [];
+
       page.on('pageerror', (error: Error): void => {
         errors.push(`Uncaught: ${error.stack ?? error.message}`);
       });
       page.on('console', (message: ConsoleMessage): void => {
         if (message.type() === 'warning') {
           pending.push(
-            describe(message).then(({ text }): void => {
+            describe(message).then(({ text }: ConsoleEntry): void => {
               warnings.push(text);
             }),
           );
+
           return;
         }
+
         if (message.type() !== 'error') return;
+
         pending.push(
-          describe(message).then(({ text, errors: details }): void => {
+          describe(message).then(({ text, errors: details }: ConsoleEntry): void => {
             if (!isExpectedDevelopmentError(appTarget, message, details)) errors.push(text);
           }),
         );
       });
       await use(undefined);
       await Promise.all(pending);
+
       if (warnings.length)
         await testInfo.attach('console-warnings.txt', { body: warnings.join('\n'), contentType: 'text/plain' });
+
       expect(errors, 'The browser console must stay free of errors').toEqual([]);
     },
     { auto: true },

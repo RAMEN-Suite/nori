@@ -1,8 +1,10 @@
 import { computed, effect, inject, Injectable, type Signal, signal, type WritableSignal } from '@angular/core';
 import { Subject, type Observable } from 'rxjs';
+
 import { TranslocoService } from '@jsverse/transloco';
 import { type Model } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_MODEL } from '@ramen-suite/core/ramen';
+
 import { type CreateManifest, type Manifest, type UpdateManifest } from '../../models/manifest';
 import { type ModelRecord, type ViewSettings } from '../../models/model-record';
 import { indexBy } from '../../utils/collections';
@@ -18,8 +20,6 @@ export class ProjectService {
   private readonly projectSelectionChanges: Subject<string | null> = new Subject<string | null>();
   public readonly projectSelectionChanges$: Observable<string | null> = this.projectSelectionChanges.asObservable();
 
-  private readonly modelChanges: Subject<string> = new Subject<string>();
-  public readonly modelChanges$: Observable<string> = this.modelChanges.asObservable();
   public readonly manifests: WritableSignal<Manifest[]> = signal([]);
   public readonly records: WritableSignal<ModelRecord[]> = signal([]);
   public readonly selectedProjectId: WritableSignal<string | null> = signal(null);
@@ -43,9 +43,11 @@ export class ProjectService {
   public constructor() {
     effect((): void => {
       const projectId: string | null = this.selectedProjectId();
+
       this.loadedProjectId.set(null);
       this.records.set([]);
       this.selectedManifest.set(null);
+
       if (projectId) void this.loadProject(projectId).catch((error: unknown): void => this.reportError(error));
     });
   }
@@ -60,6 +62,7 @@ export class ProjectService {
 
   public selectProject(id: string | null): void {
     if (id === this.selectedProjectId()) return;
+
     this.selectedProjectId.set(id);
     this.projectSelectionChanges.next(id);
   }
@@ -70,6 +73,7 @@ export class ProjectService {
 
   public async createProject(input: CreateManifest, example?: Model): Promise<Manifest> {
     const draft: RamenModel = example ? RamenModel.load(example, [RAMEN_MODEL]) : RamenModel.create(input.name);
+
     return this.persistProject(input, draft.getModels());
   }
 
@@ -77,6 +81,7 @@ export class ProjectService {
     await this.repository.update(id, patch);
     await this.refreshManifests();
     const manifest: Manifest | undefined = await this.repository.find(id);
+
     if (id === this.selectedProjectId()) this.selectedManifest.set(manifest ?? null);
   }
 
@@ -87,13 +92,10 @@ export class ProjectService {
 
   public async removeProject(id: string): Promise<void> {
     await this.repository.remove(id);
-    this.modelChanges.next(id);
-    if (this.selectedProjectId() === id) this.selectProject(null);
-    await this.refreshManifests();
-  }
 
-  public async getProjectRevision(id: string): Promise<string> {
-    return this.repository.revision(id);
+    if (this.selectedProjectId() === id) this.selectProject(null);
+
+    await this.refreshManifests();
   }
 
   public async saveModels(
@@ -102,8 +104,9 @@ export class ProjectService {
     recoveredViews?: ReadonlyMap<string, ViewSettings>,
   ): Promise<void> {
     const records: ModelRecord[] = await this.repository.saveModels(projectId, models, recoveredViews);
-    this.modelChanges.next(projectId);
+
     if (projectId === this.selectedProjectId()) this.records.set(records);
+
     try {
       await this.refreshManifests();
     } catch (error: unknown) {
@@ -114,6 +117,7 @@ export class ProjectService {
 
   public async updateView(id: string, patch: Partial<ViewSettings>): Promise<void> {
     const view: ViewSettings = await this.repository.updateView(id, patch);
+
     this.records.update((records: ModelRecord[]): ModelRecord[] =>
       records.map((record: ModelRecord): ModelRecord => (record.modelId === id ? { ...record, view } : record)),
     );
@@ -129,6 +133,7 @@ export class ProjectService {
       metamodelVersion: RAMEN_MODEL.version,
     };
     const manifest: Manifest = await this.persistProject(inputManifest, models);
+
     return manifest.projectId;
   }
 
@@ -137,7 +142,9 @@ export class ProjectService {
       this.repository.find(id),
       this.repository.loadRecords(id),
     ]);
+
     if (this.selectedProjectId() !== id) return;
+
     if (!manifest) throw new Error('Project not found.');
 
     this.selectedManifest.set(manifest);
@@ -147,7 +154,9 @@ export class ProjectService {
 
   private async persistProject(input: CreateManifest, models: readonly Model[]): Promise<Manifest> {
     const manifest: Manifest = await this.repository.create(input, models);
+
     await this.refreshManifests();
+
     return manifest;
   }
 }

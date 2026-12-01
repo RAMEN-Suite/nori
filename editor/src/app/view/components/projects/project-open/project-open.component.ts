@@ -15,9 +15,11 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideCopy, LucideFolderOpen, LucideSearch, LucideTrash } from '@lucide/angular';
 import { Button, Card, Input, List, ListItemTemplate, Message } from '@sushi-kit/angular';
+
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type Manifest } from '../../../../models/manifest';
 import { DialogService, type DialogRef } from '../../../../services/interaction/dialog.service';
@@ -70,6 +72,7 @@ export class ProjectOpenComponent implements OnInit {
   protected readonly hasSavedProjects: Signal<boolean> = computed((): boolean => this.projects.manifests().length > 0);
   protected readonly projectList: Signal<readonly Manifest[]> = computed((): readonly Manifest[] => {
     const query: string = this.query().trim().toLocaleLowerCase();
+
     return this.projects
       .manifests()
       .filter((project: Manifest): boolean => `${project.name} ${project.description}`.toLocaleLowerCase().includes(query));
@@ -96,6 +99,7 @@ export class ProjectOpenComponent implements OnInit {
 
   protected handleRemoveProject(project: Manifest): void {
     if (this.isBusy() || this.disabled()) return;
+
     this.error.set(null);
     const options: ConfirmationOptions = {
       title: this.translations.translate('open.removeTitle'),
@@ -117,6 +121,7 @@ export class ProjectOpenComponent implements OnInit {
         ],
       ],
     };
+
     this.dialogRef = this.dialogs.open(ConfirmationDialog, {
       size: 'compact',
       headerKey: 'open.removeTitle',
@@ -147,6 +152,7 @@ export class ProjectOpenComponent implements OnInit {
       this.error.set(this.translations.translate(errorKey));
     } finally {
       this.isBusy.set(false);
+
       // Opening a project navigates away and destroys this component.
       if (!this.destroyRef.destroyed) this.busyChange.emit(false);
     }

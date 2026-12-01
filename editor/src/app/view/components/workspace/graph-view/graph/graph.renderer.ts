@@ -1,6 +1,7 @@
 import { type TranslocoService } from '@jsverse/transloco';
 import { ModelRef } from '@ramen-suite/core/model';
-import type { Selection } from 'd3';
+import type { EnterElement, Selection } from 'd3';
+
 import type { NodePosition } from './graph.auto-layout';
 import { getLinkPath } from './graph.geometry';
 import {
@@ -14,6 +15,10 @@ import {
   type RootSelection,
   type SVGSelection,
 } from './graph.types';
+
+type LinkEnterSelection = Selection<EnterElement, ResolvedLink, SVGGElement, unknown>;
+type LinkLabelSelection = Selection<SVGTextElement, ResolvedLink, SVGGElement, unknown>;
+type NodeEnterSelection = Selection<EnterElement, PositionedNode, SVGGElement, unknown>;
 
 let nextMarkerId: number = 0;
 
@@ -32,6 +37,7 @@ export class GraphRenderer {
       .attr('class', 'connection-preview')
       .style('--connection-color', colour);
     const bend: number = (x - start.x) / 2;
+
     preview
       .selectAll('path')
       .data([0])
@@ -45,7 +51,7 @@ export class GraphRenderer {
       .selectAll<SVGPathElement, ResolvedLink>('path.link')
       .data(links, (link: ResolvedLink): string => link.id)
       .join(
-        (enter): Selection<SVGPathElement, ResolvedLink, SVGGElement, unknown> =>
+        (enter: LinkEnterSelection): LinkSelection =>
           enter
             .append('path')
             .attr('class', 'link')
@@ -53,25 +59,26 @@ export class GraphRenderer {
             .style('--graph-arrival-delay', (_link: ResolvedLink, index: number): string => `${220 + Math.min(index, 8) * 25}ms`)
             .attr('data-nori-motion', '')
             .attr('marker-end', this.markerUrl),
-        (update): Selection<SVGPathElement, ResolvedLink, SVGGElement, unknown> => update,
-        (exit): Selection<SVGPathElement, ResolvedLink, SVGGElement, unknown> => exit.remove(),
+        (update: LinkSelection): LinkSelection => update,
+        (exit: LinkSelection): LinkSelection => exit.remove(),
       );
 
     rootGroupSelection
       .selectAll<SVGTextElement, ResolvedLink>('text.link-label')
       .data(links, (link: ResolvedLink): string => link.id)
       .join(
-        (enter): Selection<SVGTextElement, ResolvedLink, SVGGElement, unknown> =>
+        (enter: LinkEnterSelection): LinkLabelSelection =>
           enter
             .append('text')
             .attr('class', 'link-label')
             .attr('data-nori-motion', '')
             .style('--graph-arrival-delay', (_link: ResolvedLink, index: number): string => `${380 + Math.min(index, 8) * 25}ms`),
-        (update): Selection<SVGTextElement, ResolvedLink, SVGGElement, unknown> => update,
-        (exit): Selection<SVGTextElement, ResolvedLink, SVGGElement, unknown> => exit.remove(),
+        (update: LinkLabelSelection): LinkLabelSelection => update,
+        (exit: LinkLabelSelection): LinkLabelSelection => exit.remove(),
       )
       .text((link: ResolvedLink): string => link.label);
     this.drawLinkTargets(rootGroupSelection, links);
+
     return merged;
   }
 
@@ -80,7 +87,7 @@ export class GraphRenderer {
       .selectAll<SVGGElement, PositionedNode>('g.node')
       .data(nodes, (node: PositionedNode): string => node.id)
       .join(
-        (enter): NodeSelection => {
+        (enter: NodeEnterSelection): NodeSelection => {
           const g: NodeSelection = enter
             .append('g')
             .attr('class', 'node')
@@ -94,8 +101,12 @@ export class GraphRenderer {
 
           return g;
         },
-        (update): Selection<SVGGElement, PositionedNode, SVGGElement, unknown> => update,
-        (exit): Selection<SVGGElement, PositionedNode, SVGGElement, unknown> => exit.remove(),
+        (
+          update: Selection<SVGGElement, PositionedNode, SVGGElement, unknown>,
+        ): Selection<SVGGElement, PositionedNode, SVGGElement, unknown> => update,
+        (
+          exit: Selection<SVGGElement, PositionedNode, SVGGElement, unknown>,
+        ): Selection<SVGGElement, PositionedNode, SVGGElement, unknown> => exit.remove(),
       );
 
     merged.select('rect.node-body').attr('role', 'button').attr('tabindex', 0);
@@ -181,9 +192,12 @@ export class GraphRenderer {
     const feedback: Selection<SVGGElement, ResolvedLink, SVGGElement, unknown> = root
       .selectAll<SVGGElement, ResolvedLink>('g.link-feedback')
       .data(target ? [target] : [])
-      .join((enter): Selection<SVGGElement, ResolvedLink, SVGGElement, unknown> => enter.insert('g', 'text.link-label'))
+      .join((enter: LinkEnterSelection): Selection<SVGGElement, ResolvedLink, SVGGElement, unknown> =>
+        enter.insert('g', 'text.link-label'),
+      )
       .attr('class', selecting ? 'link-feedback is-relation-selection' : 'link-feedback')
       .attr('aria-hidden', 'true');
+
     feedback
       .selectAll<SVGPathElement, string>('path')
       .data(['halo', 'stroke'])
@@ -210,6 +224,7 @@ export class GraphRenderer {
 
   private drawNodeContent(g: NodeSelection): void {
     const content: NodeSelection = g.append('g').attr('class', 'node-content').attr('data-nori-motion', '');
+
     content
       .append('rect')
       .attr('class', 'node-body')

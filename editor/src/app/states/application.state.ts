@@ -9,7 +9,9 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoService } from '@jsverse/transloco';
+
 import { Languages, type AppLanguage, type TranslationLanguage } from '../i18n/languages';
 import { LocalStorageService } from '../services/persistence/local-storage.service';
 import { APP_THEME, APP_THEMES, DEFAULT_THEME, LIGHT_THEME, type AppTheme } from '../models/appearance';
@@ -43,7 +45,8 @@ function storedTheme(value: unknown): AppTheme | undefined {
     dracula: APP_THEME.GITHUB_DARK,
   };
   const id: unknown = typeof value === 'string' ? (replacements[value] ?? value) : value;
-  return APP_THEMES.find((theme) => theme.id === id);
+
+  return APP_THEMES.find((theme: AppTheme): boolean => theme.id === id);
 }
 
 /** Restores and applies appearance, language and animation preferences. */
@@ -67,28 +70,34 @@ export class ApplicationState {
 
   public readonly language: Signal<TranslationLanguage> = computed((): TranslationLanguage => {
     const language: AppLanguage = this.state().language;
+
     return language === 'system' ? this.systemLanguage() : language;
   });
   public readonly theme: Signal<AppTheme> = computed((): AppTheme => {
     const selected: AppTheme = APP_THEMES.find((theme: AppTheme): boolean => theme.id === this.state().theme) ?? DEFAULT_THEME;
+
     if (selected.id !== APP_THEME.SYSTEM) return selected;
 
     const id: APP_THEME = this.isSystemDark() ? this.state().darkTheme : this.state().lightTheme;
+
     return APP_THEMES.find((theme: AppTheme): boolean => theme.id === id) ?? LIGHT_THEME;
   });
 
   public constructor() {
     const updateSystemMotion: (event: MediaQueryListEvent) => void = (event: MediaQueryListEvent): void =>
       this.isSystemMotionReduced.set(event.matches);
+
     this.motionPreference.addEventListener('change', updateSystemMotion);
     inject(DestroyRef).onDestroy((): void => this.motionPreference.removeEventListener('change', updateSystemMotion));
 
     const updateSystemTheme: (event: MediaQueryListEvent) => void = (event: MediaQueryListEvent): void =>
       this.isSystemDark.set(event.matches);
+
     this.colourPreference.addEventListener('change', updateSystemTheme);
     inject(DestroyRef).onDestroy((): void => this.colourPreference.removeEventListener('change', updateSystemTheme));
 
     const updateSystemLanguage: () => void = (): void => this.systemLanguage.set(Languages.resolve(navigator.languages));
+
     window.addEventListener('languagechange', updateSystemLanguage);
     inject(DestroyRef).onDestroy((): void => window.removeEventListener('languagechange', updateSystemLanguage));
 
@@ -102,7 +111,8 @@ export class ApplicationState {
   }
 
   public setTheme(theme: APP_THEME): void {
-    if (!APP_THEMES.some((candidate) => candidate.id === theme)) return;
+    if (!APP_THEMES.some((candidate: AppTheme): boolean => candidate.id === theme)) return;
+
     this.preferences.update((state: State): State => ({
       ...state,
       theme,
@@ -115,7 +125,8 @@ export class ApplicationState {
   }
 
   public setDefaultTheme(scheme: 'light' | 'dark', theme: APP_THEME): void {
-    if (!APP_THEMES.some((candidate) => candidate.id === theme && candidate.colourScheme === scheme)) return;
+    if (!APP_THEMES.some((candidate: AppTheme): boolean => candidate.id === theme && candidate.colourScheme === scheme)) return;
+
     this.preferences.update((state: State): State => ({
       ...state,
       [scheme === 'light' ? 'lightTheme' : 'darkTheme']: theme,
@@ -132,6 +143,7 @@ export class ApplicationState {
 
   private restorePreferences(): State {
     const stored: unknown = this.storageService.get(ApplicationState.STORAGE_KEY);
+
     if (typeof stored !== 'object' || stored === null) return defaultState;
 
     const theme: AppTheme | undefined = 'theme' in stored ? storedTheme(stored.theme) : undefined;
@@ -150,7 +162,10 @@ export class ApplicationState {
   }
 
   private restoreThemeDefaults(stored: object, selected?: AppTheme): Pick<State, 'lightTheme' | 'darkTheme' | 'customTheme'> {
-    const defaultTheme: (key: 'lightTheme' | 'darkTheme', scheme: 'light' | 'dark') => APP_THEME = (key, scheme) => {
+    const defaultTheme: (key: 'lightTheme' | 'darkTheme', scheme: 'light' | 'dark') => APP_THEME = (
+      key: 'lightTheme' | 'darkTheme',
+      scheme: 'light' | 'dark',
+    ): APP_THEME => {
       const value: unknown =
         key === 'lightTheme'
           ? 'lightTheme' in stored
@@ -160,9 +175,11 @@ export class ApplicationState {
             ? stored.darkTheme
             : undefined;
       const theme: AppTheme | undefined = storedTheme(value);
+
       return theme?.colourScheme === scheme ? theme.id : defaultState[key];
     };
     const custom: AppTheme | undefined = storedTheme('customTheme' in stored ? stored.customTheme : selected?.id);
+
     return {
       lightTheme: defaultTheme('lightTheme', 'light'),
       darkTheme: defaultTheme('darkTheme', 'dark'),

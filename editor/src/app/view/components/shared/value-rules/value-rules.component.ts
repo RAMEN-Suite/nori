@@ -15,10 +15,12 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { LucideShieldCheck } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Card, Input, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
+
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   readValueRules,
@@ -67,8 +69,17 @@ export class ValueRulesComponent {
       context: this.context(),
       baseType: this.baseType(),
     }),
-    computation: (source, previous): ValueRules => {
+    computation: (
+      source: NoInfer<{ rules: readonly Constraint[]; context: string; baseType: BuiltinType }>,
+      previous:
+        | {
+            source: NoInfer<{ rules: readonly Constraint[]; context: string; baseType: BuiltinType }>;
+            value: NoInfer<ValueRules>;
+          }
+        | undefined,
+    ): ValueRules => {
       const next: ValueRules = readValueRules(source.rules);
+
       if (
         this.autoCommit() &&
         previous?.source.context === source.context &&
@@ -76,6 +87,7 @@ export class ValueRulesComponent {
         this.sameValues(previous.value, next, source.baseType)
       )
         return previous.value;
+
       return next;
     },
   });
@@ -105,25 +117,30 @@ export class ValueRulesComponent {
 
   protected update(patch: Partial<ValueRules>, commit: boolean = true): void {
     if (this.disabled()) return;
+
     this.draft.update((draft: ValueRules): ValueRules => {
       const next: ValueRules = { ...draft, ...patch };
+
       return {
         ...next,
         hasRange: next.minimum !== null || next.maximum !== null,
         hasChoices: next.choices.trim().length > 0,
       };
     });
+
     if (commit || this.autoCommit()) this.commit();
   }
 
   protected commit(): void {
     if (this.disabled() || !this.isValid()) return;
+
     const rules: readonly Constraint[] = writeValueRules(
       this.rules(),
       this.draft(),
       this.baseType(),
       this.translations.translate('editor.valueRules.title'),
     );
+
     if (JSON.stringify(rules) !== JSON.stringify(this.rules())) this.rules.set(rules);
   }
 }

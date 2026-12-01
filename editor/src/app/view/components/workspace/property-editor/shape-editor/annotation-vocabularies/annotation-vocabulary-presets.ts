@@ -1,5 +1,6 @@
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { type BuiltinType } from '@ramen-suite/core/model';
+
 import { EMPTY_VALUE_RULES, writeValueRules } from '../../../../../../utils/value-rules';
 import { type AnnotationPreset, type LocalizedText, type VocabularyProperty } from './annotation-vocabularies';
 
@@ -37,8 +38,10 @@ const TEI_FIELDS: Readonly<Record<string, readonly string[]>> = {
 
 export function editorialTeiProperties(type: string, properties: readonly VocabularyProperty[]): readonly VocabularyProperty[] {
   const names: readonly string[] = TEI_FIELDS[type] ?? [];
-  return names.flatMap((name): VocabularyProperty[] => {
-    const property: VocabularyProperty | undefined = properties.find((item) => item.name === name);
+
+  return names.flatMap((name: string): VocabularyProperty[] => {
+    const property: VocabularyProperty | undefined = properties.find((item: VocabularyProperty): boolean => item.name === name);
+
     return property ? [property] : [];
   });
 }

@@ -16,7 +16,7 @@ The shared TypeScript and testing rules below follow RAMEN Core's [contributor c
 - Test public workflows and meaningful failures. Assert diagnostic codes and paths where they are a contract, and cover both accepted and rejected inputs.
 - Keep generated output outside version control and use scoped Conventional Commits.
 
-Core's library-specific rules are adapted deliberately: Nori uses Angular's extensionless source imports and kebab-case files, allows framework and persistence adapters in the application, and uses the `editor`, `desktop`, `tools`, `deps` and `release` commit scopes. Typed callbacks may use contextual inference; Core's stricter test callback parameter rule is not enabled here. The application-specific rules below extend this baseline.
+Core's library-specific rules are adapted deliberately: Nori uses Angular's extensionless source imports and kebab-case files, allows framework and persistence adapters in the application, and uses the `editor`, `desktop`, `tools`, `deps` and `release` commit scopes. Callback parameters are explicitly typed in application code and tests, including destructured parameters. The application-specific rules below extend this baseline.
 
 ## Files and naming
 
@@ -29,9 +29,10 @@ Core's library-specific rules are adapted deliberately: Nori uses Angular's exte
 
 - **Imports** come in three groups: framework/runtime (`@angular/*`, `rxjs`, `electron`, `node:`), external packages, then project files. The local `nori/import-groups` lint rule checks the order. Use public package entry points and `type` for type-only imports.
 - **Class members** are ordered fields (function-valued fields last), constructor, methods. `@typescript-eslint/member-ordering` checks fields before methods. Constructor placement is reviewed manually because the lint rule classifies function-valued fields as methods.
-- Annotate fields, variables, parameters and return types. Contextually typed callbacks may rely on inference.
+- Annotate fields, variables, parameters and return types. Callback parameters and destructuring bindings also require explicit types; use named aliases when a generic type would obscure the operation.
 - Treat JSON, storage and IPC input as `unknown` and validate it at the boundary. Avoid `any`, unchecked casts and non-null assertions.
-- Prefer guard clauses, short single-purpose functions (lint caps them at 40 lines and complexity 12) and a blank line between steps.
+- Prefer guard clauses, short single-purpose functions (lint caps them at 40 lines and complexity 12) and blank lines between declarations, guards, mutations and returns. ESLint checks these structural boundaries; review the domain-specific steps separately.
+- Keep regular expressions in named, typed constants near the code that owns them. Test matchers may use short inline patterns. Keep model validation in Core rather than duplicating its constraints.
 - Count model identifier lengths in Unicode code points with `nameLength`, not JavaScript UTF-16 `.length`. Let validation show an overlong draft; native `maxlength` must not block valid supplementary letters. Classifier names use Core's NFC normalisation.
 - Name magic numbers. Use the shared limits instead of literals, for example `ModelNames.CLASSIFIER_MAX_LENGTH` and `PROPERTY_NAME_MAX_LENGTH`.
 
@@ -74,5 +75,7 @@ When you copy markup or logic a second time, extract it. If the pattern would he
 ## Comments
 
 Document intent, not mechanics: a one-line JSDoc on exported helpers, services and non-obvious components, and a short comment where a workaround or browser quirk explains the code. Remove comments that restate the code.
+
+Public fields and methods are not automatically considered unused by TypeScript or ESLint: check references in TypeScript, templates, host bindings and framework interfaces before retaining or removing them. Keep helper methods private unless another owner calls them.
 
 See the [architecture guide](architecture.md) for ownership and the [testing guide](testing-conventions.md) for specs.

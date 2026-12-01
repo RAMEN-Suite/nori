@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, type InputSignal, type Signal } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideCopy, LucideGitBranch, LucideTrash } from '@lucide/angular';
 import { ModelRef, type NodeSuggestion } from '@ramen-suite/core/model';
 import { Button, Card } from '@sushi-kit/angular';
+
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { NodeEditingService } from '../../../../../services/workspace/editing/node-editing.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
@@ -42,6 +44,7 @@ export class NodeActionsComponent {
 
   protected handleRefine(): void {
     const suggestion: NodeSuggestion | undefined = this.refinement();
+
     if (suggestion) void this.nodeEditing.refine(suggestion.ref);
   }
 }

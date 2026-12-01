@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, effect, inject, type OnInit, signal, type WritableSignal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowUpRight, LucideBoxes, LucideCodeXml, LucideFileBraces, LucideFolderOpen, LucidePlus } from '@lucide/angular';
 import { Button, Card, Message } from '@sushi-kit/angular';
+
 import { environment } from '../../../../environments/environment';
 import { ExternalLinkDirective } from '../../../directives/external-link.directive';
 import { NavigationService } from '../../../services/interaction/navigation.service';
@@ -80,7 +82,9 @@ export class HomeScreen implements OnInit {
 
   protected async handleImport(input: HTMLInputElement): Promise<void> {
     const file: File | undefined = input.files?.[0];
+
     input.value = '';
+
     if (!file || this.isImporting()) return;
 
     this.isImporting.set(true);
@@ -89,6 +93,7 @@ export class HomeScreen implements OnInit {
     try {
       const contents: unknown = JSON.parse(await file.text());
       const projectId: string = await this.projects.importProject(contents);
+
       await this.navigation.navigateToProject(projectId);
     } catch (error: unknown) {
       this.importError.set(

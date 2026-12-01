@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { dataTypeOptions, type DataTypeOption } from './data-type-options';
 
 it('adds origins only for duplicate names and preserves each distinct reference', (): void => {
@@ -9,7 +10,7 @@ it('adds origins only for duplicate names and preserves each distinct reference'
         { name: 'String', ref: 'edition:custom', dataTypeId: 'custom', modelId: 'edition', baseType: 'String' },
         { name: 'Code', ref: 'edition:code', dataTypeId: 'code', modelId: 'edition', baseType: 'String' },
       ],
-      () => 'Edition',
+      (): string => 'Edition',
       'Built-in types',
     ),
   ).toEqual([
@@ -25,9 +26,10 @@ it('uses Core Unicode comparison keys to distinguish visually equal names from d
       { name: 'Café', ref: 'first:code', dataTypeId: 'code', modelId: 'first', baseType: 'String' },
       { name: 'Cafe\u0301', ref: 'second:code', dataTypeId: 'code', modelId: 'second', baseType: 'String' },
     ],
-    (id) => id,
+    (id: string): string => id,
     'Built-in types',
   );
-  expect(options.map((option) => option.origin)).toEqual(['first', 'second']);
-  expect(options.map((option) => option.value)).toEqual(['first:code', 'second:code']);
+
+  expect(options.map((option: DataTypeOption): string | undefined => option.origin)).toEqual(['first', 'second']);
+  expect(options.map((option: DataTypeOption): string => option.value)).toEqual(['first:code', 'second:code']);
 });

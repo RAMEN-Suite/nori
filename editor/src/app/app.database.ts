@@ -1,4 +1,5 @@
 import Dexie, { type Table, type Transaction } from 'dexie';
+
 import { type Manifest } from './models/manifest';
 import { type ModelRecord } from './models/model-record';
 
@@ -21,7 +22,7 @@ export class AppDatabase extends Dexie {
         await transaction
           .table<LegacyModelRecord, string>('models')
           .toCollection()
-          .modify((record): void => {
+          .modify((record: LegacyModelRecord): void => {
             record.levelIndex = record.slot;
             delete record.slot;
           });

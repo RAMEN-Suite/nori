@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBox, LucideChevronRight, LucideCopy, LucidePlus, LucideTrash, LucideSearch } from '@lucide/angular';
 import { ModelNames, ModelRef } from '@ramen-suite/core/model';
@@ -30,6 +31,7 @@ import {
   ListItemTemplate,
   type ListTrackBy,
 } from '@sushi-kit/angular';
+
 import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
@@ -153,7 +155,9 @@ export class RefinementsComponent {
 
   protected handleCancelRename(restoreFocus: boolean = false): void {
     const id: string | null = this.rename.cancel();
+
     if (!restoreFocus || !id) return;
+
     this.rename.restoreFocus((): HTMLButtonElement | null =>
       this.element.nativeElement.querySelector(`button[data-node-id="${CSS.escape(id)}"]`),
     );
@@ -162,6 +166,7 @@ export class RefinementsComponent {
   protected async handleSelect(id: string): Promise<void> {
     try {
       await this.navigation.navigateToNode(this.workspace.store.currentLevelIndex(), id);
+
       if (!this.destroyRef.destroyed) this.nodeSelected.emit();
     } catch (error: unknown) {
       this.projects.reportError(error);
@@ -170,22 +175,30 @@ export class RefinementsComponent {
 
   private revealPendingNode(): void {
     const id: string | null = this.pendingRevealId();
+
     if (!id) return;
+
     if (this.workspace.store.currentNodeId() !== id) {
       this.pendingRevealId.set(null);
+
       return;
     }
 
     const entries: NodeListOf<HTMLElement> = this.element.nativeElement.querySelectorAll('[data-node-id]');
     const button: HTMLElement | undefined = [...entries].find((item: HTMLElement): boolean => item.dataset['nodeId'] === id);
+
     if (!button) return;
+
     const catalogue: HTMLElement | null = this.element.nativeElement.querySelector('.node-catalogue');
     const bounds: DOMRect | undefined = catalogue?.getBoundingClientRect();
     const item: DOMRect = button.getBoundingClientRect();
+
     if (bounds && item.top >= bounds.top && item.bottom <= bounds.bottom) {
       this.pendingRevealId.set(null);
+
       return;
     }
+
     button.scrollIntoView({
       block: 'nearest',
       inline: 'nearest',
@@ -200,6 +213,7 @@ export class RefinementsComponent {
     if (baseModelId) {
       for (const node of this.workspace.queries.baseNodes()) {
         const ref: string = ModelRef.qualify(baseModelId, node.id);
+
         grouped.set(ref, { label: node.name, items: [], baseNodeRef: ref });
       }
     }
@@ -214,16 +228,17 @@ export class RefinementsComponent {
         items: [],
         baseNodeRef: key || null,
       };
+
       group.items.push({ value: node.id, label: node.name });
       grouped.set(key, group);
     }
 
     return [...grouped.values()]
-      .map((group): NodeGroup => ({
+      .map((group: MutableNodeGroup): NodeGroup => ({
         ...group,
         items: group.items.filter((item: NodeItem): boolean => `${item.label} ${group.label}`.toLowerCase().includes(query)),
       }))
       .filter((group: NodeGroup): boolean => !query || group.items.length > 0 || group.label.toLowerCase().includes(query))
-      .sort((left, right): number => left.label.localeCompare(right.label));
+      .sort((left: NodeGroup, right: NodeGroup): number => left.label.localeCompare(right.label));
   }
 }

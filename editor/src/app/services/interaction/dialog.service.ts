@@ -1,4 +1,5 @@
 import { inject, Injectable, signal, type Type, type WritableSignal } from '@angular/core';
+
 import { TranslocoService } from '@jsverse/transloco';
 
 export type DialogSize = 'compact' | 'form' | 'settings';
@@ -57,6 +58,7 @@ export class DialogService {
     };
 
     this.current.set(dialog);
+
     return {
       close: (): void => {
         if (this.current() === dialog) this.close();
@@ -70,15 +72,19 @@ export class DialogService {
 
   public async run(action: () => Promise<void>, options: { closeOnSuccess?: boolean } = {}): Promise<boolean> {
     if (this.isPending()) return false;
+
     this.isPending.set(true);
     this.error.set(null);
 
     try {
       await action();
+
       if (options.closeOnSuccess !== false) this.current.set(null);
+
       return true;
     } catch (error: unknown) {
       this.error.set(error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'));
+
       return false;
     } finally {
       this.isPending.set(false);

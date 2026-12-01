@@ -16,6 +16,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideBox, LucidePalette, LucideNetwork, LucideScan, LucideSearch, LucideWaypoints } from '@lucide/angular';
 import { ModelRef, type Model, type Node, type NodeSuggestion } from '@ramen-suite/core/model';
@@ -28,6 +29,7 @@ import {
   type AutocompleteOption,
 } from '@sushi-kit/angular';
 import * as d3 from 'd3';
+
 import type { GraphView, ModelRecord } from '../../../../../models/model-record';
 import { ApplicationState } from '../../../../../states/application.state';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
@@ -59,12 +61,10 @@ import {
   buildVisibleModelGraph,
   type GraphData,
 } from '../../graph-view/graph/model-graph';
-
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { ModelQueries } from '../../../../../utils/model-queries';
 import { type NodeDefinition } from '../../../../../models/workspace-details';
 import { type WorkspaceLocation } from '../../../../../models/workspace-location';
-
 import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
 import { ExportService } from '../../../../../services/persistence/export.service';
 import { type ShortcutAction } from '../../../../../utils/shortcuts/definitions';
@@ -121,6 +121,7 @@ export class NodeNeighbourhoodComponent {
     const models: Map<string, Model> = new Map(
       records.map((record: ModelRecord): [string, Model] => [record.gmodel.id, record.gmodel]),
     );
+
     return [...records]
       .sort((left: ModelRecord, right: ModelRecord): number => right.levelIndex - left.levelIndex)
       .flatMap((record: ModelRecord): NodeSearchOption[] =>
@@ -147,9 +148,11 @@ export class NodeNeighbourhoodComponent {
     (): ReadonlyMap<string, NodeSearchOption> => {
       const query: string = this.searchQuery();
       const firstMatches: Map<string, NodeSearchOption> = new Map();
+
       for (const option of this.searchOptions()) {
         if (!firstMatches.has(option.modelId) && this.matchesSearch(option, query)) firstMatches.set(option.modelId, option);
       }
+
       return firstMatches;
     },
   );
@@ -184,12 +187,15 @@ export class NodeNeighbourhoodComponent {
     (): GraphData => {
       const nodeId: string | null = this.workspace.store.currentNodeId();
       const model: Model | null = this.workspace.store.currentModel();
+
       if (!nodeId || !model) return { nodes: [], links: [] };
+
       const visible: readonly string[] = this.workspace.store.currentModelRecord()?.view?.visibleNodeRefs ?? [];
       const permitted: ReadonlySet<string> = new Set(
         this.workspace.queries.nodeSuggestions().map((node: NodeSuggestion): string => node.ref),
       );
       const graph: GraphData = buildVisibleModelGraph(model, this.workspace.store.getModels(), visible, permitted);
+
       return this.isFullGraphVisible() ? graph : buildNeighbourhoodGraph(graph, nodeId);
     },
     { equal: areGraphsEqual },
@@ -208,22 +214,31 @@ export class NodeNeighbourhoodComponent {
       const highlighted: ReadonlySet<string> = this.highlightedRelations();
       const currentId: string | null = this.workspace.store.currentNodeId();
       const host: HTMLDivElement | undefined = this.host()?.nativeElement;
+
       if (svg && host) untracked((): void => this.render(svg, host, data, view, colours, highlighted, currentId));
     });
     this.destroyRef.onDestroy((): void => {
       this.root?.selection.interrupt('layout');
       this.viewport?.destroy();
       const svg: SVGSVGElement | undefined = this.canvas()?.nativeElement;
+
       if (svg) d3.select(svg).selectAll('*').interrupt();
     });
   }
 
   protected selectSearchResult(value: unknown): void {
     if (typeof value !== 'string') return;
+
     this.nodeSearch()?.reset();
+
     if (this.areControlsBusy()) return;
-    const option: NodeSearchOption | undefined = this.searchOptions().find((item): boolean => item.value === value);
+
+    const option: NodeSearchOption | undefined = this.searchOptions().find(
+      (item: NodeSearchOption): boolean => item.value === value,
+    );
+
     if (!option) return;
+
     this.inspectSearchResult.emit(option);
   }
 
@@ -238,16 +253,20 @@ export class NodeNeighbourhoodComponent {
   ): void {
     const selection: SVGSelection = d3.select(svg);
     const root: RootSelection = this.mount(svg, host, selection);
+
     root.interrupt('layout');
     const model: RenderModel = this.layout(data);
+
     this.renderer.drawArrowMarker(selection);
 
     const links: LinkSelection = this.renderer.drawLinks(root, model.links);
+
     root
       .selectAll<SVGElement, ResolvedLink>('path.link, text.link-label')
       .classed('is-selected', (link: ResolvedLink): boolean => highlighted.has(link.id));
 
     const nodes: NodeSelection = this.renderer.drawNodes(root, model.nodes);
+
     nodes
       .style('--g-node-fill', (node: PositionedNode): string => colours[node.superType] ?? 'var(--color-base-300)')
       .classed('is-selected', (node: PositionedNode): boolean => node.id === currentId);
@@ -255,6 +274,7 @@ export class NodeNeighbourhoodComponent {
     this.updatePositions(root, nodes, links, model);
     this.bindDragging(root, nodes, links, model);
     this.restoreInitialLayout = (): void => this.animatePositions(root, nodes, links, model, this.positions().initial);
+
     if (view !== this.renderedView && model.nodes.length) {
       this.fit();
       this.renderedView = view;
@@ -263,6 +283,7 @@ export class NodeNeighbourhoodComponent {
 
   private bindDragging(root: RootSelection, nodes: NodeSelection, links: LinkSelection, model: RenderModel): void {
     const localPositions: Map<string, NodePosition> = this.positions().local;
+
     nodes.call(
       d3
         .drag<SVGGElement, PositionedNode>()
@@ -281,11 +302,14 @@ export class NodeNeighbourhoodComponent {
 
   private mount(svg: SVGSVGElement, host: HTMLDivElement, selection: SVGSelection): RootSelection {
     if (this.root?.svg === svg) return this.root.selection;
+
     this.viewport?.destroy();
     const root: RootSelection = selection.append('g');
+
     this.root = { svg, selection: root };
     this.viewport = new GraphViewport(host, selection, root, {});
     this.renderedView = undefined;
+
     return root;
   }
 
@@ -301,10 +325,12 @@ export class NodeNeighbourhoodComponent {
   private positions(): NeighbourhoodPositions {
     const focus: string = this.viewKey();
     let positions: NeighbourhoodPositions | undefined = this.positionsByFocus.get(focus);
+
     if (!positions) {
       positions = { initial: new Map(), local: new Map() };
       this.positionsByFocus.set(focus, positions);
     }
+
     return positions;
   }
 
@@ -320,21 +346,27 @@ export class NodeNeighbourhoodComponent {
     const model: RenderModel = this.defaultLayout(data);
     const positions: NeighbourhoodPositions = this.positions();
     const saved: GraphView['positions'] = this.workspace.store.currentModelRecord()?.view?.graph?.positions ?? {};
+
     for (const node of model.nodes) {
       const initial: NodePosition = positions.initial.get(node.id) ?? saved[node.id] ?? { x: node.x, y: node.y };
+
       positions.initial.set(node.id, initial);
       const position: NodePosition = positions.local.get(node.id) ?? initial;
+
       setNodePosition(node, position.x, position.y);
     }
+
     return model;
   }
 
   private bindNodes(nodes: NodeSelection, currentId: string | null): void {
     const open: (node: PositionedNode) => void = (node: PositionedNode): void => {
       const record: ModelRecord | null = this.workspace.store.currentModelRecord();
+
       if (record && !this.areControlsBusy() && node.id !== currentId)
         this.inspect.emit({ projectId: record.projectId, levelIndex: record.levelIndex, nodeId: node.id });
     };
+
     nodes
       .select<SVGRectElement>('rect.node-body')
       .attr('tabindex', (node: PositionedNode): number | null => (node.id === currentId ? null : 0))
@@ -342,6 +374,7 @@ export class NodeNeighbourhoodComponent {
       .on('click', (_event: MouseEvent, node: PositionedNode): void => open(node))
       .on('keydown', (event: KeyboardEvent, node: PositionedNode): void => {
         if (event.key !== 'Enter' && event.key !== ' ') return;
+
         event.preventDefault();
         open(node);
       });
@@ -350,6 +383,7 @@ export class NodeNeighbourhoodComponent {
   /** Route graph shortcuts to this visible graph rather than the main editor behind it. */
   public handleShortcut(action: ShortcutAction): boolean {
     if (this.areControlsBusy()) return false;
+
     switch (action) {
       case 'fit':
         this.fit();
@@ -372,14 +406,18 @@ export class NodeNeighbourhoodComponent {
       default:
         return false;
     }
+
     return true;
   }
 
   private async exportImage(format: GraphImageFormat): Promise<void> {
     const svg: SVGSVGElement | undefined = this.root?.svg;
     const root: SVGGElement | null | undefined = this.root?.selection.node();
+
     if (!svg || !root || !this.graph().nodes.length) return;
+
     const fileName: string = exportFileName(this.workspace.store.currentModelRecord()?.name ?? 'model', format);
+
     try {
       await this.export.exportBlob(await GraphImageExport.render(svg, root, format), fileName, format.toUpperCase());
     } catch (error: unknown) {
@@ -389,6 +427,7 @@ export class NodeNeighbourhoodComponent {
 
   protected openColours(): void {
     if (this.areControlsBusy()) return;
+
     this.dialogs.open(NodeColoursDialog, {
       closeOnBackdrop: true,
       width: '28rem',
@@ -398,11 +437,13 @@ export class NodeNeighbourhoodComponent {
 
   protected resetLayout(): void {
     if (this.areControlsBusy()) return;
+
     this.restoreInitialLayout?.();
   }
 
   protected toggleFullGraph(): void {
     if (this.areControlsBusy()) return;
+
     this.isFullGraphVisible.update((visible: boolean): boolean => !visible);
   }
 
@@ -415,6 +456,7 @@ export class NodeNeighbourhoodComponent {
   ): void {
     const localPositions: Map<string, NodePosition> = this.positions().local;
     const motion: boolean = this.appearance.isMotionEnabled();
+
     animateGraphLayout(
       root,
       model,
@@ -422,6 +464,7 @@ export class NodeNeighbourhoodComponent {
       motion,
       (): void => {
         for (const node of model.nodes) localPositions.set(node.id, { x: node.x, y: node.y });
+
         this.updatePositions(root, nodes, links, model);
       },
       (): void => this.fit(motion ? GRAPH_FIT_DURATION : 0),
@@ -443,15 +486,18 @@ export class NodeNeighbourhoodComponent {
 
   protected zoom(factor: number): void {
     const motion: boolean = this.appearance.isMotionEnabled();
+
     this.viewport?.zoomBy(factor, motion ? 180 : 0);
   }
 
   protected handleGraphKey(event: KeyboardEvent): void {
     if (event.target !== this.canvas()?.nativeElement || this.areControlsBusy()) return;
+
     if (event.key === '+' || event.key === '=') this.zoom(1.25);
     else if (event.key === '-') this.zoom(0.8);
     else if (event.key === '0') this.fit();
     else return;
+
     event.preventDefault();
     event.stopPropagation();
   }

@@ -10,6 +10,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideCheck,
@@ -41,6 +42,7 @@ import {
   Input,
   Button,
 } from '@sushi-kit/angular';
+
 import { SettingsLayoutComponent, SettingsTabDirective } from '../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
@@ -125,13 +127,16 @@ export class SettingsDialog {
   private readonly languageLabels: Signal<string[]> = translateSignal(
     Languages.options.map((language: AppLanguage): string => `settings.languageOptions.${language}`),
   );
-  protected readonly languageOptions: Signal<readonly { value: AppLanguage; label: string }[]> = computed(() => {
-    const labels: string[] = this.languageLabels();
-    return Languages.options.map((language: AppLanguage, index: number): { value: AppLanguage; label: string } => ({
-      value: language,
-      label: labels[index] ?? language,
-    }));
-  });
+  protected readonly languageOptions: Signal<readonly { value: AppLanguage; label: string }[]> = computed(
+    (): { value: AppLanguage; label: string }[] => {
+      const labels: string[] = this.languageLabels();
+
+      return Languages.options.map((language: AppLanguage, index: number): { value: AppLanguage; label: string } => ({
+        value: language,
+        label: labels[index] ?? language,
+      }));
+    },
+  );
 
   protected readonly schemaURL: string = environment.schemaURL;
   protected readonly repositoryURL: string = environment.repositoryURL;
@@ -140,16 +145,19 @@ export class SettingsDialog {
   protected readonly themes: readonly AppTheme[] = APP_THEMES;
   protected readonly themeSchemes: readonly ('light' | 'dark')[] = ['light', 'dark'];
   private readonly themeLabels: Signal<string[]> = translateSignal(
-    APP_THEMES.map((theme) => `settings.themeOptions.${theme.id}.name`),
+    APP_THEMES.map((theme: AppTheme): string => `settings.themeOptions.${theme.id}.name`),
   );
-  protected readonly defaultThemeOptions: Signal<Readonly<Record<'light' | 'dark', readonly ThemeOption[]>>> = computed(() => {
-    const labels: string[] = this.themeLabels();
-    const options: (scheme: 'light' | 'dark') => readonly ThemeOption[] = (scheme): readonly ThemeOption[] =>
-      APP_THEMES.flatMap((theme, index) =>
-        theme.colourScheme === scheme ? [{ value: theme.id, label: labels[index] ?? theme.id }] : [],
-      );
-    return { light: options('light'), dark: options('dark') };
-  });
+  protected readonly defaultThemeOptions: Signal<Readonly<Record<'light' | 'dark', readonly ThemeOption[]>>> = computed(
+    (): { light: readonly ThemeOption[]; dark: readonly ThemeOption[] } => {
+      const labels: string[] = this.themeLabels();
+      const options: (scheme: 'light' | 'dark') => readonly ThemeOption[] = (scheme: 'light' | 'dark'): readonly ThemeOption[] =>
+        APP_THEMES.flatMap((theme: AppTheme, index: number): { value: APP_THEME; label: string }[] =>
+          theme.colourScheme === scheme ? [{ value: theme.id, label: labels[index] ?? theme.id }] : [],
+        );
+
+      return { light: options('light'), dark: options('dark') };
+    },
+  );
   protected readonly animationSettings: readonly string[] = ['animations'];
   protected readonly shortcutGroups: readonly ShortcutGroup[] = SHORTCUT_CATEGORIES.map(
     (category: ShortcutCategory): ShortcutGroup => ({
@@ -175,18 +183,25 @@ export class SettingsDialog {
 
   protected defaultTheme(scheme: 'light' | 'dark'): AppTheme {
     const id: APP_THEME = scheme === 'light' ? this.appState.state().lightTheme : this.appState.state().darkTheme;
-    return APP_THEMES.find((theme) => theme.id === id) ?? LIGHT_THEME;
+
+    return APP_THEMES.find((theme: AppTheme): boolean => theme.id === id) ?? LIGHT_THEME;
   }
 
   protected handleDefaultTheme(scheme: 'light' | 'dark', value: unknown): void {
-    const theme: AppTheme | undefined = APP_THEMES.find((theme) => theme.id === value && theme.colourScheme === scheme);
+    const theme: AppTheme | undefined = APP_THEMES.find(
+      (theme: AppTheme): boolean => theme.id === value && theme.colourScheme === scheme,
+    );
+
     if (theme) this.appState.setDefaultTheme(scheme, theme.id);
   }
 
   protected confirmReassignment(): void {
     const conflict: ShortcutConflict | null = this.shortcutConflict();
+
     if (!conflict) return;
+
     if (!this.shortcutService.reassign(conflict.action, conflict.binding, conflict.previousOwner)) return;
+
     this.isConflictOpen.set(false);
   }
 
@@ -197,31 +212,45 @@ export class SettingsDialog {
 
   protected startRecording(action: ShortcutAction): void {
     if (this.shortcutError()?.action !== action) this.shortcutError.set(null);
+
     this.recording.set(action);
   }
 
   protected handleShortcut(event: KeyboardEvent, action: ShortcutAction): void {
     if (event.key === 'Tab') return;
+
     if (this.recording() !== action) return;
+
     event.preventDefault();
     event.stopPropagation();
+
     if (event.key === 'Escape') {
       this.recording.set(null);
       this.shortcutError.set(null);
+
       return;
     }
+
     if (event.repeat || event.isComposing) return;
+
     const binding: string | null = this.shortcutService.fromEvent(event);
+
     if (!binding) return;
+
     if (!ShortcutBindings.isValid(binding)) {
       this.shortcutError.set({ action, message: this.translations.translate('settings.unsupportedShortcut') });
+
       return;
     }
+
     const conflict: ShortcutAction | null = this.shortcutService.assign(action, binding);
+
     if (conflict) {
       this.presentConflict(action, binding, conflict);
+
       return;
     }
+
     this.recording.set(null);
     this.shortcutError.set(null);
   }
@@ -229,6 +258,7 @@ export class SettingsDialog {
   private presentConflict(action: ShortcutAction, binding: string, previousOwner: ShortcutAction): void {
     const label: (id: ShortcutAction) => string = (id: ShortcutAction): string =>
       this.translations.translate(SHORTCUT_DEFINITIONS[id].label);
+
     this.recording.set(null);
     this.shortcutError.set(null);
     this.shortcutConflict.set({
@@ -250,6 +280,7 @@ export class SettingsDialog {
 
   protected handleLanguage(value: unknown): void {
     const language: AppLanguage | undefined = Languages.options.find((candidate: AppLanguage): boolean => candidate === value);
+
     if (language) this.appState.setLanguage(language);
   }
 }

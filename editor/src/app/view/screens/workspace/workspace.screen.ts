@@ -14,8 +14,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, type ParamMap, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBoxes, LucideGitBranch, LucideLayers, LucideScanEye } from '@lucide/angular';
+
 import { ActionFeedbackComponent } from '../../components/shell/action-feedback/action-feedback.component';
 import { NotificationsComponent } from '../../components/shell/notifications/notifications.component';
 import { PARAMETERS } from '../../../app-route-parameters';
@@ -105,6 +107,7 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
     effect((): void => this.ensureSelectedLevel());
     effect((): void => {
       if (!this.workspace.store.currentRelationId() || !this.workspace.store.currentModel()) return;
+
       if (!this.workspace.queries.currentRelation()) {
         void this.navigation
           .navigateToLevel(this.workspace.store.currentLevelIndex())
@@ -114,6 +117,7 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
 
     effect((): void => {
       const manifest: Manifest | null = this.projects.selectedManifest();
+
       this.windowState.setTitle(manifest?.name ?? '', 'pencil');
     });
   }
@@ -137,10 +141,13 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
 
   private ensureSelectedLevel(): void {
     const projectId: string | null = this.projects.loadedProjectId();
+
     if (!projectId || projectId !== this.activatedRoute.snapshot.paramMap.get(PARAMETERS.PROJECT)) return;
+
     if (this.projects.recordsByLevelIndex().has(this.workspace.store.currentLevelIndex())) return;
 
     const next: ModelRecord | undefined = this.projects.records().find((record: ModelRecord): boolean => record.levelIndex !== 0);
+
     void this.router
       .navigate(['/ws', projectId, next?.levelIndex ?? 0])
       .catch((error: unknown): void => this.projects.reportError(error));
@@ -148,9 +155,11 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
 
   private syncSelectionFromRoute(): void {
     const projectId: string | null = this.activatedRoute.snapshot.paramMap.get(PARAMETERS.PROJECT);
+
     if (projectId) this.projects.selectProject(projectId);
 
     let route: ActivatedRoute | null = this.activatedRoute;
+
     while (route.firstChild) route = route.firstChild;
 
     const paramMap: ParamMap = route.snapshot.paramMap;
@@ -160,6 +169,7 @@ export class WorkspaceScreen implements OnInit, OnDestroy {
     this.workspace.store.selectLevel(levelIndex ? Number(levelIndex) : null);
     this.workspace.store.setCurrentNodeId(nodeId);
     const relationId: string | null = paramMap.get(PARAMETERS.RELATION);
+
     if (relationId) this.workspace.store.setCurrentRelationId(relationId);
   }
 }

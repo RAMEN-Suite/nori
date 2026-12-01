@@ -9,10 +9,12 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideFingerprintPattern } from '@lucide/angular';
 import { FormatEvaluator, ModelFactory, type Constraint } from '@ramen-suite/core/model';
 import { Card, List, ListItemTemplate, Select, type SelectOption } from '@sushi-kit/angular';
+
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 
 const formats: readonly string[] = ['email', 'uri', 'uuid', 'date', 'date-time'];
@@ -33,6 +35,7 @@ export class FormatRulesComponent {
   public readonly disabled: InputSignal<boolean> = input(false);
   protected readonly entries: Signal<readonly (Constraint | null)[]> = computed((): readonly (Constraint | null)[] => {
     const entries: Constraint[] = this.rules().filter((rule: Constraint): boolean => rule.language === 'format');
+
     return entries.length ? entries : [null];
   });
   protected readonly options: Signal<readonly SelectOption[]> = computed((): readonly SelectOption[] => [
@@ -49,12 +52,15 @@ export class FormatRulesComponent {
 
   protected change(rule: Constraint | null, value: unknown): void {
     if (this.disabled() || typeof value !== 'string' || (value && evaluator.validateExpression(value))) return;
+
     if (!value) {
       this.rules.update((rules: readonly Constraint[]): readonly Constraint[] =>
         rules.filter((entry: Constraint): boolean => entry.id !== rule?.id),
       );
+
       return;
     }
+
     const next: Constraint = {
       ...rule,
       id: rule?.id ?? ModelFactory.createIdentifier(),
@@ -62,6 +68,7 @@ export class FormatRulesComponent {
       language: 'format',
       expression: value,
     };
+
     this.rules.update((rules: readonly Constraint[]): readonly Constraint[] =>
       rule ? rules.map((entry: Constraint): Constraint => (entry.id === rule.id ? next : entry)) : [...rules, next],
     );

@@ -1,4 +1,5 @@
 import { type Translation } from '@jsverse/transloco';
+
 import german from './de.json';
 import english from './en.json';
 import italian from './it.json';
@@ -28,12 +29,14 @@ export class Languages {
       const exact: TranslationLanguage | undefined = Languages.supported.find(
         (language: TranslationLanguage): boolean => language.toLowerCase() === normalised,
       );
+
       if (exact) return exact;
 
       const base: string = normalised.split('-')[0] ?? normalised;
       const match: TranslationLanguage | undefined = Languages.supported.find(
         (language: TranslationLanguage): boolean => language.toLowerCase() === base,
       );
+
       if (match) return match;
     }
 

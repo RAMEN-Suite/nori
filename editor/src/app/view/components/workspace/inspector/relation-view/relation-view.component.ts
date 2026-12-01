@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
 import { Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+
 import { TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
@@ -42,8 +44,9 @@ export class RelationViewComponent {
 
   protected readonly endpoints: Signal<readonly RelationEndpoint[]> = computed((): readonly RelationEndpoint[] => {
     const relation: Relation | null = this.workspace.queries.currentRelation();
+
     return relation
-      ? (['from', 'to'] as const).map((key): RelationEndpoint => ({
+      ? (['from', 'to'] as const).map((key: 'from' | 'to'): RelationEndpoint => ({
           key,
           colour: this.nodeColour(relation[key].nodeId),
           reference: relation[key].nodeId,
@@ -62,12 +65,15 @@ export class RelationViewComponent {
   private nodeColour(reference: string): string {
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);
     const key: string = ModelRef.localId(node?.superTypes[0] ?? node?.id ?? reference);
+
     return this.workspace.store.currentNodeColours()[key] ?? 'var(--color-base-content)';
   }
 
   protected async inspectNode(endpoint: RelationEndpoint): Promise<void> {
     const relation: Relation | null = this.workspace.queries.currentRelation();
+
     if (!relation) return;
+
     try {
       await this.editing.openRelationship(endpoint.reference, relation.id);
     } catch (error: unknown) {

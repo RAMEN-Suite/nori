@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+const FILE_EXTENSION_PATTERN: RegExp = /\.[^.]+$/;
+
 /** Saves exported files through the browser’s file picker or a download fallback. */
 @Injectable({
   providedIn: 'root',
@@ -13,9 +15,11 @@ export class ExportService {
     if (this.isFileSystemAccessSupported()) {
       try {
         await this.exportWithFilePicker(blob, fileName, description);
+
         return;
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
+
         throw error;
       }
     }
@@ -24,19 +28,21 @@ export class ExportService {
   }
 
   private async exportWithFilePicker(blob: Blob, fileName: string, description: string): Promise<void> {
-    const extension: string | undefined = /\.[^.]+$/.exec(fileName)?.[0];
+    const extension: string | undefined = FILE_EXTENSION_PATTERN.exec(fileName)?.[0];
     const handle: FileSystemFileHandle = await window.showSaveFilePicker({
       suggestedName: fileName,
       types: extension ? [{ description, accept: { [blob.type]: [extension] } }] : [],
     });
 
     const writable: FileSystemWritableFileStream = await handle.createWritable();
+
     await writable.write(blob);
     await writable.close();
   }
 
   private exportWithBlob(blob: Blob, fileName: string): void {
     const url: string = URL.createObjectURL(blob);
+
     try {
       const anchor: HTMLAnchorElement = Object.assign(document.createElement('a'), {
         href: url,

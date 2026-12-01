@@ -11,11 +11,13 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { FormsModule, type NgForm } from '@angular/forms';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucidePlus } from '@lucide/angular';
 import { type Model } from '@ramen-suite/core/model';
 import { RAMEN_MODEL } from '@ramen-suite/core/ramen';
 import { Button, Card, Checkbox, Input, Message } from '@sushi-kit/angular';
+
 import { createCorrespondenceModel } from '../../../../examples/correspondence';
 import { type Manifest, type CreateManifest } from '../../../../models/manifest';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
@@ -88,11 +90,13 @@ export class ProjectCreateComponent {
 
     try {
       const manifest: Manifest = await this.projects.createProject(input, example);
+
       await this.navigation.navigateToProject(manifest.projectId);
     } catch {
       this.error.set(this.translations.translate('create.error'));
     } finally {
       this.isBusy.set(false);
+
       // A successful create navigates away and destroys this component.
       if (!this.destroyRef.destroyed) this.busyChange.emit(false);
     }

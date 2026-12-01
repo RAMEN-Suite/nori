@@ -9,6 +9,7 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+
 import { NotificationService } from './services/interaction/notification.service';
 import { PropertyEditingService } from './services/workspace/editing/property-editing.service';
 import { DialogService } from './services/interaction/dialog.service';
@@ -36,10 +37,12 @@ export class App {
 
   public constructor() {
     const titleBarHeight: string = this.isElectronRuntime ? '36px' : '0px';
+
     this.document.documentElement.style.setProperty('--title-bar-height', titleBarHeight);
 
     effect((): void => {
       const error: string | null = this.projects.error();
+
       if (!error) return;
 
       untracked((): void => {
@@ -53,6 +56,7 @@ export class App {
 
     effect((): void => {
       const html: HTMLElement = this.document.documentElement;
+
       html.classList.toggle('dark', this.editorState.theme().colourScheme === 'dark');
       html.dataset['theme'] = this.editorState.theme().sushiTheme;
       html.dataset['motion'] = this.editorState.isMotionEnabled() ? 'on' : 'off';

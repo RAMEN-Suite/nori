@@ -1,4 +1,5 @@
 import { afterNextRender, DestroyRef, inject, Injector, signal, type Signal, type WritableSignal } from '@angular/core';
+
 import { FieldValidationError } from '../../../../models/field-validation-error';
 
 /** State for one inline rename at a time: draft, saving flag, error and focus restoration. */
@@ -31,14 +32,17 @@ export class InlineRename<T> {
 
   public cancel(): T | null {
     const target: T | null = this.target();
+
     this.session++;
     this.target.set(null);
+
     return target;
   }
 
   public restoreFocus(resolve: () => HTMLElement | undefined | null): void {
     const session: number = this.session;
     const context: unknown = this.context();
+
     afterNextRender(
       (): void => {
         if (this.session === session && this.context() === context) resolve()?.focus();
@@ -53,19 +57,25 @@ export class InlineRename<T> {
 
   public async save(persist: (target: T, name: string) => Promise<unknown>, finish: () => void): Promise<void> {
     const target: T | null = this.target();
+
     if (target === null || this.isSaving()) return;
 
     const name: string = this.draft().trim();
+
     if (!name) {
       finish();
+
       return;
     }
 
     const session: number = this.session;
     const context: unknown = this.context();
+
     this.saving.set(true);
+
     try {
       await persist(target, name);
+
       if (this.isCurrent(session, context, target)) {
         finish();
       }

@@ -10,9 +10,11 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
 import { LucideArrowRight, LucideSearch, LucideX, LucideBox, LucideSpline, LucideLayers, LucideList } from '@lucide/angular';
 import { Button, List, ListItemTemplate } from '@sushi-kit/angular';
+
 import {
   type AffectedProperty,
   type AffectedLevel,
@@ -27,6 +29,8 @@ import { DialogService } from '../../../../../services/interaction/dialog.servic
 import { RemovalReviewService } from '../../../../../services/workspace/workflows/removal-review.service';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 
+const EMPHASISED_PARAMETER_PATTERN: RegExp = /(\uFFF0[^\uFFF1]+\uFFF1)/u;
+
 export type { AffectedNode } from '../../../../../utils/removal-summary';
 
 interface MessagePart {
@@ -38,6 +42,12 @@ type AffectedItem = AffectedNode | AffectedRelation | AffectedModelLevel | Affec
 type ImpactEntry =
   | { readonly kind: 'group'; readonly level: AffectedLevel; readonly subsequent: boolean }
   | { readonly kind: 'item'; readonly item: AffectedItem };
+
+interface ImpactLabels {
+  readonly singular: string;
+  readonly plural: string;
+  readonly title: string;
+}
 
 type ImpactKind = 'nodes' | 'relations' | 'levels' | 'properties';
 interface ImpactAction {
@@ -83,16 +93,19 @@ export class ConfirmationContentComponent {
 
   private readonly messageKey: Signal<string> = computed((): string => {
     const message: ConfirmationMessage = this.message();
+
     return typeof message === 'string' ? '' : message.key;
   });
   private readonly messageTokens: Signal<Record<string, string>> = computed((): Record<string, string> => {
     const message: ConfirmationMessage = this.message();
+
     if (typeof message === 'string') return {};
+
     return Object.fromEntries(Object.keys(message.params).map((key: string): [string, string] => [key, `\uFFF0${key}\uFFF1`]));
   });
   private readonly translatedMessage: Signal<string> = translateSignal(this.messageKey, this.messageTokens);
 
-  private readonly defaultImpactLabels: Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>> = {
+  private readonly defaultImpactLabels: Readonly<Record<ImpactKind, ImpactLabels>> = {
     properties: {
       singular: 'editor.dataTypes.affectedProperty',
       plural: 'editor.dataTypes.affectedProperties',
@@ -111,16 +124,17 @@ export class ConfirmationContentComponent {
     },
   };
 
-  public readonly propertyLabels: InputSignal<{ singular: string; plural: string; title: string } | null> = input<{
+  public readonly propertyLabels: InputSignal<ImpactLabels | null> = input<{
     singular: string;
     plural: string;
     title: string;
   } | null>(null);
-  protected readonly impactLabels: Signal<Readonly<Record<ImpactKind, { singular: string; plural: string; title: string }>>> =
-    computed(() => ({
+  protected readonly impactLabels: Signal<Readonly<Record<ImpactKind, ImpactLabels>>> = computed(
+    (): Readonly<Record<ImpactKind, ImpactLabels>> => ({
       ...this.defaultImpactLabels,
       properties: this.propertyLabels() ?? this.defaultImpactLabels.properties,
-    }));
+    }),
+  );
 
   protected readonly impactActions: Signal<readonly ImpactAction[]> = computed((): readonly ImpactAction[] =>
     [
@@ -133,9 +147,13 @@ export class ConfirmationContentComponent {
   protected readonly entries: Signal<readonly ImpactEntry[]> = computed((): readonly ImpactEntry[] => {
     if (this.selection() === 'levels') {
       return [...this.affectedLevels()]
-        .sort((left, right): number => (left.modelLevelIndex ?? Infinity) - (right.modelLevelIndex ?? Infinity))
+        .sort(
+          (left: AffectedModelLevel, right: AffectedModelLevel): number =>
+            (left.modelLevelIndex ?? Infinity) - (right.modelLevelIndex ?? Infinity),
+        )
         .map((item: AffectedModelLevel): ImpactEntry => ({ kind: 'item', item }));
     }
+
     const items: readonly AffectedItem[] =
       this.selection() === 'properties'
         ? this.affectedProperties()
@@ -143,24 +161,32 @@ export class ConfirmationContentComponent {
           ? this.affectedNodes()
           : this.affectedRelations();
     const groups: Map<string, { level: AffectedLevel; items: AffectedItem[] }> = new Map();
+
     for (const item of items) {
       const key: string = JSON.stringify([item.modelLevelIndex, item.modelName]);
       const group: { level: AffectedLevel; items: AffectedItem[] } = groups.get(key) ?? { level: item, items: [] };
+
       group.items.push(item);
       groups.set(key, group);
     }
+
     return [...groups.values()]
-      .sort((a, b): number => (a.level.modelLevelIndex ?? Infinity) - (b.level.modelLevelIndex ?? Infinity))
-      .flatMap((group, index: number): ImpactEntry[] => [
+      .sort(
+        (a: { level: AffectedLevel; items: AffectedItem[] }, b: { level: AffectedLevel; items: AffectedItem[] }): number =>
+          (a.level.modelLevelIndex ?? Infinity) - (b.level.modelLevelIndex ?? Infinity),
+      )
+      .flatMap((group: { level: AffectedLevel; items: AffectedItem[] }, index: number): ImpactEntry[] => [
         { kind: 'group', level: group.level, subsequent: index > 0 },
         ...group.items.map((item: AffectedItem): ImpactEntry => ({ kind: 'item', item })),
       ]);
   });
   protected readonly messageParts: Signal<readonly MessagePart[]> = computed((): readonly MessagePart[] => {
     const message: ConfirmationMessage = this.message();
+
     if (typeof message === 'string') return [{ text: message, emphasised: false }];
+
     return this.translatedMessage()
-      .split(/(\uFFF0[^\uFFF1]+\uFFF1)/u)
+      .split(EMPHASISED_PARAMETER_PATTERN)
       .filter(Boolean)
       .map((part: string): MessagePart =>
         part.startsWith('\uFFF0') && part.endsWith('\uFFF1')
@@ -204,7 +230,8 @@ export class ConfirmationContentComponent {
   }
 
   protected impactLabel(action: ImpactAction): string {
-    const labels: { singular: string; plural: string; title: string } = this.impactLabels()[action.kind];
+    const labels: ImpactLabels = this.impactLabels()[action.kind];
+
     return action.count === 1 ? labels.singular : labels.plural;
   }
 
@@ -215,8 +242,10 @@ export class ConfirmationContentComponent {
   protected showDetails(kind: ImpactKind, event: Event): void {
     if (this.selection() === kind) {
       this.closeDetails();
+
       return;
     }
+
     this.trigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
     this.selection.set(kind);
     this.dialogs.isDetailsOpen.set(true);

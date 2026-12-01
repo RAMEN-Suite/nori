@@ -12,9 +12,11 @@ import {
   type Signal,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideBookOpen, LucideLayers } from '@lucide/angular';
 import { Autocomplete, AutocompleteItemTemplate, Button } from '@sushi-kit/angular';
+
 import type { DataTypeOption } from '../../../../../../utils/data-type-options';
 import { TooltipDirective } from '../../../../../../directives/tooltip.directive';
 
@@ -47,7 +49,8 @@ export class PropertyTypeComponent {
 
   public constructor() {
     const document: Document = inject(DOCUMENT);
-    const listener: (event: PointerEvent) => void = (event): void => this.handleBookPointerDown(event);
+    const listener: (event: PointerEvent) => void = (event: PointerEvent): void => this.handleBookPointerDown(event);
+
     document.addEventListener('pointerdown', listener, { capture: true });
     inject(DestroyRef).onDestroy((): void => document.removeEventListener('pointerdown', listener, { capture: true }));
   }
@@ -60,6 +63,7 @@ export class PropertyTypeComponent {
       !this.element.nativeElement.querySelector('input[role="combobox"][aria-expanded="true"]')
     )
       return;
+
     event.preventDefault();
     event.stopPropagation();
     this.openDataTypes();
@@ -71,6 +75,7 @@ export class PropertyTypeComponent {
 
   private isBookPoint(event: MouseEvent): boolean {
     const rect: DOMRect | undefined = this.bookButton()?.nativeElement.getBoundingClientRect();
+
     return (
       !!rect &&
       event.clientX >= rect.left &&
@@ -88,13 +93,17 @@ export class PropertyTypeComponent {
 
   protected restoreType(): void {
     const control: Autocomplete | undefined = this.autocomplete();
+
     if (control?.value() === null) control.value.set(this.value());
   }
 
   protected selectType(value: unknown): void {
-    if (typeof value !== 'string' || !this.options().some((option) => option.value === value)) return;
+    if (typeof value !== 'string' || !this.options().some((option: DataTypeOption): boolean => option.value === value)) return;
+
     this.typeChange.emit(value);
     // Let Sushi complete its selection and clear the query before closing.
-    queueMicrotask(() => this.autocomplete()?.hide());
+    queueMicrotask((): void => {
+      this.autocomplete()?.hide();
+    });
   }
 }

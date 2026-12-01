@@ -1,7 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+
 import { ModelRef, type Relation } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest';
+
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 import { DialogService } from '../../../../../../services/interaction/dialog.service';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
@@ -53,6 +55,7 @@ const defaultChoices: readonly RelationOption[] = [
 ];
 let choices: readonly RelationOption[] = [];
 let resize: () => void = (): void => undefined;
+
 beforeEach((): void => {
   stubResizeObserver((notify: () => void): void => {
     resize = notify;
@@ -80,11 +83,14 @@ beforeEach((): void => {
     ],
   });
 });
+
 afterEach((): void => {
   vi.unstubAllGlobals();
 });
+
 async function create(): Promise<ComponentFixture<AnnotationRuleRowComponent>> {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = TestBed.createComponent(AnnotationRuleRowComponent);
+
   fixture.componentRef.setInput('relations', [relation]);
   fixture.componentRef.setInput('direction', 'incoming');
   fixture.componentRef.setInput('bounds', shape.relations[0]?.bounds);
@@ -94,21 +100,29 @@ async function create(): Promise<ComponentFixture<AnnotationRuleRowComponent>> {
   fixture.componentRef.setInput('editable', true);
   fixture.componentRef.setInput('showRelationLabel', false);
   await fixture.whenStable();
+
   return fixture;
 }
+
 function picker(host: HTMLElement): void {
   const button: HTMLButtonElement = requireElement(host, '.annotation-rule-target-picker', HTMLButtonElement);
+
   button.click();
 }
+
 function choiceButton(name: string): HTMLButtonElement {
   const button: HTMLButtonElement | undefined = [...document.querySelectorAll<HTMLButtonElement>('.rule-target-choice')].find(
-    (item) => item.textContent.trim() === name,
+    (item: HTMLButtonElement): boolean => item.textContent.trim() === name,
   );
+
   if (!button) throw new Error('Missing choice ' + name);
+
   return button;
 }
+
 async function createTwoTargets(): Promise<ComponentFixture<AnnotationRuleRowComponent>> {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   fixture.componentRef.setInput('shape', {
     ...shape,
     relations: [
@@ -123,13 +137,17 @@ async function createTwoTargets(): Promise<ComponentFixture<AnnotationRuleRowCom
     { ...relation, id: 'letter', from: { ...relation.from, nodeId: 'letter' } },
   ]);
   await fixture.whenStable();
+
   return fixture;
 }
+
 it('leaves the row noninteractive and replaces Settings, plus and minus with a target picker', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   host.querySelector<HTMLElement>('.annotation-rule-row')?.click();
   host.querySelector<HTMLElement>('.node-chip')?.click();
+
   expect(host.querySelector('button[aria-label="Settings"]')).toBeNull();
   expect(host.querySelector('.annotation-rule-add-chip')).toBeNull();
   expect(host.querySelector('.annotation-rule-remove-target')).toBeNull();
@@ -143,17 +161,22 @@ it('leaves the row noninteractive and replaces Settings, plus and minus with a t
   expect(fixture.componentInstance.isOpen()).toBe(false);
   expect(update).not.toHaveBeenCalled();
 });
+
 it('shows all targets in the same direction with selected states and toggles an additional target', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   picker(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
+
   expect(document.querySelectorAll('.rule-target-choice')).toHaveLength(2);
   expect(choiceButton('Text').getAttribute('aria-pressed')).toBe('true');
   expect(choiceButton('Text').querySelector('svg[lucideCheck]')).not.toBeNull();
   expect(choiceButton('Letter').getAttribute('aria-pressed')).toBe('false');
   expect(document.querySelector('.target-chip-options')).not.toBeNull();
+
   choiceButton('Letter').click();
   await fixture.whenStable();
+
   expect(update).toHaveBeenCalledExactlyOnceWith('shape', {
     relations: [
       {
@@ -166,12 +189,15 @@ it('shows all targets in the same direction with selected states and toggles an 
   expect(choiceButton('Letter').getAttribute('aria-pressed')).toBe('true');
   expect(TestBed.inject(DialogService).current()).toBeNull();
 });
+
 it('deselects a target while retaining custom bounds, the original index and other rules', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await createTwoTargets();
+
   picker(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
   choiceButton('Text').click();
   await fixture.whenStable();
+
   expect(update).toHaveBeenCalledExactlyOnceWith('shape', {
     relations: [
       { direction: 'outgoing', relationIds: ['person'], bounds: { lowerBound: 0, upperBound: -1 } },
@@ -185,43 +211,58 @@ it('deselects a target while retaining custom bounds, the original index and oth
   expect(choiceButton('Text').getAttribute('aria-pressed')).toBe('false');
   expect(choiceButton('Letter').getAttribute('aria-pressed')).toBe('true');
 });
+
 it('keeps the last target selected and explains how to remove the whole rule', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   picker(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
   choiceButton('Text').click();
   await fixture.whenStable();
+
   expect(update).not.toHaveBeenCalled();
   expect(choiceButton('Text').getAttribute('aria-pressed')).toBe('true');
   expect(document.querySelector('[role=alert]')?.textContent).toContain('Keep at least one target.');
 });
+
 it('restores selected states after a failed save and permits retry', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await createTwoTargets();
+
   picker(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
   update.mockRejectedValueOnce(new Error('Cannot change targets'));
   choiceButton('Text').click();
   await fixture.whenStable();
+
   expect(choiceButton('Text').getAttribute('aria-pressed')).toBe('true');
   expect(document.querySelector('[role=alert]')?.textContent).toContain('Cannot change targets');
+
   choiceButton('Text').click();
   await fixture.whenStable();
+
   expect(update).toHaveBeenCalledTimes(2);
   expect(document.querySelector('[role=alert]')).toBeNull();
   expect(choiceButton('Text').getAttribute('aria-pressed')).toBe('false');
 });
+
 it('edits cardinality only in its popover and never opens a settings dialog', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   host.querySelector<HTMLButtonElement>('.cardinality-control')?.click();
   await fixture.whenStable();
   const panel: HTMLElement | null = document.querySelector('.nori-cardinality-options');
+
   expect(panel?.querySelectorAll('sui-input-number')).toHaveLength(2);
+
   const presets: HTMLButtonElement[] = [...(panel?.querySelectorAll<HTMLButtonElement>('button[aria-pressed]') ?? [])];
+
   expect(presets).toHaveLength(4);
   expect(presets[2]?.getAttribute('aria-pressed')).toBe('true');
+
   presets[1]?.click();
   await fixture.whenStable();
+
   expect(update).toHaveBeenCalledExactlyOnceWith('shape', {
     relations: [
       {
@@ -233,89 +274,119 @@ it('edits cardinality only in its popover and never opens a settings dialog', as
   });
   expect(TestBed.inject(DialogService).current()).toBeNull();
 });
+
 it('does not expose editing controls for inherited rules', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   fixture.componentRef.setInput('editable', false);
   await fixture.whenStable();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   expect(host.querySelector('.annotation-rule-target-picker, .cardinality-control, .annotation-rule-actions')).toBeNull();
   expect(host.querySelector('button.node-chip')).not.toBeNull();
   expect(host.querySelector('.annotation-rule-cardinality')?.textContent.trim()).toBe('1');
 });
+
 it('removes the whole rule through its existing action and closes the picker', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
   const remove: () => void = vi.fn<() => void>();
+
   fixture.componentInstance.remove.subscribe(remove);
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   picker(host);
   await fixture.whenStable();
   host.querySelector<HTMLButtonElement>('button[aria-label="Remove rule"]')?.click();
   await fixture.whenStable();
+
   expect(remove).toHaveBeenCalledOnce();
   expect(document.querySelector('.target-chip-options')).toBeNull();
   expect(update).not.toHaveBeenCalled();
 });
+
 it.each([
   { min: 0, max: 1, label: '0…1' },
   { min: 0, max: -1, label: '0…∞' },
   { min: 1, max: -1, label: '1…∞' },
   { min: 2, max: 5, label: '2…5' },
-])('keeps compact bounds $label', async ({ min, max, label }): Promise<void> => {
+])('keeps compact bounds $label', async ({ min, max, label }: { min: number; max: number; label: string }): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   fixture.componentRef.setInput('bounds', { lowerBound: min, upperBound: max });
   await fixture.whenStable();
+
   expect((fixture.nativeElement as HTMLElement).querySelector('.annotation-rule-cardinality')?.textContent.trim()).toBe(label);
 });
+
 it('adds padding only when targets wrap', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
   const targets: HTMLElement | null = host.querySelector('.annotation-rule-groups');
   const chip: HTMLElement | null = host.querySelector('.node-chip');
+
   if (!targets || !chip) throw new Error('Missing targets');
+
   vi.spyOn(chip, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 24));
   const bounds: MockInstance<() => DOMRect> = vi
     .spyOn(targets, 'getBoundingClientRect')
     .mockReturnValue(new DOMRect(0, 0, 100, 54));
+
   resize();
   await fixture.whenStable();
+
   expect(host.querySelector('.is-multiline')).not.toBeNull();
+
   bounds.mockReturnValue(new DOMRect(0, 0, 200, 24));
   resize();
   await fixture.whenStable();
+
   expect(host.querySelector('.is-multiline')).toBeNull();
 });
 
 it('keeps chip appearance and focus available during a save while blocking concurrent selections', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
+
   picker(fixture.nativeElement as HTMLElement);
   await fixture.whenStable();
   const letter: HTMLButtonElement = choiceButton('Letter');
+
   expect(letter.querySelector('.rule-target-check')).not.toBeNull();
+
   letter.focus();
+
   expect(document.activeElement).toBe(letter);
+
   let finish: () => void = (): void => {
     throw new Error('Save has not started');
   };
+
   update.mockImplementationOnce(
-    () =>
-      new Promise<void>((resolve) => {
+    (): Promise<void> =>
+      new Promise<void>((resolve: (value: void | PromiseLike<void>) => void): void => {
         finish = resolve;
       }),
   );
   letter.click();
   fixture.detectChanges();
+
   expect(fixture.componentInstance.isSaving()).toBe(true);
   expect(letter.getAttribute('aria-disabled')).not.toBe('true');
+
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   expect(host.querySelector('.cardinality-control')?.getAttribute('aria-disabled')).not.toBe('true');
   expect(host.querySelector('.annotation-rule-target-picker')?.getAttribute('aria-disabled')).not.toBe('true');
   expect(document.activeElement).toBe(letter);
   expect(document.querySelector('.target-chip-options')?.getAttribute('aria-busy')).toBe('true');
   expect(document.querySelector<HTMLFormElement>('.cdk-overlay-pane form')?.inert).toBe(false);
+
   choiceButton('Text').click();
+
   expect(update).toHaveBeenCalledOnce();
+
   finish();
   await fixture.whenStable();
+
   expect(choiceButton('Letter')).toBe(letter);
   expect(letter.getAttribute('aria-pressed')).toBe('true');
 });
@@ -323,12 +394,18 @@ it('keeps chip appearance and focus available during a save while blocking concu
 it('opens the selected target through the existing node navigation output without changing the rule', async (): Promise<void> => {
   const fixture: ComponentFixture<AnnotationRuleRowComponent> = await create();
   const inspect: (reference: string) => void = vi.fn<(reference: string) => void>();
+
   fixture.componentInstance.inspect.subscribe(inspect);
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
   host.querySelector<HTMLElement>('.annotation-rule-row')?.click();
+
   expect(inspect).not.toHaveBeenCalled();
+
   const chip: HTMLButtonElement = requireElement(host, 'button.node-chip', HTMLButtonElement);
+
   chip.click();
+
   expect(inspect).toHaveBeenCalledExactlyOnceWith('text');
   expect(update).not.toHaveBeenCalled();
   expect(fixture.componentInstance.isOpen()).toBe(false);

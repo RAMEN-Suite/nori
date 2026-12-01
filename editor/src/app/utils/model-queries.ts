@@ -6,31 +6,39 @@ import {
   type NodeLineageItem,
   type ProjectValidationResult,
   type RelationSuggestion,
+  type Classifier,
+  type QualifiedParts,
 } from '@ramen-suite/core/model';
 import { type RamenModel } from '@ramen-suite/core/ramen';
+
 import { type ModelRecord } from '../models/model-record';
 import { type InheritedAttribute, type NodeDefinition } from '../models/workspace-details';
 
 /** Adapts Core model queries to editor lists without reading or changing application state. */
 export class ModelQueries {
   public static nodes(model: Model | null | undefined): readonly Node[] {
-    return model?.classifiers.filter((item): item is Node => item.kind === 'Node') ?? [];
+    return model?.classifiers.filter((item: Classifier): item is Node => item.kind === 'Node') ?? [];
   }
 
   public static parentNodeName(node: Node, modelId: string, models: ReadonlyMap<string, Model>): string | undefined {
     const reference: string | undefined = node.superTypes[0];
+
     if (!reference) return undefined;
 
-    const { modelId: parentModelId, refId } = ModelRef.isQualified(reference)
+    const { modelId: parentModelId, refId }: QualifiedParts = ModelRef.isQualified(reference)
       ? ModelRef.splitQualified(reference)
       : { modelId, refId: reference };
-    return models.get(parentModelId)?.classifiers.find((item): boolean => item.kind === 'Node' && item.id === refId)?.name;
+
+    return models.get(parentModelId)?.classifiers.find((item: Classifier): boolean => item.kind === 'Node' && item.id === refId)
+      ?.name;
   }
 
   public static nodeAncestors(draft: RamenModel, reference: string): readonly NodeDefinition[] {
     const lineage: readonly NodeLineageItem[] = draft.getNodeLineage(reference);
-    return lineage.slice(0, -1).flatMap((item): NodeDefinition[] => {
+
+    return lineage.slice(0, -1).flatMap((item: NodeLineageItem): NodeDefinition[] => {
       const node: Node | undefined = draft.getNode(item);
+
       return node ? [{ modelId: item.modelId, node }] : [];
     });
   }
@@ -41,15 +49,19 @@ export class ModelQueries {
     records: ReadonlyMap<string, ModelRecord>,
   ): ReadonlyMap<string, readonly InheritedAttribute[]> {
     const groups: Map<string, InheritedAttribute[]> = new Map();
+
     for (const info of draft.getAttributes(reference)) {
       if (!info.inherited) continue;
+
       const owner: Node | undefined = draft.getNode(info.declaredBy);
-      const attribute: Attribute | undefined = owner?.attributes.find((item): boolean => item.id === info.attributeId);
+      const attribute: Attribute | undefined = owner?.attributes.find((item: Attribute): boolean => item.id === info.attributeId);
       const record: ModelRecord | undefined = records.get(info.declaredBy.modelId);
+
       if (!owner || !attribute || !record) continue;
 
       const key: string = info.declaredBy.ref;
       const items: InheritedAttribute[] = groups.get(key) ?? [];
+
       items.push({
         levelIndex: record.levelIndex,
         modelId: info.declaredBy.modelId,
@@ -59,6 +71,7 @@ export class ModelQueries {
       });
       groups.set(key, items);
     }
+
     return groups;
   }
 
@@ -67,12 +80,15 @@ export class ModelQueries {
     validation: ProjectValidationResult,
   ): readonly RelationSuggestion[] {
     if (!validation.valid) return choices;
+
     const ancestors: Set<string> = new Set();
+
     for (const choice of choices) {
       for (const ancestor of validation.graph.getRelationAncestors(choice.modelId, choice.relationId)) {
         ancestors.add(ModelRef.qualify(ancestor.modelId, ancestor.element.id));
       }
     }
-    return choices.filter((choice): boolean => !ancestors.has(choice.ref));
+
+    return choices.filter((choice: RelationSuggestion): boolean => !ancestors.has(choice.ref));
   }
 }

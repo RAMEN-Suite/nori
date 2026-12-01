@@ -13,9 +13,11 @@ export function dataTypeOptions(
   builtinLabel: string,
 ): DataTypeOption[] {
   const counts: Map<string, number> = new Map();
+
   for (const type of types)
     counts.set(ModelNames.foldClassifierName(type.name), (counts.get(ModelNames.foldClassifierName(type.name)) ?? 0) + 1);
-  return types.map((type) => ({
+
+  return types.map((type: DataTypeSuggestion): { origin?: string | undefined; label: string; value: string } => ({
     label: type.name,
     value: type.ref,
     ...((counts.get(ModelNames.foldClassifierName(type.name)) ?? 0) > 1

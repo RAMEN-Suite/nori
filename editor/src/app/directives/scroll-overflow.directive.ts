@@ -30,11 +30,14 @@ export class ScrollOverflowDirective {
       const observeContent: () => void = (): void => {
         resize.disconnect();
         resize.observe(host);
+
         for (const child of Array.from(host.children)) resize.observe(child);
+
         this.measure();
       };
 
       const mutations: MutationObserver = new MutationObserver(observeContent);
+
       mutations.observe(host, { childList: true, subtree: true, characterData: true });
       observeContent();
 
@@ -49,6 +52,7 @@ export class ScrollOverflowDirective {
     const host: HTMLElement = this.element.nativeElement;
     const maximum: number = host.scrollHeight - host.clientHeight;
     const overflowing: boolean = host.clientHeight > 0 && maximum > 1;
+
     this.canScrollUp.set(overflowing && host.scrollTop > 1);
     this.canScrollDown.set(overflowing && host.scrollTop < maximum - 1);
   }

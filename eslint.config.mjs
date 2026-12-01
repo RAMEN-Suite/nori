@@ -6,6 +6,17 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import nori from './tools/eslint/import-groups.mjs';
 
+const namedPattern = {
+  selector: 'Literal[regex]:not(VariableDeclarator > Literal)',
+  message: 'Declare regular expressions as named RegExp constants instead of embedding them in expressions.',
+};
+
+const readonlyTemplateState = {
+  selector:
+    "PropertyDefinition[accessibility='protected'][readonly!=true], PropertyDefinition[accessibility='public'][readonly!=true]",
+  message: 'Keep template-facing state in readonly signal fields; derive values with computed().',
+};
+
 const rules = {
   'nori/import-groups': 'error',
   // Function-valued fields count as methods in this rule; constructor placement is reviewed manually.
@@ -15,12 +26,15 @@ const rules = {
     'error',
     { accessibility: 'explicit', overrides: { constructors: 'explicit' } },
   ],
-  '@typescript-eslint/explicit-function-return-type': 'error',
+  '@typescript-eslint/explicit-function-return-type': ['error', { allowTypedFunctionExpressions: false }],
   '@typescript-eslint/explicit-module-boundary-types': 'error',
   '@typescript-eslint/typedef': [
     'error',
     {
       memberVariableDeclaration: true,
+      arrowParameter: true,
+      arrayDestructuring: true,
+      objectDestructuring: true,
       parameter: true,
       propertyDeclaration: true,
       variableDeclaration: true,
@@ -38,6 +52,14 @@ const rules = {
   '@typescript-eslint/no-extraneous-class': 'off',
   '@typescript-eslint/no-confusing-void-expression': 'off',
   '@typescript-eslint/unbound-method': 'off',
+  'no-restricted-syntax': ['error', namedPattern],
+  'padding-line-between-statements': [
+    'error',
+    { blankLine: 'always', prev: ['const', 'let'], next: '*' },
+    { blankLine: 'any', prev: ['const', 'let'], next: ['const', 'let'] },
+    { blankLine: 'always', prev: '*', next: ['if', 'for', 'while', 'switch', 'try', 'return'] },
+    { blankLine: 'always', prev: ['if', 'for', 'while', 'switch', 'try'], next: '*' },
+  ],
   complexity: ['error', 12],
   'max-lines-per-function': ['error', { max: 40, skipBlankLines: true, skipComments: true, IIFEs: true }],
 };
@@ -62,14 +84,7 @@ export default defineConfig(
       '@angular-eslint/prefer-on-push-component-change-detection': 'error',
       '@angular-eslint/prefer-signal-model': 'error',
       '@angular-eslint/prefer-signals': 'error',
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector:
-            "PropertyDefinition[accessibility='protected'][readonly!=true], PropertyDefinition[accessibility='public'][readonly!=true]",
-          message: 'Keep template-facing state in readonly signal fields; derive values with computed().',
-        },
-      ],
+      'no-restricted-syntax': ['error', namedPattern, readonlyTemplateState],
       'no-restricted-imports': [
         'error',
         {
@@ -117,6 +132,10 @@ export default defineConfig(
         },
       ],
     },
+  },
+  {
+    files: ['editor/src/**/*.spec.ts', 'e2e/specs/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', readonlyTemplateState] },
   },
   prettier,
 );

@@ -1,5 +1,7 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+
 import { type LucideIconData } from '@lucide/angular';
+
 import { type ActionFeedbackOwner, type FeedbackSeverity } from '../../models/feedback';
 import { NotificationService } from './notification.service';
 
@@ -28,40 +30,50 @@ export class ActionFeedbackService {
   private sequence: number = 0;
   public readonly current: Signal<ActionFeedback | null> = computed((): ActionFeedback | null => {
     const actions: readonly ActionFeedback[] = [...this.entries().values()];
+
     return actions[0] ?? null;
   });
   public readonly isPending: Signal<boolean> = computed((): boolean => this.running() !== null);
 
   public publish(options: ActionFeedbackOptions): string {
     const id: string = this.entries().get(options.owner)?.id ?? `nori-action-${++this.sequence}`;
-    this.entries.update((entries): ReadonlyMap<string, ActionFeedback> =>
+
+    this.entries.update((entries: ReadonlyMap<string, ActionFeedback>): ReadonlyMap<string, ActionFeedback> =>
       new Map(entries).set(options.owner, { ...options, id }),
     );
+
     return id;
   }
 
   public release(id: string): void {
     this.entries.update(
-      (entries): ReadonlyMap<string, ActionFeedback> => new Map([...entries].filter(([, action]): boolean => action.id !== id)),
+      (entries: ReadonlyMap<string, ActionFeedback>): ReadonlyMap<string, ActionFeedback> =>
+        new Map([...entries].filter(([, action]: [string, ActionFeedback]): boolean => action.id !== id)),
     );
   }
 
   public cancelCurrent(): boolean {
     const action: ActionFeedback | null = this.current();
+
     if (!action || this.isPending()) return false;
+
     this.cancel(action);
+
     return true;
   }
 
   public cancel(action: ActionFeedback): void {
     if (this.current() !== action || this.isPending()) return;
+
     action.cancel();
     this.release(action.id);
   }
 
   public async run(action: ActionFeedback): Promise<void> {
     if (this.current() !== action || this.isPending()) return;
+
     this.running.set(action.id);
+
     try {
       await action.run();
     } catch (error: unknown) {

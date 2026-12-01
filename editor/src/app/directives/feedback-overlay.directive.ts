@@ -25,12 +25,14 @@ export class FeedbackOverlayDirective {
       inject<TemplateRef<unknown>>(TemplateRef),
       inject(ViewContainerRef),
     );
+
     this.layer.popover = 'manual';
     this.layer.className = 'nori-feedback-overlay';
     effect((): void => {
       this.layer.style.visibility = this.noriFeedbackOverlay() ? '' : 'hidden';
     });
     const observer: MutationObserver = new MutationObserver((): void => this.place());
+
     afterNextRender((): void => {
       this.place();
       this.outlet.attach(portal);
@@ -45,7 +47,8 @@ export class FeedbackOverlayDirective {
       observer.disconnect();
       this.outlet.dispose();
       const animations: Animation[] = this.layer.getAnimations({ subtree: true });
-      void Promise.allSettled(animations.map((animation): Promise<Animation> => animation.finished)).then((): void =>
+
+      void Promise.allSettled(animations.map((animation: Animation): Promise<Animation> => animation.finished)).then((): void =>
         this.layer.remove(),
       );
     });
@@ -57,13 +60,16 @@ export class FeedbackOverlayDirective {
       ...this.document.querySelectorAll<HTMLDialogElement>('dialog:modal:not([data-closing])'),
     ].at(-1);
     const parent: HTMLElement = modal ?? this.document.body;
+
     if (this.layer.parentElement !== parent) {
       // Preserve popover state and running animations while moving into/out of a modal.
       if (this.layer.isConnected) parent.moveBefore(this.layer, null);
       else parent.append(this.layer);
+
       // A newly opened modal is above existing popovers in the top-layer stack.
       if (modal && this.layer.matches(':popover-open')) this.layer.hidePopover();
     }
+
     if (!this.layer.matches(':popover-open')) this.layer.showPopover();
   }
 }

@@ -14,12 +14,13 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideTrash } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
-import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 
+import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { RelationCardinalityComponent } from '../../../shared/relation-cardinality/relation-cardinality.component';
 
 type RelationEnd = 'from' | 'to';
@@ -63,6 +64,7 @@ export class RelationshipRowComponent {
   public focusRelationship(): boolean {
     this.element.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.element.nativeElement.focus({ preventScroll: true });
+
     return true;
   }
 
@@ -70,6 +72,7 @@ export class RelationshipRowComponent {
     const reference: string = this.relation()[end].nodeId;
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);
     const colourKey: string = ModelRef.localId(node?.superTypes[0] ?? node?.id ?? reference);
+
     return {
       name: node?.name ?? reference,
       colour: this.workspace.store.currentNodeColours()[colourKey] ?? 'var(--color-base-content)',
@@ -78,7 +81,9 @@ export class RelationshipRowComponent {
 
   protected handleFocusOut(event: FocusEvent): void {
     const row: EventTarget | null = event.currentTarget;
+
     if (row instanceof HTMLElement && event.relatedTarget instanceof Element && row.contains(event.relatedTarget)) return;
+
     this.hasFocusWithin.set(false);
   }
 }

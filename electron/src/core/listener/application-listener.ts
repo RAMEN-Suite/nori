@@ -1,4 +1,5 @@
 import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent, type BrowserWindow } from 'electron';
+
 import { type Application } from '../application';
 import { APPLICATION_IPC } from '../../static/ipc-events';
 
@@ -22,21 +23,28 @@ export class ApplicationListener {
     });
     ipcMain.on(APPLICATION_IPC.APPLICATION_MAXIMIZE, (event: IpcMainEvent): void => {
       const window: BrowserWindow | null = this.application.getWindow();
+
       if (!window || !this.isEditorSender(event)) return;
+
       if (window.isMaximized()) window.unmaximize();
       else window.maximize();
     });
     ipcMain.handle(APPLICATION_IPC.APPLICATION_OPEN_URL, async (event: IpcMainInvokeEvent, url: unknown): Promise<void> => {
       if (!this.isEditorSender(event)) throw new Error('Unknown desktop sender.');
+
       if (typeof url !== 'string' || !URL.canParse(url)) throw new Error('Invalid external URL.');
+
       const parsed: URL = new URL(url);
+
       if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new Error('Only web links can be opened.');
+
       await shell.openExternal(parsed.href);
     });
   }
 
   private isEditorSender(event: IpcMainEvent | IpcMainInvokeEvent): boolean {
     const window: BrowserWindow | null = this.application.getWindow();
+
     return !!window && event.sender === window.webContents && event.senderFrame === window.webContents.mainFrame;
   }
 }

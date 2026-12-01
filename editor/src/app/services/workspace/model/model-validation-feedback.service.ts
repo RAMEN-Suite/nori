@@ -1,7 +1,9 @@
 import { computed, effect, inject, Injectable, signal, untracked, type Signal, type WritableSignal } from '@angular/core';
+
 import { translateSignal } from '@jsverse/transloco';
 import { LucideShieldExclamationPoint } from '@lucide/angular';
 import { type Diagnostic } from '@ramen-suite/core/model';
+
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { ModelDiagnosticsDialog } from '../../../view/components/dialogs/model-diagnostics/model-diagnostics.dialog';
 import { ActionFeedbackService, type ActionFeedbackOptions } from '../../interaction/action-feedback.service';
@@ -23,11 +25,16 @@ export class ModelValidationFeedbackService {
   private readonly signature: WritableSignal<string> = signal('');
   private readonly isDismissed: WritableSignal<boolean> = signal(false);
 
-  public readonly findings: Signal<readonly Diagnostic[]> = computed(() => this.queries.validation()?.diagnostics ?? []);
-  public readonly hasErrors: Signal<boolean> = computed(() => this.findings().some((finding) => finding.severity === 'error'));
+  public readonly findings: Signal<readonly Diagnostic[]> = computed(
+    (): readonly Diagnostic[] => this.queries.validation()?.diagnostics ?? [],
+  );
+  public readonly hasErrors: Signal<boolean> = computed((): boolean =>
+    this.findings().some((finding: Diagnostic): boolean => finding.severity === 'error'),
+  );
 
   private readonly activeFindings: Signal<readonly Diagnostic[]> = computed((): readonly Diagnostic[] => {
     const projectId: string | null = this.projects.loadedProjectId();
+
     return projectId && projectId === this.projects.selectedProjectId() ? this.findings() : [];
   });
   private readonly title: Signal<string> = translateSignal('editor.validationActionTitle');
@@ -43,6 +50,7 @@ export class ModelValidationFeedbackService {
       const findings: readonly Diagnostic[] = this.activeFindings();
       const signature: string = JSON.stringify([projectId, this.store.currentModel()?.id, findings]);
       const copy: ValidationCopy = { title: this.title(), description: this.description(), label: this.label() };
+
       untracked((): void => this.synchronise(signature, findings, copy));
     });
   }
@@ -56,17 +64,22 @@ export class ModelValidationFeedbackService {
       this.signature.set(signature);
       this.isDismissed.set(false);
     }
+
     if (!findings.length || this.isDismissed()) {
       const actionId: string | null = this.actionId();
+
       if (actionId) this.actions.release(actionId);
+
       this.actionId.set(null);
+
       return;
     }
+
     this.actionId.set(
       this.actions.publish({
         owner: 'model-validation',
         icon: LucideShieldExclamationPoint.icon,
-        severity: findings.some((finding) => finding.severity === 'error') ? 'error' : 'warning',
+        severity: findings.some((finding: Diagnostic): boolean => finding.severity === 'error') ? 'error' : 'warning',
         ...copy,
         run: (): void => this.showDetails(),
         cancel: (): void => {

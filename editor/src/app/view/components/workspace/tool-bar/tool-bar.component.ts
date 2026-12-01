@@ -12,6 +12,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
   LucideUndo2,
@@ -35,6 +36,7 @@ import {
   LucideScanEye,
 } from '@lucide/angular';
 import { Button, Card, Divider, Menu, MenuTrigger, MenuItemTemplate, type MenuItem } from '@sushi-kit/angular';
+
 import { exportFileName } from '../../../../utils/model-names';
 import { IconTooltipDirective, TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type Manifest } from '../../../../models/manifest';
@@ -57,6 +59,7 @@ import { SettingsDialog } from '../../dialogs/settings/settings.dialog';
 import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { SettingsButtonComponent } from '../../shell/settings-button/settings-button.component';
 import { type GraphImageFormat } from '../graph-view/graph/graph.image-export';
+import { type ModelRecord } from '../../../../models/model-record';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -185,7 +188,7 @@ export class ToolBarComponent {
   };
 
   protected readonly canExport: Signal<boolean> = computed((): boolean =>
-    this.projects.records().some((record): boolean => record.levelIndex !== 0),
+    this.projects.records().some((record: ModelRecord): boolean => record.levelIndex !== 0),
   );
 
   protected handleShortcut(event: KeyboardEvent): void {
@@ -193,12 +196,17 @@ export class ToolBarComponent {
 
     if (event.key === 'Escape') {
       if (this.propertyEditing.current()) return;
+
       event.preventDefault();
       this.handleEscape(event);
+
       return;
     }
+
     const action: ShortcutAction | null = this.shortcuts.resolve(event);
+
     if (!action || action === 'fullGraph') return;
+
     if (this.propertyEditing.current() && !['project', 'validation', 'export', 'settings'].includes(action)) return;
 
     event.preventDefault();
@@ -207,16 +215,22 @@ export class ToolBarComponent {
 
   private handleEscape(event: KeyboardEvent): void {
     if (this.interactions.current().phase === 'executing') return;
+
     if (this.feedback.cancelCurrent()) return;
+
     if (this.graphTools.tool() !== 'select' || this.graphTools.source()) {
       this.graphTools.exit();
+
       return;
     }
+
     if (!this.workspace.store.currentNodeId() && !this.workspace.store.currentRelationId()) return;
+
     void this.navigation
       .navigateToLevel(this.workspace.store.currentLevelIndex())
       .then((): void => {
         const target: EventTarget | null = event.target;
+
         if (document.activeElement === target && (target instanceof HTMLElement || target instanceof SVGElement)) target.blur();
       })
       .catch((error: unknown): void => this.projects.reportError(error));
@@ -224,6 +238,7 @@ export class ToolBarComponent {
 
   protected handleEditProject(): void {
     const project: Manifest | null = this.projects.selectedManifest();
+
     if (project)
       this.dialogs.open(ProjectEditDialog, {
         headerKey: 'editor.updateProjectTitle',
@@ -235,9 +250,11 @@ export class ToolBarComponent {
 
   protected async handleExportModel(): Promise<void> {
     if (this.isExporting()) return;
+
     this.isExporting.set(true);
     const name: string = this.projects.selectedManifest()?.name ?? 'model';
     const fileName: string = exportFileName(name, 'json');
+
     try {
       await this.export.exportJSON(this.workspace.store.exportModel(), fileName);
     } catch (error: unknown) {
@@ -257,12 +274,14 @@ export class ToolBarComponent {
 
   protected handleUndo(): void {
     if (this.graphTools.isPending()) return;
+
     this.graphTools.cancel();
     void this.workspace.actions.undo().catch((error: unknown): void => this.projects.reportError(error));
   }
 
   protected handleRedo(): void {
     if (this.graphTools.isPending()) return;
+
     this.graphTools.cancel();
     void this.workspace.actions.redo().catch((error: unknown): void => this.projects.reportError(error));
   }

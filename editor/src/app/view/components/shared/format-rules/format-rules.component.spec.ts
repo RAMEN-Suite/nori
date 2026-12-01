@@ -1,8 +1,10 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+
 import { DiagnosticPath, FormatEvaluator, type Constraint } from '@ramen-suite/core/model';
 import { Select } from '@sushi-kit/angular';
 import { beforeEach, expect, it } from 'vitest';
+
 import { FormatRulesComponent } from './format-rules.component';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 
@@ -15,8 +17,10 @@ beforeEach((): void => {
 it('stores supported formats as RAMEN rules without replacing schema or guided rules', async (): Promise<void> => {
   const fixture: ComponentFixture<FormatRulesComponent> = TestBed.createComponent(FormatRulesComponent);
   const retained: Constraint = { id: 'schema', name: 'Schema', language: 'json-schema', expression: { minLength: 2 } };
+
   fixture.componentRef.setInput('rules', [retained]);
   await fixture.whenStable();
+
   for (const [format, valid] of [
     ['email', 'editor@example.org'],
     ['uri', 'https://example.org/'],
@@ -29,7 +33,9 @@ it('stores supported formats as RAMEN rules without replacing schema or guided r
     const rule: Constraint | undefined = fixture.componentInstance
       .rules()
       .find((entry: Constraint): boolean => entry.language === 'format');
+
     if (!rule) throw new Error('Format rule missing');
+
     expect(fixture.componentInstance.rules()[0]).toEqual(retained);
     expect(
       new FormatEvaluator().evaluate(rule, {
@@ -62,23 +68,29 @@ it('preserves the identity and metadata of an existing format and can remove it'
     severity: 'warn',
     ext: { origin: 'import' },
   };
+
   fixture.componentRef.setInput('rules', [existing]);
   await fixture.whenStable();
   fixture.debugElement.query(By.directive(Select)).triggerEventHandler('valueChange', 'date-time');
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([{ ...existing, expression: 'date-time' }]);
+
   fixture.debugElement.query(By.directive(Select)).triggerEventHandler('valueChange', '');
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([]);
 });
 
 it('does not modify imported read-only formats', async (): Promise<void> => {
   const fixture: ComponentFixture<FormatRulesComponent> = TestBed.createComponent(FormatRulesComponent);
   const existing: Constraint = { id: 'format', name: 'URI', language: 'format', expression: 'uri' };
+
   fixture.componentRef.setInput('rules', [existing]);
   fixture.componentRef.setInput('disabled', true);
   await fixture.whenStable();
   fixture.debugElement.query(By.directive(Select)).triggerEventHandler('valueChange', 'email');
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([existing]);
 });

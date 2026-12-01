@@ -8,10 +8,12 @@ import {
   type WritableSignal,
   type Signal,
 } from '@angular/core';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucidePencil, LucidePlus, LucideTrash, LucideBookOpen } from '@lucide/angular';
-import { type ModelRemovalPreview } from '@ramen-suite/core/model';
+import { type ModelRemovalPreview, type Import } from '@ramen-suite/core/model';
 import { Button, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+
 import { getRemovedModelImpact } from '../../../../utils/removal-summary';
 import { InlineRename } from '../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../shared/inline-name-input/inline-name-input.component';
@@ -63,7 +65,10 @@ export class ModelLevelsComponent {
       context: this.renameContext(),
       records: this.projects.records(),
     }),
-    computation: ({ context, records }, previous): string | null =>
+    computation: (
+      { context, records }: NoInfer<{ context: string; records: ModelRecord[] }>,
+      previous: { source: NoInfer<{ context: string; records: ModelRecord[] }>; value: string | null } | undefined,
+    ): string | null =>
       previous?.source.context === context && records.some((record: ModelRecord): boolean => record.modelId === previous.value)
         ? previous.value
         : null,
@@ -88,7 +93,9 @@ export class ModelLevelsComponent {
     const record: ModelRecord | undefined = this.projects
       .records()
       .find((item: ModelRecord): boolean => item.modelId === this.editingId());
+
     if (!record) return Promise.resolve();
+
     return this.rename.save(
       (_id: string, name: string): Promise<unknown> =>
         this.workspace.actions.updateLevel(record.levelIndex, {
@@ -102,7 +109,9 @@ export class ModelLevelsComponent {
 
   protected handleCancelRename(restoreFocus: boolean = false): void {
     const id: string | null = this.rename.cancel();
+
     if (!restoreFocus || !id) return;
+
     this.rename.restoreFocus((): HTMLButtonElement | null =>
       this.element.nativeElement.querySelector(`button[data-level-id="${CSS.escape(id)}"]`),
     );
@@ -110,8 +119,9 @@ export class ModelLevelsComponent {
 
   protected levelSource(record: ModelRecord): string {
     const names: string[] = record.gmodel.imports.map(
-      (reference): string => this.projects.modelsById().get(reference.modelId)?.name ?? reference.modelId,
+      (reference: Import): string => this.projects.modelsById().get(reference.modelId)?.name ?? reference.modelId,
     );
+
     return names.length
       ? this.translations.translate('editor.levelBasedOn', { name: names.join(', ') })
       : this.translations.translate('editor.independentModel');
@@ -131,7 +141,9 @@ export class ModelLevelsComponent {
 
   protected manageDataTypes(): void {
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+
     if (!modelId) return;
+
     this.dialogs.open(DataTypesDialog, {
       headerKey: 'editor.dataTypes.settings',
       size: 'settings',
@@ -178,6 +190,7 @@ export class ModelLevelsComponent {
         ],
       ],
     };
+
     this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
   }
 
@@ -188,6 +201,7 @@ export class ModelLevelsComponent {
 
     await this.workspace.actions.removeLevel(record.levelIndex, true);
     const next: ModelRecord | undefined = this.projects.records().find((item: ModelRecord): boolean => item.levelIndex !== 0);
+
     await this.navigation.navigateToLevel(next?.levelIndex ?? 0);
   }
 }

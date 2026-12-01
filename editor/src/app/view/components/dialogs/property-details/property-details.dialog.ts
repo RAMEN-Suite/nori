@@ -8,9 +8,11 @@ import {
   type InputSignal,
   type Signal,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '@sushi-kit/angular';
 import type { Attribute } from '@ramen-suite/core/model';
+
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
 import { PropertyFormComponent } from '../../workspace/property-editor/property-form/property-form.component';
@@ -37,8 +39,11 @@ export class PropertyDetailsDialog {
 
   protected async save(): Promise<void> {
     const form: PropertyFormComponent | undefined = this.form();
+
     if (!form || this.dialogs.isPending()) return;
+
     this.dialogs.isPending.set(true);
+
     try {
       if ((await form.commit()) && !this.isAutoSaveEnabled()) this.dialogs.current.set(null);
     } finally {

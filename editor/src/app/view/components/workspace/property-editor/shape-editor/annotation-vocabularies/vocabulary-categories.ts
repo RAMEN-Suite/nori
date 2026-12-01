@@ -116,14 +116,22 @@ const LAYOUT: ReadonlySet<string> = new Set([
   'emphasised',
   'highlight',
 ]);
+
 export function vocabularyCategory(entry: AnnotationPreset, vocabulary: AnnotationVocabulary): VocabularyCategory {
   if (entry.sourceType.startsWith('correspAction[')) return 'correspondence';
+
   if (vocabulary.id === 'tei') return STANDOFF_TEI[entry.type]?.category ?? 'structure';
+
   if (vocabulary.id === 'cidoc' || ENTITIES.has(entry.type)) return 'entities';
+
   if (EDITORIAL.has(entry.type)) return 'editorial';
+
   if (REFERENCES.has(entry.type)) return 'references';
+
   if (LAYOUT.has(entry.type)) return 'layout';
+
   if (['table', 'row', 'cell', 'paragraph', 'head', 'list', 'listItem'].includes(entry.type)) return 'structure';
+
   return 'structure';
 }
 
@@ -152,14 +160,18 @@ export function combineVocabularies(
 ): readonly CategorizedAnnotation[] {
   const combined: Map<string, CategorizedAnnotation> = new Map();
   const canonicalDefinitions: Set<string> = new Set();
+
   for (const { vocabulary, entries } of groups) {
     for (const entry of entries) {
       const type: string = canonicalAnnotationType(entry.type);
       const source: VocabularySource = { vocabulary, term: entry.sourceType };
       const previous: CategorizedAnnotation | undefined = combined.get(type);
       const preferEntry: boolean = !previous || (!canonicalDefinitions.has(type) && entry.type === type);
+
       if (entry.type === type) canonicalDefinitions.add(type);
+
       const definition: AnnotationPreset = preferEntry ? entry : (previous ?? entry);
+
       combined.set(type, {
         ...definition,
         type,
@@ -169,12 +181,23 @@ export function combineVocabularies(
       });
     }
   }
-  return [...combined.values()].sort((left, right) => left.type.localeCompare(right.type));
+
+  return [...combined.values()].sort((left: CategorizedAnnotation, right: CategorizedAnnotation): number =>
+    left.type.localeCompare(right.type),
+  );
 }
 
 export async function loadCategorizedVocabularies(): Promise<readonly CategorizedAnnotation[]> {
   const groups: readonly { vocabulary: AnnotationVocabulary; entries: readonly AnnotationPreset[] }[] = await Promise.all(
-    ANNOTATION_VOCABULARIES.map(async (vocabulary) => ({ vocabulary, entries: await loadVocabulary(vocabulary.id) })),
+    ANNOTATION_VOCABULARIES.map(
+      async (
+        vocabulary: AnnotationVocabulary,
+      ): Promise<{ vocabulary: AnnotationVocabulary; entries: readonly AnnotationPreset[] }> => ({
+        vocabulary,
+        entries: await loadVocabulary(vocabulary.id),
+      }),
+    ),
   );
+
   return combineVocabularies(groups);
 }

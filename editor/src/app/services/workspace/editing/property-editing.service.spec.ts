@@ -1,10 +1,12 @@
 import { signal, type Provider, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+
 import { TranslocoService } from '@jsverse/transloco';
 import { type Model, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
+
 import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { ApplicationState } from '../../../states/application.state';
 import { DialogService } from '../../interaction/dialog.service';
@@ -20,11 +22,14 @@ const currentNode: WritableSignal<Node | null> = signal(null);
 const nodeId: WritableSignal<string | null> = signal(null);
 
 function selectNode(id: string | undefined): boolean {
-  const node: Node | undefined = nodes.find((item): boolean => item.id === id);
+  const node: Node | undefined = nodes.find((item: Node): boolean => item.id === id);
+
   if (!node) return false;
+
   currentNode.set(node);
   nodeId.set(node.id);
   url = `/ws/project/1/${node.id}`;
+
   return true;
 }
 
@@ -62,7 +67,8 @@ function providers(): Provider[] {
 
 beforeEach((): void => {
   const draft: RamenModel = RamenModel.create('Node history');
-  nodes = ['First', 'Second'].map((name): Node => draft.createNode({ name, refines: RAMEN_ELEMENT.ENTITY }).element);
+
+  nodes = ['First', 'Second'].map((name: string): Node => draft.createNode({ name, refines: RAMEN_ELEMENT.ENTITY }).element);
   model = draft.getModel();
   selectNode(nodes[0]?.id);
   TestBed.configureTestingModule({ providers: providers() });
@@ -70,11 +76,14 @@ beforeEach((): void => {
 
 it('changes properties and sections within one node without adding back or forward entries', async (): Promise<void> => {
   const editing: PropertyEditingService = TestBed.inject(PropertyEditingService);
+
   editing.open('first-property');
   editing.setSection('relationships');
   const location: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: nodes[0]?.id };
+
   await editing.inspect(location, 'second-property');
   editing.setSection('properties');
+
   expect(editing.current()?.attributeId).toBe('second-property');
   expect(editing.previous()).toBeNull();
   expect(editing.next()).toBeNull();
@@ -83,16 +92,22 @@ it('changes properties and sections within one node without adding back or forwa
 
 it('keeps node-only history and forward navigation while changing the current node view', async (): Promise<void> => {
   const editing: PropertyEditingService = TestBed.inject(PropertyEditingService);
+
   editing.open('original-property');
   await editing.inspect({ projectId: 'project', levelIndex: 1, nodeId: nodes[1]?.id }, 'second-property');
+
   expect(editing.previous()?.name).toBe('First');
+
   await editing.inspect({ projectId: 'project', levelIndex: 1, nodeId: nodes[1]?.id }, 'another-property');
+
   expect(editing.previous()?.name).toBe('First');
   expect(await editing.back()).toBe(true);
   expect(editing.current()?.attributeId).toBe('original-property');
   expect(editing.previous()).toBeNull();
   expect(editing.next()?.name).toBe('Second');
+
   await editing.inspect({ projectId: 'project', levelIndex: 1, nodeId: nodes[0]?.id }, 'changed-view');
+
   expect(editing.previous()).toBeNull();
   expect(editing.next()?.name).toBe('Second');
   expect(await editing.forward()).toBe(true);

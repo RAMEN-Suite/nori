@@ -1,7 +1,9 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
+
 import { ActionFeedbackService } from '../../interaction/action-feedback.service';
 import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { DialogService } from '../../interaction/dialog.service';
@@ -61,12 +63,16 @@ beforeEach((): void => {
 
 it('closes the entire removal preview and makes a normal jump without a retained return action', async (): Promise<void> => {
   const dialogs: DialogService = TestBed.inject(DialogService);
+
   navigate.mockImplementation((): Promise<boolean> => {
     expect(dialogs.current()).toBeNull();
+
     return Promise.resolve(true);
   });
   const location: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: 'node' };
+
   await TestBed.inject(RemovalReviewService).inspect(location);
+
   expect(navigate).toHaveBeenCalledExactlyOnceWith(location);
   expect(closeEditor).toHaveBeenCalledOnce();
   expect(exitTool).toHaveBeenCalledOnce();
@@ -77,10 +83,14 @@ it('closes the entire removal preview and makes a normal jump without a retained
 it('opens and selects a property or annotation-shape property after the jump', async (): Promise<void> => {
   const review: RemovalReviewService = TestBed.inject(RemovalReviewService);
   const location: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: 'node', attributeId: 'property' };
+
   await review.inspect(location);
+
   expect(open).toHaveBeenCalledExactlyOnceWith('property', 'properties');
+
   TestBed.inject(DialogService).open(PreviewDialog);
   await review.inspect({ ...location, shapeId: 'shape' });
+
   expect(shapeFocus()).toEqual({ shapeId: 'shape', attributeId: 'property' });
   expect(open).toHaveBeenLastCalledWith('property', 'shapes');
 });
@@ -89,14 +99,19 @@ it('does not restore the preview if navigation fails and ignores inspection duri
   const dialogs: DialogService = TestBed.inject(DialogService);
   const review: RemovalReviewService = TestBed.inject(RemovalReviewService);
   const location: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: 'node' };
+
   dialogs.isPending.set(true);
   await review.inspect(location);
+
   expect(navigate).not.toHaveBeenCalled();
   expect(dialogs.current()).not.toBeNull();
+
   dialogs.isPending.set(false);
   const failure: Error = new Error('Navigation failed');
+
   navigate.mockRejectedValueOnce(failure);
   await review.inspect(location);
+
   expect(reportError).toHaveBeenCalledExactlyOnceWith(failure);
   expect(dialogs.current()).toBeNull();
   expect(open).not.toHaveBeenCalled();
@@ -107,15 +122,20 @@ it('keeps the editor navigation history for node and property jumps from a remov
   const dialogs: DialogService = TestBed.inject(DialogService);
   const review: RemovalReviewService = TestBed.inject(RemovalReviewService);
   const node: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: 'destination' };
+
   await review.inspect(node);
+
   expect(inspect).toHaveBeenCalledExactlyOnceWith(node, undefined);
   expect(closeEditor).not.toHaveBeenCalled();
   expect(navigate).not.toHaveBeenCalled();
   expect(open).not.toHaveBeenCalled();
   expect(dialogs.current()).toBeNull();
+
   dialogs.open(PreviewDialog);
   const property: WorkspaceLocation = { ...node, attributeId: 'destination-property' };
+
   await review.inspect(property);
+
   expect(inspect).toHaveBeenLastCalledWith(property, 'destination-property');
   expect(setSection).toHaveBeenCalledExactlyOnceWith('properties');
   expect(propertyFocus()).toBe('destination-property');
@@ -135,7 +155,9 @@ it('opens a relationship in the graph after closing the editor and retains the m
     cancel: (): void => undefined,
   });
   const location: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: 'destination', relationId: 'relationship' };
+
   await TestBed.inject(RemovalReviewService).inspect(location);
+
   expect(closeEditor).toHaveBeenCalledOnce();
   expect(navigate).toHaveBeenCalledExactlyOnceWith(location);
   expect(inspect).not.toHaveBeenCalled();

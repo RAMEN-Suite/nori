@@ -12,9 +12,11 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { type Bounds, type Relation } from '@ramen-suite/core/model';
 import { Button, Popover, PopoverTrigger } from '@sushi-kit/angular';
+
 import {
   CardinalityOptionsComponent,
   formatCardinality,
@@ -53,13 +55,17 @@ export class RelationCardinalityComponent {
   );
   protected readonly rangeLabel: (bounds: Bounds) => string = formatCardinality;
   protected readonly sameBounds: (left: Bounds, right: Bounds) => boolean = equalCardinality;
-  protected readonly saveBounds: (bounds: Bounds) => Promise<boolean> = (bounds) => this.updateBounds(this.end(), bounds);
+  protected readonly saveBounds: (bounds: Bounds) => Promise<boolean> = (bounds: Bounds): Promise<boolean> =>
+    this.updateBounds(this.end(), bounds);
 
   protected restoreTriggerFocus(open: boolean): void {
     const trigger: HTMLButtonElement | undefined = this.trigger()?.nativeElement;
+
     if (open || !trigger) return;
+
     // The popover backdrop intercepts the closing click, so the button does not receive focus itself.
     const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
+
     this.pointerRestoredFocus.set(!keyboard);
     this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
   }
@@ -69,9 +75,12 @@ export class RelationCardinalityComponent {
     const id: string = this.relation().id;
     const save: Promise<boolean> = this.pendingBounds.then((): Promise<boolean> => {
       if (!context || !this.workspace.isCurrent(context) || this.relation().id !== id) return Promise.resolve(false);
+
       return this.persistBounds(end, bounds);
     });
+
     this.pendingBounds = save.catch((): boolean => false);
+
     return save;
   }
 
@@ -80,14 +89,18 @@ export class RelationCardinalityComponent {
 
     const relation: Relation = this.relation();
     const endpoint: Relation[RelationEnd] = relation[end];
+
     if (this.sameBounds(endpoint.bounds, bounds)) return true;
 
     this.isSaving.set(true);
+
     try {
       await this.workspace.actions.updateRelation(relation.id, { [end]: { ...endpoint, bounds } });
+
       return true;
     } catch (error: unknown) {
       this.projects.reportError(error);
+
       return false;
     } finally {
       this.isSaving.set(false);

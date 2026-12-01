@@ -1,6 +1,7 @@
 import { DataTypes, type Constraint, type DataType, type DataTypeSuggestion, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
+
 import { EMPTY_VALUE_RULES, readValueRules, valueRulesError, writeValueRules } from './value-rules';
 
 it('applies a text limit to every list entry and preserves imported rules', (): void => {
@@ -20,16 +21,20 @@ it('applies a text limit to every list entry and preserves imported rules', (): 
   );
   const model: RamenModel = RamenModel.create('Value rules');
   const node: Node = model.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+
   model.createAttribute(node, {
     name: 'words',
     typeId: DataTypes.String,
     bounds: { lowerBound: 0, upperBound: -1 },
     constraints: rules,
   });
+
   expect(model.validateAttributeValue(node, 'words', ['AB', 'CD']).hasErrors).toBe(false);
   expect(model.validateAttributeValue(node, 'words', ['AB', 'LONG']).hasErrors).toBe(true);
   expect(rules[0]).toEqual(imported);
+
   const updated: Constraint[] = writeValueRules(rules, { ...readValueRules(rules), maximum: 5 }, 'String', 'Value rules');
+
   expect(updated[1]?.id).toBe(rules[1]?.id);
   expect(updated[0]).toEqual(imported);
 });
@@ -58,30 +63,37 @@ it('enforces allowed values on a reusable type in an importing level', (): void 
   const edition: RamenModel = base.createNextLevel('Edition');
   const suggestion: DataTypeSuggestion | undefined = edition
     .suggestDataTypes()
-    .find((item): boolean => item.dataTypeId === type.id);
+    .find((item: DataTypeSuggestion): boolean => item.dataTypeId === type.id);
+
   expect(suggestion).toBeDefined();
   expect(edition.validateValue(suggestion?.ref ?? '', 'draft').hasErrors).toBe(false);
   expect(edition.validateValue(suggestion?.ref ?? '', 'unknown').hasErrors).toBe(true);
-  expect(base.suggestDataTypes().some((item): boolean => item.name === 'EditorialStatus')).toBe(true);
+  expect(base.suggestDataTypes().some((item: DataTypeSuggestion): boolean => item.name === 'EditorialStatus')).toBe(true);
 });
 
 it('enforces patterns per list entry and preserves their text and rule identity', (): void => {
   const rules: Constraint[] = writeValueRules([], { ...EMPTY_VALUE_RULES, pattern: '^[A-Z]{2}-[0-9]+$' }, 'String', 'Pattern');
   const model: RamenModel = RamenModel.create('Patterns');
   const node: Node = model.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+
   model.createAttribute(node, {
     name: 'signatures',
     typeId: DataTypes.String,
     bounds: { lowerBound: 0, upperBound: -1 },
     constraints: rules,
   });
+
   expect(model.validateAttributeValue(node, 'signatures', ['AB-12', 'CD-3']).hasErrors).toBe(false);
   expect(model.validateAttributeValue(node, 'signatures', ['AB-12', 'invalid']).hasErrors).toBe(true);
+
   const updated: Constraint[] = writeValueRules(rules, { ...readValueRules(rules), maximum: 20 }, 'String', 'Pattern');
+
   expect(updated[0]?.id).toBe(rules[0]?.id);
   expect(readValueRules(updated).pattern).toBe('^[A-Z]{2}-[0-9]+$');
   expect(writeValueRules(rules, { ...readValueRules(rules), pattern: '' }, 'String', 'Pattern')).toEqual([]);
+
   const spaces: Constraint[] = writeValueRules([], { ...EMPTY_VALUE_RULES, pattern: ' ' }, 'String', 'Space');
+
   expect(readValueRules(spaces).pattern).toBe(' ');
 });
 

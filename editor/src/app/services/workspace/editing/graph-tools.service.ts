@@ -1,4 +1,5 @@
 import { effect, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+
 import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 import { RelationEditingService } from './relation-editing.service';
 
@@ -20,7 +21,9 @@ export class GraphToolsService {
   public constructor() {
     effect((): void => {
       const context: WorkspaceContext | null = this.workspace.context();
+
       if (context?.projectId === this.context?.projectId && context?.modelId === this.context?.modelId) return;
+
       this.context = context;
       this.exit();
     });
@@ -28,6 +31,7 @@ export class GraphToolsService {
 
   public toggle(tool: GraphTool): void {
     if (this.isPending() || !this.workspace.queries.isEditable()) return;
+
     this.cancel();
     this.activeTool.update((active: GraphTool): GraphTool => (active === tool ? 'select' : tool));
   }

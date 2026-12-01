@@ -1,6 +1,8 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+
 import type { Constraint } from '@ramen-suite/core/model';
 import { beforeEach, expect, it } from 'vitest';
+
 import { ValueRulesComponent } from './value-rules.component';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 import { requireElement } from '../../../../../testing/dom';
@@ -33,24 +35,32 @@ it('shows the rule fields immediately without creating restrictions', (): void =
 
 it('adds a zero limit directly and removes it when cleared, retaining imported rules', async (): Promise<void> => {
   const maximum: HTMLInputElement = requireElement(host, 'input[aria-label="Maximum"]', HTMLInputElement);
+
   fill(maximum, '0');
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()[1]?.expression).toEqual({ maxLength: 0 });
   expect(fixture.componentInstance.rules()[0]).toEqual(imported);
+
   fill(maximum, '');
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([imported]);
 });
 
 it('saves allowed values on blur and removes that restriction when emptied', async (): Promise<void> => {
   const choices: HTMLTextAreaElement = requireElement(host, 'textarea', HTMLTextAreaElement);
+
   fill(choices, 'DRAFT\nREVIEWED');
   choices.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()[1]?.expression).toEqual({ enum: ['DRAFT', 'REVIEWED'] });
+
   fill(choices, '  \n');
   choices.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([imported]);
   expect(fixture.componentInstance.isValid()).toBe(true);
 });
@@ -62,23 +72,29 @@ function fill(input: HTMLInputElement | HTMLTextAreaElement, value: string): voi
 
 it('saves patterns on blur, keeps the last valid rule on errors and removes cleared patterns', async (): Promise<void> => {
   const pattern: HTMLInputElement = requireElement(host, 'input[aria-label="Text pattern"]', HTMLInputElement);
+
   fill(pattern, '^[A-Z]{2}-[0-9]+$');
   pattern.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
   const saved: readonly Constraint[] = fixture.componentInstance.rules();
+
   expect(saved[1]?.expression).toEqual({ pattern: '^[A-Z]{2}-[0-9]+$' });
   expect(saved[0]).toEqual(imported);
+
   fill(pattern, '[');
   pattern.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
+
   expect(fixture.componentInstance.isValid()).toBe(false);
   expect(pattern.getAttribute('aria-invalid')).toBe('true');
   expect(pattern.closest('.nori-field-region')?.classList.contains('has-field-error')).toBe(true);
   expect(pattern.closest('.nori-field-region')?.querySelector('.nori-field-error[role=alert]')).not.toBeNull();
   expect(fixture.componentInstance.rules()).toEqual(saved);
+
   fill(pattern, '');
   pattern.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
+
   expect(fixture.componentInstance.rules()).toEqual([imported]);
   expect(fixture.componentInstance.isValid()).toBe(true);
 });
@@ -86,9 +102,12 @@ it('saves patterns on blur, keeps the last valid rule on errors and removes clea
 it('does not offer a pattern input for numeric or Boolean values', async (): Promise<void> => {
   fixture.componentRef.setInput('baseType', 'Integer');
   await fixture.whenStable();
+
   expect(host.querySelector('input[aria-label="Text pattern"]')).toBeNull();
   expect(host.querySelector('input[aria-label="Minimum"]')).not.toBeNull();
+
   fixture.componentRef.setInput('baseType', 'Boolean');
   await fixture.whenStable();
+
   expect(host.querySelector('input[aria-label="Text pattern"]')).toBeNull();
 });

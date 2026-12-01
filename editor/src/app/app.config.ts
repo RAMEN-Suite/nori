@@ -16,7 +16,9 @@ import {
   type ViewTransitionInfo,
 } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+
+import { provideTransloco, TranslocoService, type Translation } from '@jsverse/transloco';
+
 import { ApplicationState } from './states/application.state';
 import { TranslationLoader } from './i18n/translation-loader';
 import { routes } from './app.routes';
@@ -38,8 +40,9 @@ export const appConfig: ApplicationConfig = {
       },
       loader: TranslationLoader,
     }),
-    provideAppInitializer(() => {
+    provideAppInitializer((): Promise<Translation> => {
       const preferences: ApplicationState = inject(ApplicationState);
+
       return firstValueFrom(inject(TranslocoService).load(preferences.language()));
     }),
     provideRouter(
@@ -49,8 +52,10 @@ export const appConfig: ApplicationConfig = {
         skipInitialTransition: true,
         onViewTransitionCreated: ({ transition, from, to }: ViewTransitionInfo): void => {
           const preferences: ApplicationState = inject(ApplicationState);
+
           if (!preferences.isMotionEnabled() || (isWorkspaceRoute(from) && isWorkspaceRoute(to))) {
             transition.skipTransition();
+
             return;
           }
 

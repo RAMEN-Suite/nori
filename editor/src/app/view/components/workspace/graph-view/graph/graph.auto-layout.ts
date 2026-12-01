@@ -1,4 +1,6 @@
 import type { ELK, ElkNode, ElkExtendedEdge } from 'elkjs/lib/elk-api';
+import type * as ElkApiModule from 'elkjs/lib/elk-api';
+
 import { placeRamenNodes } from './graph.layout';
 import { GRAPH_NODE_WIDTH, GRAPH_NODE_HEIGHT, type PositionedNode, type RenderModel, type ResolvedLink } from './graph.types';
 
@@ -20,6 +22,7 @@ export class GraphAutoLayout {
 
   public async arrange(model: RenderModel): Promise<ReadonlyMap<string, NodePosition>> {
     const nodes: PositionedNode[] = model.nodes.map((node: PositionedNode): PositionedNode => ({ ...node }));
+
     if (placeRamenNodes(nodes)) {
       return new Map(nodes.map((node: PositionedNode): [string, NodePosition] => [node.id, { x: node.x, y: node.y }]));
     }
@@ -28,20 +31,26 @@ export class GraphAutoLayout {
     const engine: ELK = await this.engine;
     const graph: ElkNode = await engine.layout(this.createGraph(model));
     const positions: Map<string, NodePosition> = new Map();
+
     for (const node of graph.children ?? []) {
       if (node.x === undefined || node.y === undefined) throw new Error('Graph layout returned an unpositioned node.');
+
       positions.set(node.id, { x: node.x + GRAPH_NODE_WIDTH / 2, y: node.y + GRAPH_NODE_HEIGHT / 2 });
     }
+
     return this.separateNodes(model, positions);
   }
 
   private async loadEngine(): Promise<ELK> {
     try {
-      const { default: Elk } = await import('elkjs/lib/elk-api.js');
+      const { default: Elk }: typeof ElkApiModule = await import('elkjs/lib/elk-api.js');
+
       if (this.destroyed) throw new Error('The graph layout has been disposed.');
 
       const worker: Worker = new Worker(new URL('workers/elk-worker.min.js', document.baseURI));
+
       this.worker = worker;
+
       return new Elk({ algorithms: ['stress'], workerFactory: (): Worker => worker });
     } catch (error: unknown) {
       this.worker?.terminate();
@@ -54,6 +63,7 @@ export class GraphAutoLayout {
   private separateNodes(model: RenderModel, positions: ReadonlyMap<string, NodePosition>): ReadonlyMap<string, NodePosition> {
     const placed: Map<string, NodePosition> = new Map();
     const occupied: NodeSpace[] = [];
+
     for (const [id, position] of positions) {
       const loops: ResolvedLink[] = model.links.filter(
         (link: ResolvedLink): boolean => link.source.id === id && link.target.id === id,
@@ -64,9 +74,11 @@ export class GraphAutoLayout {
         GRAPH_NODE_WIDTH / 2,
       );
       const free: NodePosition = this.findFreePosition(position, right, occupied);
+
       placed.set(id, free);
       occupied.push({ ...free, right });
     }
+
     return placed;
   }
 
@@ -78,6 +90,7 @@ export class GraphAutoLayout {
           other.x + other.right + 48 <= position.x - GRAPH_NODE_WIDTH / 2 ||
           Math.abs(position.y - other.y) >= GRAPH_NODE_HEIGHT + 64,
       );
+
     if (isFree(origin)) return origin;
 
     for (let ring: number = 1; ; ring++) {
@@ -88,6 +101,7 @@ export class GraphAutoLayout {
             { x: origin.x + side * ring * 32, y: origin.y + step * 32 },
           ];
           const free: NodePosition | undefined = candidates.find(isFree);
+
           if (free) return free;
         }
       }

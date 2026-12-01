@@ -15,10 +15,12 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideBraces } from '@lucide/angular';
 import { JsonSchemaEvaluator, ModelFactory, type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Textarea } from '@sushi-kit/angular';
+
 import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
 import { isValueRule } from '../../../../utils/value-rules';
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
@@ -53,6 +55,7 @@ export class JsonSchemaRulesComponent {
   public readonly baseType: InputSignal<BuiltinType> = input<BuiltinType>('String');
   protected readonly placeholder: Signal<string> = computed((): string => {
     if (this.disabled()) return '';
+
     const examples: Readonly<Record<BuiltinType, Record<string, unknown>>> = {
       String: { minLength: 1, maxLength: 100 },
       Integer: { minimum: 0, multipleOf: 5 },
@@ -60,6 +63,7 @@ export class JsonSchemaRulesComponent {
       Boolean: { const: true },
       Object: { required: ['label'] },
     };
+
     return JSON.stringify(examples[this.baseType()], null, 2);
   });
   protected readonly drafts: WritableSignal<readonly SchemaDraft[]> = linkedSignal({
@@ -67,15 +71,20 @@ export class JsonSchemaRulesComponent {
       context: this.context(),
       schemas: this.rules().filter((rule: Constraint): boolean => rule.language === 'json-schema' && !isValueRule(rule)),
     }),
-    computation: (source: SchemaSource, previous): readonly SchemaDraft[] => {
+    computation: (
+      source: SchemaSource,
+      previous: { source: NoInfer<SchemaSource>; value: NoInfer<readonly SchemaDraft[]> } | undefined,
+    ): readonly SchemaDraft[] => {
       const committed: readonly Constraint[] =
         previous?.value.flatMap((draft: SchemaDraft): Constraint[] => (draft.rule ? [draft.rule] : [])) ?? [];
+
       if (
         previous?.source.context === source.context &&
         (JSON.stringify(previous.source.schemas) === JSON.stringify(source.schemas) ||
           JSON.stringify(committed) === JSON.stringify(source.schemas))
       )
         return previous.value;
+
       return source.schemas.length
         ? source.schemas.map((rule: Constraint): SchemaDraft => ({
             rule,
@@ -94,11 +103,15 @@ export class JsonSchemaRulesComponent {
 
   protected error(text: string): string | undefined {
     if (!text.trim()) return undefined;
+
     try {
       const value: unknown = JSON.parse(text);
+
       if (!value || typeof value !== 'object' || Array.isArray(value))
         return this.translations.translate('editor.dataTypes.schemaObject');
+
       const reason: string | undefined = evaluator.validateExpression(value as Record<string, unknown>);
+
       return reason ? this.translations.translate('editor.dataTypes.schemaInvalid', { reason }) : undefined;
     } catch {
       return this.translations.translate('editor.dataTypes.schemaJson');
@@ -107,14 +120,17 @@ export class JsonSchemaRulesComponent {
 
   protected update(index: number, text: string): void {
     if (this.disabled()) return;
+
     this.drafts.update((drafts: readonly SchemaDraft[]): readonly SchemaDraft[] =>
       drafts.map((draft: SchemaDraft, item: number): SchemaDraft => (item === index ? { ...draft, text } : draft)),
     );
+
     if (this.autoCommit()) this.commit();
   }
 
   public commit(): void {
     if (this.disabled() || !this.isValid()) return;
+
     const retained: Constraint[] = this.rules().filter(
       (rule: Constraint): boolean => rule.language !== 'json-schema' || isValueRule(rule),
     );
@@ -128,12 +144,14 @@ export class JsonSchemaRulesComponent {
         expression: JSON.parse(draft.text) as Record<string, unknown>,
       }));
     let index: number = 0;
+
     this.drafts.update((drafts: readonly SchemaDraft[]): readonly SchemaDraft[] =>
       drafts.map((draft: SchemaDraft): SchemaDraft =>
         draft.text.trim() ? { ...draft, rule: schemas[index++] } : { text: draft.text },
       ),
     );
     const next: Constraint[] = [...retained, ...schemas];
+
     if (JSON.stringify(next) !== JSON.stringify(this.rules())) this.rules.set(next);
   }
 }

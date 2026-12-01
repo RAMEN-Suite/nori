@@ -10,9 +10,11 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBookOpen, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
+
 import { type VocabularyCategory } from './vocabulary-categories';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 
@@ -28,7 +30,7 @@ export class AnnotationVocabularyCategoriesComponent {
   public readonly open: OutputEmitterRef<VocabularyCategory> = output();
   protected readonly page: WritableSignal<number> = signal(0);
   protected readonly lastPage: number = Math.ceil(VOCABULARY_CATEGORIES.length / 4) - 1;
-  protected readonly visible: Signal<readonly VocabularyCategoryDefinition[]> = computed(() =>
+  protected readonly visible: Signal<readonly VocabularyCategoryDefinition[]> = computed((): VocabularyCategoryDefinition[] =>
     VOCABULARY_CATEGORIES.slice(this.page() * 4, (this.page() + 1) * 4),
   );
 }

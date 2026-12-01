@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+
 import { TranslocoService } from '@jsverse/transloco';
 import { afterEach, expect, it, vi } from 'vitest';
+
 import { ActionFeedbackService } from './action-feedback.service';
 import { NotificationService } from './notification.service';
 
@@ -26,10 +28,13 @@ it('expires replacement statuses without dismissing the pending action', (): voi
   });
   const previous: string = statuses.show({ status: 'error', message: 'First' });
   const current: string = statuses.show({ status: 'success', message: 'Second' });
+
   statuses.dismiss(previous);
+
   expect(statuses.current()?.id).toBe(current);
 
   vi.advanceTimersByTime(60_000);
+
   expect(statuses.current()).toBeNull();
   expect(actions.current()?.id).toBe(actionId);
 });
@@ -50,8 +55,11 @@ it('keeps a failed model-validation action retryable and reports its error', asy
     cancel: (): void => undefined,
   });
   const findings: ReturnType<typeof actions.current> = actions.current();
+
   if (!findings) throw new Error('Expected model findings.');
+
   await actions.run(findings);
+
   expect(statuses.current()?.message).toBe('Could not open findings');
   expect(actions.current()?.id).toBe(findingsId);
   expect(actions.cancelCurrent()).toBe(true);

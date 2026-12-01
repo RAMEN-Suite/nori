@@ -5,7 +5,11 @@ import {
   type RelationRemovalPreview,
   type Node,
   type Relation,
+  type WorkspaceElement,
+  type Classifier,
+  type Attribute,
 } from '@ramen-suite/core/model';
+
 import { type ModelRecord } from '../models/model-record';
 import { type WorkspaceLocation } from '../models/workspace-location';
 
@@ -53,9 +57,11 @@ export function getAffectedNodes(
   preview: Pick<NodeRemovalPreview, 'nodes'>,
   levels: readonly ModelLevel[],
 ): readonly AffectedNode[] {
-  const byId: ReadonlyMap<string, Model> = new Map(models.map((model) => [model.id, model]));
-  return preview.nodes.map((affected): AffectedNode => {
+  const byId: ReadonlyMap<string, Model> = new Map(models.map((model: Model): [string, Model] => [model.id, model]));
+
+  return preview.nodes.map((affected: WorkspaceElement): AffectedNode => {
     const node: Node | undefined = resolveNode(byId, affected.modelId, affected.elementId);
+
     return {
       name: node?.name ?? affected.elementId,
       relationshipCount: countNodeRelationships(byId, affected.modelId, affected.elementId),
@@ -73,10 +79,12 @@ export function getAffectedRelations(
   preview: Pick<RelationRemovalPreview, 'relations'>,
   levels: readonly ModelLevel[],
 ): readonly AffectedRelation[] {
-  const byId: ReadonlyMap<string, Model> = new Map(models.map((model) => [model.id, model]));
-  return preview.relations.map((affected): AffectedRelation => {
+  const byId: ReadonlyMap<string, Model> = new Map(models.map((model: Model): [string, Model] => [model.id, model]));
+
+  return preview.relations.map((affected: WorkspaceElement): AffectedRelation => {
     const model: Model | undefined = byId.get(affected.modelId);
-    const relation: Relation | undefined = model?.relations.find((item): boolean => item.id === affected.elementId);
+    const relation: Relation | undefined = model?.relations.find((item: Relation): boolean => item.id === affected.elementId);
+
     return {
       name: relation?.name ?? affected.elementId,
       constraintCount: countRelationConstraints(relation),
@@ -101,15 +109,18 @@ export function getRemovedModelImpact(
   levels: readonly ModelLevel[],
   selectedModelId: string,
 ): ModelRemovalImpact {
-  const removedIds: ReadonlySet<string> = new Set(removedModels.map((model): string => model.id));
+  const removedIds: ReadonlySet<string> = new Set(removedModels.map((model: Pick<Model, 'id' | 'name'>): string => model.id));
   const removed: readonly Model[] = models.filter((model: Model): boolean => removedIds.has(model.id));
+
   return {
     affectedLevels: getAffectedModelLevels(removed, levels, selectedModelId),
     affectedNodes: getAffectedNodes(
       models,
       {
-        nodes: removed.flatMap((model: Model) =>
-          model.classifiers.filter((item) => item.kind === 'Node').map((node) => ({ modelId: model.id, elementId: node.id })),
+        nodes: removed.flatMap((model: Model): { modelId: string; elementId: string }[] =>
+          model.classifiers
+            .filter((item: Classifier): item is Node => item.kind === 'Node')
+            .map((node: Node): { modelId: string; elementId: string } => ({ modelId: model.id, elementId: node.id })),
         ),
       },
       levels,
@@ -117,8 +128,11 @@ export function getRemovedModelImpact(
     affectedRelations: getAffectedRelations(
       models,
       {
-        relations: removed.flatMap((model: Model) =>
-          model.relations.map((relation) => ({ modelId: model.id, elementId: relation.id })),
+        relations: removed.flatMap((model: Model): { modelId: string; elementId: string }[] =>
+          model.relations.map((relation: Relation): { modelId: string; elementId: string } => ({
+            modelId: model.id,
+            elementId: relation.id,
+          })),
         ),
       },
       levels,
@@ -137,19 +151,20 @@ function getAffectedModelLevels(
       modelName: model.name,
       modelLevelIndex: modelLevelIndex(model.id, levels),
       location: removalLocation(model.id, undefined, levels),
-      nodeCount: model.classifiers.filter((item): boolean => item.kind === 'Node').length,
+      nodeCount: model.classifiers.filter((item: Classifier): boolean => item.kind === 'Node').length,
       relationCount: model.relations.length,
     }));
 }
 
 function modelLevelIndex(modelId: string, levels: readonly ModelLevel[]): number | null {
-  return levels.find((level): boolean => level.gmodel.id === modelId)?.levelIndex ?? null;
+  return levels.find((level: ModelLevel): boolean => level.gmodel.id === modelId)?.levelIndex ?? null;
 }
 
 function resolveNode(models: ReadonlyMap<string, Model>, ownerId: string, reference: string): Node | undefined {
   const modelId: string = ModelRef.isQualified(reference) ? ModelRef.splitQualified(reference).modelId : ownerId;
   const nodeId: string = ModelRef.localId(reference);
-  return models.get(modelId)?.classifiers.find((item): item is Node => item.kind === 'Node' && item.id === nodeId);
+
+  return models.get(modelId)?.classifiers.find((item: Classifier): item is Node => item.kind === 'Node' && item.id === nodeId);
 }
 
 function resolveNodeName(models: ReadonlyMap<string, Model>, ownerId: string, reference: string): string {
@@ -162,12 +177,14 @@ function removalLocation(
   levels: readonly ModelLevel[],
   relationId?: string,
 ): WorkspaceLocation | undefined {
-  const level: ModelLevel | undefined = levels.find((item): boolean => item.gmodel.id === modelId);
+  const level: ModelLevel | undefined = levels.find((item: ModelLevel): boolean => item.gmodel.id === modelId);
+
   return level ? { projectId: level.projectId, levelIndex: level.levelIndex, nodeId, relationId } : undefined;
 }
 
 function countNodeRelationships(models: ReadonlyMap<string, Model>, modelId: string, nodeId: string): number {
   let count: number = 0;
+
   for (const model of models.values()) {
     for (const relation of model.relations) {
       if (
@@ -177,23 +194,27 @@ function countNodeRelationships(models: ReadonlyMap<string, Model>, modelId: str
         count++;
     }
   }
+
   return count;
 }
 
 function referencesNode(reference: string, ownerId: string, modelId: string, nodeId: string): boolean {
   const referencedModel: string = ModelRef.isQualified(reference) ? ModelRef.splitQualified(reference).modelId : ownerId;
+
   return referencedModel === modelId && ModelRef.localId(reference) === nodeId;
 }
 
 function countNodeConstraints(node: Node | undefined): number {
   if (!node) return 0;
+
   return (
     (node.constraints?.length ?? 0) +
-    node.attributes.reduce((count: number, attribute): number => count + (attribute.constraints?.length ?? 0), 0)
+    node.attributes.reduce((count: number, attribute: Attribute): number => count + (attribute.constraints?.length ?? 0), 0)
   );
 }
 
 function countRelationConstraints(relation: Relation | undefined): number {
   if (!relation) return 0;
+
   return (relation.constraints?.length ?? 0) + (relation.from.constraints?.length ?? 0) + (relation.to.constraints?.length ?? 0);
 }

@@ -9,10 +9,12 @@ import {
   type Signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { LucideTextAlignStart } from '@lucide/angular';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DESCRIPTION_MAX_LENGTH } from '@ramen-suite/core/model';
 import { Textarea } from '@sushi-kit/angular';
+
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import { descriptionLength } from '../../../../utils/descriptions';
 
@@ -29,6 +31,6 @@ export class DescriptionFieldComponent {
   public readonly showIcon: InputSignal<boolean> = input(true);
   public readonly disabled: InputSignal<boolean> = input(false);
   protected readonly limit: number = DESCRIPTION_MAX_LENGTH;
-  protected readonly length: Signal<number> = computed(() => descriptionLength(this.value()));
-  protected readonly isTooLong: Signal<boolean> = computed(() => this.length() > this.limit);
+  protected readonly length: Signal<number> = computed((): number => descriptionLength(this.value()));
+  protected readonly isTooLong: Signal<boolean> = computed((): boolean => this.length() > this.limit);
 }

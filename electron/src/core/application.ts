@@ -1,4 +1,5 @@
 import { app, BrowserWindow, nativeTheme, screen } from 'electron';
+
 import { DEVELOPMENT_PATH, ICON_PATH, PRELOAD_PATH, STATIC_PATH } from '../static/paths';
 
 export class Application {
@@ -32,22 +33,28 @@ export class Application {
 
   public showWindow(): void {
     if (!this.window || this.rendererReady) return;
+
     this.rendererReady = true;
     this.focusWindow();
   }
 
   private focusWindow(): void {
     const window: BrowserWindow | null = this.window;
+
     if (!window || !this.rendererReady) return;
+
     if (window.isMinimized()) window.restore();
+
     if (process.platform === 'darwin') app.focus({ steal: true });
+
     window.show();
     window.focus();
   }
 
   private createWindow(): void {
     if (!app.isPackaged) app.dock?.setIcon(ICON_PATH);
-    const { width, height } = screen.getPrimaryDisplay().workAreaSize;
+
+    const { width, height }: Electron.Size = screen.getPrimaryDisplay().workAreaSize;
     const window: BrowserWindow = new BrowserWindow({
       width: Math.floor(width * 0.9),
       height: Math.floor(height * 0.9),
@@ -62,6 +69,7 @@ export class Application {
       titleBarStyle: 'hiddenInset',
       webPreferences: { preload: PRELOAD_PATH, contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
+
     this.window = window;
     this.rendererReady = false;
     window.on('closed', (): void => {
@@ -73,6 +81,7 @@ export class Application {
     });
 
     const loaded: Promise<void> = this.isProduction ? window.loadFile(STATIC_PATH) : window.loadURL(DEVELOPMENT_PATH);
+
     void loaded.catch((error: unknown): void => console.error('Could not load Nori:', error));
   }
 }

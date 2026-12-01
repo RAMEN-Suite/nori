@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
 import { LucideInfo } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
 import { type Node } from '@ramen-suite/core/model';
 import { TranslocoDirective } from '@jsverse/transloco';
+
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
@@ -23,8 +25,11 @@ export class NodeViewComponent {
   protected openDetails(): void {
     const node: Node | null = this.workspace.queries.currentNode();
     const reference: string | null = this.workspace.store.currentNodeId();
+
     if (!node || !reference) return;
+
     const editable: boolean = this.workspace.queries.isNodeEditable();
+
     this.dialogs.open(NodeEditDialog, {
       width: 'var(--nori-dialog-width-edit)',
       closeOnBackdrop: true,

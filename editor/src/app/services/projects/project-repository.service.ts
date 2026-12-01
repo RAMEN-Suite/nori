@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
+
 import { type Model } from '@ramen-suite/core/model';
 import ShortUniqueId from 'short-unique-id';
+
 import { database } from '../../app.database';
 import { type CreateManifest, type Manifest, type UpdateManifest } from '../../models/manifest';
 import { type ModelRecord, type ViewSettings } from '../../models/model-record';
@@ -25,23 +27,22 @@ export class ProjectRepositoryService {
     return database.transaction('rw', database.models, async (): Promise<ModelRecord[]> => {
       const records: ModelRecord[] = await database.models.where('projectId').equals(projectId).sortBy('levelIndex');
       const byId: ReadonlyMap<string, ModelRecord> = indexBy(records, (record: ModelRecord): string => record.gmodel.id);
-      const ordered: ModelRecord[] = orderModelsByImports(records.map((record): Model => record.gmodel)).map(
+      const ordered: ModelRecord[] = orderModelsByImports(records.map((record: ModelRecord): Model => record.gmodel)).map(
         (model: Model, levelIndex: number): ModelRecord => {
           const record: ModelRecord | undefined = byId.get(model.id);
+
           if (!record) throw new Error('Model record not found.');
+
           return { ...record, levelIndex };
         },
       );
-      if (ordered.some((record): boolean => byId.get(record.gmodel.id)?.levelIndex !== record.levelIndex)) {
+
+      if (ordered.some((record: ModelRecord): boolean => byId.get(record.gmodel.id)?.levelIndex !== record.levelIndex)) {
         await this.replaceRecords(projectId, ordered);
       }
+
       return ordered;
     });
-  }
-
-  public async revision(projectId: string): Promise<string> {
-    const records: ModelRecord[] = await database.models.where('projectId').equals(projectId).sortBy('modelId');
-    return JSON.stringify(records.map((record): readonly [string, number] => [record.modelId, record.revision]));
   }
 
   public async create(input: CreateManifest, models: readonly Model[]): Promise<Manifest> {
@@ -58,10 +59,12 @@ export class ProjectRepositoryService {
     const records: ModelRecord[] = orderModelsByImports(models).map((model: Model, levelIndex: number): ModelRecord =>
       this.createRecord(projectId, model, levelIndex, timestamp),
     );
+
     await database.transaction('rw', database.manifests, database.models, async (): Promise<void> => {
       await database.manifests.add(manifest);
       await database.models.bulkAdd(records);
     });
+
     return manifest;
   }
 
@@ -72,6 +75,7 @@ export class ProjectRepositoryService {
   public async duplicate(id: string): Promise<void> {
     await database.transaction('rw', database.manifests, database.models, async (): Promise<void> => {
       const source: Manifest | undefined = await this.find(id);
+
       if (!source) throw new Error('Project not found.');
 
       const projectId: string = this.ids.randomUUID();
@@ -118,6 +122,7 @@ export class ProjectRepositoryService {
       const timestamp: string = new Date().toISOString();
       const records: ModelRecord[] = orderModelsByImports(models).map((model: Model, levelIndex: number): ModelRecord => {
         const old: ModelRecord | undefined = byId.get(model.id);
+
         return old
           ? { ...old, levelIndex, gmodel: model, name: model.name, revision: old.revision + 1, updatedAt: timestamp }
           : {
@@ -128,6 +133,7 @@ export class ProjectRepositoryService {
 
       await this.replaceRecords(projectId, records);
       await database.manifests.update(projectId, { updatedAt: timestamp });
+
       return records;
     });
   }
@@ -135,10 +141,13 @@ export class ProjectRepositoryService {
   public async updateView(id: string, patch: Partial<ViewSettings>): Promise<ViewSettings> {
     return database.transaction('rw', database.models, async (): Promise<ViewSettings> => {
       const record: ModelRecord | undefined = await database.models.get(id);
+
       if (!record) throw new Error('Model record not found.');
 
       const view: ViewSettings = { nodeColors: {}, ...record.view, ...patch };
+
       await database.models.update(id, { view });
+
       return view;
     });
   }

@@ -1,6 +1,7 @@
 import { computed, effect, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+
 import { TranslocoService } from '@jsverse/transloco';
 
 export type WindowIcon = 'network' | 'pencil' | 'folder-plus' | 'folder-open';
@@ -34,6 +35,7 @@ export class WindowState {
   public readonly fullTitle: Signal<string> = computed((): string => {
     const homeTitle: string = this.homeTitle();
     const { title, titleKey }: State = this.state();
+
     if (titleKey) return this.translations.translate(titleKey);
 
     return title || homeTitle;

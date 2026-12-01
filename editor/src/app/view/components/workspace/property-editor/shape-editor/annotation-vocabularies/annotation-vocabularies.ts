@@ -1,4 +1,5 @@
 import { type Bounds, type BuiltinType, type Constraint, type TypeRef } from '@ramen-suite/core/model';
+
 import { STANDOFF_TEI } from './standoff-tei';
 import { ATAG_PRESETS, CIDOC_PRESETS, CORRESPONDENCE_PRESETS, editorialTeiProperties } from './annotation-vocabulary-presets';
 
@@ -79,24 +80,46 @@ export const ANNOTATION_VOCABULARIES: readonly AnnotationVocabulary[] = [
 /** Bundled catalogs remain offline; only selected editorial fields become properties. */
 export async function loadVocabulary(id: VocabularyId): Promise<readonly AnnotationPreset[]> {
   if (id === 'atag') return ATAG_PRESETS;
+
   if (id === 'cidoc') return CIDOC_PRESETS;
+
   const catalog: Catalog = (await import('./catalogs/tei-p5.json')).default as Catalog;
   const entries: readonly AnnotationPreset[] = catalog.entries
-    .filter((entry) => Object.hasOwn(STANDOFF_TEI, entry.type))
-    .map((entry): AnnotationPreset => {
-      const properties: VocabularyProperty[] = entry.properties.map((key): VocabularyProperty => {
-        const property: VocabularyProperty | undefined = catalog.attributes[key];
-        if (!property) throw new Error('Missing vocabulary property: ' + key);
-        return property;
-      });
-      return {
-        type: entry.type,
-        sourceType: entry.type,
-        module: entry.module,
-        descriptions: STANDOFF_TEI[entry.type]?.descriptions ?? {},
-        properties: editorialTeiProperties(entry.type, properties),
-      };
-    });
+    .filter(
+      (entry: {
+        type: string;
+        module?: string;
+        descriptions: LocalizedText;
+        properties: readonly string[];
+        relationships?: readonly { name: string; targets: readonly string[] }[];
+      }): boolean => Object.hasOwn(STANDOFF_TEI, entry.type),
+    )
+    .map(
+      (entry: {
+        type: string;
+        module?: string;
+        descriptions: LocalizedText;
+        properties: readonly string[];
+        relationships?: readonly { name: string; targets: readonly string[] }[];
+      }): AnnotationPreset => {
+        const properties: VocabularyProperty[] = entry.properties.map((key: string): VocabularyProperty => {
+          const property: VocabularyProperty | undefined = catalog.attributes[key];
+
+          if (!property) throw new Error('Missing vocabulary property: ' + key);
+
+          return property;
+        });
+
+        return {
+          type: entry.type,
+          sourceType: entry.type,
+          module: entry.module,
+          descriptions: STANDOFF_TEI[entry.type]?.descriptions ?? {},
+          properties: editorialTeiProperties(entry.type, properties),
+        };
+      },
+    );
+
   return [...entries, ...CORRESPONDENCE_PRESETS];
 }
 

@@ -9,6 +9,7 @@ import {
   LucidePanelsTopLeft,
   type LucideIconData,
 } from '@lucide/angular';
+
 import { type VocabularyCategory } from './vocabulary-categories';
 import { lucideMask } from '../../../../../../utils/lucide-mask';
 
@@ -30,4 +31,4 @@ const CATEGORY_ICONS: Readonly<Record<VocabularyCategory, LucideIconData>> = {
 
 export const VOCABULARY_CATEGORIES: readonly VocabularyCategoryDefinition[] = (
   Object.entries(CATEGORY_ICONS) as [VocabularyCategory, LucideIconData][]
-).map(([id, icon]): VocabularyCategoryDefinition => ({ id, icon, mask: lucideMask(icon) }));
+).map(([id, icon]: [VocabularyCategory, LucideIconData]): VocabularyCategoryDefinition => ({ id, icon, mask: lucideMask(icon) }));

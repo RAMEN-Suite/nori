@@ -1,4 +1,5 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
+
 import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { NavigationService } from '../../interaction/navigation.service';
 import { DialogService } from '../../interaction/dialog.service';
@@ -18,7 +19,9 @@ export class RemovalReviewService {
 
   public async inspect(location: WorkspaceLocation): Promise<void> {
     if (!this.dialogs.current() || this.dialogs.isPending() || this.isInspecting()) return;
+
     this.isInspecting.set(true);
+
     try {
       this.tools.exit();
       this.dialogs.close();
@@ -32,19 +35,27 @@ export class RemovalReviewService {
 
   private async openInspection(location: WorkspaceLocation): Promise<boolean> {
     const inEditor: boolean = !!location.nodeId && !location.relationId && this.editing.current() !== null;
+
     if (!inEditor) this.editing.closeOnNavigation();
+
     const navigated: boolean = inEditor
       ? await this.editing.inspect(location, location.attributeId)
       : await this.navigation.navigateToLocation(location);
+
     if (navigated) this.openProperty(location, inEditor);
+
     return navigated;
   }
   private openProperty(location: WorkspaceLocation, inEditor: boolean): void {
     if (!location.attributeId) return;
+
     if (location.shapeId) this.editing.shapePropertyFocus.set({ shapeId: location.shapeId, attributeId: location.attributeId });
+
     const section: 'shapes' | 'properties' = location.shapeId ? 'shapes' : 'properties';
+
     if (inEditor) {
       this.editing.setSection(section);
+
       if (!location.shapeId) this.editing.propertyFocus.set(location.attributeId);
     } else this.editing.open(location.attributeId, section);
   }

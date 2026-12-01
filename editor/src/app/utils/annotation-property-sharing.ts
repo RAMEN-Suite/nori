@@ -20,12 +20,16 @@ function qualify(reference: string, modelId: string): string {
 }
 function appliesTo(draft: RamenModel, reference: string, owner: string, target: string, seen: Set<string> = new Set()): boolean {
   const qualified: string = qualify(reference, owner);
+
   if (qualified === target) return true;
+
   if (seen.has(qualified)) return false;
+
   seen.add(qualified);
   const node: Node | undefined = draft.getNode(qualified);
   const modelId: string = ModelRef.splitQualified(qualified).modelId;
-  return node?.superTypes.some((parent) => appliesTo(draft, parent, modelId, target, seen)) ?? false;
+
+  return node?.superTypes.some((parent: string): boolean => appliesTo(draft, parent, modelId, target, seen)) ?? false;
 }
 function definition(attribute: Attribute): string {
   return JSON.stringify({
@@ -41,11 +45,15 @@ function definition(attribute: Attribute): string {
   });
 }
 function qualifiedProperty(attribute: Attribute, modelId: string): Attribute {
-  const builtin: boolean = Object.values(DataTypes).some((type) => type === attribute.typeId);
+  const builtin: boolean = Object.values(DataTypes).some(
+    (type: 'String' | 'Boolean' | 'Integer' | 'Float' | 'Object'): boolean => type === attribute.typeId,
+  );
+
   return { ...attribute, typeId: builtin ? attribute.typeId : qualify(attribute.typeId, modelId) };
 }
 export function sharedAttributeDefinition(input: AttributeInput): Attribute {
   if (!input.typeId) throw new Error('Select a data type for the shared property.');
+
   return ModelFactory.createAttribute({
     ...input,
     typeId: input.typeId,
@@ -61,21 +69,30 @@ export function planAnnotationPropertySharing(
   const target: string = qualify(nodeId, modelId);
   const properties: SharedAnnotationProperty[] = [];
   const inherited: string[] = [];
+
   for (const model of draft.getModels()) {
     if (!RamenModelFormat.isDocument(model)) continue;
+
     for (const shape of model.annotations) {
       if (!appliesTo(draft, shape.annotationId, model.id, target)) {
         if (
           appliesTo(draft, target, modelId, qualify(shape.annotationId, model.id)) &&
-          shape.properties.some((property) => inputs.some((input) => input.name === property.name))
+          shape.properties.some((property: Attribute): boolean =>
+            inputs.some((input: AttributeInput): boolean => input.name === property.name),
+          )
         )
           inherited.push(shape.type + ' (' + model.name + ')');
+
         continue;
       }
+
       for (const property of shape.properties) {
-        const input: AttributeInput | undefined = inputs.find((item) => item.name === property.name);
+        const input: AttributeInput | undefined = inputs.find((item: AttributeInput): boolean => item.name === property.name);
+
         if (!input) continue;
+
         const next: Attribute = qualifiedProperty(sharedAttributeDefinition(input), modelId);
+
         properties.push({
           modelId: model.id,
           shapeId: shape.id,
@@ -88,5 +105,6 @@ export function planAnnotationPropertySharing(
       }
     }
   }
+
   return { properties, signature: JSON.stringify(properties), inherited };
 }

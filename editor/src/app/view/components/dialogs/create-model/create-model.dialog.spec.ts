@@ -1,8 +1,10 @@
 import { computed, signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+
 import type { Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
+
 import type { ModelRecord } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
@@ -33,10 +35,12 @@ beforeEach((): void => {
     updatedAt: '',
     revision: 1,
   };
+
   records = signal(new Map([[1, record]]));
   selectedProjectId.set('project');
   updateLevel.mockReset().mockImplementation((_index: number, input: CreateLevelInput): Promise<void> => {
     records.set(new Map([[1, { ...record, name: input.name, gmodel: { ...gmodel, name: input.name } }]]));
+
     return Promise.resolve();
   });
   createLevel.mockReset().mockResolvedValue(2);
@@ -46,7 +50,11 @@ beforeEach((): void => {
       provideEnglishTranslations(),
       {
         provide: ProjectService,
-        useValue: { recordsByLevelIndex: computed(() => records()), selectedProjectId, reportError: vi.fn() },
+        useValue: {
+          recordsByLevelIndex: computed((): ReadonlyMap<number, ModelRecord> => records()),
+          selectedProjectId,
+          reportError: vi.fn(),
+        },
       },
       {
         provide: WorkspaceService,
@@ -59,11 +67,16 @@ beforeEach((): void => {
 
 it('saves edits without buttons and keeps the draft when persisted records refresh', async (): Promise<void> => {
   await open(1);
+
   expect(host.querySelector('footer')).toBeNull();
   expect(updateLevel).not.toHaveBeenCalled();
+
   typeInto(host, '#level-name', 'Updated edition');
+
   await vi.waitFor((): void => expect(updateLevel).toHaveBeenCalledTimes(1));
+
   typeInto(host, '#level-description', 'New description');
+
   await vi.waitFor((): void =>
     expect(updateLevel).toHaveBeenLastCalledWith(
       1,
@@ -82,11 +95,16 @@ it('keeps invalid versions and URIs out of the saved model', async (): Promise<v
   typeInto(host, '#level-version', '1.');
   typeInto(host, '#level-uri', 'not a uri');
   await fixture.whenStable();
+
   expect(updateLevel).not.toHaveBeenCalled();
+
   typeInto(host, '#level-version', '2.0.0');
   await fixture.whenStable();
+
   expect(updateLevel).not.toHaveBeenCalled();
+
   typeInto(host, '#level-uri', 'urn:edition:test');
+
   await vi.waitFor((): void =>
     expect(updateLevel).toHaveBeenLastCalledWith(
       1,
@@ -101,38 +119,49 @@ it('keeps invalid versions and URIs out of the saved model', async (): Promise<v
 it('does not apply a queued edit to another project after a project switch', async (): Promise<void> => {
   await open(1);
   let finish: () => void = (): void => undefined;
+
   updateLevel.mockImplementationOnce(
     (): Promise<void> =>
-      new Promise<void>((resolve): void => {
+      new Promise<void>((resolve: (value: void | PromiseLike<void>) => void): void => {
         finish = resolve;
       }),
   );
   typeInto(host, '#level-name', 'First name');
+
   await vi.waitFor((): void => expect(updateLevel).toHaveBeenCalledTimes(1));
+
   typeInto(host, '#level-name', 'Queued name');
   selectedProjectId.set('another-project');
   fixture.destroy();
   finish();
   await Promise.resolve();
   await Promise.resolve();
+
   expect(updateLevel).toHaveBeenCalledTimes(1);
 });
 
 it('creates new levels only after an explicit submit', async (): Promise<void> => {
   await open();
+
   expect(host.querySelector('footer')).not.toBeNull();
+
   typeInto(host, '#level-name', 'New level');
   await fixture.whenStable();
+
   expect(createLevel).not.toHaveBeenCalled();
   expect(updateLevel).not.toHaveBeenCalled();
+
   host.querySelector('form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+
   await vi.waitFor((): void => expect(createLevel).toHaveBeenCalledTimes(1));
   expect(navigate).toHaveBeenCalledWith(2);
 });
 
 async function open(levelIndex?: number): Promise<void> {
   fixture = TestBed.createComponent(CreateModelDialog);
+
   if (levelIndex !== undefined) fixture.componentRef.setInput('currentLevelIndex', levelIndex);
+
   TestBed.inject(DialogService).open(CreateModelDialog);
   await fixture.whenStable();
   host = fixture.nativeElement as HTMLElement;

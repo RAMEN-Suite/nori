@@ -1,6 +1,7 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, ReplaySubject, Subject } from 'rxjs';
+
 import { TranslocoService } from '@jsverse/transloco';
 import {
   DataTypes,
@@ -13,10 +14,13 @@ import {
   type Model,
   type Node,
   type Relation,
+  type Classifier,
+  type Diagnostic,
 } from '@ramen-suite/core/model';
-import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
+import { RAMEN_ELEMENT, RamenModel, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi, type MockInstance } from 'vitest';
-import { planAnnotationPropertySharing } from '../../../utils/annotation-property-sharing';
+
+import { planAnnotationPropertySharing, type SharedAnnotationProperty } from '../../../utils/annotation-property-sharing';
 import { type ModelRecord } from '../../../models/model-record';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
@@ -34,7 +38,7 @@ const saveModels: ReturnType<typeof vi.fn<() => Promise<void>>> = vi.fn<() => Pr
 beforeEach((): void => {
   const models: readonly Model[] = RamenModel.create('Test workspace').getModels();
   const records: WritableSignal<ModelRecord[]> = signal(
-    models.map((model, levelIndex): ModelRecord => ({
+    models.map((model: Model, levelIndex: number): ModelRecord => ({
       projectId: 'project',
       modelId: model.id,
       gmodel: model,
@@ -45,6 +49,7 @@ beforeEach((): void => {
       updatedAt: '',
     })),
   );
+
   projectId.set('project');
   navigate.mockReset().mockResolvedValue(true);
   saveModels.mockReset().mockResolvedValue(undefined);
@@ -58,8 +63,10 @@ beforeEach((): void => {
           projectSelectionChanges$: projectSelectionChanges,
           records,
           saveModels,
-          recordsByLevelIndex: (): Map<number, ModelRecord> => new Map(records().map((record) => [record.levelIndex, record])),
-          recordsByModelId: (): Map<string, ModelRecord> => new Map(records().map((record) => [record.gmodel.id, record])),
+          recordsByLevelIndex: (): Map<number, ModelRecord> =>
+            new Map(records().map((record: ModelRecord): [number, ModelRecord] => [record.levelIndex, record])),
+          recordsByModelId: (): Map<string, ModelRecord> =>
+            new Map(records().map((record: ModelRecord): [string, ModelRecord] => [record.gmodel.id, record])),
         },
       },
       { provide: NavigationService, useValue: { navigateToLocation: navigate } },
@@ -76,6 +83,7 @@ it('undoes and redoes a cascaded deletion as one command', async (): Promise<voi
   const draft: RamenModel = store.getDraft();
   const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   draft.createAttribute(note, { name: 'source', typeId: DataTypes.String });
   draft.hasAnnotation(text, note);
   draft.createAnnotationShape({ node: note, type: 'p' });
@@ -84,12 +92,16 @@ it('undoes and redoes a cascaded deletion as one command', async (): Promise<voi
 
   await actions.removeNode(note.id, true);
   const after: readonly Model[] = store.getModels();
+
   expect(store.getDraft().getNode(note.id)).toBeUndefined();
 
   await actions.undo();
+
   expect(store.getModels()).toEqual(before);
   expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+
   await actions.redo();
+
   expect(store.getModels()).toEqual(after);
 });
 
@@ -97,6 +109,7 @@ it('restores the model after a failed save and leaves the command out of history
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const before: readonly Model[] = store.getModels();
+
   saveModels.mockRejectedValueOnce(new Error('Save failed'));
 
   await expect(actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY })).rejects.toThrow('Save failed');
@@ -109,6 +122,7 @@ it('keeps a failed undo retryable and restores the live model until retry succee
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const history: ModelHistoryService = TestBed.inject(ModelHistoryService);
   const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
+
   saveModels.mockRejectedValueOnce(new Error('Save failed'));
 
   await expect(actions.undo()).rejects.toThrow('Save failed');
@@ -117,6 +131,7 @@ it('keeps a failed undo retryable and restores the live model until retry succee
   expect(history.canRedo()).toBe(false);
 
   await actions.undo();
+
   expect(store.getDraft().getNode(node.id)).toBeUndefined();
   expect(history.canRedo()).toBe(true);
 });
@@ -127,6 +142,7 @@ it('keeps only the fifty most recent changes', async (): Promise<void> => {
   const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
 
   for (let index: number = 0; index < 51; index++) await actions.updateNode(node.id, { name: `Name${index}` });
+
   for (let index: number = 0; index < 50; index++) await actions.undo();
 
   expect(store.getDraft().getNode(node.id)?.name).toBe('Name0');
@@ -137,17 +153,22 @@ it('does not carry undo history or selection across a project switch during a sa
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const history: ModelHistoryService = TestBed.inject(ModelHistoryService);
+
   await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
   const save: Subject<void> = new Subject();
   const saving: ReplaySubject<void> = new ReplaySubject(1);
+
   saveModels.mockImplementationOnce((): Promise<void> => {
     saving.next();
+
     return firstValueFrom(save);
   });
   const undo: Promise<void> = actions.undo();
+
   await firstValueFrom(saving);
 
   const nextModels: readonly Model[] = RamenModel.create('Another workspace').getModels();
+
   projectId.set('another-project');
   projectSelectionChanges.next('another-project');
   TestBed.tick();
@@ -168,14 +189,19 @@ it('does not replay redo after the model changes outside history', async (): Pro
   const history: ModelHistoryService = TestBed.inject(ModelHistoryService);
 
   const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
+
   await actions.undo();
+
   expect(history.canRedo()).toBe(true);
 
   const external: Node = store.getDraft().createNode({ name: 'Place', refines: RAMEN_ELEMENT.ENTITY }).element;
+
   store.notifyChange();
+
   expect(history.canRedo()).toBe(false);
 
   await actions.redo();
+
   expect(store.getDraft().getNode(node.id)).toBeUndefined();
   expect(store.getDraft().getNode(external.id)?.name).toBe('Place');
 });
@@ -188,18 +214,26 @@ it('undoes and redoes relationship cardinality changes in the Relationships tab'
   const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
   const relation: Relation = draft.hasAnnotation(text, note).element;
+
   store.notifyChange();
   store.setCurrentNodeId(text.id);
 
   await actions.updateRelation(relation.id, { to: { ...relation.to, bounds: { lowerBound: 1, upperBound: 2 } } });
+
   expect(history.canRestoreCurrentNode('undo', 'properties')).toBe(false);
+
   await actions.undo(true, 'properties');
+
   expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 1, upperBound: 2 });
 
   expect(history.canRestoreCurrentNode('undo', 'relationships')).toBe(true);
+
   await actions.undo(true, 'relationships');
+
   expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual(relation.to.bounds);
+
   await actions.redo(true, 'relationships');
+
   expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 1, upperBound: 2 });
 });
 
@@ -211,6 +245,7 @@ it('names the annotation rule that blocks a narrower relationship limit', async 
   const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
   const relation: Relation = draft.hasAnnotation(text, note).element;
+
   draft.createAnnotationShape({
     node: note,
     type: 'p',
@@ -233,10 +268,12 @@ it('keeps a referenced data type intact when removal is rejected', async (): Pro
   const base: RamenModel = store.getDraft();
   const child: RamenModel = base.createNextLevel('Edition');
   const node: Node = child.createNode({ name: 'Witness', refines: RAMEN_ELEMENT.COLLECTION }).element;
+
   child.createAttribute(node, { name: 'shelfmark', typeId: ModelRef.qualify(base.getModel().id, type.id) });
   store.addLevel(child);
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
+
   await expect(actions.removeDataType(type.id)).rejects.toThrow();
   expect(store.getModels()).toEqual(before);
   expect(store.getDraft().getDataType(type.id)?.name).toBe('Shelfmark');
@@ -251,6 +288,7 @@ it('does not silently lose text rules when the property changes to a numeric typ
     typeId: DataTypes.String,
     constraints: writeValueRules([], { ...EMPTY_VALUE_RULES, hasRange: true, maximum: 150 }, 'String', 'Title length'),
   });
+
   await expect(actions.updateAttribute(node.id, attribute.id, { typeId: DataTypes.Integer })).rejects.toThrow(
     'editor.valueRules.changeType',
   );
@@ -264,27 +302,32 @@ it('edits data types in the requested level without changing the active level', 
   const child: RamenModel = base.createNextLevel('Edition');
   const childId: string = child.getModel().id;
   const activeId: string = base.getModel().id;
+
   store.addLevel(child);
   store.notifyChange();
 
   const type: DataType = await actions.createDataType({ name: 'EditionCode', baseType: 'String' }, childId);
+
   expect(store.currentModel()?.id).toBe(activeId);
   expect(
     store
       .getDraft(childId)
       .getModel()
-      .classifiers.some((item): boolean => item.id === type.id),
+      .classifiers.some((item: Classifier): boolean => item.id === type.id),
   ).toBe(true);
   expect(
     store
       .getDraft(activeId)
       .getModel()
-      .classifiers.some((item): boolean => item.id === type.id),
+      .classifiers.some((item: Classifier): boolean => item.id === type.id),
   ).toBe(false);
 
   await actions.updateDataType(type.id, { name: 'EditionIdentifier' }, childId);
+
   expect(store.getDraft(childId).getDataType(type.id)?.name).toBe('EditionIdentifier');
+
   await actions.removeDataType(type.id, childId);
+
   expect(store.getDraft(childId).getDataType(type.id)).toBeUndefined();
   expect(store.currentModel()?.id).toBe(activeId);
 });
@@ -303,14 +346,18 @@ it('replaces imported property and annotation types atomically and undoes the wh
     'String',
     'Length',
   );
+
   child.createAttribute(node, { name: 'code', typeId: reference, constraints: rules });
   const note: Node = child.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   child.createAnnotationShape({ node: note, type: 'Comment', properties: [{ name: 'code', typeId: reference }] });
   store.addLevel(child);
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
   const target: DataTypeSuggestion = removalTarget(base, type);
+
   await actions.replaceAndRemoveDataType(target);
+
   expect(store.getDraft().getDataType(reference)).toBeUndefined();
   expect(store.getDraft(child.getModel().id).getNode(node.id)?.attributes[0]).toMatchObject({
     typeId: 'String',
@@ -318,10 +365,14 @@ it('replaces imported property and annotation types atomically and undoes the wh
   });
   expect(store.getDraft(child.getModel().id).getAnnotationShapes()[0]?.properties[0]?.typeId).toBe('String');
   expect(saveModels).toHaveBeenCalledTimes(1);
+
   await actions.undo();
+
   expect(store.getModels()).toEqual(before);
   expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+
   await actions.redo();
+
   expect(store.getDraft().getDataType(reference)).toBeUndefined();
 });
 
@@ -331,10 +382,13 @@ it('restores properties and type together if saving their replacement fails', as
   const draft: RamenModel = store.getDraft();
   const type: DataType = draft.createDataType({ name: 'Code', baseType: 'String' }).element;
   const node: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+
   draft.createAttribute(node, { name: 'code', typeId: type.id });
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
+
   saveModels.mockRejectedValueOnce(new Error('Save failed'));
+
   await expect(
     actions.replaceAndRemoveDataType({
       ref: ModelRef.qualify(draft.getModel().id, type.id),
@@ -365,20 +419,26 @@ it('allows normal property edits after previewing a data type removal', async ()
   const type: DataType = draft.createDataType({ name: 'Code', baseType: 'String' }).element;
   const node: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
   const property: Attribute = draft.createAttribute(node, { name: 'code', typeId: type.id }).element;
+
   store.notifyChange();
   const gate: InteractionStateService = TestBed.inject(InteractionStateService);
+
   await actions.updateAttribute(node.id, property.id, { typeId: 'String', name: 'identifier' });
   const copy: Attribute = await actions.duplicateAttribute(node.id, property.id);
+
   await actions.removeAttribute(node.id, copy.id);
   await actions.undo();
+
   expect(
     store
       .getDraft()
       .getNode(node.id)
-      ?.attributes.some((attribute): boolean => attribute.id === copy.id),
+      ?.attributes.some((attribute: Attribute): boolean => attribute.id === copy.id),
   ).toBe(true);
+
   await actions.redo();
   const properties: readonly Attribute[] = store.getDraft().getNode(node.id)?.attributes ?? [];
+
   expect(properties).toHaveLength(1);
   expect(properties[0]).toMatchObject({ id: property.id, name: 'identifier', typeId: 'String' });
   expect(gate.current()).toEqual({ phase: 'ready' });
@@ -392,17 +452,24 @@ it('adds a property bundle as one undoable command and rejects the whole bundle 
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const node: Node = store.getDraft().createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
   const properties: readonly Attribute[] = await actions.createAttributes(node.id, [
     { name: 'created', typeId: DataTypes.String },
     { name: 'modified', typeId: DataTypes.String },
   ]);
-  expect(properties.map((property): string => property.name)).toEqual(['created', 'modified']);
+
+  expect(properties.map((property: Attribute): string => property.name)).toEqual(['created', 'modified']);
+
   const after: readonly Model[] = store.getModels();
+
   await actions.undo();
+
   expect(store.getModels()).toEqual(before);
+
   await actions.redo();
+
   expect(store.getModels()).toEqual(after);
   await expect(
     actions.createAttributes(node.id, [
@@ -417,13 +484,20 @@ it('manages data types in a project level while the read-only RAMEN level is sel
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const ownerId: string = store.getDraft().getModel().id;
+
   store.selectLevel(0);
+
   expect(store.currentModel()?.name).toBe('RAMEN');
+
   const selectedId: string | undefined = store.currentModel()?.id;
   const type: DataType = await actions.createDataType({ name: 'ExternalCode', baseType: 'String' }, ownerId);
+
   await actions.updateDataType(type.id, { name: 'AuthorityCode' }, ownerId);
+
   expect(store.getDraft(ownerId).getDataType(type.id)?.name).toBe('AuthorityCode');
+
   await actions.removeDataType(type.id, ownerId);
+
   expect(store.getDraft(ownerId).getDataType(type.id)).toBeUndefined();
   expect(store.currentModel()?.id).toBe(selectedId);
 });
@@ -433,30 +507,38 @@ it('rejects duplicate, built-in and node-conflicting data type names without cha
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const first: DataType = await actions.createDataType({ name: 'EditorialCode', baseType: 'String' });
   const second: DataType = await actions.createDataType({ name: 'OtherCode', baseType: 'String' });
+
   for (const name of ['String', 'string', 'EditorialCode']) {
     await expect(actions.createDataType({ name, baseType: 'String' })).rejects.toMatchObject({ field: 'name' });
   }
+
   await expect(actions.updateDataType(second.id, { name: first.name })).rejects.toMatchObject({ field: 'name' });
   expect(store.getDraft().getDataType(second.id)?.name).toBe('OtherCode');
+
   const node: Node = store.getDraft().createNode({ name: 'Person', refines: RAMEN_ELEMENT.ENTITY }).element;
+
   store.notifyChange();
+
   await expect(actions.updateDataType(second.id, { name: node.name })).rejects.toMatchObject({ field: 'name' });
   await expect(actions.createNode({ name: first.name, baseNodeId: RAMEN_ELEMENT.CONTENT })).rejects.toMatchObject({
     field: 'name',
   });
   expect(store.getDraft().validate().valid).toBe(true);
 });
+
 it('keeps case-only name differences as Core warnings and rejects invalid identifier syntax', async (): Promise<void> => {
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+
   await actions.createDataType({ name: 'Code', baseType: 'String' });
   await actions.createDataType({ name: 'code', baseType: 'String' });
+
   expect(store.getDraft().validate().valid).toBe(true);
   expect(
     store
       .getDraft()
       .validate()
-      .diagnostics.some((issue) => issue.code === 'CLASSIFIER_NAME_CASE_CONFLICT'),
+      .diagnostics.some((issue: Diagnostic): boolean => issue.code === 'CLASSIFIER_NAME_CASE_CONFLICT'),
   ).toBe(true);
   await expect(actions.createDataType({ name: 'Some code', baseType: 'String' })).rejects.toMatchObject({ field: 'name' });
 });
@@ -466,66 +548,84 @@ it('promotes matching shape properties atomically and undoes the whole promotion
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const draft: RamenModel = store.getDraft();
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   for (const type of ['p', 'name'])
     draft.createAnnotationShape({ node: note, type, properties: [{ name: 'text', typeId: DataTypes.String }] });
+
   store.notifyChange();
   store.setCurrentNodeId(note.id);
+
   expect(draft.validate().valid).toBe(true);
+
   const before: readonly Model[] = store.getModels();
   const input: AttributeInput = { name: 'text', typeId: DataTypes.String };
   const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, [input]);
+
   expect(plan.properties).toHaveLength(2);
-  expect(plan.properties.every((item) => !item.changed)).toBe(true);
+  expect(plan.properties.every((item: SharedAnnotationProperty): boolean => !item.changed)).toBe(true);
+
   await actions.shareAnnotationProperties(note.id, [input], plan.signature);
   const after: readonly Model[] = store.getModels();
+
   expect(store.getDraft().validate().valid).toBe(true);
   expect(
     store
       .getDraft()
       .getNode(note.id)
-      ?.attributes.some((item) => item.name === 'text'),
+      ?.attributes.some((item: Attribute): boolean => item.name === 'text'),
   ).toBe(true);
   expect(
     store
       .getDraft()
       .getAnnotationShapes()
-      .every((shape) => !shape.properties.some((item) => item.name === 'text')),
+      .every((shape: AnnotationShape): boolean => !shape.properties.some((item: Attribute): boolean => item.name === 'text')),
   ).toBe(true);
   expect(saveModels).toHaveBeenCalledTimes(1);
+
   await actions.undo(true, 'properties');
+
   expect(store.getModels()).toEqual(before);
   expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+
   await actions.redo(true, 'properties');
+
   expect(store.getModels()).toEqual(after);
 });
+
 it('restores all shape definitions if saving a promotion fails', async (): Promise<void> => {
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const draft: RamenModel = store.getDraft();
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   draft.createAnnotationShape({ node: note, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
   const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
   const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, inputs);
+
   saveModels.mockRejectedValueOnce(new Error('Save failed'));
+
   await expect(actions.shareAnnotationProperties(note.id, inputs, plan.signature)).rejects.toThrow('Save failed');
   expect(store.getModels()).toEqual(before);
   expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
 });
+
 it('flags differing shape definitions in the sharing preview', (): void => {
   const draft: RamenModel = TestBed.inject(WorkspaceStore).getDraft();
   const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   draft.createAnnotationShape({ node: note, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
   draft.createAnnotationShape({
     node: note,
     type: 'name',
     properties: [{ name: 'text', typeId: DataTypes.String, isReadOnly: true }],
   });
+
   expect(draft.validate().valid).toBe(true);
   expect(
     planAnnotationPropertySharing(draft, note.id, [{ name: 'text', typeId: DataTypes.String }]).properties.some(
-      (item) => item.changed,
+      (item: SharedAnnotationProperty): boolean => item.changed,
     ),
   ).toBe(true);
 });
@@ -534,13 +634,18 @@ it('does not remove an inherited annotation property when sharing on a refinemen
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const draft: RamenModel = store.getDraft();
   const base: Node = draft.createNode({ name: 'BaseNote', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
   draft.createAnnotationShape({ node: base, type: 'p', properties: [{ name: 'text', typeId: DataTypes.String }] });
   const child: Node = draft.createNode({ name: 'ChildNote', refines: base }).element;
+
   store.notifyChange();
+
   expect(draft.validate().valid).toBe(true);
+
   const before: readonly Model[] = store.getModels();
   const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
   const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, child.id, inputs);
+
   expect(plan.inherited).toHaveLength(1);
   await expect(
     TestBed.inject(WorkspaceActionsService).shareAnnotationProperties(child.id, inputs, plan.signature),
@@ -548,6 +653,7 @@ it('does not remove an inherited annotation property when sharing on a refinemen
   expect(store.getModels()).toEqual(before);
   expect(saveModels).not.toHaveBeenCalled();
 });
+
 it('requires a new preview if a shape definition changes before confirmation', async (): Promise<void> => {
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const draft: RamenModel = store.getDraft();
@@ -559,11 +665,13 @@ it('requires a new preview if a shape definition changes before confirmation', a
   }).element;
   const inputs: readonly AttributeInput[] = [{ name: 'text', typeId: DataTypes.String }];
   const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, note.id, inputs);
+
   draft.updateAnnotationShape(shape.id, {
-    properties: shape.properties.map((property) => ({ ...property, description: 'Changed after preview' })),
+    properties: shape.properties.map((property: Attribute): Attribute => ({ ...property, description: 'Changed after preview' })),
   });
   store.notifyChange();
   const before: readonly Model[] = store.getModels();
+
   await expect(
     TestBed.inject(WorkspaceActionsService).shareAnnotationProperties(note.id, inputs, plan.signature),
   ).rejects.toThrow();
@@ -577,26 +685,34 @@ it('renames a node property and replaces shape declarations as a single undoable
   const draft: RamenModel = store.getDraft();
   const node: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
   const property: Attribute = draft.createAttribute(node, { name: 'value', typeId: DataTypes.String, isReadOnly: true }).element;
+
   for (const type of ['p', 'name'])
     draft.createAnnotationShape({ node, type, properties: [{ name: 'text', typeId: DataTypes.String }] });
+
   store.notifyChange();
   store.setCurrentNodeId(node.id);
+
   expect(draft.validate().valid).toBe(true);
+
   const before: readonly Model[] = store.getModels();
-  const { id: _id, ...definition } = property;
+  const { id: _id, ...definition }: Attribute = property;
   const input: AttributeInput = { ...definition, name: 'text' };
   const plan: ReturnType<typeof planAnnotationPropertySharing> = planAnnotationPropertySharing(draft, node.id, [input]);
+
   await actions.shareAnnotationProperties(node.id, [input], plan.signature, property.id);
+
   expect(store.getDraft().getNode(node.id)?.attributes).toEqual([{ ...property, name: 'text' }]);
   expect(
     store
       .getDraft()
       .getAnnotationShapes()
-      .every((shape) => shape.properties.length === 0),
+      .every((shape: AnnotationShape): boolean => shape.properties.length === 0),
   ).toBe(true);
   expect(store.getDraft().validate().valid).toBe(true);
   expect(saveModels).toHaveBeenCalledTimes(1);
+
   await actions.undo(true, 'properties');
+
   expect(store.getModels()).toEqual(before);
 });
 
@@ -606,10 +722,15 @@ it('renames a local node selected through a qualified chip reference and preserv
   const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
   const modelId: string = store.getDraft().getModel().id;
   const reference: string = ModelRef.qualify(modelId, node.id);
+
   expect(store.getDraft().getNode(reference)?.id).toBe(node.id);
+
   await actions.updateNode(reference, { name: 'Writer' });
+
   expect(store.getDraft().getNode(node.id)?.name).toBe('Writer');
+
   await actions.undo();
+
   expect(store.getDraft().getNode(node.id)?.name).toBe('Person');
 });
 
@@ -617,8 +738,12 @@ it('does not strip the owner from a foreign reference and accidentally edit a lo
   const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
   const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
   const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
-  const foreignModelId: string | undefined = store.getModels().find((model) => model.id !== store.getDraft().getModel().id)?.id;
+  const foreignModelId: string | undefined = store
+    .getModels()
+    .find((model: Model): boolean => model.id !== store.getDraft().getModel().id)?.id;
+
   if (!foreignModelId) throw new Error('Missing imported model');
+
   await expect(actions.updateNode(ModelRef.qualify(foreignModelId, node.id), { name: 'Writer' })).rejects.toThrow();
   expect(store.getDraft().getNode(node.id)?.name).toBe('Person');
 });
@@ -628,6 +753,7 @@ it('limits property names by code points, not UTF-16 units', async (): Promise<v
   const node: Node = await actions.createNode({ name: 'Text', baseNodeId: RAMEN_ELEMENT.CONTENT });
   const name: string = '𐐨'.repeat(40);
   const attribute: Attribute = await actions.createAttribute(node.id, { name, typeId: DataTypes.String });
+
   expect(attribute.name).toBe(name);
   await expect(actions.updateAttribute(node.id, attribute.id, { name: name + 'a' })).rejects.toThrow(
     'editor.propertyNameTooLong',

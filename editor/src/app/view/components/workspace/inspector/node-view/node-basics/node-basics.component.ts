@@ -11,8 +11,10 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ModelNames } from '@ramen-suite/core/model';
+
 import { InlineRename } from '../../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../../shared/inline-name-input/inline-name-input.component';
 import { ProjectService } from '../../../../../../services/projects/project.service';
@@ -51,12 +53,15 @@ export class NodeBasicsComponent {
     if (!this.workspace.queries.isNodeEditable() || this.rename.isSaving()) return;
 
     const id: string | null = this.workspace.store.currentNodeId();
+
     if (id) this.rename.start(id, this.workspace.queries.currentNode()?.name ?? '');
   }
 
   protected handleCancelRename(restoreFocus: boolean = true): void {
     if (this.rename.isSaving()) return;
+
     this.rename.cancel();
+
     if (restoreFocus) this.focusTitle();
   }
 
@@ -66,11 +71,13 @@ export class NodeBasicsComponent {
 
   protected handleSaveName(restoreFocus: boolean = false): Promise<void> {
     if (!this.workspace.queries.isNodeEditable()) return Promise.resolve();
+
     return this.rename.save(
       (id: string, name: string): Promise<unknown> =>
         this.workspace.actions.updateNode(id, { name: ModelNames.toPascalName(name) }),
       (): void => {
         this.rename.cancel();
+
         if (restoreFocus) this.focusTitle();
       },
     );

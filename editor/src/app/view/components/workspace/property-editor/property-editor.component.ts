@@ -16,6 +16,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
 import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
@@ -28,6 +29,7 @@ import {
   type AccordionValue,
   type MenuItem,
 } from '@sushi-kit/angular';
+
 import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
 import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
@@ -168,24 +170,31 @@ export class PropertyEditorComponent {
       },
       { label: this.relationshipsLabel(), value: 'relationships' },
     ];
+
     if (this.areAnnotationsVisible()) {
       items.push({ label: this.annotationsLabel(), value: 'shapes' });
     }
+
     return items;
   });
   protected readonly expandedRelationshipGroups: WritableSignal<readonly AccordionValue[]> = signal(['own']);
   protected readonly relationships: Signal<readonly RelationshipRow[]> = computed((): RelationshipRow[] => {
     const reference: string | null = this.workspace.store.currentNodeId();
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+
     if (!reference || !modelId) return [];
 
-    const qualify: (id: string) => string = (id): string => (ModelRef.isQualified(id) ? id : ModelRef.qualify(modelId, id));
+    const qualify: (id: string) => string = (id: string): string =>
+      ModelRef.isQualified(id) ? id : ModelRef.qualify(modelId, id);
     const current: string = qualify(reference);
     const rows: RelationshipRow[] = [];
+
     for (const relation of this.workspace.queries.currentRelations()) {
       const isSource: boolean = qualify(relation.from.nodeId) === current;
       const isTarget: boolean = qualify(relation.to.nodeId) === current;
+
       if (!isSource && !isTarget) continue;
+
       rows.push({
         relation,
         key: current + '/' + relation.id,
@@ -194,10 +203,12 @@ export class PropertyEditorComponent {
         isSelfRelation: isSource && isTarget,
       });
     }
+
     const collator: Intl.Collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
-    const label: (id: string) => string = (id): string => this.workspace.queries.resolveNodeLabel(id);
+    const label: (id: string) => string = (id: string): string => this.workspace.queries.resolveNodeLabel(id);
+
     return rows.sort(
-      (left, right): number =>
+      (left: RelationshipRow, right: RelationshipRow): number =>
         collator.compare(left.relation.name, right.relation.name) ||
         collator.compare(label(left.relation.from.nodeId), label(right.relation.from.nodeId)),
     );
@@ -210,10 +221,12 @@ export class PropertyEditorComponent {
   private readonly relationshipRows: Signal<readonly RelationshipRowComponent[]> = viewChildren(RelationshipRowComponent);
   protected readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
     if (this.editing.section() !== 'relationships') return this.shapeEditor()?.highlightedRelations() ?? new Set();
+
     const activeRow: RelationshipRowComponent | undefined = this.relationshipRows().find(
       (row: RelationshipRowComponent): boolean => row.isFocusedOrOpen(),
     );
     const relationId: string | null = activeRow?.relation().id ?? this.hoveredRelationship();
+
     return relationId ? new Set([relationId]) : new Set();
   });
 
@@ -230,26 +243,36 @@ export class PropertyEditorComponent {
       ) {
         openingFocus.destroy();
         this.focusScreenHeading();
+
         return;
       }
+
       if (this.focusSelectedProperty(true)) openingFocus.destroy();
     });
+
     afterEveryRender((): void => {
       const target: ReturnType<PropertyEditingService['relationshipFocus']> = this.editing.relationshipFocus();
+
       if (!target || this.editing.section() !== 'relationships') return;
+
       const row: RelationshipRowComponent | undefined = this.relationshipRows().find(
         (entry: RelationshipRowComponent): boolean => entry.relation().id === target.relationId,
       );
+
       if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
     });
     afterEveryRender((): void => {
       const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
+
       if (!target || this.editing.section() !== 'shapes') return;
+
       if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
     });
     afterEveryRender((): void => {
       const attributeId: string | null = this.editing.propertyFocus();
+
       if (!attributeId || this.editing.section() !== 'properties') return;
+
       if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
     });
     this.destroyRef.onDestroy((): void => {
@@ -262,6 +285,7 @@ export class PropertyEditorComponent {
 
   protected inspectRelationshipEndpoint(nodeId: string): void {
     const context: WorkspaceContext | null = this.workspace.context();
+
     if (context && nodeId !== this.workspace.store.currentNodeId()) {
       this.inspectNode({ projectId: context.projectId, levelIndex: this.workspace.store.currentLevelIndex(), nodeId });
     }
@@ -269,12 +293,16 @@ export class PropertyEditorComponent {
 
   protected addSuggestedProperties(inputs: readonly AttributeInput[]): void {
     if (!this.workspace.queries.isNodeEditable()) return;
+
     const nodeId: string | null = this.workspace.store.currentNodeId();
     const context: WorkspaceContext | null = this.workspace.context();
+
     if (!nodeId || !context) return;
+
     this.runWithCleanDraft(async (): Promise<void> => {
       const apply: () => Promise<void> = async (): Promise<void> => {
         const properties: readonly Attribute[] | null = await this.sharing.create(nodeId, inputs);
+
         if (
           !properties ||
           this.destroyRef.destroyed ||
@@ -282,14 +310,19 @@ export class PropertyEditorComponent {
           this.workspace.store.currentNodeId() !== nodeId
         )
           return;
+
         this.selectOwnProperty(properties[0]?.id ?? null);
         this.focusDetail(true);
       };
+
       if (!this.sharing.needsConfirmation(nodeId, inputs)) {
         await this.runPendingAction(apply);
+
         return;
       }
+
       this.isAddingSuggestions.set(true);
+
       try {
         await apply();
       } finally {
@@ -305,7 +338,9 @@ export class PropertyEditorComponent {
   protected manageDataTypes(typeRef?: string): void {
     this.runWithCleanDraft((): void => {
       const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+
       if (!modelId) return;
+
       this.dialogs.open(DataTypesDialog, {
         headerKey: 'editor.dataTypes.settings',
         size: 'settings',
@@ -316,9 +351,13 @@ export class PropertyEditorComponent {
 
   protected switchSection(value: unknown): void {
     if (value === this.editing.section()) return;
+
     if (value !== 'properties' && value !== 'shapes' && value !== 'relationships') return;
+
     if (value === 'shapes' && !this.areAnnotationsVisible()) return;
+
     if (!this.canRunAction()) return;
+
     this.hoveredRelationship.set(null);
     this.editing.setSection(value);
   }
@@ -329,8 +368,11 @@ export class PropertyEditorComponent {
       const nodeId: string | null = this.workspace.store.currentNodeId();
       const levelIndex: number = this.workspace.store.currentLevelIndex();
       const changingNode: boolean = this.areControlsUnavailable();
+
       this.suggestionsReady.set(false);
+
       if (!panel || !nodeId || changingNode) return;
+
       afterNextRender(
         (): void => {
           if (
@@ -340,6 +382,7 @@ export class PropertyEditorComponent {
             this.workspace.store.currentLevelIndex() !== levelIndex
           )
             return;
+
           // Commit this node's initial panel size before enabling later availability transitions.
           this.element.nativeElement.querySelector('.property-reserved-panel')?.getBoundingClientRect();
           this.suggestionsReady.set(true);
@@ -355,13 +398,16 @@ export class PropertyEditorComponent {
 
   public close(): void {
     if (this.isActionPending()) return;
+
     this.propertyList()?.discardInvalidDrafts();
     this.runWithCleanDraft((): void => this.editing.close());
   }
 
   protected handleShortcut(event: KeyboardEvent): void {
     if (isShortcutEventBlocked(event) || !this.editing.isOpen() || this.dialogs.current()) return;
+
     const action: ReturnType<ShortcutService['resolve']> = this.shortcuts.resolve(event);
+
     if (action === 'undo' || action === 'redo' || action === 'redoAlternative') {
       event.preventDefault();
       this.restoreModelHistory(action === 'undo' ? 'undo' : 'redo');
@@ -373,24 +419,31 @@ export class PropertyEditorComponent {
   protected restoreModelHistory(direction: 'undo' | 'redo'): void {
     const section: ReturnType<PropertyEditingService['section']> = this.editing.section();
     const available: boolean = this.modelHistory.canRestoreCurrentNode(direction, section);
+
     if (!available || this.dialogs.current()) return;
+
     this.runWithCleanDraft((): Promise<void> => this.workspace.actions[direction](true, section));
   }
 
   public handleEscape(event: Event): void {
     if (this.dialogs.current()) return;
+
     event.preventDefault();
     event.stopPropagation();
+
     if (this.interactions.current().phase === 'executing' || this.feedback.cancelCurrent()) return;
+
     this.close();
   }
 
   protected inspectRefinement(refinement: NodeDefinition): void {
     const projectId: string | undefined = this.workspace.context()?.projectId;
     const levelIndex: number | undefined = this.projects.recordsByModelId().get(refinement.modelId)?.levelIndex;
+
     if (!projectId || levelIndex === undefined) return;
 
     const location: WorkspaceLocation = { projectId, levelIndex, nodeId: refinement.node.id };
+
     this.inspectNode(location);
   }
 
@@ -408,8 +461,11 @@ export class PropertyEditorComponent {
 
   protected inspectPropertySource(property: InheritedAttribute): void {
     const projectId: string | undefined = this.workspace.context()?.projectId;
+
     if (!projectId) return;
+
     const location: WorkspaceLocation = { projectId, levelIndex: property.levelIndex, nodeId: property.nodeId };
+
     this.inspectSource(location, property);
   }
 
@@ -419,10 +475,12 @@ export class PropertyEditorComponent {
       const bookmark: SourceReturn | null = this.sourceReturn();
       const origin: SourceReturn | null =
         bookmark && !this.matchesSelection(bookmark.selection, current) ? bookmark : this.captureSourceReturn(property);
+
       return this.changeNode((): Promise<boolean> => this.editing.inspect(location, property?.attribute.id), {
         focusProperty: !!property,
         onNavigated: (): void => {
           this.sourceReturn.set(origin);
+
           if (property) this.editing.setSection('properties');
         },
       });
@@ -431,6 +489,7 @@ export class PropertyEditorComponent {
 
   private captureSourceReturn(property?: InheritedAttribute): SourceReturn | null {
     const selection: NodeSelection | null = this.editing.current();
+
     if (!selection) return null;
 
     const annotation: AnnotationSourceSelection | undefined = this.shapeEditor()?.captureSourceSelection();
@@ -439,6 +498,7 @@ export class PropertyEditorComponent {
       : property
         ? { kind: 'property', property }
         : null;
+
     return target ? { selection, target } : null;
   }
 
@@ -466,9 +526,11 @@ export class PropertyEditorComponent {
       const origin: SourceReturn | null = this.sourceReturn();
       const target: SourceReturn['target'] | null =
         origin && this.matchesSelection(origin.selection, destination ?? null) ? origin.target : null;
+
       return this.changeNode((): Promise<boolean> => this.editing[direction](), {
         restoreFocus: (): boolean => {
           if (!target) return false;
+
           return target.kind === 'annotation'
             ? (this.shapeEditor()?.restoreSourceSelection(target.selection) ?? false)
             : (this.propertyList()?.focusInheritedSource(target.property) ?? false);
@@ -482,7 +544,9 @@ export class PropertyEditorComponent {
       this.interactions.assertCanMutate();
       const nodeId: string | null = this.workspace.store.currentNodeId();
       const context: WorkspaceContext | null = this.workspace.context();
+
       if (!nodeId || !context) return;
+
       const options: ConfirmationOptions = {
         title: this.translations.translate('editor.removeProperty'),
         message: { key: 'editor.confirmRemoveProperty', params: { name: property.name } },
@@ -497,6 +561,7 @@ export class PropertyEditorComponent {
           ],
         ],
       };
+
       this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
     });
   }
@@ -513,7 +578,9 @@ export class PropertyEditorComponent {
     const nextId: string | undefined = properties[index + 1]?.id ?? properties[index - 1]?.id;
 
     await this.workspace.actions.removeAttribute(nodeId, property.id);
+
     if (!this.isCurrentNode(context, nodeId)) return;
+
     this.editing.select(nextId);
   }
 
@@ -523,19 +590,27 @@ export class PropertyEditorComponent {
 
   private async changeNode(action: () => Promise<boolean>, options: NodeChangeOptions = {}): Promise<void> {
     if (this.isActionPending()) return;
+
     this.isSwitchingNode.set(true);
+
     try {
       this.lifetime.signal.throwIfAborted();
       const navigated: boolean = await action();
+
       this.lifetime.signal.throwIfAborted();
+
       if (navigated) {
         this.isDetailVisible.set(true);
         options.onNavigated?.();
       }
+
       await this.waitForRender();
       this.lifetime.signal.throwIfAborted();
+
       if (!navigated) return;
+
       if (options.restoreFocus?.()) return;
+
       if (options.focusProperty) this.focusDetail(true);
       else this.focusScreenHeading();
     } catch (error: unknown) {
@@ -546,7 +621,7 @@ export class PropertyEditorComponent {
   }
 
   private waitForRender(): Promise<void> {
-    return new Promise((resolve): void => {
+    return new Promise((resolve: (value: void | PromiseLike<void>) => void): void => {
       const render: ReturnType<typeof afterNextRender> = afterNextRender(
         (): void => {
           unregister();
@@ -564,12 +639,15 @@ export class PropertyEditorComponent {
   private async duplicateProperty(property: Attribute): Promise<void> {
     const nodeId: string | null = this.workspace.store.currentNodeId();
     const context: WorkspaceContext | null = this.workspace.context();
+
     if (!nodeId || !context) return;
 
     await this.runPendingAction(async (): Promise<void> => {
       const copy: Attribute = await this.workspace.actions.duplicateAttribute(nodeId, property.id);
+
       if (this.destroyRef.destroyed || !this.workspace.isCurrent(context) || this.workspace.store.currentNodeId() !== nodeId)
         return;
+
       this.selectOwnProperty(copy.id);
       this.focusDetail(true);
     });
@@ -578,9 +656,12 @@ export class PropertyEditorComponent {
   private async runPendingAction(action: () => Promise<void>): Promise<boolean> {
     const completed: boolean = await this.dialogs.run(action, { closeOnSuccess: false });
     const error: string | null = this.dialogs.error();
+
     if (!error) return completed;
+
     this.projects.reportError(new Error(error));
     this.dialogs.error.set(null);
+
     return false;
   }
 
@@ -597,6 +678,7 @@ export class PropertyEditorComponent {
   private canRunAction(): boolean {
     if (this.isActionPending() || this.propertyList()?.guardLeave() === false || this.shapeEditor()?.canLeave() === false)
       return false;
+
     return true;
   }
 
@@ -615,22 +697,30 @@ export class PropertyEditorComponent {
   private focusSelectedProperty(selectName: boolean = false): boolean {
     const propertyId: string | null | undefined = this.editing.current()?.attributeId;
     const list: PropertyListComponent | undefined = this.propertyList();
+
     if (!propertyId || !list) return false;
+
     return list.focusProperty(propertyId, selectName);
   }
 
   private focusDetail(selectName: boolean = false): void {
     if (this.destroyRef.destroyed) return;
+
     afterNextRender(
       (): void => {
         if (this.destroyRef.destroyed) return;
+
         const host: HTMLElement = this.element.nativeElement;
+
         if (this.focusSelectedProperty(selectName)) return;
+
         const target: HTMLElement | null =
           host.querySelector<HTMLElement>('.property-detail [aria-invalid="true"]') ??
           host.querySelector<HTMLElement>('.property-detail input:not(:disabled)') ??
           host.querySelector<HTMLElement>('.property-detail');
+
         target?.focus();
+
         if (selectName && target instanceof HTMLInputElement) {
           queueMicrotask((): void => {
             if (!this.destroyRef.destroyed && target.ownerDocument.activeElement === target) target.select();

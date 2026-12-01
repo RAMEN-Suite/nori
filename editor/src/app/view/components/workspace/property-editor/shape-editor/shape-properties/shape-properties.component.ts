@@ -17,10 +17,19 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucidePlus, LucideSettings2, LucideTrash, LucideCopy, LucideGripVertical } from '@lucide/angular';
 import { Button, Input, OrderList, OrderListItemTemplate, type OrderListReorderEvent } from '@sushi-kit/angular';
-import { DataTypes, ModelFactory, type Attribute, type AttributeInput } from '@ramen-suite/core/model';
+import {
+  DataTypes,
+  ModelFactory,
+  type Attribute,
+  type AttributeInput,
+  type Model,
+  type Constraint,
+} from '@ramen-suite/core/model';
+
 import { FieldValidationError } from '../../../../../../models/field-validation-error';
 import { dataTypeOptions, type DataTypeOption } from '../../../../../../utils/data-type-options';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
@@ -76,52 +85,72 @@ export class ShapePropertiesComponent {
   private readonly injector: Injector = inject(Injector);
   protected readonly nameDrafts: WritableSignal<Readonly<Record<string, string>>> = linkedSignal({
     source: this.shapeId,
-    computation: () => ({}),
+    computation: (): Readonly<Record<string, string>> => ({}),
   });
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly translations: TranslocoService = inject(TranslocoService);
-  protected readonly name: WritableSignal<string> = linkedSignal({ source: this.shapeId, computation: () => '' });
-  protected readonly type: WritableSignal<string> = linkedSignal({ source: this.shapeId, computation: () => DataTypes.String });
-  protected readonly multiple: WritableSignal<boolean> = linkedSignal({ source: this.shapeId, computation: () => false });
+  protected readonly name: WritableSignal<string> = linkedSignal({ source: this.shapeId, computation: (): string => '' });
+  protected readonly type: WritableSignal<string> = linkedSignal({
+    source: this.shapeId,
+    computation: (): 'String' => DataTypes.String,
+  });
+  protected readonly multiple: WritableSignal<boolean> = linkedSignal({
+    source: this.shapeId,
+    computation: (): boolean => false,
+  });
   protected readonly error: WritableSignal<ShapePropertyError | null> = linkedSignal({
     source: this.shapeId,
-    computation: () => null,
+    computation: (): null => null,
   });
-  protected readonly items: Signal<readonly ShapePropertyItem[]> = computed(() =>
-    this.properties().map((attribute) => ({ label: attribute.name, value: attribute.id, attribute })),
+  protected readonly items: Signal<readonly ShapePropertyItem[]> = computed(
+    (): { label: string; value: string; attribute: Attribute }[] =>
+      this.properties().map((attribute: Attribute): { label: string; value: string; attribute: Attribute } => ({
+        label: attribute.name,
+        value: attribute.id,
+        attribute,
+      })),
   );
 
-  protected readonly types: Signal<readonly DataTypeOption[]> = computed(() =>
+  protected readonly types: Signal<readonly DataTypeOption[]> = computed((): DataTypeOption[] =>
     dataTypeOptions(
       this.workspace.queries.dataTypeSuggestions(),
-      (modelId) => this.workspace.store.models().find((model) => model.id === modelId)?.name ?? modelId,
+      (modelId: string): string =>
+        this.workspace.store.models().find((model: Model): boolean => model.id === modelId)?.name ?? modelId,
       this.translations.translate('editor.dataTypes.builtins'),
     ),
   );
 
   protected async reorder(event: OrderListReorderEvent<ShapePropertyItem>): Promise<void> {
     const items: ShapePropertyItem[] = [...this.items()];
+
     items.splice(event.previousIndex, 1);
     items.splice(event.currentIndex, 0, event.item);
-    await this.mutate(async (shapeId) => {
-      await this.workspace.actions.updateAnnotationShape(shapeId, { properties: items.map((item) => item.attribute) });
+    await this.mutate(async (shapeId: string): Promise<void> => {
+      await this.workspace.actions.updateAnnotationShape(shapeId, {
+        properties: items.map((item: ShapePropertyItem): Attribute => item.attribute),
+      });
     });
   }
 
   protected async create(focusNext: boolean = true): Promise<void> {
     const name: string = this.name().trim();
+
     if (!name) return;
-    await this.mutate(async (shapeId) => {
+
+    await this.mutate(async (shapeId: string): Promise<void> => {
       await this.workspace.actions.saveShapeProperty(shapeId, {
         name,
         typeId: this.type(),
         bounds: { lowerBound: 0, upperBound: this.multiple() ? -1 : 1 },
       });
+
       if (this.shapeId() !== shapeId) return;
+
       this.name.set('');
       this.type.set(DataTypes.String);
       this.multiple.set(false);
+
       if (focusNext)
         afterNextRender(
           (): void => {
@@ -134,13 +163,16 @@ export class ShapePropertiesComponent {
 
   protected leaveNew(event: FocusEvent): void {
     const row: Element | null = event.target instanceof Element ? event.target.closest('.new-shape-property') : null;
+
     if (row && event.relatedTarget instanceof globalThis.Node && row.contains(event.relatedTarget)) return;
+
     if (!this.error()) void this.create(false);
   }
 
   protected async update(property: Attribute, patch: Partial<AttributeInput>): Promise<void> {
-    await this.mutate(async (shapeId) => {
-      const current: Attribute = this.properties().find((item) => item.id === property.id) ?? property;
+    await this.mutate(async (shapeId: string): Promise<void> => {
+      const current: Attribute = this.properties().find((item: Attribute): boolean => item.id === property.id) ?? property;
+
       await this.workspace.actions.saveShapeProperty(shapeId, { ...current, ...patch }, property.id);
     }, property.id);
   }
@@ -148,37 +180,50 @@ export class ShapePropertiesComponent {
   public focusProperty(id: string, selectName: boolean = false): void {
     const row: HTMLElement | undefined = [
       ...this.element.nativeElement.querySelectorAll<HTMLElement>('[data-shape-property]'),
-    ].find((item) => item.dataset['shapeProperty'] === id);
+    ].find((item: HTMLElement): boolean => item.dataset['shapeProperty'] === id);
     const input: HTMLInputElement | null | undefined = row?.querySelector('input');
+
     input?.focus();
+
     if (selectName) input?.select();
   }
 
   protected changeName(property: Attribute, name: string): void {
-    this.nameDrafts.update((values) => ({ ...values, [property.id]: name }));
+    this.nameDrafts.update((values: Readonly<Record<string, string>>): Record<string, string> => ({
+      ...values,
+      [property.id]: name,
+    }));
     this.error.set(null);
   }
 
   protected async saveName(property: Attribute, event?: Event): Promise<void> {
     event?.preventDefault();
     const name: string | undefined = this.nameDrafts()[property.id]?.trim();
+
     if (name === undefined || (this.error() && !event)) return;
+
     if (!name) {
       this.error.set({ id: property.id, field: 'name', message: this.translations.translate('editor.propertyNameRequired') });
+
       return;
     }
+
     if (name !== property.name) await this.update(property, { name });
+
     if (!this.error()) this.clearName(property.id);
   }
 
   private clearName(id: string): void {
-    this.nameDrafts.update((values) => Object.fromEntries(Object.entries(values).filter(([key]) => key !== id)));
+    this.nameDrafts.update((values: Readonly<Record<string, string>>): Record<string, string> =>
+      Object.fromEntries(Object.entries(values).filter(([key]: [string, string]): boolean => key !== id)),
+    );
   }
 
   protected cancelName(property: Attribute, event: Event): void {
     event.stopPropagation();
     this.clearName(property.id);
     this.error.set(null);
+
     if (event.target instanceof HTMLElement) event.target.blur();
   }
 
@@ -192,6 +237,7 @@ export class ShapePropertiesComponent {
 
   protected async changeArray(property: Attribute, multiple: boolean): Promise<void> {
     if (property.isKey || multiple === (property.bounds.upperBound !== 1)) return;
+
     await this.update(property, {
       bounds: { lowerBound: Math.min(property.bounds.lowerBound, 1), upperBound: multiple ? -1 : 1 },
     });
@@ -199,28 +245,36 @@ export class ShapePropertiesComponent {
 
   protected async details(id: string): Promise<void> {
     const shapeId: string = this.shapeId();
+
     await this.mutationQueue;
+
     if (this.destroyRef.destroyed || shapeId !== this.shapeId()) return;
-    if (this.properties().some((item) => item.id === id)) this.inspect.emit(id);
+
+    if (this.properties().some((item: Attribute): boolean => item.id === id)) this.inspect.emit(id);
   }
 
   protected async duplicate(property: Attribute): Promise<void> {
     await this.mutationQueue;
-    property = this.properties().find((item) => item.id === property.id) ?? property;
-    const names: ReadonlySet<string> = new Set(this.properties().map((item) => item.name));
+    property = this.properties().find((item: Attribute): boolean => item.id === property.id) ?? property;
+    const names: ReadonlySet<string> = new Set(this.properties().map((item: Attribute): string => item.name));
     const name: string = availableName(
       copyName(property.name, PROPERTY_NAME_MAX_LENGTH),
       (candidate: string): boolean => names.has(candidate),
       PROPERTY_NAME_MAX_LENGTH,
     );
     const { id: _id, ...values }: Attribute = property;
-    await this.mutate(async (shapeId) => {
+
+    await this.mutate(async (shapeId: string): Promise<void> => {
       const copy: Attribute = await this.workspace.actions.saveShapeProperty(shapeId, {
         ...values,
         name,
         isKey: false,
-        constraints: property.constraints?.map((rule) => ({ ...rule, id: ModelFactory.createIdentifier() })),
+        constraints: property.constraints?.map((rule: Constraint): Constraint => ({
+          ...rule,
+          id: ModelFactory.createIdentifier(),
+        })),
       });
+
       afterNextRender(
         (): void => {
           this.focusProperty(copy.id, true);
@@ -244,7 +298,7 @@ export class ShapePropertiesComponent {
             severity: 'error',
             click: async (): Promise<void> => {
               if (this.shapeId() === shapeId)
-                await this.mutate(async () => {
+                await this.mutate(async (): Promise<void> => {
                   await this.workspace.actions.removeShapeProperty(shapeId, property.id);
                 });
             },
@@ -252,6 +306,7 @@ export class ShapePropertiesComponent {
         ],
       ],
     };
+
     this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
   }
 
@@ -267,11 +322,15 @@ export class ShapePropertiesComponent {
   private mutate(action: (shapeId: string) => Promise<void>, id: string = 'form'): Promise<void> {
     const context: WorkspaceContext | null = this.workspace.context();
     const shapeId: string = this.shapeId();
+
     if (!context || !this.editable()) return Promise.resolve();
+
     this.mutationQueue = this.mutationQueue.then(async (): Promise<void> => {
       if (!this.workspace.isCurrent(context) || this.shapeId() !== shapeId) return;
+
       this.isSaving.set(true);
       this.error.set(null);
+
       try {
         await action(shapeId);
       } catch (error: unknown) {
@@ -285,6 +344,7 @@ export class ShapePropertiesComponent {
         this.isSaving.set(false);
       }
     });
+
     return this.mutationQueue;
   }
 }

@@ -11,6 +11,7 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBox, LucideChevronRight, LucideGitBranch, LucideTrash, LucidePlus, LucideSearch } from '@lucide/angular';
 import { type NodeSuggestion, type Relation } from '@ramen-suite/core/model';
@@ -25,6 +26,7 @@ import {
   ListItemTemplate,
   type ListTrackBy,
 } from '@sushi-kit/angular';
+
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { type ModelRecord } from '../../../../../models/model-record';
@@ -93,6 +95,7 @@ export class BaseNodesComponent {
   protected readonly groups: Signal<readonly BaseNodeGroup[]> = computed((): readonly BaseNodeGroup[] => {
     const query: string = this.search().trim().toLowerCase();
     const suggestions: readonly NodeSuggestion[] = this.workspace.queries.nodeSuggestions();
+
     return [...this.projects.records()]
       .sort((left: ModelRecord, right: ModelRecord): number => right.levelIndex - left.levelIndex)
       .filter((record: ModelRecord): boolean => record.gmodel.id !== this.workspace.store.currentModel()?.id)
@@ -116,6 +119,7 @@ export class BaseNodesComponent {
   protected async handleSelect(reference: string): Promise<void> {
     try {
       await this.navigation.navigateToNode(this.workspace.store.currentLevelIndex(), reference);
+
       if (!this.destroyRef.destroyed) this.nodeSelected.emit();
     } catch (error: unknown) {
       this.projects.reportError(error);
@@ -124,16 +128,20 @@ export class BaseNodesComponent {
 
   protected async handleVisibility(reference: string): Promise<void> {
     if (this.isPending()) return;
+
     if (this.visible().has(reference)) {
       this.nodeEditing.confirmCanvasRemoval(reference);
+
       return;
     }
 
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
 
     this.isPending.set(true);
+
     try {
       await this.workspace.actions.addVisibleNode(reference);
+
       if (this.workspace.store.currentModel()?.id !== modelId) return;
 
       await this.handleSelect(reference);

@@ -1,4 +1,5 @@
 import { easeCubicInOut } from 'd3';
+
 import { type NodePosition } from './graph.auto-layout';
 import { setNodePosition } from './graph.layout';
 import { type PositionedNode, type RenderModel, type RootSelection } from './graph.types';
@@ -20,17 +21,23 @@ export function animateGraphLayout(
     for (const node of model.nodes) {
       const start: NodePosition | undefined = starts.get(node.id);
       const target: NodePosition | undefined = positions.get(node.id);
+
       if (start && target)
         setNodePosition(node, start.x + (target.x - start.x) * progress, start.y + (target.y - start.y) * progress);
     }
+
     update();
   };
+
   root?.interrupt('layout');
+
   if (!motion) {
     move(1);
     done();
+
     return;
   }
+
   root
     ?.transition('layout')
     .duration(450)

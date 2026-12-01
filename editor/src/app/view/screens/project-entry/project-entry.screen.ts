@@ -1,9 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject, type OnInit, signal, type WritableSignal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideArrowLeft } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
+
 import { ApplicationState } from '../../../states/application.state';
 import { WindowState } from '../../../states/window.state';
 import { EntryBackdropComponent } from '../../components/projects/entry-backdrop/entry-backdrop.component';
@@ -48,13 +50,17 @@ export class ProjectEntryScreen implements OnInit {
 
   protected handleShowAlternative(): void {
     if (this.isExpanded() || this.isBusy()) return;
+
     if (!this.preferences.isMotionEnabled() || !('startViewTransition' in this.document)) {
       this.isExpanded.set(true);
+
       return;
     }
 
     const transition: ViewTransition = this.document.startViewTransition((): void => this.isExpanded.set(true));
+
     if ('types' in transition) transition.types.add(this.initial === 'create' ? 'add-open-card' : 'add-create-card');
+
     // `ready` rejects when a router navigation starts another transition; the card is expanded either way.
     transition.ready.catch((): void => undefined);
   }

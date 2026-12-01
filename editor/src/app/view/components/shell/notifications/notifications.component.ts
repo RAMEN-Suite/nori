@@ -10,9 +10,11 @@ import {
   type WritableSignal,
   untracked,
 } from '@angular/core';
+
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideX } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
+
 import { FeedbackOverlayDirective } from '../../../../directives/feedback-overlay.directive';
 import { FeedbackComponent } from '../../shared/feedback/feedback.component';
 import { NotificationService } from '../../../../services/interaction/notification.service';
@@ -52,20 +54,24 @@ export class NotificationsComponent {
 
   protected setInteraction(kind: 'hover' | 'focus', active: boolean): void {
     if (this.interactions()[kind] === active) return;
+
     this.interactions.update(
       (current: Readonly<Record<'hover' | 'focus', boolean>>): Readonly<Record<'hover' | 'focus', boolean>> => ({
         ...current,
         [kind]: active,
       }),
     );
+
     if (active) this.notifications.pause();
     else this.notifications.resume();
   }
 
   protected handleFocusOut(event: FocusEvent): void {
     const container: EventTarget | null = event.currentTarget;
+
     if (container instanceof HTMLElement && event.relatedTarget instanceof Node && container.contains(event.relatedTarget))
       return;
+
     this.setInteraction('focus', false);
   }
 }

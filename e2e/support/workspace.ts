@@ -19,6 +19,8 @@ export async function openNode(page: Page, name: string): Promise<Locator> {
     .click();
   await page.getByRole('button', { name: 'Edit node', exact: true }).filter({ hasText: 'Edit node' }).click();
   const editor: Locator = page.getByRole('region', { name: 'Node details' });
+
   await expect(editor).toBeVisible();
+
   return editor;
 }

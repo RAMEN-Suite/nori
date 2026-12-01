@@ -21,6 +21,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 import { LucideSlidersHorizontal, LucideListOrdered } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -29,6 +30,7 @@ import {
   type BuiltinType,
   DataTypes,
   type DataTypeSuggestion,
+  type Model,
 } from '@ramen-suite/core/model';
 import {
   Card,
@@ -41,6 +43,8 @@ import {
   Toggle,
   type ListTrackBy,
 } from '@sushi-kit/angular';
+import { type AnnotationShape } from '@ramen-suite/core/ramen';
+
 import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
@@ -53,6 +57,7 @@ import { descriptionValue, isDescriptionValid } from '../../../../../utils/descr
 import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
 import { builtinType } from '../../../../../utils/value-rules';
 import { ValueRulesComponent } from '../../../shared/value-rules/value-rules.component';
+import { type InheritedAttribute } from '../../../../../models/workspace-details';
 
 type PropertyToggleOption = 'multiple' | 'required' | 'ordered' | 'duplicates' | 'readonly' | 'key';
 type PropertyOption = PropertyToggleOption | 'minimum' | 'maximum';
@@ -132,11 +137,16 @@ export class PropertyFormComponent {
 
   private readonly draft: WritableSignal<PropertyDraft> = linkedSignal({
     source: this.currentAttribute,
-    computation: (attribute, previous): PropertyDraft => {
+    computation: (
+      attribute: NoInfer<Attribute | undefined>,
+      previous: { source: NoInfer<Attribute | undefined>; value: NoInfer<PropertyDraft> } | undefined,
+    ): PropertyDraft => {
       const draft: PropertyDraft | undefined = previous?.value;
+
       if (draft && attribute?.id === draft.attributeId && this.snapshot(this.values(draft.values)) !== draft.baseline) {
         return draft;
       }
+
       return this.createDraft(attribute);
     },
   });
@@ -144,10 +154,10 @@ export class PropertyFormComponent {
     source: (): string | undefined => this.currentAttribute()?.id,
     computation: (): Readonly<Record<string, string>> => ({}),
   });
-  protected readonly nameError: Signal<string | null> = computed(() => this.fieldErrors()['name'] ?? null);
+  protected readonly nameError: Signal<string | null> = computed((): string | null => this.fieldErrors()['name'] ?? null);
   protected readonly name: Signal<string> = computed((): string => this.draft().values.name);
   protected readonly description: Signal<string> = computed((): string => this.draft().values.description);
-  public readonly isDescriptionValid: Signal<boolean> = computed(() => isDescriptionValid(this.description()));
+  public readonly isDescriptionValid: Signal<boolean> = computed((): boolean => isDescriptionValid(this.description()));
   protected readonly typeId: Signal<string> = computed((): string => this.draft().values.typeId);
   protected readonly valueRules: Signal<PropertyDraftValues['constraints']> = computed(
     (): PropertyDraftValues['constraints'] => this.draft().values.constraints,
@@ -155,6 +165,7 @@ export class PropertyFormComponent {
   protected readonly valueRulesEditor: Signal<ValueRulesComponent | undefined> = viewChild(ValueRulesComponent);
   protected readonly baseType: Signal<BuiltinType> = computed((): BuiltinType => {
     const reference: string = this.typeId();
+
     return (
       builtinType(reference) ??
       this.workspace.queries.dataTypeSuggestions().find((type: DataTypeSuggestion): boolean => type.ref === reference)
@@ -176,8 +187,11 @@ export class PropertyFormComponent {
   /** The current attribute with unsaved form values, for live previews outside the form. */
   public readonly preview: Signal<Attribute | undefined> = computed((): Attribute | undefined => {
     const attribute: Attribute | undefined = this.currentAttribute();
+
     if (!attribute) return undefined;
+
     const input: AttributeInput = this.values();
+
     return {
       ...attribute,
       ...input,
@@ -190,10 +204,12 @@ export class PropertyFormComponent {
   protected readonly typeOptions: Signal<readonly DataTypeOption[]> = computed((): readonly DataTypeOption[] => {
     const options: DataTypeOption[] = dataTypeOptions(
       this.workspace.queries.dataTypeSuggestions(),
-      (modelId) => this.workspace.store.models().find((model) => model.id === modelId)?.name ?? modelId,
+      (modelId: string): string =>
+        this.workspace.store.models().find((model: Model): boolean => model.id === modelId)?.name ?? modelId,
       this.translations.translate('editor.dataTypes.builtins'),
     );
     const attribute: Attribute | undefined = this.currentAttribute();
+
     if (attribute && !options.some((option: DataTypeOption): boolean => option.value === attribute.typeId)) {
       options.unshift({
         value: attribute.typeId,
@@ -203,6 +219,7 @@ export class PropertyFormComponent {
         ),
       });
     }
+
     return options;
   });
   protected readonly otherKey: Signal<Attribute | undefined> = computed((): Attribute | undefined => {
@@ -211,15 +228,22 @@ export class PropertyFormComponent {
       ? (this.workspace.store
           .getDraft()
           .getAnnotationShapes()
-          .find((shape) => shape.id === shapeId)?.properties ?? [])
+          .find((shape: AnnotationShape): boolean => shape.id === shapeId)?.properties ?? [])
       : (this.workspace.queries.currentNode()?.attributes ?? []);
     const inherited: readonly Attribute[] = shapeId
       ? []
-      : [...this.workspace.queries.inheritedAttributes().values()].flat().map((item) => item.attribute);
-    return [...own, ...inherited].find((attribute) => attribute.isKey === true && attribute.id !== this.currentAttribute()?.id);
+      : [...this.workspace.queries.inheritedAttributes().values()]
+          .flat()
+          .map((item: InheritedAttribute): Attribute => item.attribute);
+
+    return [...own, ...inherited].find(
+      (attribute: Attribute): boolean => attribute.isKey === true && attribute.id !== this.currentAttribute()?.id,
+    );
   });
 
-  protected readonly hasMultipleValues: Signal<boolean> = computed(() => this.upperBound() === -1 || this.upperBound() > 1);
+  protected readonly hasMultipleValues: Signal<boolean> = computed(
+    (): boolean => this.upperBound() === -1 || this.upperBound() > 1,
+  );
 
   protected readonly hasListSettings: Signal<boolean> = computed(
     (): boolean => this.hasMultipleValues() || (!this.hideDefinition() && this.editable()),
@@ -227,7 +251,9 @@ export class PropertyFormComponent {
 
   protected readonly boundOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
     if (!this.hasMultipleValues()) return this.singleOptions;
+
     if (this.hideDefinition() || !this.editable()) return this.multipleOptions;
+
     return this.multipleWithToggle;
   });
 
@@ -248,12 +274,17 @@ export class PropertyFormComponent {
     effect((): void => {
       if (!this.autoSave() || this.isSaving() || !this.isDescriptionValid() || this.valueRulesEditor()?.isValid() === false)
         return;
+
       const snapshot: string = this.snapshot(this.values());
+
       if (snapshot === this.draft().baseline) {
         this.autoSaveAttempt = null;
+
         return;
       }
+
       if (snapshot === this.autoSaveAttempt) return;
+
       this.autoSaveAttempt = snapshot;
       untracked((): void => this.submitRequested.emit());
     });
@@ -275,12 +306,15 @@ export class PropertyFormComponent {
 
   public async commit(): Promise<boolean> {
     await this.saveDraft();
+
     return !this.hasChanges();
   }
 
   protected optionDisabled(option: PropertyOption): boolean {
     if (!this.editable()) return true;
+
     if (option === 'key') return this.isKeyUnavailable();
+
     return this.isKey() && (option === 'multiple' || option === 'required');
   }
 
@@ -293,13 +327,15 @@ export class PropertyFormComponent {
       readonly: this.isReadOnly(),
       key: this.isKey(),
     };
+
     return values[option];
   }
 
   protected clearFieldError(field: string): void {
     if (!this.fieldErrors()[field]) return;
+
     this.fieldErrors.update((errors: Readonly<Record<string, string>>): Readonly<Record<string, string>> =>
-      Object.fromEntries(Object.entries(errors).filter(([key]): boolean => key !== field)),
+      Object.fromEntries(Object.entries(errors).filter(([key]: [string, string]): boolean => key !== field)),
     );
   }
 
@@ -310,6 +346,7 @@ export class PropertyFormComponent {
 
   private toggleMultiple(enabled: boolean): void {
     if (this.isKey() || enabled === this.hasMultipleValues()) return;
+
     this.updateDraft('lowerBound', Math.min(this.lowerBound(), 1));
     this.updateDraft('upperBound', enabled ? -1 : 1);
     this.handleBounds();
@@ -318,14 +355,20 @@ export class PropertyFormComponent {
   protected handleOption(option: PropertyToggleOption, value: boolean): void {
     if (option === 'required') {
       if (this.isKey()) return;
+
       this.handleMinimum(value ? 1 : 0);
+
       return;
     }
+
     if (option === 'multiple') {
       this.toggleMultiple(value);
+
       return;
     }
+
     this.clearFieldError(option);
+
     switch (option) {
       case 'ordered':
         this.updateDraft('isOrdered', value);
@@ -355,30 +398,39 @@ export class PropertyFormComponent {
   protected handleType(value: unknown): void {
     if (typeof value !== 'string' || !this.typeOptions().some((option: DataTypeOption): boolean => option.value === value))
       return;
+
     this.updateDraft('typeId', value);
   }
 
   private handleBounds(): void {
     this.clearFieldError('maximum');
     this.clearFieldError('key');
+
     if (this.lowerBound() !== 1 || this.upperBound() !== 1) this.updateDraft('isKey', false);
   }
 
   private async saveDraft(): Promise<void> {
     const nodeId: string | null = this.workspace.store.currentNodeId();
+
     if (!nodeId || !this.editable() || this.isSaving() || !this.hasChanges() || this.valueRulesEditor()?.isValid() === false)
       return;
+
     this.fieldErrors.set({});
+
     if (!this.isDescriptionValid()) {
       this.element.nativeElement.querySelector<HTMLTextAreaElement>('textarea')?.focus();
+
       return;
     }
+
     if (!this.name().trim()) {
       this.showError(new FieldValidationError('name', this.translations.translate('editor.propertyNameRequired')));
+
       return;
     }
 
     this.isSaving.set(true);
+
     try {
       await this.saveCurrent(nodeId);
     } finally {
@@ -412,28 +464,35 @@ export class PropertyFormComponent {
           isOrdered: false,
           constraints: undefined,
         };
+
     return { values, baseline: this.snapshot(this.values(values)), attributeId: attribute?.id };
   }
 
   private async saveCurrent(nodeId: string): Promise<void> {
     const context: WorkspaceContext | null = this.workspace.context();
+
     if (!context) return;
+
     const existing: Attribute | undefined = this.currentAttribute();
     const input: AttributeInput = this.values();
 
     try {
       const attribute: Attribute | undefined = await this.persist(nodeId, existing, input);
+
       if (!this.isCurrentForm(context, nodeId, existing?.id)) return;
+
       this.draft.update((draft: PropertyDraft): PropertyDraft => ({
         ...draft,
         baseline: this.snapshot(input),
         attributeId: attribute?.id ?? existing?.id,
       }));
+
       if (attribute && !existing) {
         this.saved.emit(attribute.id);
       }
     } catch (error: unknown) {
       if (!this.isCurrentForm(context, nodeId, existing?.id)) return;
+
       this.showError(error);
     }
   }
@@ -447,8 +506,10 @@ export class PropertyFormComponent {
         },
         { injector: this.injector },
       );
+
       return;
     }
+
     if (this.statusErrors()) {
       this.notifications.show({
         status: 'error',
@@ -475,16 +536,20 @@ export class PropertyFormComponent {
 
   private async persist(nodeId: string, existing: Attribute | undefined, input: AttributeInput): Promise<Attribute | undefined> {
     const shapeId: string | null = this.shapeId();
+
     if (shapeId) return this.workspace.actions.saveShapeProperty(shapeId, input, existing?.id);
+
     if (existing) {
       await this.workspace.actions.updateAttribute(nodeId, existing.id, {
         ...input,
         constraints: input.constraints ? [...input.constraints] : undefined,
       });
+
       return this.workspace.queries
         .currentNode()
         ?.attributes.find((attribute: Attribute): boolean => attribute.id === existing.id);
     }
+
     return this.workspace.actions.createAttribute(nodeId, input);
   }
 

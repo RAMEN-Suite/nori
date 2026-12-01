@@ -1,7 +1,9 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
 import en from '../../../../../i18n/en.json';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { type InheritedAttribute } from '../../../../../models/workspace-details';
@@ -36,6 +38,7 @@ function sharingMock(): object {
     rename,
     create: async (nodeId: string, inputs: readonly unknown[]): Promise<readonly unknown[] | null> => {
       const property: unknown = await create(nodeId, inputs[0]);
+
       return property === null ? null : [property];
     },
   };
@@ -74,6 +77,7 @@ beforeEach((): void => {
   needsConfirmation.mockReturnValue(false);
   rename.mockImplementation(async (nodeId: string, property: Attribute, name: string): Promise<boolean> => {
     await update(nodeId, property.id, { name });
+
     return true;
   });
   TestBed.configureTestingModule({
@@ -94,7 +98,9 @@ afterEach((): void => {
 
 async function render(): Promise<{ fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement }> {
   const fixture: ComponentFixture<PropertyListComponent> = TestBed.createComponent(PropertyListComponent);
+
   await fixture.whenStable();
+
   return { fixture, host: fixture.nativeElement as HTMLElement };
 }
 
@@ -105,6 +111,7 @@ async function type(fixture: ComponentFixture<PropertyListComponent>, selector: 
 
 async function pressEnter(fixture: ComponentFixture<PropertyListComponent>, selector: string): Promise<void> {
   const input: HTMLInputElement = requireElement(fixture.nativeElement as HTMLElement, selector, HTMLInputElement);
+
   input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   await fixture.whenStable();
 }
@@ -117,9 +124,11 @@ it.each([new Error('Model validation rejected text.'), new FieldValidationError(
   'keeps a creation failure at the new property draft instead of global feedback: %s',
   async (failure: Error): Promise<void> => {
     create.mockRejectedValueOnce(failure);
-    const { fixture, host } = await render();
+    const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
     await type(fixture, NEW_NAME, 'text');
     await pressEnter(fixture, NEW_NAME);
+
     await vi.waitFor((): void => expect(errorText(host, 'new-property-error')).toContain(failure.message));
     expect(create).toHaveBeenCalledTimes(1);
     expect(requireElement(host, NEW_NAME, HTMLInputElement).value).toBe('text');
@@ -130,9 +139,11 @@ it.each([new Error('Model validation rejected text.'), new FieldValidationError(
 it('keeps a rejected rename at the property row', async (): Promise<void> => {
   attributes.set([title]);
   update.mockRejectedValueOnce(new Error('Property update rejected by model.'));
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, ROW_NAME, 'text');
   await pressEnter(fixture, ROW_NAME);
+
   await vi.waitFor((): void =>
     expect(errorText(host, 'property-row-error-property')).toContain('Property update rejected by model.'),
   );
@@ -144,74 +155,103 @@ it('keeps a rejected rename at the property row', async (): Promise<void> => {
 it('removes a property even while its rename draft is invalid', async (): Promise<void> => {
   attributes.set([title]);
   update.mockRejectedValueOnce(new Error('Invalid name.'));
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
   const removed: ReturnType<typeof vi.fn<(property: Attribute) => void>> = vi.fn();
+
   fixture.componentInstance.remove.subscribe(removed);
   await type(fixture, ROW_NAME, 'text');
   await pressEnter(fixture, ROW_NAME);
+
   await vi.waitFor((): void => expect(errorText(host, 'property-row-error-property')).toContain('Invalid name.'));
+
   requireElement(host, 'button[aria-label="Remove title"]', HTMLButtonElement).click();
+
   await vi.waitFor((): void => expect(removed).toHaveBeenCalledExactlyOnceWith(title));
+
   await fixture.whenStable();
+
   expect(errorText(host, 'property-row-error-property')).toBeNull();
   expect(fixture.componentInstance.canLeave()).toBe(true);
 });
 
 it('shows duplicate and empty names while typing without saving', async (): Promise<void> => {
   attributes.set([{ ...title, id: 'other', name: 'taken' }, title]);
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, ROW_NAME, 'taken');
+
   expect(errorText(host, 'property-row-error-property')).toBe(en.editor.propertyNameTaken);
+
   await type(fixture, ROW_NAME, '');
+
   expect(errorText(host, 'property-row-error-property')).toBe(en.editor.propertyNameRequired);
+
   await type(fixture, ROW_NAME, 'different');
+
   expect(errorText(host, 'property-row-error-property')).toBeNull();
   expect(update).not.toHaveBeenCalled();
 });
 
 it('rejects a new name that an inherited property already uses', async (): Promise<void> => {
   const uuid: Attribute = { ...title, id: 'base-property', name: 'uuid' };
+
   inherited.set(
     new Map([['base', [{ modelId: 'base-model', levelIndex: 0, nodeId: 'base', nodeName: 'Base', attribute: uuid }]]]),
   );
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, NEW_NAME, 'uuid');
+
   expect(errorText(host, 'new-property-error')).toBe(en.editor.propertyNameTaken);
+
   await type(fixture, NEW_NAME, 'identifier');
+
   expect(errorText(host, 'new-property-error')).toBeNull();
   expect(create).not.toHaveBeenCalled();
 });
 
 it('creates a conflicting shape property only through the review action', async (): Promise<void> => {
-  nameError.mockImplementation((_nodeId, _input, allowReplacement): string | null =>
+  nameError.mockImplementation((_nodeId: string, _input: unknown, allowReplacement: boolean): string | null =>
     allowReplacement ? null : 'Review the shape replacement.',
   );
   needsConfirmation.mockReturnValue(true);
   create.mockResolvedValueOnce(null);
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, NEW_NAME, 'text');
+
   expect(errorText(host, 'new-property-error')).toContain('Review the shape replacement.');
+
   await pressEnter(fixture, NEW_NAME);
+
   expect(create).not.toHaveBeenCalled();
+
   requireElement(host, '#new-property-error [data-review-replacement]', HTMLButtonElement).click();
+
   await vi.waitFor((): void => expect(create).toHaveBeenCalledTimes(1));
+
   await fixture.whenStable();
+
   expect(requireElement(host, NEW_NAME, HTMLInputElement).value).toBe('text');
   expect(errorText(host, 'new-property-error')).toContain('Review the shape replacement.');
 });
 
 it('keeps the rename draft and its conflict when the replacement review is cancelled', async (): Promise<void> => {
   attributes.set([{ ...title, name: 'value' }]);
-  nameError.mockImplementation((_nodeId, _input, allowReplacement): string | null =>
+  nameError.mockImplementation((_nodeId: string, _input: unknown, allowReplacement: boolean): string | null =>
     allowReplacement ? null : 'Review the shape replacement.',
   );
   needsConfirmation.mockReturnValue(true);
   rename.mockResolvedValue(false);
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, ROW_NAME, 'text');
   requireElement(host, '#property-row-error-property [data-review-replacement]', HTMLButtonElement).click();
+
   await vi.waitFor((): void => expect(rename).toHaveBeenCalledTimes(1));
+
   await fixture.whenStable();
+
   expect(requireElement(host, ROW_NAME, HTMLInputElement).value).toBe('text');
   expect(errorText(host, 'property-row-error-property')).toContain('Review the shape replacement.');
   expect(update).not.toHaveBeenCalled();
@@ -219,9 +259,13 @@ it('keeps the rename draft and its conflict when the replacement review is cance
 
 it('counts supplementary Unicode letters as single characters', async (): Promise<void> => {
   const name: string = '𐐨'.repeat(40);
-  const { fixture, host } = await render();
+  const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+
   await type(fixture, NEW_NAME, name);
+
   expect(errorText(host, 'new-property-error')).toBeNull();
+
   await type(fixture, NEW_NAME, name + 'a');
+
   expect(errorText(host, 'new-property-error')).toBe(en.editor.propertyNameTooLong.replace('{{maximum}}', '40'));
 });

@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucidePencil } from '@lucide/angular';
 import type { Attribute, Node } from '@ramen-suite/core/model';
 import { Button, Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+
 import { ScrollOverflowDirective } from '../../../../../../directives/scroll-overflow.directive';
 import { ProjectService } from '../../../../../../services/projects/project.service';
 import { PropertyEditingService } from '../../../../../../services/workspace/editing/property-editing.service';
@@ -48,6 +50,7 @@ export class NodeAttributesComponent {
   protected readonly propertyGroups: Signal<readonly InspectorPropertyGroup[]> = computed(
     (): readonly InspectorPropertyGroup[] => {
       const node: Node | null = this.workspace.queries.currentNode();
+
       if (!node) return [];
 
       const levelIndex: number = this.workspace.queries.nodeOwner()?.levelIndex ?? 0;
@@ -63,8 +66,11 @@ export class NodeAttributesComponent {
       );
 
       return [...groups]
-        .sort(([left], [right]): number => left - right)
-        .map(([levelIndex, properties]): InspectorPropertyGroup => ({
+        .sort(
+          ([left]: [number, readonly InspectorProperty[]], [right]: [number, readonly InspectorProperty[]]): number =>
+            left - right,
+        )
+        .map(([levelIndex, properties]: [number, readonly InspectorProperty[]]): InspectorPropertyGroup => ({
           levelIndex,
           modelName: this.projects.recordsByLevelIndex().get(levelIndex)?.name ?? null,
           properties,

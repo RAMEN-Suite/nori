@@ -9,8 +9,10 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { Modeller, type Id, type Model } from '@ramen-suite/core/model';
+
+import { Modeller, type Id, type Model, type ModelHeader } from '@ramen-suite/core/model';
 import { RamenModel, RamenModelFormat, type RamenFile } from '@ramen-suite/core/ramen';
+
 import { getDefaultNodeColours } from '../utils/node-colours';
 import { type ModelRecord, type NodeColours } from '../models/model-record';
 import { type Manifest } from '../models/manifest';
@@ -34,6 +36,7 @@ export class WorkspaceStore {
   );
   public readonly currentModel: Signal<Model | null> = computed((): Model | null => {
     const modelId: string | undefined = this.currentModelRecord()?.gmodel.id;
+
     return this.models().find((model: Model): boolean => model.id === modelId) ?? null;
   });
 
@@ -45,45 +48,54 @@ export class WorkspaceStore {
     }),
     equal: (previous: NodeColours, current: NodeColours): boolean =>
       Object.keys(previous).length === Object.keys(current).length &&
-      Object.entries(previous).every(([key, colour]): boolean => current[key] === colour),
+      Object.entries(previous).every(([key, colour]: [string, string]): boolean => current[key] === colour),
   });
 
   public constructor() {
     effect((): void => {
       const projectId: string | null = this.projects.loadedProjectId();
       const records: ModelRecord[] = untracked((): ModelRecord[] => this.projects.records());
+
       this.restoreWorkspace(projectId ? records.map((record: ModelRecord): Model => record.gmodel) : []);
     });
   }
 
   public getDraft(modelId: string | undefined = this.currentModel()?.id): RamenModel {
     const workspace: RamenModel | null = this.workspace();
+
     if (!workspace || !modelId) throw new Error('No model is selected.');
+
     return this.levels.get(modelId) ?? workspace.openLevel(modelId);
   }
 
   public getWorkspace(): RamenModel {
     const workspace: RamenModel | null = this.workspace();
+
     if (!workspace) throw new Error('No project is loaded.');
+
     return workspace;
   }
 
   public exportModel(): RamenFile {
     const workspace: RamenModel = this.getWorkspace();
     const level: RamenModel | undefined = [...this.levels.values()].at(-1);
+
     if (!level) throw new Error('No editable model is available for export.');
 
     const project: Manifest | null = this.projects.selectedManifest();
+
     if (!project) throw new Error('No project is loaded.');
 
     const file: RamenFile = workspace.openLevel(level.getModel().id).export({
       name: project.name,
       description: project.description,
     });
-    const exportedIds: ReadonlySet<string> = new Set(file.models.map((model): string => model.id));
+    const exportedIds: ReadonlySet<string> = new Set(file.models.map((model: ModelHeader): string => model.id));
+
     if (this.getModels().some((model: Model): boolean => !exportedIds.has(model.id))) {
       throw new Error('RAMEN Core cannot export all branches in one file yet. No partial model was exported.');
     }
+
     return file;
   }
 
@@ -96,11 +108,13 @@ export class WorkspaceStore {
 
   public addLevel(level: RamenModel): void {
     this.levels.set(level.getModel().id, level);
+
     if (!this.workspace()) this.workspace.set(level);
   }
 
   public removeLevels(ids: readonly string[]): void {
     for (const id of ids) this.levels.delete(id);
+
     this.restoreWorkspace(this.getModels());
   }
 
@@ -110,14 +124,18 @@ export class WorkspaceStore {
 
   public getParentLevel(id: string): RamenModel | Modeller {
     const model: Model | undefined = this.levels.get(id)?.getModel();
+
     if (!model) throw new Error('The selected editable model no longer exists.');
 
     const parentId: string | undefined = model.imports[0]?.modelId;
     const parent: RamenModel | undefined = this.levels.get(parentId ?? '');
+
     if (parent) return parent;
 
     const reference: Model | undefined = this.referenceModels.find((item: Model): boolean => item.id === parentId);
+
     if (!reference) throw new Error('The parent model could not be found.');
+
     return Modeller.load(
       reference,
       this.getModels().filter((item: Model): boolean => item.id !== reference.id),
@@ -160,6 +178,7 @@ export class WorkspaceStore {
           models.filter((model: Model): boolean => model.id !== current.id),
         )
       : null;
+
     this.workspace.set(workspace);
 
     if (workspace) {
@@ -167,6 +186,7 @@ export class WorkspaceStore {
         if (RamenModelFormat.isDocument(model)) this.levels.set(model.id, workspace.openLevel(model.id));
       }
     }
+
     this.notifyChange();
   }
 }

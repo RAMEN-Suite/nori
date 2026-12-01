@@ -1,4 +1,5 @@
 import { computed, effect, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+
 import { ShortcutBindings } from '../../utils/shortcuts/bindings';
 import {
   EDITOR_SHORTCUTS,
@@ -9,6 +10,8 @@ import {
 } from '../../utils/shortcuts/definitions';
 import { LocalStorageService } from '../persistence/local-storage.service';
 
+const APPLE_PLATFORM_PATTERN: RegExp = /mac|darwin|iphone|ipad/i;
+
 /** Persists shortcut overrides and resolves actions through their active bindings. */
 @Injectable({ providedIn: 'root' })
 export class ShortcutService {
@@ -16,7 +19,7 @@ export class ShortcutService {
   private readonly storage: LocalStorageService = inject(LocalStorageService);
 
   private readonly storedBindings: unknown = this.storage.get(ShortcutService.STORAGE_KEY);
-  private readonly isMac: boolean = /mac|darwin|iphone|ipad/i.test(window.platform ?? navigator.platform);
+  private readonly isMac: boolean = APPLE_PLATFORM_PATTERN.test(window.platform ?? navigator.platform);
   private readonly defaults: readonly ShortcutDefinition[] = EDITOR_SHORTCUTS.map(
     (shortcut: ShortcutDefinition): ShortcutDefinition =>
       shortcut.id === 'settings' && window.electron && !this.hasLegacySettingsConflict()
@@ -27,12 +30,12 @@ export class ShortcutService {
   private readonly overrides: WritableSignal<ShortcutOverrides> = signal({});
 
   private readonly actionsByBinding: Signal<ReadonlyMap<string, ShortcutAction>> = computed(
-    () =>
+    (): Map<string, ShortcutAction> =>
       new Map(
         this.defaults
-          .filter((shortcut): boolean => this.available(shortcut.id))
-          .map((shortcut): [string, ShortcutAction] => [this.binding(shortcut.id), shortcut.id])
-          .filter(([binding]): boolean => !!binding),
+          .filter((shortcut: ShortcutDefinition): boolean => this.available(shortcut.id))
+          .map((shortcut: ShortcutDefinition): [string, ShortcutAction] => [this.binding(shortcut.id), shortcut.id])
+          .filter(([binding]: [string, ShortcutAction]): boolean => !!binding),
       ),
   );
 
@@ -58,12 +61,15 @@ export class ShortcutService {
   /** Move a binding only while the confirmed conflict still owns it. Empty overrides disable an action. */
   public reassign(action: ShortcutAction, binding: string, previousOwner: ShortcutAction): boolean {
     if (!ShortcutBindings.isValid(binding)) throw new TypeError('Invalid shortcut binding.');
+
     if (action === previousOwner || this.actionsByBinding().get(binding) !== previousOwner) return false;
+
     this.overrides.update((overrides: ShortcutOverrides): ShortcutOverrides => ({
       ...overrides,
       [previousOwner]: '',
       [action]: binding,
     }));
+
     return true;
   }
 
@@ -82,22 +88,29 @@ export class ShortcutService {
 
   public resolve(event: KeyboardEvent): ShortcutAction | null {
     const binding: string | null = this.fromEvent(event);
+
     return binding ? (this.actionsByBinding().get(binding) ?? null) : null;
   }
 
   public assign(action: ShortcutAction, binding: string): ShortcutAction | null {
     if (!ShortcutBindings.isValid(binding)) throw new TypeError('Invalid shortcut binding.');
+
     const conflict: ShortcutAction | undefined = this.actionsByBinding().get(binding);
+
     if (conflict && conflict !== action) return conflict;
+
     this.overrides.update((overrides: ShortcutOverrides): ShortcutOverrides => {
-      const { [action]: _previous, ...remaining } = overrides;
+      const { [action]: _previous, ...remaining }: Partial<Record<ShortcutAction, string>> = overrides;
+
       return binding === this.defaultBinding(action) ? remaining : { ...remaining, [action]: binding };
     });
+
     return null;
   }
 
   private hasLegacySettingsConflict(): boolean {
     const stored: unknown = this.storedBindings;
+
     return (
       !!stored && typeof stored === 'object' && !Object.hasOwn(stored, 'settings') && Object.values(stored).includes('mod+,')
     );

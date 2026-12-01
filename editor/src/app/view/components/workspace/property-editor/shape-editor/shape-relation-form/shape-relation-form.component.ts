@@ -15,11 +15,13 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 import { LucideCheck } from '@lucide/angular';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ModelRef, type Node, type Bounds } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation, RelationOption } from '@ramen-suite/core/ramen';
 import { Button, Checkbox, Toggle, InputNumber } from '@sushi-kit/angular';
+
 import { ScrollOverflowDirective } from '../../../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../../../shared/scroll-hints/scroll-hints.component';
 import { describeAnnotationRule } from '../annotation-rule-summary';
@@ -58,68 +60,73 @@ export class ShapeRelationFormComponent {
   public readonly saved: OutputEmitterRef<number> = output();
   public readonly submitRequested: OutputEmitterRef<void> = output();
   protected readonly error: WritableSignal<{ readonly field: string; readonly message: string } | null> = linkedSignal({
-    source: () => [this.shape().id, this.index()],
-    computation: () => null,
+    source: (): (string | number)[] => [this.shape().id, this.index()],
+    computation: (): null => null,
   });
   public readonly isSaving: WritableSignal<boolean> = signal(false);
   private readonly initialRelation: Signal<AnnotationShapeRelation> = computed((): AnnotationShapeRelation => {
     const rule: AnnotationShapeRelation | undefined = this.shape().relations[this.index()];
     const modelId: string = this.ownerModelId();
+
     return {
       relationIds:
         rule?.relationIds.map((ref: string): string => (ModelRef.isQualified(ref) ? ref : ModelRef.qualify(modelId, ref))) ?? [],
       direction:
         rule?.direction ??
         this.fixedDirection() ??
-        (this.allOptions().some((option) => option.direction === 'incoming') ? 'incoming' : 'outgoing'),
+        (this.allOptions().some((option: RelationOption): boolean => option.direction === 'incoming') ? 'incoming' : 'outgoing'),
       bounds: { lowerBound: rule?.bounds.lowerBound ?? 0, upperBound: rule?.bounds.upperBound ?? -1 },
     };
   });
   protected readonly direction: WritableSignal<'incoming' | 'outgoing'> = linkedSignal({
     source: this.initialRelation,
-    computation: (relation): 'incoming' | 'outgoing' => relation.direction,
+    computation: (relation: NoInfer<AnnotationShapeRelation>): 'incoming' | 'outgoing' => relation.direction,
   });
   protected readonly refs: WritableSignal<readonly string[]> = linkedSignal({
     source: this.initialRelation,
-    computation: (relation): readonly string[] => relation.relationIds,
+    computation: (relation: NoInfer<AnnotationShapeRelation>): readonly string[] => relation.relationIds,
   });
   protected readonly minimum: WritableSignal<number> = linkedSignal({
     source: this.initialRelation,
-    computation: (relation): number => relation.bounds.lowerBound,
+    computation: (relation: NoInfer<AnnotationShapeRelation>): number => relation.bounds.lowerBound,
   });
   protected readonly maximum: WritableSignal<number | null> = linkedSignal({
     source: this.initialRelation,
-    computation: (relation): number | null => this.upperLimit(relation),
+    computation: (relation: NoInfer<AnnotationShapeRelation>): number | null => this.upperLimit(relation),
   });
   private readonly initialValue: WritableSignal<string> = linkedSignal((): string => JSON.stringify(this.initialRelation()));
 
-  private readonly allOptions: Signal<readonly RelationOption[]> = computed(() => {
+  private readonly allOptions: Signal<readonly RelationOption[]> = computed((): readonly RelationOption[] => {
     this.workspace.store.currentModel();
     const nodeId: string | null = this.workspace.store.currentNodeId();
+
     return nodeId ? (this.workspace.store.getDraft().suggestAnnotationShapeOptions(nodeId)?.relations ?? []) : [];
   });
-  protected readonly options: Signal<readonly RelationOption[]> = computed(() =>
-    this.allOptions().filter((option) => option.direction === this.direction()),
+  protected readonly options: Signal<readonly RelationOption[]> = computed((): RelationOption[] =>
+    this.allOptions().filter((option: RelationOption): boolean => option.direction === this.direction()),
   );
   protected readonly directions: readonly ('incoming' | 'outgoing')[] = ['incoming', 'outgoing'];
   protected readonly advancedOpen: WritableSignal<boolean> = linkedSignal({
-    source: () => {
+    source: (): boolean => {
       const bounds: Bounds = this.initialRelation().bounds;
+
       return ![0, 1].includes(bounds.lowerBound) || ![1, -1].includes(bounds.upperBound);
     },
-    computation: (custom, previous) => custom || (previous?.value ?? false),
+    computation: (custom: boolean, previous: { source: boolean; value: boolean } | undefined): boolean =>
+      custom || (previous?.value ?? false),
   });
 
-  public readonly preview: Signal<ReturnType<typeof describeAnnotationRule> | null> = computed(() =>
-    this.refs().length
-      ? describeAnnotationRule(
-          this.direction(),
-          this.values().bounds,
-          this.options()
-            .filter((option) => this.refs().includes(this.reference(option)))
-            .map((option) => option.targetName),
-        )
-      : null,
+  public readonly preview: Signal<ReturnType<typeof describeAnnotationRule> | null> = computed(
+    (): { key: string; params: { min: number; max: number; targets: string } } | null =>
+      this.refs().length
+        ? describeAnnotationRule(
+            this.direction(),
+            this.values().bounds,
+            this.options()
+              .filter((option: RelationOption): boolean => this.refs().includes(this.reference(option)))
+              .map((option: RelationOption): string => option.targetName),
+          )
+        : null,
   );
 
   protected async setRequired(required: boolean): Promise<void> {
@@ -132,9 +139,10 @@ export class ShapeRelationFormComponent {
 
   protected modeLabel(direction: 'incoming' | 'outgoing'): string {
     const expected: string = direction === 'incoming' ? 'HAS_ANNOTATION' : 'REFERS_TO';
+
     return this.allOptions()
-      .filter((option) => option.direction === direction)
-      .every((option) => option.name === expected)
+      .filter((option: RelationOption): boolean => option.direction === direction)
+      .every((option: RelationOption): boolean => option.name === expected)
       ? 'editor.shapes.simpleRules.' + (direction === 'incoming' ? 'annotates' : 'refersTo')
       : 'editor.shapes.' + direction;
   }
@@ -145,6 +153,7 @@ export class ShapeRelationFormComponent {
       : ModelRef.qualify(option.modelId, option.targetNodeId);
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);
     const key: string = ModelRef.localId(node?.superTypes[0] ?? node?.id ?? reference);
+
     return this.workspace.store.currentNodeColours()[key] ?? 'var(--color-base-content)';
   }
 
@@ -152,11 +161,13 @@ export class ShapeRelationFormComponent {
     this.error.set(null);
     this.minimum.set(minimum);
     this.maximum.set(maximum === null ? null : Math.max(minimum, maximum));
+
     if (this.autoSave()) await this.commit();
   }
 
   public reset(): void {
     const relation: AnnotationShapeRelation = this.initialRelation();
+
     this.direction.set(relation.direction);
     this.refs.set(relation.relationIds);
     this.minimum.set(relation.bounds.lowerBound);
@@ -178,6 +189,7 @@ export class ShapeRelationFormComponent {
 
   protected changeDirection(value: unknown): void {
     if (this.fixedDirection() || (value !== 'outgoing' && value !== 'incoming')) return;
+
     this.error.set(null);
     this.direction.set(value);
     this.refs.set([]);
@@ -189,17 +201,22 @@ export class ShapeRelationFormComponent {
 
   protected async toggle(option: RelationOption): Promise<void> {
     if (!this.editable() || this.isSaving()) return;
+
     this.error.set(null);
     const ref: string = this.reference(option);
     const previous: readonly string[] = this.refs();
+
     if (this.isLastSavedTarget(ref)) {
       this.error.set({ field: 'relations', message: 'editor.shapes.simpleRules.keepTarget' });
+
       return;
     }
+
     this.initialiseBounds(option);
     this.refs.update((refs: readonly string[]): readonly string[] =>
       refs.includes(ref) ? refs.filter((item: string): boolean => item !== ref) : [...refs, ref],
     );
+
     if (this.autoSave()) {
       if (!this.refs().length) this.error.set({ field: 'relations', message: 'editor.shapes.simpleRules.chooseTarget' });
       else if (!(await this.commit()) && this.targetsMode() === 'chips') this.refs.set(previous);
@@ -212,34 +229,44 @@ export class ShapeRelationFormComponent {
 
   private initialiseBounds(option: RelationOption): void {
     if (this.index() >= 0 || this.refs().length) return;
+
     const oneItem: Bounds | undefined =
       this.direction() === 'incoming'
-        ? option.cardinalityOptions.find((bounds) => bounds.lowerBound === 1 && bounds.upperBound === 1)
+        ? option.cardinalityOptions.find((bounds: Bounds): boolean => bounds.lowerBound === 1 && bounds.upperBound === 1)
         : undefined;
     const bounds: Bounds = oneItem ?? option.suggestedBounds;
+
     this.minimum.set(bounds.lowerBound);
     this.maximum.set(bounds.upperBound === -1 ? null : bounds.upperBound);
   }
 
   public async commit(): Promise<boolean> {
     if (!this.editable() || this.isSaving() || !this.canSubmit()) return false;
+
     this.error.set(null);
     this.isSaving.set(true);
+
     try {
       const shape: AnnotationShape = this.shape();
       const relations: AnnotationShapeRelation[] = [...shape.relations];
       const index: number = this.index() < 0 ? relations.length : this.index();
       const submitted: AnnotationShapeRelation = this.values();
+
       relations[index] = submitted;
       const context: WorkspaceContext | null = this.workspace.context();
+
       await this.workspace.actions.updateAnnotationShape(shape.id, { relations });
+
       if (this.destroyRef.destroyed || !context || !this.workspace.isCurrent(context) || this.shape().id !== shape.id)
         return false;
+
       this.initialValue.set(JSON.stringify(submitted));
       this.saved.emit(index);
+
       return true;
     } catch (error: unknown) {
       this.showError(error);
+
       return false;
     } finally {
       this.isSaving.set(false);
@@ -248,6 +275,7 @@ export class ShapeRelationFormComponent {
 
   private showError(error: unknown): void {
     if (this.destroyRef.destroyed) return;
+
     if (error instanceof FieldValidationError) this.error.set({ field: error.field, message: error.message });
     else this.error.set({ field: 'form', message: error instanceof Error ? error.message : String(error) });
   }

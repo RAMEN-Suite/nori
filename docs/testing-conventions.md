@@ -30,6 +30,8 @@ Sushi groups component specs in feature-local `testing/` folders. Nori retains i
 - Do not call private or protected methods, snapshot complete DOM trees or test framework construction and trivial assignments.
 - For Core-backed commands, build real small models and assert the resulting model, rollback and history. Mock persistence failures rather than model semantics.
 - Give regressions a precondition and observable outcome. Confirm that the old behaviour fails for the intended reason; cover accepted and rejected inputs.
+- Separate preparation, actions and assertions with blank lines. Keep consecutive assertions about one result together; start a new block when another action changes the state.
+- Explicitly type callback parameters, including `it.each`, mocks and destructuring; share short fixture types instead of repeating large structural types.
 - Use `it.each` for input tables. Keep tests independent and restore globals and browser mocks after each case.
 - Prefer type-safe stubs and shared helpers over unchecked casts and repeated fixtures.
 

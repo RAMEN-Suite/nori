@@ -6,8 +6,11 @@ const projectRoot: string = fileURLToPath(new URL('..', import.meta.url));
 
 function makeWindows(): void {
   if (process.platform !== 'win32') throw new Error('Run make:win on Windows to create the Windows x64 installer.');
+
   if (process.argv.length > 2) throw new Error('Usage: npm run make:win. This builds Windows x64.');
+
   const npmCli: string | undefined = process.env['npm_execpath'];
+
   if (!npmCli) throw new Error('Run this build through npm run make:win.');
 
   const options: ExecFileSyncOptions = {
@@ -15,6 +18,7 @@ function makeWindows(): void {
     env: { ...process.env, NORI_MAC_DISTRIBUTION: '0' },
     stdio: 'inherit',
   };
+
   execFileSync(process.execPath, [npmCli, 'run', 'build'], options);
   execFileSync(
     process.execPath,

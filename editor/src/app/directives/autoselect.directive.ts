@@ -8,6 +8,7 @@ export class AutoselectDirective {
   public constructor() {
     afterNextRender((): void => {
       const input: HTMLInputElement = this.element.nativeElement;
+
       input.focus();
 
       queueMicrotask((): void => {

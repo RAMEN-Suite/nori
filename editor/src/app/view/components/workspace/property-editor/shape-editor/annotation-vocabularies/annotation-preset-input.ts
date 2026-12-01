@@ -1,7 +1,8 @@
-import { ModelFactory, type AttributeInput } from '@ramen-suite/core/model';
+import { ModelFactory, type AttributeInput, type Constraint } from '@ramen-suite/core/model';
 import { type AnnotationShapeInput } from '@ramen-suite/core/ramen';
-import { localizedText } from './annotation-vocabularies';
-import { type CategorizedAnnotation } from './vocabulary-categories';
+
+import { localizedText, type VocabularyProperty, type VocabularyId } from './annotation-vocabularies';
+import { type CategorizedAnnotation, type VocabularySource } from './vocabulary-categories';
 
 /** Use the same field and source definitions for vocabulary imports. */
 export function annotationPresetInput(
@@ -10,21 +11,27 @@ export function annotationPresetInput(
   language: string,
   isShared: (name: string) => boolean,
 ): AnnotationShapeInput {
-  const sources: readonly Record<string, string>[] = annotation.sources.map(({ vocabulary, term }) => ({
-    id: vocabulary.id,
-    version: vocabulary.version,
-    term,
-    source: vocabulary.sourceUrl,
-  }));
+  const sources: readonly Record<string, string>[] = annotation.sources.map(
+    ({ vocabulary, term }: VocabularySource): { id: VocabularyId; version: string; term: string; source: string } => ({
+      id: vocabulary.id,
+      version: vocabulary.version,
+      term,
+      source: vocabulary.sourceUrl,
+    }),
+  );
   const properties: AttributeInput[] = annotation.properties
-    .filter((property) => !isShared(property.name))
-    .map((property) => ({
+    .filter((property: VocabularyProperty): boolean => !isShared(property.name))
+    .map((property: VocabularyProperty): AttributeInput => ({
       name: property.name,
       typeId: property.typeId,
       bounds: property.bounds,
-      constraints: property.constraints?.map((rule) => ({ ...rule, id: ModelFactory.createIdentifier() })),
+      constraints: property.constraints?.map((rule: Constraint): Constraint => ({
+        ...rule,
+        id: ModelFactory.createIdentifier(),
+      })),
       description: localizedText(property.descriptions, language),
     }));
+
   return {
     nodeId,
     type: annotation.type,

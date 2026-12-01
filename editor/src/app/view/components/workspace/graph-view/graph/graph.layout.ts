@@ -1,4 +1,5 @@
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
+
 import type { GraphData, GraphLink, GraphNode } from './model-graph';
 import type { GraphView } from '../../../../../models/model-record';
 import {
@@ -22,15 +23,19 @@ export function buildRenderModel(input: GraphInputModel): RenderModel {
   );
 
   const baseLinks: ResolvedLink[] = createLinks(input.data, nodesById);
+
   assignLinkLanes(baseLinks);
   const counts: Map<string, number> = new Map();
+
   for (const link of baseLinks) {
     if (link.source !== link.target) continue;
+
     link.loopIndex = counts.get(link.source.id) ?? 0;
     counts.set(link.source.id, link.loopIndex + 1);
   }
 
   const visible: VisibilityResult = applyVisibility(baseNodes, baseLinks, input.settings);
+
   if (placeRamenNodes(visible.nodes)) orientRamenLoops(visible.links);
   else placeNodes(visible.nodes, [], input.viewport, input.settings.padding);
 
@@ -44,11 +49,15 @@ export function placeRamenNodes(nodes: readonly PositionedNode[]): boolean {
     [RAMEN_ELEMENT.CONTENT]: { x: -380, y: 0 },
     [RAMEN_ELEMENT.ANNOTATION]: { x: 0, y: 0 },
   };
+
   if (nodes.length !== 4 || nodes.some((node: PositionedNode): boolean => !positions[node.id])) return false;
+
   for (const node of nodes) {
     const position: Point | undefined = positions[node.id];
+
     if (position) setNodePosition(node, position.x, position.y);
   }
+
   return true;
 }
 
@@ -59,6 +68,7 @@ function orientRamenLoops(links: readonly ResolvedLink[]): void {
     [RAMEN_ELEMENT.ANNOTATION]: 'right',
     [RAMEN_ELEMENT.ENTITY]: 'bottom',
   };
+
   for (const link of links) {
     if (link.source === link.target) link.loopSide = sides[link.source.id];
   }
@@ -66,16 +76,21 @@ function orientRamenLoops(links: readonly ResolvedLink[]): void {
 
 function assignLinkLanes(links: ResolvedLink[]): void {
   const groups: Map<string, ResolvedLink[]> = new Map();
+
   for (const link of links) {
     if (link.source === link.target) continue;
+
     const key: string = JSON.stringify([link.source.id, link.target.id].sort());
     const group: ResolvedLink[] = groups.get(key) ?? [];
+
     group.push(link);
     groups.set(key, group);
   }
+
   for (const group of groups.values()) {
     group.forEach((link: ResolvedLink, index: number): void => {
       const direction: number = link.source.id < link.target.id ? 1 : -1;
+
       link.curveOffset = (index - (group.length - 1) / 2) * 88 * direction;
     });
   }
@@ -101,6 +116,7 @@ function createLinks(data: GraphData, nodesById: Map<string, PositionedNode>): R
       const targetNode: PositionedNode | undefined = nodesById.get(link.target);
 
       if (!sourceNode || !targetNode) return null;
+
       return { ...link, source: sourceNode, target: targetNode };
     })
     .filter((link: ResolvedLink | null): link is ResolvedLink => link !== null);
@@ -110,6 +126,7 @@ function applyVisibility(nodes: PositionedNode[], links: ResolvedLink[], setting
   if (!settings.areIsolatedNodesHidden) return { nodes, links };
 
   const connected: Set<string> = new Set(links.flatMap((link: ResolvedLink): string[] => [link.source.id, link.target.id]));
+
   return { nodes: nodes.filter((node: PositionedNode): boolean => connected.has(node.id)), links };
 }
 
@@ -132,28 +149,35 @@ export function placeNodes(
   };
   const occupied: PositionedNode[] = [...retained];
   let needsFit: boolean = false;
+
   for (const node of nodes) {
     const position: Point = findFreePosition(occupied, bounds);
+
     needsFit ||= position.x < bounds.left || position.x > bounds.right || position.y < bounds.top || position.y > bounds.bottom;
     setNodePosition(node, position.x, position.y);
     occupied.push(node);
   }
+
   return needsFit;
 }
 
 function findFreePosition(occupied: readonly PositionedNode[], bounds: PlacementBounds): Point {
   const centre: Point = { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 };
+
   for (let attempt: number = 0; attempt < 100; attempt++) {
     const spread: number = attempt < 60 ? 0.65 : 1;
     const x: number = centre.x + (Math.random() - 0.5) * Math.max(0, bounds.right - bounds.left) * spread;
     const y: number = centre.y + (Math.random() - 0.5) * Math.max(0, bounds.bottom - bounds.top) * spread;
+
     if (!occupied.some((node: PositionedNode): boolean => overlaps(node, x, y))) return { x, y };
   }
+
   for (let y: number = bounds.top; y <= bounds.bottom; y += 104) {
     for (let x: number = bounds.left; x <= bounds.right; x += 192) {
       if (!occupied.some((node: PositionedNode): boolean => overlaps(node, x, y))) return { x, y };
     }
   }
+
   return findSpaceAroundCentre(occupied, centre);
 }
 
@@ -168,6 +192,7 @@ function findSpaceAroundCentre(occupied: readonly PositionedNode[], centre: Poin
         const free: Point | undefined = candidates.find(
           (point: Point): boolean => !occupied.some((node: PositionedNode): boolean => overlaps(node, point.x, point.y)),
         );
+
         if (free) return free;
       }
     }

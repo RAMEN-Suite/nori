@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, type Signal } from '@angular/core';
+
 import { ProjectService } from '../projects/project.service';
 import { WorkspaceStore } from '../../states/workspace.store';
 import { WorkspaceQueriesService } from './model/workspace-queries.service';
@@ -20,11 +21,13 @@ export class WorkspaceService {
   public readonly context: Signal<WorkspaceContext | null> = computed((): WorkspaceContext | null => {
     const projectId: string | null = this.projects.loadedProjectId();
     const modelId: string | undefined = this.store.currentModel()?.id;
+
     return projectId && projectId === this.projects.selectedProjectId() && modelId ? { projectId, modelId } : null;
   });
 
   public isCurrent(context: WorkspaceContext): boolean {
     const current: WorkspaceContext | null = this.context();
+
     return current?.projectId === context.projectId && current.modelId === context.modelId;
   }
 }

@@ -1,5 +1,8 @@
 import { EDITOR_SHORTCUTS, type ShortcutOverrides, type ShortcutDefinition } from './definitions';
 
+const PRINTABLE_KEY_PATTERN: RegExp = /^[a-z0-9,.;/'=[\]-]$/;
+const FUNCTION_KEY_PATTERN: RegExp = /^f(?:[1-9]|1\d|2[0-4])$/;
+
 /** Encodes keyboard events and formats or restores canonical shortcut bindings. */
 export class ShortcutBindings {
   private static readonly MODIFIERS: readonly string[] = ['mod', 'alt', 'shift'];
@@ -34,9 +37,12 @@ export class ShortcutBindings {
 
   public static fromEvent(event: KeyboardEvent, isMac: boolean = false): string | null {
     const key: string = event.key.toLowerCase();
+
     if (event.isComposing || ShortcutBindings.IGNORED_KEYS.has(key) || event.getModifierState('AltGraph')) return null;
+
     // The primary command modifier is Cmd on macOS and Ctrl elsewhere.
     if (isMac ? event.ctrlKey : event.metaKey) return null;
+
     return [event.ctrlKey || event.metaKey ? 'mod' : '', event.altKey ? 'alt' : '', event.shiftKey ? 'shift' : '', key]
       .filter(Boolean)
       .join('+');
@@ -44,19 +50,25 @@ export class ShortcutBindings {
 
   public static isValid(value: unknown): value is string {
     if (typeof value !== 'string') return false;
+
     const parts: string[] = value.split('+');
     const key: string | undefined = parts.pop();
+
     if (!key || !ShortcutBindings.isKey(key)) return false;
+
     return parts.every((part: string, index: number): boolean => {
       const position: number = ShortcutBindings.MODIFIERS.indexOf(part);
+
       return position >= 0 && (index === 0 || position > ShortcutBindings.MODIFIERS.indexOf(parts[index - 1] ?? ''));
     });
   }
 
   public static display(binding: string, isMac: boolean = false): string {
     const keys: string[] = binding.split('+');
+
     if (isMac) {
       const symbols: Readonly<Record<string, string>> = { mod: '⌘', alt: '⌥', shift: '⇧' };
+
       return [
         ...['alt', 'shift', 'mod'].filter((key: string): boolean => keys.includes(key)),
         ...keys.filter((key: string): boolean => !Object.hasOwn(symbols, key)),
@@ -64,6 +76,7 @@ export class ShortcutBindings {
         .map((key: string): string => symbols[key] ?? ShortcutBindings.keyLabel(key))
         .join('\u202f');
     }
+
     return keys.map((key: string): string => (key === 'mod' ? 'Ctrl' : ShortcutBindings.keyLabel(key))).join(' + ');
   }
 
@@ -76,9 +89,11 @@ export class ShortcutBindings {
 
   public static restore(stored: unknown, definitions: readonly ShortcutDefinition[] = EDITOR_SHORTCUTS): ShortcutOverrides {
     if (!stored || typeof stored !== 'object') return {};
+
     const overrides: ShortcutOverrides = {};
     const used: Set<string> = new Set();
     const explicitBindings: ReadonlySet<unknown> = this.explicitBindings(stored, definitions);
+
     for (const shortcut of definitions) {
       const storedId: string | undefined = [shortcut.id, ...(shortcut.legacyIds ?? [])].find((id: string): boolean =>
         Object.hasOwn(stored, id),
@@ -89,10 +104,14 @@ export class ShortcutBindings {
         storedId !== undefined,
         explicitBindings,
       );
+
       if (used.has(binding)) return {};
+
       if (binding) used.add(binding);
+
       if (binding !== shortcut.key) overrides[shortcut.id] = binding;
     }
+
     return overrides;
   }
 
@@ -103,6 +122,7 @@ export class ShortcutBindings {
     reserved: ReadonlySet<unknown>,
   ): string {
     const binding: string = candidate === '' || this.isValid(candidate) ? candidate : fallback;
+
     // Newly added defaults must not replace existing custom bindings.
     return !explicit && reserved.has(binding) ? '' : binding;
   }
@@ -113,6 +133,7 @@ export class ShortcutBindings {
         const id: string | undefined = [shortcut.id, ...(shortcut.legacyIds ?? [])].find((key: string): boolean =>
           Object.hasOwn(stored, key),
         );
+
         return id ? [Reflect.get(stored, id)] : [];
       }),
     );
@@ -124,8 +145,8 @@ export class ShortcutBindings {
 
   private static isKey(key: string): boolean {
     return (
-      /^[a-z0-9,.;/'=[\]-]$/.test(key) ||
-      /^f(?:[1-9]|1\d|2[0-4])$/.test(key) ||
+      PRINTABLE_KEY_PATTERN.test(key) ||
+      FUNCTION_KEY_PATTERN.test(key) ||
       (Object.hasOwn(ShortcutBindings.KEY_LABELS, key) &&
         !ShortcutBindings.MODIFIERS.includes(key) &&
         !ShortcutBindings.IGNORED_KEYS.has(key))

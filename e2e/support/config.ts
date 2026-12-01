@@ -1,4 +1,5 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test';
+
 import { webBaseHref } from '../../tools/web-base.mts';
 import { type AppTarget } from './console-guard';
 
@@ -27,6 +28,7 @@ const servers: Readonly<Record<AppTarget, Server>> = {
 export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarget: AppTarget }> {
   const server: Server = servers[target];
   const baseURL: string = `http://127.0.0.1:${String(server.port)}${server.path}`;
+
   return defineConfig<{ appTarget: AppTarget }>({
     // Relative paths resolve from the loaded config file in e2e/, not from this module.
     testDir: './specs',

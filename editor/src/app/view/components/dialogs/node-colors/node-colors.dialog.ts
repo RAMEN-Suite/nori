@@ -1,9 +1,12 @@
 import { CDK_CONNECTED_OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, type Signal, type WritableSignal } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideRotateCcw, LucideShuffle } from '@lucide/angular';
 import { type Node } from '@ramen-suite/core/model';
 import { Button, ColorPicker, List, ListItemTemplate, Popover, PopoverTrigger } from '@sushi-kit/angular';
+import type * as IwanthueModule from 'iwanthue';
+
 import { getDefaultNodeColours } from '../../../../utils/node-colours';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { type NodeColours } from '../../../../models/model-record';
@@ -58,10 +61,12 @@ export class NodeColoursDialog {
 
   protected async handleGenerateColours(): Promise<void> {
     const nodes: readonly Node[] = this.nodes();
+
     if (!nodes.length) return;
 
-    const { default: iwanthue } = await import('iwanthue');
+    const { default: iwanthue }: typeof IwanthueModule = await import('iwanthue');
     const palette: string[] = iwanthue(nodes.length, { colorSpace: [0, 360, 25, 40, 68, 78] });
+
     await this.applyColours({
       ...this.colours(),
       ...Object.fromEntries(nodes.map((node: Node, index: number): [string, string] => [node.id, palette[index] ?? '#789cc2'])),
@@ -78,9 +83,11 @@ export class NodeColoursDialog {
 
   private async applyColours(colours: NodeColours): Promise<void> {
     const recordId: string | null = this.recordId;
+
     if (!recordId || this.workspace.store.currentModelRecord()?.modelId !== recordId) return;
 
     const previous: NodeColours = this.colours();
+
     this.pendingColours = colours;
     this.colours.set(colours);
     this.workspace.store.setCurrentNodeColours(colours);
@@ -94,6 +101,7 @@ export class NodeColoursDialog {
     try {
       while (this.pendingColours) {
         const colours: NodeColours = this.pendingColours;
+
         this.pendingColours = null;
         await this.workspace.actions.updateNodeColours(recordId, colours);
         saved = colours;
@@ -101,9 +109,11 @@ export class NodeColoursDialog {
     } catch (error: unknown) {
       this.pendingColours = null;
       this.colours.set(saved);
+
       if (this.workspace.store.currentModelRecord()?.modelId === recordId) {
         this.workspace.store.setCurrentNodeColours(saved);
       }
+
       throw error;
     }
   }
