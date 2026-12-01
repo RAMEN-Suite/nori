@@ -25,6 +25,9 @@ export type NodeHistorySection = 'properties' | 'shapes' | 'relationships';
 
 type SaveHistory = (views: ReadonlyMap<string, ViewSettings>) => Promise<void>;
 
+/** Undo steps kept per session; older steps are dropped. */
+const MAX_HISTORY_STEPS: number = 50;
+
 /** Session-local model history. One successful command, including cascaded removals, is one step. */
 @Injectable({ providedIn: 'root' })
 export class ModelHistoryService {
@@ -158,7 +161,7 @@ export class ModelHistoryService {
     if (before.signature === after.signature) return;
     const previous: ModelEdit | undefined = this.past().at(-1);
     const retained: readonly ModelEdit[] = previous?.after.signature === before.signature ? this.past() : [];
-    this.past.set([...retained, { before, after }].slice(-50));
+    this.past.set([...retained, { before, after }].slice(-MAX_HISTORY_STEPS));
     this.future.set([]);
   }
 
