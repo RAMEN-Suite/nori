@@ -55,5 +55,7 @@ export class ProjectEntryScreen implements OnInit {
 
     const transition: ViewTransition = this.document.startViewTransition((): void => this.isExpanded.set(true));
     if ('types' in transition) transition.types.add(this.initial === 'create' ? 'add-open-card' : 'add-create-card');
+    // `ready` rejects when a router navigation starts another transition; the card is expanded either way.
+    transition.ready.catch((): void => undefined);
   }
 }
