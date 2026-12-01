@@ -2,17 +2,19 @@
 
 _A visual editor for research data models._
 
-Nori helps you decide what your project records and how its data fits together. Define the types of objects you work with, the information you want to record about them, and the connections between them. Start with a simple model and refine it to fit your sources and research questions.
+Nori helps you decide what your project records and how its data fits together. Define the types of objects you work with, the information you record about them and the connections between them. Start with a simple model and refine it to fit your sources and research questions.
 
-<img src="docs/images/nori-abbw-editor.png" width="1600" alt="Editing a person-name annotation in the Antje Brons correspondence model: connected object types on the left, annotation types in the middle, and properties and reference targets on the right." />
+<img src="docs/images/nori-abbw-editor.png" alt="The Antje Brons correspondence model in Nori: letters, witnesses, texts and entities connected through annotations, with details of the selected type on the right." />
 
-_Editing a person-name annotation in the model for the correspondence of Antje Brons._
+_The model for the correspondence of Antje Brons._
 
 With Nori you can:
 
-- **Describe your project:** define types for your source material, collections, people, places and other objects of interest, then choose their properties and relationships.
-- **Plan your annotations:** define annotation types, choose what information they contain and what they can refer to, and reuse terms from existing vocabularies such as TEI.
-- **Develop and share your model:** make general types more specific, check your model, undo changes, and import or export RAMEN files.
+- **Describe your project:** define types for your sources, collections, people, places and other objects of interest, with their properties and relationships.
+- **Plan your annotations:** define annotation types, the information they hold and what they can refer to. Reuse terms from TEI, CIDOC CRM and other vocabularies.
+- **Refine and share your model:** build on RAMEN in model levels, make general types more specific, check the model as you go and exchange it as a RAMEN file.
+
+The interface is available in English, German, French, Italian and Spanish.
 
 Nori is part of the RAMEN Suite. [RAMEN Schema](https://ramen-schema.org/) explains the modelling concepts. [RAMEN Core](https://github.com/RAMEN-Suite/ramen-core) provides validation and file exchange.
 
@@ -27,7 +29,7 @@ npm run start:editor   # browser editor on http://localhost:4200
 npm start              # desktop app (Electron) against the dev server
 ```
 
-Run `npm run verify:e2e` before review. It checks lint, formatting, types, units, both builds and browser model workflows. Install the browsers once with `npx playwright install chromium firefox webkit`.
+Run `npm run verify:e2e` before review. It runs lint, formatting, type checks, unit tests, both builds and the browser workflows. Install the browsers once with `npx playwright install chromium firefox webkit`.
 
 ## Repository layout
 
