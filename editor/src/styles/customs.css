@@ -509,3 +509,9 @@ html[data-motion="off"] .nori-confirmation-host.nori-dialog-motion dialog[open] 
 .editor-list-row:has(nori-inline-name-input .has-field-error) .editor-list-actions {
   top: 1rem;
 }
+
+/* Match Sushi's hover surface, including its row padding and radius. */
+.nori-theme-list .list-row:has(input[name="theme"]:checked) {
+  --sui-list-row-hover-background: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  background-color: var(--sui-list-row-hover-background);
+}

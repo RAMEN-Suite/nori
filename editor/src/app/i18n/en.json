@@ -54,16 +54,28 @@
         "description": "Follow your device’s appearance."
       },
       "light": {
-        "name": "Light",
+        "name": "Default Light",
         "description": "Bright surfaces, quiet details."
       },
       "dark": {
-        "name": "Dark",
+        "name": "Default Dark",
         "description": "Muted surfaces for a softer workspace."
       },
       "catppuccin": {
         "name": "Catppuccin Mocha",
         "description": "Dark surfaces with soft pastel accents."
+      },
+      "latte": {
+        "name": "Catppuccin Latte",
+        "description": "Light pastel surfaces with muted violet accents."
+      },
+      "github": {
+        "name": "GitHub Light",
+        "description": "White surfaces with clear blue accents."
+      },
+      "github-dark": {
+        "name": "GitHub Dark",
+        "description": "Dark neutral surfaces with soft blue accents."
       }
     },
     "languageOptions": {
@@ -86,6 +98,10 @@
       "graph": "Graph & relationships",
       "project": "Project",
       "navigation": "Navigation"
+    },
+    "defaultTheme": {
+      "light": "Light theme",
+      "dark": "Dark theme"
     }
   },
   "create": {

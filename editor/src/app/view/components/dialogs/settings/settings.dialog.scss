@@ -113,3 +113,11 @@
 .settings-credit-role {
   font-size: var(--text-xs);
 }
+
+.settings-system-themes {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.75rem 0.5rem 0.75rem;
+}

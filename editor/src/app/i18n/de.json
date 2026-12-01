@@ -54,16 +54,28 @@
         "description": "Der Darstellung deines Geräts folgen."
       },
       "light": {
-        "name": "Hell",
+        "name": "Default Light",
         "description": "Helle Flächen, dezente Details."
       },
       "dark": {
-        "name": "Dunkel",
+        "name": "Default Dark",
         "description": "Gedämpfte Flächen für ruhiges Arbeiten."
       },
       "catppuccin": {
         "name": "Catppuccin Mocha",
         "description": "Dunkle Flächen mit weichen Pastellakzenten."
+      },
+      "latte": {
+        "name": "Catppuccin Latte",
+        "description": "Helle Pastellflächen mit gedämpften violetten Akzenten."
+      },
+      "github": {
+        "name": "GitHub Light",
+        "description": "Weiße Flächen mit klaren blauen Akzenten."
+      },
+      "github-dark": {
+        "name": "GitHub Dark",
+        "description": "Dunkle neutrale Flächen mit sanften blauen Akzenten."
       }
     },
     "languageOptions": {
@@ -86,6 +98,10 @@
       "graph": "Graph & Beziehungen",
       "project": "Projekt",
       "navigation": "Navigation"
+    },
+    "defaultTheme": {
+      "light": "Helles Theme",
+      "dark": "Dunkles Theme"
     }
   },
   "create": {

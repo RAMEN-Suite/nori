@@ -45,7 +45,7 @@ import {
   Button,
 } from '@sushi-kit/angular';
 import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
-import { APP_THEMES, type AppTheme } from '../../../../models/Appearance';
+import { type APP_THEME, APP_THEMES, LIGHT_THEME, type AppTheme } from '../../../../models/Appearance';
 import { Languages, type AppLanguage } from '../../../../i18n/languages';
 import {
   EDITOR_SHORTCUTS,
@@ -61,6 +61,11 @@ import { ShortcutService } from '../../../../services/interaction/shortcut.servi
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 import { environment } from '../../../../../environments/environment';
 import { ApplicationState } from '../../../../states/application.state';
+
+interface ThemeOption {
+  readonly value: string;
+  readonly label: string;
+}
 
 interface ShortcutConflict {
   readonly action: ShortcutAction;
@@ -133,6 +138,28 @@ export class SettingsDialog {
   protected readonly coreURL: string = environment.coreURL;
 
   protected readonly themes: readonly AppTheme[] = APP_THEMES;
+  protected readonly themeSchemes: readonly ('light' | 'dark')[] = ['light', 'dark'];
+  private readonly themeLabels: Signal<string[]> = translateSignal(
+    APP_THEMES.map((theme) => `settings.themeOptions.${theme.id}.name`),
+  );
+  protected readonly defaultThemeOptions: Signal<Readonly<Record<'light' | 'dark', readonly ThemeOption[]>>> = computed(() => {
+    const labels: string[] = this.themeLabels();
+    const options: (scheme: 'light' | 'dark') => readonly ThemeOption[] = (scheme): readonly ThemeOption[] =>
+      APP_THEMES.flatMap((theme, index) =>
+        theme.colourScheme === scheme ? [{ value: theme.id, label: labels[index] ?? theme.id }] : [],
+      );
+    return { light: options('light'), dark: options('dark') };
+  });
+
+  protected defaultTheme(scheme: 'light' | 'dark'): AppTheme {
+    const id: APP_THEME = scheme === 'light' ? this.appState.state().lightTheme : this.appState.state().darkTheme;
+    return APP_THEMES.find((theme) => theme.id === id) ?? LIGHT_THEME;
+  }
+
+  protected handleDefaultTheme(scheme: 'light' | 'dark', value: unknown): void {
+    const theme: AppTheme | undefined = APP_THEMES.find((theme) => theme.id === value && theme.colourScheme === scheme);
+    if (theme) this.appState.setDefaultTheme(scheme, theme.id);
+  }
   protected readonly animationSettings: readonly string[] = ['animations'];
   protected readonly shortcutGroups: readonly ShortcutGroup[] = SHORTCUT_CATEGORIES.map(
     (category: ShortcutCategory): ShortcutGroup => ({

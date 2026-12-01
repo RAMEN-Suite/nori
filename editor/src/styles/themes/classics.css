@@ -1,0 +1,92 @@
+/* Adapted UI palettes: https://catppuccin.com/palette/
+ * https://github.com/primer/github-vscode-theme
+ * Latte mixes Mauve with Text for a quieter primary accent.
+ * Light action colours are darkened for readable text on light surfaces. */
+@layer base {
+  [data-theme="nori-latte"] {
+    color-scheme: light;
+    --color-base-100: #eff1f5;
+    --color-base-200: #e6e9ef;
+    --color-base-300: #ccd0da;
+    --color-base-content: #4c4f69;
+    --color-primary: color-mix(in oklab, #8839ef 45%, #4c4f69);
+    --color-primary-content: #eff1f5;
+    --color-secondary: #9d238f;
+    --color-secondary-content: #eff1f5;
+    --color-accent: #a74300;
+    --color-accent-content: #eff1f5;
+    --color-neutral: #5c5f77;
+    --color-neutral-content: #eff1f5;
+    --color-info: #1e66f5;
+    --color-info-content: #eff1f5;
+    --color-success: #2f761f;
+    --color-success-content: #eff1f5;
+    --color-warning: #8f580a;
+    --color-warning-content: #eff1f5;
+    --color-error: #d20f39;
+    --color-error-content: #eff1f5;
+  }
+
+  [data-theme="nori-github-light"] {
+    color-scheme: light;
+    --color-base-100: #ffffff;
+    --color-base-200: #f6f8fa;
+    --color-base-300: #d1d9e0;
+    --color-base-content: #1f2328;
+    --color-primary: #0969da;
+    --color-primary-content: #ffffff;
+    --color-secondary: #8250df;
+    --color-secondary-content: #ffffff;
+    --color-accent: #953800;
+    --color-accent-content: #ffffff;
+    --color-neutral: #59636e;
+    --color-neutral-content: #ffffff;
+    --color-info: #0969da;
+    --color-info-content: #ffffff;
+    --color-success: #1a7f37;
+    --color-success-content: #ffffff;
+    --color-warning: #9a6700;
+    --color-warning-content: #ffffff;
+    --color-error: #d1242f;
+    --color-error-content: #ffffff;
+  }
+
+  [data-theme="nori-github-dark"] {
+    color-scheme: dark;
+    --color-base-100: #0d1117;
+    --color-base-200: #010409;
+    --color-base-300: #21262d;
+    --color-base-content: #e6edf3;
+    --color-primary: #79c0ff;
+    --color-primary-content: #0d1117;
+    --color-secondary: #d2a8ff;
+    --color-secondary-content: #0d1117;
+    --color-accent: #ffa657;
+    --color-accent-content: #0d1117;
+    --color-neutral: #b1bac4;
+    --color-neutral-content: #0d1117;
+    --color-info: #79c0ff;
+    --color-info-content: #0d1117;
+    --color-success: #7ee787;
+    --color-success-content: #0d1117;
+    --color-warning: #e3b341;
+    --color-warning-content: #0d1117;
+    --color-error: #ff7b72;
+    --color-error-content: #0d1117;
+  }
+
+  [data-theme="nori-latte"],
+  [data-theme="nori-github-light"],
+  [data-theme="nori-github-dark"] {
+    --sui-color-border: color-mix(in oklab, var(--color-base-content) 16%, transparent);
+    --sui-color-muted: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+    --sui-color-subtle: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+    --sui-color-hover: color-mix(in oklab, var(--color-base-content) 7%, transparent);
+    --sui-color-overlay: var(--color-base-100);
+    --sui-shadow-overlay: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+  }
+
+  [data-theme="nori-github-dark"] {
+    --sui-shadow-overlay: 0 0.75rem 2rem rgb(0 0 0 / 28%);
+  }
+}

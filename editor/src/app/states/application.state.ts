@@ -12,19 +12,39 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { Languages, type AppLanguage, type TranslationLanguage } from '../i18n/languages';
 import { LocalStorageService } from '../services/persistence/local-storage.service';
-import { APP_THEME, APP_THEMES, DEFAULT_THEME, type AppTheme } from '../models/Appearance';
+import { APP_THEME, APP_THEMES, DEFAULT_THEME, LIGHT_THEME, type AppTheme } from '../models/Appearance';
 
 interface State {
   readonly theme: APP_THEME;
+  readonly lightTheme: APP_THEME;
+  readonly darkTheme: APP_THEME;
+  readonly customTheme: APP_THEME;
   readonly animations: boolean;
   readonly language: AppLanguage;
 }
 
 const defaultState: State = {
   theme: DEFAULT_THEME.id,
+  lightTheme: APP_THEME.LIGHT,
+  darkTheme: APP_THEME.DARK,
+  customTheme: APP_THEME.LIGHT,
   language: 'system',
   animations: true,
 };
+
+/** Preserve appearance preferences when replacing discontinued palettes. */
+function storedTheme(value: unknown): AppTheme | undefined {
+  const replacements: Readonly<Record<string, APP_THEME>> = {
+    'one-light': APP_THEME.GITHUB_LIGHT,
+    solarized: APP_THEME.GITHUB_LIGHT,
+    'ayu-light': APP_THEME.GITHUB_LIGHT,
+    'ayu-dark': APP_THEME.GITHUB_DARK,
+    alucard: APP_THEME.GITHUB_LIGHT,
+    dracula: APP_THEME.GITHUB_DARK,
+  };
+  const id: unknown = typeof value === 'string' ? (replacements[value] ?? value) : value;
+  return APP_THEMES.find((theme) => theme.id === id);
+}
 
 /** Restores and applies appearance, language and animation preferences. */
 @Injectable({ providedIn: 'root' })
@@ -53,10 +73,8 @@ export class ApplicationState {
     const selected: AppTheme = APP_THEMES.find((theme: AppTheme): boolean => theme.id === this.state().theme) ?? DEFAULT_THEME;
     if (selected.id !== APP_THEME.SYSTEM) return selected;
 
-    return (
-      APP_THEMES.find((theme: AppTheme): boolean => theme.id === (this.isSystemDark() ? APP_THEME.DARK : APP_THEME.LIGHT)) ??
-      DEFAULT_THEME
-    );
+    const id: APP_THEME = this.isSystemDark() ? this.state().darkTheme : this.state().lightTheme;
+    return APP_THEMES.find((theme: AppTheme): boolean => theme.id === id) ?? LIGHT_THEME;
   });
 
   public constructor() {
@@ -84,7 +102,24 @@ export class ApplicationState {
   }
 
   public setTheme(theme: APP_THEME): void {
-    this.preferences.update((state: State): State => ({ ...state, theme }));
+    if (!APP_THEMES.some((candidate) => candidate.id === theme)) return;
+    this.preferences.update((state: State): State => ({
+      ...state,
+      theme,
+      customTheme: theme === APP_THEME.SYSTEM ? state.customTheme : theme,
+    }));
+  }
+
+  public setThemeMode(mode: 'system' | 'custom'): void {
+    this.setTheme(mode === 'system' ? APP_THEME.SYSTEM : this.state().customTheme);
+  }
+
+  public setDefaultTheme(scheme: 'light' | 'dark', theme: APP_THEME): void {
+    if (!APP_THEMES.some((candidate) => candidate.id === theme && candidate.colourScheme === scheme)) return;
+    this.preferences.update((state: State): State => ({
+      ...state,
+      [scheme === 'light' ? 'lightTheme' : 'darkTheme']: theme,
+    }));
   }
 
   public setAnimations(animations: boolean): void {
@@ -99,8 +134,7 @@ export class ApplicationState {
     const stored: unknown = this.storageService.get(ApplicationState.STORAGE_KEY);
     if (typeof stored !== 'object' || stored === null) return defaultState;
 
-    const theme: AppTheme | undefined =
-      'theme' in stored ? APP_THEMES.find((candidate: AppTheme): boolean => candidate.id === stored.theme) : undefined;
+    const theme: AppTheme | undefined = 'theme' in stored ? storedTheme(stored.theme) : undefined;
     const language: AppLanguage | undefined =
       'language' in stored
         ? Languages.options.find((candidate: AppLanguage): boolean => candidate === stored.language)
@@ -108,9 +142,31 @@ export class ApplicationState {
     const animations: unknown = 'animations' in stored ? stored.animations : undefined;
 
     return {
+      ...this.restoreThemeDefaults(stored, theme),
       language: language ?? defaultState.language,
       theme: theme?.id ?? defaultState.theme,
       animations: typeof animations === 'boolean' ? animations : defaultState.animations,
+    };
+  }
+
+  private restoreThemeDefaults(stored: object, selected?: AppTheme): Pick<State, 'lightTheme' | 'darkTheme' | 'customTheme'> {
+    const defaultTheme: (key: 'lightTheme' | 'darkTheme', scheme: 'light' | 'dark') => APP_THEME = (key, scheme) => {
+      const value: unknown =
+        key === 'lightTheme'
+          ? 'lightTheme' in stored
+            ? stored.lightTheme
+            : undefined
+          : 'darkTheme' in stored
+            ? stored.darkTheme
+            : undefined;
+      const theme: AppTheme | undefined = storedTheme(value);
+      return theme?.colourScheme === scheme ? theme.id : defaultState[key];
+    };
+    const custom: AppTheme | undefined = storedTheme('customTheme' in stored ? stored.customTheme : selected?.id);
+    return {
+      lightTheme: defaultTheme('lightTheme', 'light'),
+      darkTheme: defaultTheme('darkTheme', 'dark'),
+      customTheme: custom && custom.colourScheme !== 'system' ? custom.id : defaultState.customTheme,
     };
   }
 }
