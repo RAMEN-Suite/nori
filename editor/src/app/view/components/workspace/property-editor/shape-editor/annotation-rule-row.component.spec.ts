@@ -1,13 +1,12 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { ModelRef, type Relation } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest';
-import en from '../../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
+import { requireElement, stubResizeObserver } from '../../../../../../testing/dom';
+import { provideEnglishTranslations } from '../../../../../../testing/translations';
 
 type ShapeUpdate = (id: string, patch: Partial<AnnotationShape>) => Promise<void>;
 const update: ReturnType<typeof vi.fn<ShapeUpdate>> = vi.fn<ShapeUpdate>();
@@ -55,22 +54,14 @@ const defaultChoices: readonly RelationOption[] = [
 let choices: readonly RelationOption[] = [];
 let resize: () => void = (): void => undefined;
 beforeEach((): void => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      public readonly observe: () => void = vi.fn<() => void>();
-      public readonly disconnect: () => void = vi.fn<() => void>();
-
-      public constructor(callback: () => void) {
-        resize = callback;
-      }
-    },
-  );
+  stubResizeObserver((notify: () => void): void => {
+    resize = notify;
+  });
   choices = defaultChoices;
   update.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       {
         provide: WorkspaceService,
         useValue: {
@@ -88,7 +79,6 @@ beforeEach((): void => {
       },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 afterEach((): void => {
   vi.unstubAllGlobals();
@@ -107,8 +97,7 @@ async function create(): Promise<ComponentFixture<AnnotationRuleRowComponent>> {
   return fixture;
 }
 function picker(host: HTMLElement): void {
-  const button: HTMLButtonElement | null = host.querySelector('.annotation-rule-target-picker');
-  if (!button) throw new Error('Missing target picker');
+  const button: HTMLButtonElement = requireElement(host, '.annotation-rule-target-picker', HTMLButtonElement);
   button.click();
 }
 function choiceButton(name: string): HTMLButtonElement {
@@ -338,8 +327,7 @@ it('opens the selected target through the existing node navigation output withou
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
   host.querySelector<HTMLElement>('.annotation-rule-row')?.click();
   expect(inspect).not.toHaveBeenCalled();
-  const chip: HTMLButtonElement | null = host.querySelector('button.node-chip');
-  if (!chip) throw new Error('Target is not an accessible button');
+  const chip: HTMLButtonElement = requireElement(host, 'button.node-chip', HTMLButtonElement);
   chip.click();
   expect(inspect).toHaveBeenCalledExactlyOnceWith('text');
   expect(update).not.toHaveBeenCalled();

@@ -1,19 +1,18 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { type CreateDataTypeInput, type UpdateDataTypeInput, type DataType, type Model } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_MODEL, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { Autocomplete } from '@sushi-kit/angular';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { TranslationLoader } from '../../../../i18n/translation-loader';
-import en from '../../../../i18n/en.json';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { RemovalReviewService } from '../../../../services/workspace/workflows/removal-review.service';
 import { ApplicationState } from '../../../../states/application.state';
 import { DataTypesDialog } from './data-types.dialog';
+import { stubResizeObserver } from '../../../../../testing/dom';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 let level: RamenModel;
 let models: WritableSignal<readonly Model[]>;
@@ -35,16 +34,6 @@ function applyUpdate(id: string, input: UpdateDataTypeInput, modelId?: string): 
   refreshModels(target);
   return Promise.resolve();
 }
-function stubResizeObserver(): void {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      public readonly observe: ReturnType<typeof vi.fn> = vi.fn();
-      public readonly unobserve: ReturnType<typeof vi.fn> = vi.fn();
-      public readonly disconnect: ReturnType<typeof vi.fn> = vi.fn();
-    },
-  );
-}
 beforeEach((): void => {
   stubResizeObserver();
   level = RamenModel.create('Edition');
@@ -58,7 +47,7 @@ beforeEach((): void => {
   updateType.mockReset().mockImplementation(applyUpdate);
   TestBed.configureTestingModule({
     providers: [
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       { provide: ProjectService, useValue: { reportError: vi.fn() } },
       { provide: RemovalReviewService, useValue: { inspect: vi.fn() } },
       { provide: ApplicationState, useValue: { isMotionEnabled: signal(false) } },
@@ -77,7 +66,6 @@ beforeEach((): void => {
       },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 afterEach((): void => {
   vi.unstubAllGlobals();

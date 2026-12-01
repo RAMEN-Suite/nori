@@ -1,17 +1,16 @@
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import en from '../../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { PropertyListComponent } from './property-list.component';
+import { provideEnglishTranslations } from '../../../../../../testing/translations';
 
 class PropertyListHarness extends PropertyListComponent {
   public async create(name: string): Promise<void> {
@@ -76,7 +75,7 @@ beforeEach((): void => {
           create: createFromMock,
         },
       },
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
       { provide: DialogService, useValue: {} },
       { provide: PropertyEditingService, useValue: {} },
@@ -97,7 +96,6 @@ beforeEach((): void => {
       },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 it.each([new Error('Model validation rejected text.'), new FieldValidationError('name', 'Name is already used.')])(
   'keeps creation failures visible at the draft instead of sending them to hidden global feedback: %s',

@@ -1,18 +1,15 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DiagnosticPath, FormatEvaluator, type Constraint } from '@ramen-suite/core/model';
 import { Select } from '@sushi-kit/angular';
 import { beforeEach, expect, it } from 'vitest';
-import en from '../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../i18n/translation-loader';
 import { FormatRulesComponent } from './format-rules.component';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 beforeEach((): void => {
   TestBed.configureTestingModule({
-    providers: [provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader })],
+    providers: [provideEnglishTranslations()],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 
 it('stores supported formats as RAMEN rules without replacing schema or guided rules', async (): Promise<void> => {

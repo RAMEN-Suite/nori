@@ -1,6 +1,6 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { type AttributeInput, type Node, type DataTypeSuggestion } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -8,9 +8,9 @@ import { ApplicationState } from '../../../../../states/application.state';
 import { type NodeDefinition, type InheritedAttribute } from '../../../../../models/workspace-details';
 import { ModelQueries } from '../../../../../utils/model-queries';
 import en from '../../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { PropertySuggestionsComponent } from './property-suggestions.component';
+import { provideEnglishTranslations } from '../../../../../../testing/translations';
 
 interface SuggestionFixture {
   readonly id: string;
@@ -35,7 +35,7 @@ beforeEach((): void => {
   TestBed.configureTestingModule({
     providers: [
       { provide: ApplicationState, useValue: { isMotionEnabled: motionEnabled } },
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       {
         provide: WorkspaceService,
         useValue: {

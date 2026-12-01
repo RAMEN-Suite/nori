@@ -1,20 +1,19 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
-import { TranslationLoader } from '../../../../../i18n/translation-loader';
-import en from '../../../../../i18n/en.json';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { PropertyFormComponent } from './property-form.component';
+import { provideEnglishTranslations } from '../../../../../../testing/translations';
+import { requireElement } from '../../../../../../testing/dom';
 
 beforeEach((): void => {
   TestBed.configureTestingModule({
     providers: [
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       { provide: ProjectService, useValue: {} },
       {
         provide: WorkspaceService,
@@ -30,7 +29,6 @@ beforeEach((): void => {
       },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 
 it('opens an existing property without submitting it and submits after a usage toggle', async (): Promise<void> => {
@@ -150,8 +148,7 @@ it('checks identifier conflicts within the annotation shape rather than its node
   fixture.componentRef.setInput('hideDefinition', true);
   await fixture.whenStable();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
-  const identifier: HTMLInputElement | null = host.querySelector('#property-control-key');
-  if (!identifier) throw new Error('Missing identifier control');
+  const identifier: HTMLInputElement = requireElement(host, '#property-control-key', HTMLInputElement);
   expect(identifier.disabled).toBe(false);
   shapeProperties.set([attribute, { ...attribute, id: 'shape-key', name: 'otherIdentifier', isKey: true }]);
   await fixture.whenStable();
@@ -178,8 +175,7 @@ it('keeps known field errors inline across the entire option row even in a setti
   fixture.componentRef.setInput('statusErrors', true);
   await fixture.whenStable();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
-  const toggle: HTMLInputElement | null = host.querySelector('#property-control-readonly');
-  if (!toggle) throw new Error('Missing usage toggle');
+  const toggle: HTMLInputElement = requireElement(host, '#property-control-readonly', HTMLInputElement);
   toggle.click();
   await fixture.whenStable();
   await fixture.componentInstance.commit();

@@ -2,26 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { APP_THEME } from '../models/appearance';
-import { LocalStorageService } from '../services/persistence/local-storage.service';
 import { ApplicationState } from './application.state';
+import { memoryStorage, type MemoryStorage } from '../../testing/storage';
 
-let stored: unknown;
+let storage: MemoryStorage;
 let dark: EventTarget;
 
 function restore(): ApplicationState {
   TestBed.configureTestingModule({
-    providers: [
-      {
-        provide: LocalStorageService,
-        useValue: {
-          get: (): unknown => stored,
-          set: (_key: string, value: unknown): void => {
-            stored = value;
-          },
-        },
-      },
-      { provide: TranslocoService, useValue: { setActiveLang: (): void => undefined } },
-    ],
+    providers: [storage.provider, { provide: TranslocoService, useValue: { setActiveLang: (): void => undefined } }],
   });
   return TestBed.inject(ApplicationState);
 }
@@ -33,7 +22,7 @@ function systemDark(matches: boolean): void {
 }
 
 beforeEach((): void => {
-  stored = null;
+  storage = memoryStorage();
   dark = new EventTarget();
   vi.stubGlobal('matchMedia', (query: string): MediaQueryList =>
     Object.assign(query.includes('color-scheme') ? dark : new EventTarget(), {
@@ -91,7 +80,7 @@ it('persists both defaults and the fixed selection across restarts', (): void =>
 });
 
 it('migrates existing theme settings without changing the selected appearance', (): void => {
-  stored = { theme: 'catppuccin', language: 'de', animations: false };
+  storage.write({ theme: 'catppuccin', language: 'de', animations: false });
   const state: ApplicationState = restore();
   expect(state.theme().id).toBe(APP_THEME.CATPPUCCIN);
   expect(state.language()).toBe('de');
@@ -103,7 +92,7 @@ it('migrates existing theme settings without changing the selected appearance', 
 });
 
 it('rejects defaults of the wrong colour scheme and repairs invalid stored preferences', (): void => {
-  stored = { theme: 'missing', lightTheme: 'dracula', darkTheme: 'latte', customTheme: 'system' };
+  storage.write({ theme: 'missing', lightTheme: 'dracula', darkTheme: 'latte', customTheme: 'system' });
   const state: ApplicationState = restore();
   expect(state.state().lightTheme).toBe(APP_THEME.LIGHT);
   expect(state.state().darkTheme).toBe(APP_THEME.DARK);
@@ -121,7 +110,7 @@ it.each([
   ['solarized', APP_THEME.GITHUB_LIGHT],
   ['ayu-light', APP_THEME.GITHUB_LIGHT],
 ])('migrates discontinued %s preferences to the replacement palette', (previous, replacement): void => {
-  stored = { theme: previous, lightTheme: previous, customTheme: previous, darkTheme: 'dracula' };
+  storage.write({ theme: previous, lightTheme: previous, customTheme: previous, darkTheme: 'dracula' });
   const state: ApplicationState = restore();
   expect(state.theme().id).toBe(replacement);
   expect(state.state().customTheme).toBe(replacement);
@@ -132,7 +121,7 @@ it.each([
 });
 
 it('migrates a fixed Ayu Dark selection and dark system preference to GitHub Dark', (): void => {
-  stored = { theme: 'ayu-dark', darkTheme: 'ayu-dark', lightTheme: 'github', customTheme: 'ayu-dark' };
+  storage.write({ theme: 'ayu-dark', darkTheme: 'ayu-dark', lightTheme: 'github', customTheme: 'ayu-dark' });
   const state: ApplicationState = restore();
   expect(state.theme().id).toBe(APP_THEME.GITHUB_DARK);
   expect(state.state().darkTheme).toBe(APP_THEME.GITHUB_DARK);

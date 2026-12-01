@@ -1,20 +1,17 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { InputNumber } from '@sushi-kit/angular';
 import type { Bounds } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
-import en from '../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../i18n/translation-loader';
 import { CardinalityOptionsComponent } from './cardinality-options.component';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 const save: ReturnType<typeof vi.fn<(bounds: Bounds) => Promise<boolean>>> = vi.fn();
 beforeEach((): void => {
   save.mockReset().mockResolvedValue(true);
   TestBed.configureTestingModule({
-    providers: [provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader })],
+    providers: [provideEnglishTranslations()],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 async function create(): Promise<ComponentFixture<CardinalityOptionsComponent>> {
   const fixture: ComponentFixture<CardinalityOptionsComponent> = TestBed.createComponent(CardinalityOptionsComponent);

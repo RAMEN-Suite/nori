@@ -1,18 +1,17 @@
 import { computed, signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import type { Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { ModelRecord } from '../../../../models/model-record';
-import { TranslationLoader } from '../../../../i18n/translation-loader';
-import en from '../../../../i18n/en.json';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import type { CreateLevelInput } from '../../../../services/workspace/model/workspace-actions.service';
 import { CreateModelDialog } from './create-model.dialog';
+import { typeInto } from '../../../../../testing/dom';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 const updateLevel: ReturnType<typeof vi.fn<(index: number, input: CreateLevelInput) => Promise<void>>> = vi.fn();
 const createLevel: ReturnType<typeof vi.fn<(input: CreateLevelInput) => Promise<number>>> = vi.fn();
@@ -44,7 +43,7 @@ beforeEach((): void => {
   navigate.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       {
         provide: ProjectService,
         useValue: { recordsByLevelIndex: computed(() => records()), selectedProjectId, reportError: vi.fn() },
@@ -56,16 +55,15 @@ beforeEach((): void => {
       { provide: NavigationService, useValue: { navigateToLevel: navigate } },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 
 it('saves edits without buttons and keeps the draft when persisted records refresh', async (): Promise<void> => {
   await open(1);
   expect(host.querySelector('footer')).toBeNull();
   expect(updateLevel).not.toHaveBeenCalled();
-  fill('#level-name', 'Updated edition');
+  typeInto(host, '#level-name', 'Updated edition');
   await vi.waitFor((): void => expect(updateLevel).toHaveBeenCalledTimes(1));
-  fill('#level-description', 'New description');
+  typeInto(host, '#level-description', 'New description');
   await vi.waitFor((): void =>
     expect(updateLevel).toHaveBeenLastCalledWith(
       1,
@@ -81,14 +79,14 @@ it('saves edits without buttons and keeps the draft when persisted records refre
 
 it('keeps invalid versions and URIs out of the saved model', async (): Promise<void> => {
   await open(1);
-  fill('#level-version', '1.');
-  fill('#level-uri', 'not a uri');
+  typeInto(host, '#level-version', '1.');
+  typeInto(host, '#level-uri', 'not a uri');
   await fixture.whenStable();
   expect(updateLevel).not.toHaveBeenCalled();
-  fill('#level-version', '2.0.0');
+  typeInto(host, '#level-version', '2.0.0');
   await fixture.whenStable();
   expect(updateLevel).not.toHaveBeenCalled();
-  fill('#level-uri', 'urn:edition:test');
+  typeInto(host, '#level-uri', 'urn:edition:test');
   await vi.waitFor((): void =>
     expect(updateLevel).toHaveBeenLastCalledWith(
       1,
@@ -109,9 +107,9 @@ it('does not apply a queued edit to another project after a project switch', asy
         finish = resolve;
       }),
   );
-  fill('#level-name', 'First name');
+  typeInto(host, '#level-name', 'First name');
   await vi.waitFor((): void => expect(updateLevel).toHaveBeenCalledTimes(1));
-  fill('#level-name', 'Queued name');
+  typeInto(host, '#level-name', 'Queued name');
   selectedProjectId.set('another-project');
   fixture.destroy();
   finish();
@@ -123,7 +121,7 @@ it('does not apply a queued edit to another project after a project switch', asy
 it('creates new levels only after an explicit submit', async (): Promise<void> => {
   await open();
   expect(host.querySelector('footer')).not.toBeNull();
-  fill('#level-name', 'New level');
+  typeInto(host, '#level-name', 'New level');
   await fixture.whenStable();
   expect(createLevel).not.toHaveBeenCalled();
   expect(updateLevel).not.toHaveBeenCalled();
@@ -138,11 +136,4 @@ async function open(levelIndex?: number): Promise<void> {
   TestBed.inject(DialogService).open(CreateModelDialog);
   await fixture.whenStable();
   host = fixture.nativeElement as HTMLElement;
-}
-
-function fill(selector: string, value: string): void {
-  const input: HTMLInputElement | HTMLTextAreaElement | null = host.querySelector(selector);
-  if (!input) throw new Error('Missing input: ' + selector);
-  input.value = value;
-  input.dispatchEvent(new Event('input', { bubbles: true }));
 }

@@ -4,6 +4,7 @@ import { LucideListTree, LucideUsers, type LucideIconData } from '@lucide/angula
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsLayoutComponent, SettingsTabDirective } from './settings-layout.component';
 import { SettingsPageComponent } from './settings-page.component';
+import { requireElement, stubResizeObserver } from '../../../../../testing/dom';
 
 @Component({
   imports: [SettingsLayoutComponent, SettingsTabDirective, SettingsPageComponent],
@@ -26,14 +27,7 @@ class TestSettings {
 }
 
 beforeEach((): void => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      public readonly observe: ReturnType<typeof vi.fn> = vi.fn();
-      public readonly disconnect: ReturnType<typeof vi.fn> = vi.fn();
-      public readonly unobserve: ReturnType<typeof vi.fn> = vi.fn();
-    },
-  );
+  stubResizeObserver();
 });
 afterEach((): void => {
   vi.unstubAllGlobals();
@@ -43,8 +37,7 @@ it('preserves the form across tab switches and keeps actions outside the scroll 
   const fixture: ComponentFixture<TestSettings> = TestBed.createComponent(TestSettings);
   await fixture.whenStable();
   const host: HTMLElement = fixture.nativeElement as HTMLElement;
-  const input: HTMLInputElement | null = host.querySelector('input');
-  if (!input) throw new Error('Settings form missing');
+  const input: HTMLInputElement = requireElement(host, 'input', HTMLInputElement);
   input.value = 'Unsaved text';
   const tabs: NodeListOf<HTMLButtonElement> = host.querySelectorAll('[role=tab]');
   tabs[1]?.click();

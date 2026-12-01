@@ -1,10 +1,9 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import type { Constraint } from '@ramen-suite/core/model';
 import { beforeEach, expect, it } from 'vitest';
-import { TranslationLoader } from '../../../../i18n/translation-loader';
-import en from '../../../../i18n/en.json';
 import { ValueRulesComponent } from './value-rules.component';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
+import { requireElement } from '../../../../../testing/dom';
 
 const imported: Constraint = { id: 'existing', name: 'Existing rule', language: 'regex', expression: '^[A-Z]+$' };
 let fixture: ComponentFixture<ValueRulesComponent>;
@@ -12,9 +11,8 @@ let host: HTMLElement;
 
 beforeEach(async (): Promise<void> => {
   TestBed.configureTestingModule({
-    providers: [provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader })],
+    providers: [provideEnglishTranslations()],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
   fixture = TestBed.createComponent(ValueRulesComponent);
   fixture.componentRef.setInput('baseType', 'String');
   fixture.componentRef.setInput('rules', [imported]);
@@ -34,8 +32,7 @@ it('shows the rule fields immediately without creating restrictions', (): void =
 });
 
 it('adds a zero limit directly and removes it when cleared, retaining imported rules', async (): Promise<void> => {
-  const maximum: HTMLInputElement | null = host.querySelector('input[aria-label="Maximum"]');
-  if (!maximum) throw new Error('Missing maximum input');
+  const maximum: HTMLInputElement = requireElement(host, 'input[aria-label="Maximum"]', HTMLInputElement);
   fill(maximum, '0');
   await fixture.whenStable();
   expect(fixture.componentInstance.rules()[1]?.expression).toEqual({ maxLength: 0 });
@@ -46,8 +43,7 @@ it('adds a zero limit directly and removes it when cleared, retaining imported r
 });
 
 it('saves allowed values on blur and removes that restriction when emptied', async (): Promise<void> => {
-  const choices: HTMLTextAreaElement | null = host.querySelector('textarea');
-  if (!choices) throw new Error('Missing allowed values');
+  const choices: HTMLTextAreaElement = requireElement(host, 'textarea', HTMLTextAreaElement);
   fill(choices, 'DRAFT\nREVIEWED');
   choices.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();
@@ -65,8 +61,7 @@ function fill(input: HTMLInputElement | HTMLTextAreaElement, value: string): voi
 }
 
 it('saves patterns on blur, keeps the last valid rule on errors and removes cleared patterns', async (): Promise<void> => {
-  const pattern: HTMLInputElement | null = host.querySelector('input[aria-label="Text pattern"]');
-  if (!pattern) throw new Error('Missing pattern input');
+  const pattern: HTMLInputElement = requireElement(host, 'input[aria-label="Text pattern"]', HTMLInputElement);
   fill(pattern, '^[A-Z]{2}-[0-9]+$');
   pattern.dispatchEvent(new FocusEvent('blur'));
   await fixture.whenStable();

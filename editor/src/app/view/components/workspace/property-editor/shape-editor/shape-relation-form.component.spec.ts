@@ -1,12 +1,10 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { ModelRef } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
-import en from '../../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { provideEnglishTranslations } from '../../../../../../testing/translations';
 
 const update: ReturnType<typeof vi.fn> = vi.fn();
 function option(id: string, direction: 'incoming' | 'outgoing', target: string): RelationOption {
@@ -36,7 +34,7 @@ beforeEach((): void => {
   update.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
-      provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader }),
+      provideEnglishTranslations(),
       {
         provide: WorkspaceService,
         useValue: {
@@ -54,7 +52,6 @@ beforeEach((): void => {
       },
     ],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
 });
 async function create(): Promise<ComponentFixture<ShapeRelationFormComponent>> {
   const fixture: ComponentFixture<ShapeRelationFormComponent> = TestBed.createComponent(ShapeRelationFormComponent);

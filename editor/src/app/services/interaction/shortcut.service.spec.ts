@@ -1,19 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { expect, it } from 'vitest';
-import { LocalStorageService } from '../persistence/local-storage.service';
 import { ShortcutService } from './shortcut.service';
+import { memoryStorage, type MemoryStorage } from '../../../testing/storage';
 
 it('requires explicit reassignment and restores the resulting shortcut from storage', (): void => {
-  let stored: unknown = null;
-  const provider: { provide: typeof LocalStorageService; useValue: object } = {
-    provide: LocalStorageService,
-    useValue: {
-      get: (): unknown => stored,
-      set: (_key: string, value: unknown): void => {
-        stored = value;
-      },
-    },
-  };
+  const { provider }: MemoryStorage = memoryStorage();
   TestBed.configureTestingModule({ providers: [provider] });
   const shortcuts: ShortcutService = TestBed.inject(ShortcutService);
   expect(shortcuts.assign('settings', 'r')).toBe('refinements');
@@ -29,9 +20,7 @@ it('requires explicit reassignment and restores the resulting shortcut from stor
 });
 
 it('provides a configurable full graph shortcut', (): void => {
-  TestBed.configureTestingModule({
-    providers: [{ provide: LocalStorageService, useValue: { get: (): null => null, set: (): void => undefined } }],
-  });
+  TestBed.configureTestingModule({ providers: [memoryStorage().provider] });
   const shortcuts: ShortcutService = TestBed.inject(ShortcutService);
   expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g' }))).toBe('fullGraph');
   expect(shortcuts.assign('fullGraph', 'shift+g')).toBeNull();
@@ -40,9 +29,7 @@ it('provides a configurable full graph shortcut', (): void => {
 });
 
 it('keeps existing custom bindings when a new default uses their key', (): void => {
-  TestBed.configureTestingModule({
-    providers: [{ provide: LocalStorageService, useValue: { get: (): object => ({ fit: 'g' }), set: (): void => undefined } }],
-  });
+  TestBed.configureTestingModule({ providers: [memoryStorage({ fit: 'g' }).provider] });
   const shortcuts: ShortcutService = TestBed.inject(ShortcutService);
   expect(shortcuts.resolve(new KeyboardEvent('keydown', { key: 'g' }))).toBe('fit');
   expect(shortcuts.binding('fullGraph')).toBe('');

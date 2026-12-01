@@ -1,18 +1,14 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { expect, it } from 'vitest';
-import en from '../../../../../../i18n/en.json';
-import { TranslationLoader } from '../../../../../../i18n/translation-loader';
 import { AnnotationVocabularyCategoriesComponent } from './annotation-vocabulary-categories.component';
 import { type VocabularyCategory } from './vocabulary-categories';
 import { VOCABULARY_CATEGORIES } from './vocabulary-category-definitions';
+import { provideEnglishTranslations } from '../../../../../../../testing/translations';
 
 it('pages through the shared menu categories in order and emits the selected category', async (): Promise<void> => {
   TestBed.configureTestingModule({
-    providers: [provideTransloco({ config: { availableLangs: ['en'], defaultLang: 'en' }, loader: TranslationLoader })],
+    providers: [provideEnglishTranslations()],
   });
-  TestBed.inject(TranslocoService).setTranslation(en, 'en');
-  TestBed.inject(TranslocoService).setActiveLang('en');
   const fixture: ComponentFixture<AnnotationVocabularyCategoriesComponent> = TestBed.createComponent(
     AnnotationVocabularyCategoriesComponent,
   );
