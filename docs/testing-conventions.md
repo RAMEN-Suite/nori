@@ -33,7 +33,7 @@ Sushi groups component specs in feature-local `testing/` folders. Nori retains i
 - Use `it.each` for input tables. Keep tests independent and restore globals and browser mocks after each case.
 - Prefer type-safe stubs and shared helpers over unchecked casts and repeated fixtures.
 
-The legacy `PropertyListHarness` still exposes protected methods. Migrate those cases to rendered-host contracts when changing that suite; do not treat it as the pattern for new tests. Existing animation mocks likewise do not replace browser coverage.
+Animation mocks such as those in `property-suggestions.component.spec.ts` check that motion never leaves controls inert or recreated; they do not replace browser coverage of the motion itself.
 
 ## Playwright model workflows
 

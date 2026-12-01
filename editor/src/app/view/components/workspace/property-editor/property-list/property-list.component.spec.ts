@@ -1,222 +1,227 @@
-import { ElementRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { signal, type WritableSignal } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
-import { beforeEach, expect, it, vi } from 'vitest';
-import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import en from '../../../../../i18n/en.json';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
+import { type InheritedAttribute } from '../../../../../models/workspace-details';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
+import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { PropertyListComponent } from './property-list.component';
+import { requireElement, stubResizeObserver, typeInto } from '../../../../../../testing/dom';
 import { provideEnglishTranslations } from '../../../../../../testing/translations';
 
-class PropertyListHarness extends PropertyListComponent {
-  public async create(name: string): Promise<void> {
-    this.newName.set(name);
-    await this.createInline(false);
-  }
-  public creationMessage(): string | null {
-    return this.creationError();
-  }
-  public creationName(): string {
-    return this.newName();
-  }
-  public async rename(property: Attribute, name: string): Promise<void> {
-    this.drafts.set({ [property.id]: name });
-    await this.saveName(property);
-  }
-  public typeName(property: Attribute, name: string): void {
-    this.changeName(property, name);
-  }
-  public typeNewName(name: string): void {
-    this.changeNewName(name);
-  }
-  public updateField(): string | undefined {
-    return this.error()?.field;
-  }
-  public draftName(property: Attribute): string {
-    return this.name(property);
-  }
-  public async reviewNew(): Promise<void> {
-    await this.createInline(false, true);
-  }
-  public async reviewName(property: Attribute): Promise<void> {
-    await this.saveName(property, undefined, true);
-  }
-  public requestRemove(property: Attribute): void {
-    this.requestAction(property, 'remove');
-  }
-  public updateMessage(): string | undefined {
-    return this.error()?.message;
-  }
-}
+type NameError = (nodeId: string, input: unknown, allowReplacement: boolean) => string | null;
+
+const title: Attribute = { id: 'property', name: 'title', typeId: DataTypes.String, bounds: { lowerBound: 0, upperBound: 1 } };
+const NEW_NAME: string = '[data-new-property]';
+const ROW_NAME: string = '[data-property-id="property"] .name-field input';
+
 const create: ReturnType<typeof vi.fn<(nodeId: string, input: unknown) => Promise<unknown>>> = vi.fn();
 const update: ReturnType<typeof vi.fn<(nodeId: string, id: string, patch: unknown) => Promise<void>>> = vi.fn();
-const report: ReturnType<typeof vi.fn> = vi.fn();
-async function renameFromMock(nodeId: string, property: Attribute, name: string): Promise<boolean> {
-  await update(nodeId, property.id, { name });
-  return true;
+const rename: ReturnType<typeof vi.fn<(nodeId: string, property: Attribute, name: string) => Promise<boolean>>> = vi.fn();
+const nameError: ReturnType<typeof vi.fn<NameError>> = vi.fn<NameError>();
+const needsConfirmation: ReturnType<typeof vi.fn<() => boolean>> = vi.fn<() => boolean>();
+const report: ReturnType<typeof vi.fn<(error: unknown) => void>> = vi.fn<(error: unknown) => void>();
+const attributes: WritableSignal<readonly Attribute[]> = signal([]);
+const inherited: WritableSignal<ReadonlyMap<string, readonly InheritedAttribute[]>> = signal(new Map());
+
+function sharingMock(): object {
+  return {
+    nameError,
+    needsConfirmation,
+    rename,
+    create: async (nodeId: string, inputs: readonly unknown[]): Promise<readonly unknown[] | null> => {
+      const property: unknown = await create(nodeId, inputs[0]);
+      return property === null ? null : [property];
+    },
+  };
 }
-async function createFromMock(nodeId: string, inputs: readonly unknown[]): Promise<readonly unknown[] | null> {
-  const property: unknown = await create(nodeId, inputs[0]);
-  return property === null ? null : [property];
+
+function workspaceMock(): object {
+  return {
+    context: (): object => ({ projectId: 'project', modelId: 'model' }),
+    isCurrent: (): boolean => true,
+    store: {
+      currentNodeId: (): string => 'node',
+      currentModel: (): object => ({ id: 'model' }),
+      currentLevelIndex: (): number => 1,
+      models: (): readonly never[] => [],
+      getModels: (): readonly never[] => [],
+    },
+    queries: {
+      isNodeEditable: (): boolean => true,
+      currentNode: (): object => ({ attributes: attributes() }),
+      inheritedAttributes: (): ReadonlyMap<string, readonly InheritedAttribute[]> => inherited(),
+      nodeOwner: (): null => null,
+      dataTypeSuggestions: (): readonly never[] => [],
+      resolveTypeLabel: (typeId: string): string => typeId,
+      validation: (): null => null,
+    },
+    actions: { updateAttribute: update, reorderAttributes: vi.fn() },
+  };
 }
+
 beforeEach((): void => {
   vi.clearAllMocks();
+  stubResizeObserver();
+  attributes.set([]);
+  inherited.set(new Map());
+  nameError.mockReturnValue(null);
+  needsConfirmation.mockReturnValue(false);
+  rename.mockImplementation(async (nodeId: string, property: Attribute, name: string): Promise<boolean> => {
+    await update(nodeId, property.id, { name });
+    return true;
+  });
   TestBed.configureTestingModule({
     providers: [
-      {
-        provide: AnnotationPropertySharingService,
-        useValue: {
-          nameError: (): null => null,
-          rename: renameFromMock,
-          create: createFromMock,
-        },
-      },
       provideEnglishTranslations(),
-      { provide: ElementRef, useValue: new ElementRef(document.createElement('div')) },
+      { provide: AnnotationPropertySharingService, useValue: sharingMock() },
       { provide: DialogService, useValue: {} },
-      { provide: PropertyEditingService, useValue: {} },
+      { provide: PropertyEditingService, useValue: { current: (): null => null, select: vi.fn() } },
       { provide: ProjectService, useValue: { reportError: report } },
-      {
-        provide: WorkspaceService,
-        useValue: {
-          context: (): object => ({ projectId: 'project', modelId: 'model' }),
-          isCurrent: (): boolean => true,
-          store: { currentNodeId: (): string => 'node' },
-          queries: {
-            isNodeEditable: (): boolean => true,
-            currentNode: (): null => null,
-            inheritedAttributes: (): Map<string, never> => new Map<string, never>(),
-          },
-          actions: { createAttribute: create, updateAttribute: update },
-        },
-      },
+      { provide: WorkspaceService, useValue: workspaceMock() },
     ],
   });
 });
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
+});
+
+async function render(): Promise<{ fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement }> {
+  const fixture: ComponentFixture<PropertyListComponent> = TestBed.createComponent(PropertyListComponent);
+  await fixture.whenStable();
+  return { fixture, host: fixture.nativeElement as HTMLElement };
+}
+
+async function type(fixture: ComponentFixture<PropertyListComponent>, selector: string, value: string): Promise<void> {
+  typeInto(fixture.nativeElement as HTMLElement, selector, value);
+  await fixture.whenStable();
+}
+
+async function pressEnter(fixture: ComponentFixture<PropertyListComponent>, selector: string): Promise<void> {
+  const input: HTMLInputElement = requireElement(fixture.nativeElement as HTMLElement, selector, HTMLInputElement);
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  await fixture.whenStable();
+}
+
+function errorText(host: HTMLElement, id: string): string | null {
+  return host.querySelector(`#${id}`)?.textContent.trim() ?? null;
+}
+
 it.each([new Error('Model validation rejected text.'), new FieldValidationError('name', 'Name is already used.')])(
-  'keeps creation failures visible at the draft instead of sending them to hidden global feedback: %s',
+  'keeps a creation failure at the new property draft instead of global feedback: %s',
   async (failure: Error): Promise<void> => {
     create.mockRejectedValueOnce(failure);
-    const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-    await list.create('text');
+    const { fixture, host } = await render();
+    await type(fixture, NEW_NAME, 'text');
+    await pressEnter(fixture, NEW_NAME);
+    await vi.waitFor((): void => expect(errorText(host, 'new-property-error')).toContain(failure.message));
     expect(create).toHaveBeenCalledTimes(1);
-    expect(list.creationMessage()).toBe(failure.message);
-    expect(list.creationName()).toBe('text');
+    expect(requireElement(host, NEW_NAME, HTMLInputElement).value).toBe('text');
     expect(report).not.toHaveBeenCalled();
   },
 );
-it('also keeps a generic update failure on the existing property row', async (): Promise<void> => {
+
+it('keeps a rejected rename at the property row', async (): Promise<void> => {
+  attributes.set([title]);
   update.mockRejectedValueOnce(new Error('Property update rejected by model.'));
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-  await list.rename(
-    { id: 'property', name: 'title', typeId: DataTypes.String, bounds: { lowerBound: 0, upperBound: 1 } },
-    'text',
+  const { fixture, host } = await render();
+  await type(fixture, ROW_NAME, 'text');
+  await pressEnter(fixture, ROW_NAME);
+  await vi.waitFor((): void =>
+    expect(errorText(host, 'property-row-error-property')).toContain('Property update rejected by model.'),
   );
   expect(update).toHaveBeenCalledTimes(1);
-  expect(list.updateMessage()).toBe('Property update rejected by model.');
-  expect(list.updateField()).toBe('name');
+  expect(requireElement(host, ROW_NAME, HTMLInputElement).getAttribute('aria-invalid')).toBe('true');
   expect(report).not.toHaveBeenCalled();
 });
 
-it('allows deleting the property that has an invalid rename draft', async (): Promise<void> => {
+it('removes a property even while its rename draft is invalid', async (): Promise<void> => {
+  attributes.set([title]);
   update.mockRejectedValueOnce(new Error('Invalid name.'));
-  const property: Attribute = {
-    id: 'property',
-    name: 'title',
-    typeId: DataTypes.String,
-    bounds: { lowerBound: 0, upperBound: 1 },
-  };
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
+  const { fixture, host } = await render();
   const removed: ReturnType<typeof vi.fn<(property: Attribute) => void>> = vi.fn();
-  list.remove.subscribe(removed);
-  await list.rename(property, 'text');
-  expect(list.updateMessage()).toBe('Invalid name.');
-  expect(list.updateField()).toBe('name');
-  list.requestRemove(property);
-  await vi.waitFor(() => expect(removed).toHaveBeenCalledExactlyOnceWith(property));
-  expect(list.updateMessage()).toBeUndefined();
-  expect(list.canLeave()).toBe(true);
+  fixture.componentInstance.remove.subscribe(removed);
+  await type(fixture, ROW_NAME, 'text');
+  await pressEnter(fixture, ROW_NAME);
+  await vi.waitFor((): void => expect(errorText(host, 'property-row-error-property')).toContain('Invalid name.'));
+  requireElement(host, 'button[aria-label="Remove title"]', HTMLButtonElement).click();
+  await vi.waitFor((): void => expect(removed).toHaveBeenCalledExactlyOnceWith(title));
+  await fixture.whenStable();
+  expect(errorText(host, 'property-row-error-property')).toBeNull();
+  expect(fixture.componentInstance.canLeave()).toBe(true);
 });
 
-it('shows duplicate and empty names immediately while typing, without attempting to save', (): void => {
-  const workspace: WorkspaceService = TestBed.inject(WorkspaceService);
-  const existing: Attribute = { id: 'other', name: 'taken', typeId: DataTypes.String, bounds: { lowerBound: 0, upperBound: 1 } };
-  Object.assign(workspace.queries, { currentNode: (): object => ({ attributes: [existing] }) });
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-  const property: Attribute = { ...existing, id: 'property', name: 'title' };
-  list.typeName(property, 'taken');
-  expect(list.updateMessage()).toBe(en.editor.propertyNameTaken);
-  expect(list.updateField()).toBe('name');
-  list.typeName(property, '');
-  expect(list.updateMessage()).toBe(en.editor.propertyNameRequired);
-  list.typeName(property, 'different');
-  expect(list.updateMessage()).toBeUndefined();
+it('shows duplicate and empty names while typing without saving', async (): Promise<void> => {
+  attributes.set([{ ...title, id: 'other', name: 'taken' }, title]);
+  const { fixture, host } = await render();
+  await type(fixture, ROW_NAME, 'taken');
+  expect(errorText(host, 'property-row-error-property')).toBe(en.editor.propertyNameTaken);
+  await type(fixture, ROW_NAME, '');
+  expect(errorText(host, 'property-row-error-property')).toBe(en.editor.propertyNameRequired);
+  await type(fixture, ROW_NAME, 'different');
+  expect(errorText(host, 'property-row-error-property')).toBeNull();
   expect(update).not.toHaveBeenCalled();
 });
-it('shows a duplicate new property name immediately and clears it when corrected', (): void => {
-  const workspace: WorkspaceService = TestBed.inject(WorkspaceService);
-  Object.assign(workspace.queries, {
-    inheritedAttributes: (): Map<string, object[]> => new Map([['base', [{ attribute: { id: 'base-property', name: 'uuid' } }]]]),
-  });
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-  list.typeNewName('uuid');
-  expect(list.creationMessage()).toBe(en.editor.propertyNameTaken);
-  list.typeNewName('identifier');
-  expect(list.creationMessage()).toBeNull();
+
+it('rejects a new name that an inherited property already uses', async (): Promise<void> => {
+  const uuid: Attribute = { ...title, id: 'base-property', name: 'uuid' };
+  inherited.set(
+    new Map([['base', [{ modelId: 'base-model', levelIndex: 0, nodeId: 'base', nodeName: 'Base', attribute: uuid }]]]),
+  );
+  const { fixture, host } = await render();
+  await type(fixture, NEW_NAME, 'uuid');
+  expect(errorText(host, 'new-property-error')).toBe(en.editor.propertyNameTaken);
+  await type(fixture, NEW_NAME, 'identifier');
+  expect(errorText(host, 'new-property-error')).toBeNull();
   expect(create).not.toHaveBeenCalled();
 });
 
-it('shows a confirmable shape conflict while typing but still opens the replacement workflow', async (): Promise<void> => {
-  const sharing: AnnotationPropertySharingService = TestBed.inject(AnnotationPropertySharingService);
-  Object.assign(sharing, {
-    nameError: (_nodeId: string, _input: unknown, allowReplacement: boolean): string | null =>
-      allowReplacement ? null : 'Review the shape replacement.',
-  });
+it('creates a conflicting shape property only through the review action', async (): Promise<void> => {
+  nameError.mockImplementation((_nodeId, _input, allowReplacement): string | null =>
+    allowReplacement ? null : 'Review the shape replacement.',
+  );
+  needsConfirmation.mockReturnValue(true);
   create.mockResolvedValueOnce(null);
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-  list.typeNewName('text');
-  expect(list.creationMessage()).toBe('Review the shape replacement.');
-  await list.create('text');
+  const { fixture, host } = await render();
+  await type(fixture, NEW_NAME, 'text');
+  expect(errorText(host, 'new-property-error')).toContain('Review the shape replacement.');
+  await pressEnter(fixture, NEW_NAME);
   expect(create).not.toHaveBeenCalled();
-  await list.reviewNew();
-  expect(create).toHaveBeenCalledTimes(1);
-  expect(list.creationName()).toBe('text');
-  expect(list.creationMessage()).toBe('Review the shape replacement.');
+  requireElement(host, '#new-property-error [data-review-replacement]', HTMLButtonElement).click();
+  await vi.waitFor((): void => expect(create).toHaveBeenCalledTimes(1));
+  await fixture.whenStable();
+  expect(requireElement(host, NEW_NAME, HTMLInputElement).value).toBe('text');
+  expect(errorText(host, 'new-property-error')).toContain('Review the shape replacement.');
 });
-it('keeps the rename draft and its conflict when replacement confirmation is cancelled', async (): Promise<void> => {
-  const sharing: AnnotationPropertySharingService = TestBed.inject(AnnotationPropertySharingService);
-  Object.assign(sharing, {
-    rename: (): Promise<boolean> => Promise.resolve(false),
-    nameError: (_nodeId: string, _input: unknown, allowReplacement: boolean): string | null =>
-      allowReplacement ? null : 'Review the shape replacement.',
-  });
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
-  const property: Attribute = {
-    id: 'property',
-    name: 'value',
-    typeId: DataTypes.String,
-    bounds: { lowerBound: 0, upperBound: 1 },
-  };
-  list.typeName(property, 'text');
-  expect(list.updateMessage()).toBe('Review the shape replacement.');
-  await list.reviewName(property);
-  expect(list.draftName(property)).toBe('text');
-  expect(list.updateMessage()).toBe('Review the shape replacement.');
-  expect(property.name).toBe('value');
+
+it('keeps the rename draft and its conflict when the replacement review is cancelled', async (): Promise<void> => {
+  attributes.set([{ ...title, name: 'value' }]);
+  nameError.mockImplementation((_nodeId, _input, allowReplacement): string | null =>
+    allowReplacement ? null : 'Review the shape replacement.',
+  );
+  needsConfirmation.mockReturnValue(true);
+  rename.mockResolvedValue(false);
+  const { fixture, host } = await render();
+  await type(fixture, ROW_NAME, 'text');
+  requireElement(host, '#property-row-error-property [data-review-replacement]', HTMLButtonElement).click();
+  await vi.waitFor((): void => expect(rename).toHaveBeenCalledTimes(1));
+  await fixture.whenStable();
+  expect(requireElement(host, ROW_NAME, HTMLInputElement).value).toBe('text');
+  expect(errorText(host, 'property-row-error-property')).toContain('Review the shape replacement.');
   expect(update).not.toHaveBeenCalled();
 });
 
-it('counts supplementary Unicode letters as single characters when validating property drafts', (): void => {
-  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
+it('counts supplementary Unicode letters as single characters', async (): Promise<void> => {
   const name: string = '𐐨'.repeat(40);
-  expect(name.length).toBe(80);
-  list.typeNewName(name);
-  expect(list.creationMessage()).toBeNull();
-  expect(list.creationName()).toBe(name);
-  list.typeNewName(name + 'a');
-  expect(list.creationMessage()).toBe(en.editor.propertyNameTooLong.replace('{{maximum}}', '40'));
+  const { fixture, host } = await render();
+  await type(fixture, NEW_NAME, name);
+  expect(errorText(host, 'new-property-error')).toBeNull();
+  await type(fixture, NEW_NAME, name + 'a');
+  expect(errorText(host, 'new-property-error')).toBe(en.editor.propertyNameTooLong.replace('{{maximum}}', '40'));
 });
