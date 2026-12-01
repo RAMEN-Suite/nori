@@ -2,15 +2,19 @@ import { type Translation } from '@jsverse/transloco';
 
 import german from './de.json';
 import english from './en.json';
+import spanish from './es.json';
+import french from './fr.json';
 import italian from './it.json';
 
-export type TranslationLanguage = 'de' | 'en' | 'it';
+export type TranslationLanguage = 'de' | 'en' | 'es' | 'fr' | 'it';
 export type AppLanguage = 'system' | TranslationLanguage;
 
 export class Languages {
   public static readonly translations: Readonly<Record<TranslationLanguage, Translation>> = {
     de: german,
     en: english,
+    es: spanish,
+    fr: french,
     it: italian,
   };
   public static readonly defaultLanguage: TranslationLanguage = 'en';

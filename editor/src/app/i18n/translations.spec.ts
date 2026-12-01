@@ -2,6 +2,8 @@ import { expect, it } from 'vitest';
 
 import de from './de.json';
 import en from './en.json';
+import es from './es.json';
+import fr from './fr.json';
 import itTranslations from './it.json';
 
 function flatten(value: object, prefix: string = ''): Map<string, string> {
@@ -29,16 +31,15 @@ function placeholders(text: string): string[] {
 it.each([
   ['German', de],
   ['Italian', itTranslations],
-] as const)(
-  'keeps %s keys and placeholders aligned with English',
-  (_language: 'German' | 'Italian', dictionary: typeof en): void => {
-    const reference: Map<string, string> = flatten(en);
-    const translations: Map<string, string> = flatten(dictionary);
+  ['French', fr],
+  ['Spanish', es],
+] as const)('keeps %s keys and placeholders aligned with English', (_language: string, dictionary: typeof en): void => {
+  const reference: Map<string, string> = flatten(en);
+  const translations: Map<string, string> = flatten(dictionary);
 
-    expect([...translations.keys()].sort()).toEqual([...reference.keys()].sort());
+  expect([...translations.keys()].sort()).toEqual([...reference.keys()].sort());
 
-    for (const [key, text] of reference) {
-      expect(placeholders(translations.get(key) ?? ''), key).toEqual(placeholders(text));
-    }
-  },
-);
+  for (const [key, text] of reference) {
+    expect(placeholders(translations.get(key) ?? ''), key).toEqual(placeholders(text));
+  }
+});
