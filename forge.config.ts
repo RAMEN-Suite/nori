@@ -19,7 +19,8 @@ const config: ForgeConfig = {
     asar: true,
     icon: process.platform === 'darwin' ? ['./icons/icon.icns', './icons/icon.icon'] : './icons/icon',
     executableName: 'Nori',
-    ignore: [/^\/(?!(?:dist|icons|node_modules)(?:\/|$)|package\.json$|LICENSE$)/],
+    // The Pages build also lives in dist/; keep it out of the desktop package.
+    ignore: [/^\/(?!(?:dist|icons|node_modules)(?:\/|$)|package\.json$|LICENSE$)/, /^\/dist\/web(?:\/|$)/],
     ...(distributeMac
       ? {
           appBundleId: requireMacSetting('NORI_MAC_BUNDLE_ID'),
