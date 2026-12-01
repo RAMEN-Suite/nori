@@ -1,17 +1,24 @@
 # Nori
 
-Nori is a browser and desktop editor for multi-level modelling across heterogeneous domains, with a focus on the Digital Humanities. It is part of the RAMEN suite: [RAMEN Core](https://www.npmjs.com/package/@ramen-suite/core) defines the model semantics and [Sushi](https://ramen-suite.github.io/sushi-angular/) supplies the UI components.
+_A visual editor for research data models._
+
+Nori helps you decide what your project records and how its data fits together. Define the types of objects you work with, the information you want to record about them, and the connections between them. Start with a simple model and refine it to fit your sources and research questions.
+
+<img src="docs/images/nori-abbw-editor.png" width="1440" height="960" alt="Editing a person-name annotation in the Antje Brons correspondence model: connected object types on the left, annotation types in the middle, and properties and reference targets on the right." />
+
+_Editing a person-name annotation in the model for the correspondence of Antje Brons._
 
 With Nori you can:
 
-- create projects with model levels that refine the RAMEN base level
-- model nodes, properties, relations and shared data types with value rules or JSON Schema
-- define annotation shapes, reuse curated vocabularies (TEI, ATAG, CIDOC CRM) and share annotation properties
-- work on a graph canvas, inspect a node's neighbourhood and export either view as SVG or PNG
-- validate models, undo and redo every command, and import or export RAMEN files
-- switch between English, German, French, Spanish and Italian, and between light, dark and custom themes
+- **Describe your project:** define types for your source material, collections, people, places and other objects of interest, then choose their properties and relationships.
+- **Plan your annotations:** define annotation types, choose what information they contain and what they can refer to, and reuse terms from existing vocabularies such as TEI.
+- **Develop and share your model:** make general types more specific, check your model, undo changes, and import or export RAMEN files.
+
+Nori is part of the RAMEN Suite. [RAMEN Schema](https://ramen-schema.org/) explains the modelling concepts. [RAMEN Core](https://github.com/RAMEN-Suite/ramen-core) provides validation and file exchange.
 
 ## Quick start
+
+Nori is designed for desktop and laptop screens. It requires a browser window of at least 1280 × 720 pixels.
 
 ```sh
 nvm use                # Node.js version from .nvmrc
@@ -24,18 +31,18 @@ Run `npm run verify:e2e` before review. It checks lint, formatting, types, units
 
 ## Repository layout
 
-| Path                  | Contents                                                                |
-| --------------------- | ----------------------------------------------------------------------- |
-| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md) |
-| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage            |
-| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share       |
-| `editor/public/`      | Static assets: fonts, images, the intro video and vocabulary notices    |
-| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge             |
-| `tools/`              | Build and packaging scripts and the local ESLint rule                   |
-| `e2e/`                | Playwright model workflows and their browser configuration              |
-| `shared/`             | Type-only contracts used by the editor and desktop host                 |
-| `docs/`               | Architecture, coding conventions and testing guide                      |
-| `icons/`              | Desktop application icons                                               |
+| Path                  | Contents                                                                     |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md)      |
+| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage                 |
+| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share            |
+| `editor/public/`      | Static assets: images, the intro video, font licences and vocabulary notices |
+| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge                  |
+| `tools/`              | Build and packaging scripts and the local ESLint rule                        |
+| `e2e/`                | Playwright model workflows and their browser configuration                   |
+| `shared/`             | Type-only contracts used by the editor and desktop host                      |
+| `docs/`               | Architecture, coding conventions and testing guide                           |
+| `icons/`              | Desktop application icons                                                    |
 
 ## Documentation
 
