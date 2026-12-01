@@ -18,6 +18,7 @@ interface RelationEndpoint {
   readonly colour: string;
 }
 
+/** Inspector summary of the selected relation, its ends and cardinalities. */
 @Component({
   selector: 'nori-relation-view',
   changeDetection: ChangeDetectionStrategy.OnPush,

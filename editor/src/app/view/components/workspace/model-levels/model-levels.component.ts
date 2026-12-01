@@ -27,6 +27,7 @@ import { CreateModelDialog } from '../../dialogs/create-model/create-model.dialo
 import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 
+/** List of model levels with selection, renaming and level actions. */
 @Component({
   selector: 'nori-model-levels',
   changeDetection: ChangeDetectionStrategy.OnPush,

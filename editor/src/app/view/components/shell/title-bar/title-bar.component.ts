@@ -6,6 +6,7 @@ import { environment } from '../../../../../environments/environment';
 import { type Electron } from '../../../../../types/electron';
 import { WindowState } from '../../../../states/window.state';
 
+/** Application title bar; shows window controls when running in the desktop app. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-title-bar',

@@ -76,6 +76,7 @@ interface ShortcutConflict {
   readonly nextLabel: string;
 }
 
+/** Application settings: appearance, behaviour, language, shortcuts and help. */
 @Component({
   selector: 'nori-settings-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

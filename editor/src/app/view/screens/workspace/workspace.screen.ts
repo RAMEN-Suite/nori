@@ -36,6 +36,7 @@ import { RefinementsComponent } from '../../components/workspace/catalogue/refin
 import { PropertyEditorComponent } from '../../components/workspace/property-editor/property-editor.component';
 import { ToolBarComponent } from '../../components/workspace/tool-bar/tool-bar.component';
 
+/** Editor page: composes panels, graph and node editor, and keeps selection in sync with the route. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-workspace',

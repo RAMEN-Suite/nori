@@ -9,6 +9,7 @@ import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 
+/** Creates and renames annotation properties that several shapes share, with a confirmation when definitions differ. */
 @Injectable({ providedIn: 'root' })
 export class AnnotationPropertySharingService {
   private readonly workspace: WorkspaceService = inject(WorkspaceService);

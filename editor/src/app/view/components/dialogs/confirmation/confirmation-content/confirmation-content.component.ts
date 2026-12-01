@@ -44,6 +44,7 @@ interface ImpactAction {
   readonly kind: ImpactKind;
   readonly count: number;
 }
+/** Body of a confirmation: message plus the affected levels, nodes, relations and properties. */
 @Component({
   selector: 'nori-confirmation-content',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -11,6 +11,7 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 
+/** Assigns canvas colours to nodes, manually or from a generated palette. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-colours-dialog',

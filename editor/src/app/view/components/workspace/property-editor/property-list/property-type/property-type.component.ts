@@ -18,6 +18,7 @@ import { Autocomplete, AutocompleteItemTemplate, Button } from '@sushi-kit/angul
 import type { DataTypeOption } from '../../../../../../utils/data-type-options';
 import { TooltipDirective } from '../../../../../../directives/tooltip.directive';
 
+/** Data type picker for a property, including the list toggle and the data type shortcut. */
 @Component({
   selector: 'nori-property-type',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -57,6 +57,7 @@ interface MutableNodeGroup extends Omit<NodeGroup, 'items'> {
   readonly items: NodeItem[];
 }
 
+/** Catalogue of the current level's refinements with creation and renaming. */
 @Component({
   selector: 'nori-refinements',
   changeDetection: ChangeDetectionStrategy.OnPush,

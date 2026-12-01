@@ -23,6 +23,7 @@ interface InspectorPropertyGroup {
   readonly properties: readonly InspectorProperty[];
 }
 
+/** Inspector list of the selected node's own and inherited properties. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-attributes',

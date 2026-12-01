@@ -20,6 +20,7 @@ import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
 import { NodeBasicsComponent } from '../../inspector/node-view/node-basics/node-basics.component';
 import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 
+/** Header of the node editor: node basics, base node chip and back/forward history. */
 @Component({
   selector: 'nori-node-context-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

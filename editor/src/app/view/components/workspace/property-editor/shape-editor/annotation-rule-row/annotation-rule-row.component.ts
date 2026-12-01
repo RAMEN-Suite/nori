@@ -44,6 +44,7 @@ interface RuleGroup {
   readonly nodes: RuleTarget[];
 }
 
+/** One annotation rule in the shape editor, with its summary, targets and inline editing. */
 @Component({
   selector: 'nori-annotation-rule-row',
   changeDetection: ChangeDetectionStrategy.OnPush,

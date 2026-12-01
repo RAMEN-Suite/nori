@@ -26,6 +26,7 @@ import { ProjectService } from '../../../../services/projects/project.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
 
+/** Searchable list of stored projects for the open workflow. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-project-open',

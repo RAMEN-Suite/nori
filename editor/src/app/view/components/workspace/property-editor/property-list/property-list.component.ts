@@ -74,6 +74,7 @@ interface PropertyIssue {
   readonly message: string;
 }
 
+/** Inline editor for a node's own properties, with inherited properties shown read-only. */
 @Component({
   selector: 'nori-property-list',
   changeDetection: ChangeDetectionStrategy.OnPush,

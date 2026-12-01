@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output, type InputSignal, ty
 import { LucideX } from '@lucide/angular';
 import { Button, Card } from '@sushi-kit/angular';
 
+/** Collapsible side panel frame with a title and close button. */
 @Component({
   selector: 'nori-editor-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,

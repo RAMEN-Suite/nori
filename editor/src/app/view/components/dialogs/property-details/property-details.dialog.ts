@@ -15,6 +15,7 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
 import { PropertyFormComponent } from '../../workspace/property-editor/property-form/property-form.component';
 
+/** Full property settings for a node or annotation shape property. */
 @Component({
   selector: 'nori-property-details-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

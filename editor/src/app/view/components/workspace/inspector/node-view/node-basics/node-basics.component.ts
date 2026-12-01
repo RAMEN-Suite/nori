@@ -18,6 +18,7 @@ import { InlineNameInputComponent } from '../../../../shared/inline-name-input/i
 import { ProjectService } from '../../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 
+/** Node name, base node and description, with inline renaming where editable. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-basics',

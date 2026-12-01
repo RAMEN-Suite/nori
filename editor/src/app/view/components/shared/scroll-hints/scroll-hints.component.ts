@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, type InputSignal } from '@angular/core';
 import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
 
+/** Fade hints that show when a scroll area has more content above or below. */
 @Component({
   selector: 'nori-scroll-hints',
   changeDetection: ChangeDetectionStrategy.OnPush,

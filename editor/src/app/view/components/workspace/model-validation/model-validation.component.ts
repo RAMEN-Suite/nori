@@ -7,6 +7,7 @@ import { TooltipDirective } from '../../../../directives/tooltip.directive';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
 import { ModelValidationFeedbackService } from '../../../../services/workspace/model/model-validation-feedback.service';
 
+/** Tool bar button that shows model findings and opens the diagnostics dialog. */
 @Component({
   selector: 'nori-model-validation',
   changeDetection: ChangeDetectionStrategy.OnPush,

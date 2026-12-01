@@ -38,6 +38,7 @@ interface AvailableShape {
   readonly editable: boolean;
 }
 
+/** Picker for annotation templates from the curated vocabularies. */
 @Component({
   selector: 'nori-annotation-vocabularies',
   changeDetection: ChangeDetectionStrategy.OnPush,

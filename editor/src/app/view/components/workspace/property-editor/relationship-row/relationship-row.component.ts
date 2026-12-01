@@ -24,6 +24,7 @@ import { RelationCardinalityComponent } from '../../../shared/relation-cardinali
 
 type RelationEnd = 'from' | 'to';
 
+/** One relationship of the edited node with its target and cardinality. */
 @Component({
   selector: 'nori-relationship-row',
   changeDetection: ChangeDetectionStrategy.OnPush,

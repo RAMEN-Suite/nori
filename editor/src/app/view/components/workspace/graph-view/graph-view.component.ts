@@ -29,6 +29,7 @@ import {
   type GraphPadding,
 } from './graph/graph.types';
 
+/** Hosts the main graph canvas and forwards tool bar commands to it. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-graph-view',

@@ -92,6 +92,7 @@ interface DataTypeDraft {
   readonly constraints: readonly Constraint[];
 }
 
+/** Manages a level's data types, their value rules and removals. */
 @Component({
   selector: 'nori-data-types-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

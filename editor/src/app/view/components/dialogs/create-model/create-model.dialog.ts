@@ -25,6 +25,7 @@ import { ProjectService } from '../../../../services/projects/project.service';
 import { type CreateLevelInput } from '../../../../services/workspace/model/workspace-actions.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 
+/** Dialog that creates a model level or edits the selected level's name and description. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-create-model-dialog',

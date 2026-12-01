@@ -17,6 +17,7 @@ import { ApplicationState } from './states/application.state';
 import { DialogHostComponent } from './view/components/shell/dialog-host/dialog-host.component';
 import { TitleBarComponent } from './view/components/shell/title-bar/title-bar.component';
 
+/** Root component: hosts the title bar, router outlet and dialog host, and surfaces project errors as notifications. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-root',

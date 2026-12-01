@@ -16,6 +16,7 @@ import { Textarea } from '@sushi-kit/angular';
 import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import { descriptionLength } from '../../../../utils/descriptions';
 
+/** Description textarea with Nori's label, hint and validation styling. */
 @Component({
   selector: 'nori-description-field',
   changeDetection: ChangeDetectionStrategy.OnPush,

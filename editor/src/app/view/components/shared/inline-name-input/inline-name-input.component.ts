@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { Input } from '@sushi-kit/angular';
 import { AutoselectDirective } from '../../../../directives/autoselect.directive';
 
+/** Text field for inline renaming that submits on Enter and cancels on Escape. */
 @Component({
   selector: 'nori-inline-name-input',
   changeDetection: ChangeDetectionStrategy.OnPush,

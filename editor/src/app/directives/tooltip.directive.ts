@@ -1,6 +1,7 @@
 import { Directive, inject } from '@angular/core';
 import { Tooltip } from '@sushi-kit/angular';
 
+/** Sushi tooltip with Nori's input names. Use `noriIconTooltip` when the tooltip is the control's only label. */
 @Directive({
   selector: '[noriTooltip]',
   hostDirectives: [
@@ -12,6 +13,7 @@ import { Tooltip } from '@sushi-kit/angular';
 })
 export class TooltipDirective {}
 
+/** Tooltip for icon-only controls that also sets the accessible name from the tooltip text. */
 @Directive({
   selector: '[noriIconTooltip]',
   hostDirectives: [

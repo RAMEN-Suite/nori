@@ -42,6 +42,7 @@ interface ShapePropertyItem {
   readonly attribute: Attribute;
 }
 
+/** Reorderable property list of an annotation shape. */
 @Component({
   selector: 'nori-shape-properties',
   changeDetection: ChangeDetectionStrategy.OnPush,

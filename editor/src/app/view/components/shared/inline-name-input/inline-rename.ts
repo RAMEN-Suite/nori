@@ -1,6 +1,7 @@
 import { afterNextRender, DestroyRef, inject, Injector, signal, type Signal, type WritableSignal } from '@angular/core';
 import { FieldValidationError } from '../../../../models/field-validation-error';
 
+/** State for one inline rename at a time: draft, saving flag, error and focus restoration. */
 export class InlineRename<T> {
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly injector: Injector = inject(Injector);

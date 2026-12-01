@@ -17,6 +17,7 @@ import {
 
 let nextMarkerId: number = 0;
 
+/** Draws nodes, links, labels and the connection preview into the graph SVG with D3. */
 export class GraphRenderer {
   private readonly markerId: string = `g-arrow-${++nextMarkerId}`;
   private readonly markerUrl: string = `url(#${this.markerId})`;

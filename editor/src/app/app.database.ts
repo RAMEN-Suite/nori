@@ -4,6 +4,7 @@ import { type ModelRecord } from './models/model-record';
 
 type LegacyModelRecord = Omit<ModelRecord, 'levelIndex'> & { slot?: number; levelIndex?: number };
 
+/** IndexedDB schema for projects (`manifests`) and their model levels (`models`), including migrations. */
 export class AppDatabase extends Dexie {
   public readonly manifests!: Table<Manifest, string>;
   public readonly models!: Table<ModelRecord, string>;

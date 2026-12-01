@@ -27,6 +27,7 @@ export interface ConfirmationButton {
   click?: () => void | Promise<void>;
 }
 
+/** Generic confirmation dialog configured with `ConfirmationOptions`. */
 @Component({
   selector: 'nori-confirmation-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

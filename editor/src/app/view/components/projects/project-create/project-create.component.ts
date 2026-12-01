@@ -24,6 +24,7 @@ import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
 
+/** Form that creates a project, optionally from the correspondence example. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-project-create',

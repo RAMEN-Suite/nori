@@ -39,6 +39,7 @@ interface BaseNodeGroup {
   readonly nodes: readonly NodeSuggestion[];
 }
 
+/** Catalogue of nodes from lower levels that can be refined or shown on the canvas. */
 @Component({
   selector: 'nori-base-nodes',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -9,6 +9,7 @@ export function formatCardinality({ lowerBound, upperBound }: Bounds): string {
 export function equalCardinality(left: Bounds, right: Bounds): boolean {
   return left.lowerBound === right.lowerBound && left.upperBound === right.upperBound;
 }
+/** Cardinality presets plus custom minimum and maximum values. */
 @Component({
   selector: 'nori-cardinality-options',
   changeDetection: ChangeDetectionStrategy.OnPush,

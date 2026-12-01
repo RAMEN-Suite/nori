@@ -18,6 +18,7 @@ import { isDescriptionValid } from '../../../../utils/descriptions';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
+/** Dialog for project name and description. */
 @Component({
   selector: 'nori-project-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

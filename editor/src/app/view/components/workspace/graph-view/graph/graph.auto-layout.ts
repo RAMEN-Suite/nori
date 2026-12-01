@@ -6,6 +6,7 @@ export type NodePosition = Readonly<{ x: number; y: number }>;
 
 type NodeSpace = NodePosition & Readonly<{ right: number }>;
 
+/** Arranges graph nodes with ELK in a web worker. */
 export class GraphAutoLayout {
   private engine?: Promise<ELK>;
   private worker: Worker | null = null;
