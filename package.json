@@ -23,7 +23,7 @@
     "watch": "ng build editor --watch --configuration development",
     "lint": "npm run lint:editor && npm run lint:tools",
     "lint:editor": "ng lint editor",
-    "lint:tools": "eslint electron/src tools forge.config.ts",
+    "lint:tools": "eslint electron/src tools e2e forge.config.ts",
     "lint:fix": "npm run lint:editor -- --fix && npm run lint:tools -- --fix",
     "format": "prettier --check . --ignore-unknown",
     "format:fix": "prettier --write . --ignore-unknown",
