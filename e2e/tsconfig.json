@@ -1,15 +1,9 @@
 {
   "extends": "../angular-tsconfig.json",
   "compilerOptions": {
-    "types": [
-      "node",
-      "@playwright/test"
-    ],
+    "types": ["node", "@playwright/test"],
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": [
-    "./**/*.ts",
-    "./**/*.mts"
-  ]
+  "include": ["./**/*.ts", "./**/*.mts"]
 }
