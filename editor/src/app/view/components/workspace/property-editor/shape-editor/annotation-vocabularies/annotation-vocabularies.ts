@@ -1,10 +1,12 @@
 import { type Bounds, type BuiltinType, type Constraint, type TypeRef } from '@ramen-suite/core/model';
 
+import { Languages, type TranslationLanguage } from '../../../../../../i18n/languages';
+
 import { STANDOFF_TEI } from './standoff-tei';
 import { ATAG_PRESETS, CIDOC_PRESETS, CORRESPONDENCE_PRESETS, editorialTeiProperties } from './annotation-vocabulary-presets';
 
 export type VocabularyId = 'tei' | 'atag' | 'cidoc';
-export type LocalizedText = Readonly<Partial<Record<'en' | 'de' | 'it', string>>>;
+export type LocalizedText = Readonly<Partial<Record<TranslationLanguage, string>>>;
 export interface VocabularyProperty {
   readonly name: string;
   readonly typeId: TypeRef;
@@ -124,5 +126,5 @@ export async function loadVocabulary(id: VocabularyId): Promise<readonly Annotat
 }
 
 export function localizedText(text: LocalizedText | undefined, language: string): string {
-  return text?.[language === 'de' || language === 'it' ? language : 'en'] ?? text?.en ?? '';
+  return text?.[Languages.isSupported(language) ? language : 'en'] ?? text?.en ?? '';
 }
