@@ -238,6 +238,11 @@ export class PropertyListComponent {
     computation: (): string | null => null,
   });
 
+  protected readonly creationIssues: Signal<readonly PropertyIssue[]> = computed((): readonly PropertyIssue[] => {
+    const message: string | null = this.creationError();
+    return message ? [{ field: 'name', message }] : [];
+  });
+
   protected requestDataTypes(reference: string, modelId: string | undefined = this.workspace.store.currentModel()?.id): void {
     const builtin: boolean = Object.values(DataTypes).some((value): boolean => value === reference);
     this.manageDataTypes.emit(
@@ -274,6 +279,16 @@ export class PropertyListComponent {
 
   protected hasIssue(issues: readonly PropertyIssue[], field: string): boolean {
     return issues.some((issue: PropertyIssue): boolean => issue.field === field);
+  }
+
+  protected isRequired(property: Attribute): boolean {
+    return property.bounds.lowerBound > 0;
+  }
+
+  /** End padding that keeps the name clear of the required, key and read-only markers. */
+  protected statusPadding(property: Attribute): string {
+    const markers: number = [this.isRequired(property), property.isKey, property.isReadOnly].filter(Boolean).length;
+    return ['', 'pe-7', 'pe-12', 'pe-16'][markers] ?? '';
   }
 
   public canLeave(): boolean {

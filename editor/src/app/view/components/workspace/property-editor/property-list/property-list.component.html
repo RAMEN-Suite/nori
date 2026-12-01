@@ -35,16 +35,12 @@
                           fluid
                           size="sm"
                           class="text-sm"
-                          [class.pe-7]="property.bounds.lowerBound > 0 || property.isReadOnly || property.isKey"
-                          [class.pe-12]="
-                            (property.bounds.lowerBound > 0 ? 1 : 0) + (property.isReadOnly ? 1 : 0) + (property.isKey ? 1 : 0) > 1
-                          "
-                          [class.pe-16]="property.bounds.lowerBound > 0 && property.isReadOnly && property.isKey"
+                          [class]="statusPadding(property)"
                           [attr.aria-label]="
                             t('editor.propertyName') +
                             ': ' +
                             property.name +
-                            (property.bounds.lowerBound > 0 ? ', ' + t('editor.propertyCount.required') : '')
+                            (isRequired(property) ? ', ' + t('editor.propertyCount.required') : '')
                           "
                           [value]="property.name"
                           [invalid]="hasIssue(issues, 'name')"
@@ -98,27 +94,12 @@
                         <svg lucideCornerUpRight class="size-4" aria-hidden="true"></svg>
                       </button>
                     </span>
-                    @if (issues.length) {
-                      <ul class="property-row-errors" role="alert" [id]="'inherited-property-error-' + entry.modelId + '-' + property.id">
-                        @for (issue of issues; track $index) {
-                          <li>
-                            {{ issue.message }}
-                            @if (issue.field === 'name' && canReviewReplacement(property)) {
-                              <button
-                                type="button"
-                                class="cursor-pointer font-medium underline underline-offset-2"
-                                [disabled]="isBusy()"
-                                data-review-replacement
-                                (mousedown)="$event.preventDefault()"
-                                (click)="reviewReplacement(property)"
-                              >
-                                {{ t('editor.sharedAnnotationProperty.review') }}
-                              </button>
-                            }
-                          </li>
-                        }
-                      </ul>
-                    }
+                    <ng-container
+                      *ngTemplateOutlet="
+                        issueList;
+                        context: { $implicit: issues, property, id: 'inherited-property-error-' + entry.modelId + '-' + property.id }
+                      "
+                    />
                   </div>
                 </li>
               }
@@ -157,17 +138,13 @@
                         fluid
                         size="sm"
                         class="text-sm"
-                        [class.pe-7]="property.bounds.lowerBound > 0 || property.isReadOnly || property.isKey"
-                        [class.pe-12]="
-                          (property.bounds.lowerBound > 0 ? 1 : 0) + (property.isReadOnly ? 1 : 0) + (property.isKey ? 1 : 0) > 1
-                        "
-                        [class.pe-16]="property.bounds.lowerBound > 0 && property.isReadOnly && property.isKey"
+                        [class]="statusPadding(property)"
                         maxlength="40"
                         [attr.aria-label]="
                           t('editor.propertyName') +
                           ': ' +
                           property.name +
-                          (property.bounds.lowerBound > 0 ? ', ' + t('editor.propertyCount.required') : '')
+                          (isRequired(property) ? ', ' + t('editor.propertyCount.required') : '')
                         "
                         [disabled]="!workspace.queries.isNodeEditable()"
                         [ngModel]="name(property)"
@@ -238,27 +215,9 @@
                       </button>
                     }
                   </div>
-                  @if (issues.length) {
-                    <ul class="property-row-errors" [id]="'property-row-error-' + property.id" role="alert">
-                      @for (issue of issues; track $index) {
-                        <li>
-                          {{ issue.message }}
-                          @if (issue.field === 'name' && canReviewReplacement(property)) {
-                            <button
-                              type="button"
-                              class="cursor-pointer font-medium underline underline-offset-2"
-                              [disabled]="isBusy()"
-                              data-review-replacement
-                              (mousedown)="$event.preventDefault()"
-                              (click)="reviewReplacement(property)"
-                            >
-                              {{ t('editor.sharedAnnotationProperty.review') }}
-                            </button>
-                          }
-                        </li>
-                      }
-                    </ul>
-                  }
+                  <ng-container
+                    *ngTemplateOutlet="issueList; context: { $implicit: issues, property, id: 'property-row-error-' + property.id }"
+                  />
                 </div>
               </ng-template>
             </sui-order-list>
@@ -316,23 +275,7 @@
                     <svg lucidePlus class="create-property-icon size-4" aria-hidden="true"></svg>
                   </button>
                 </div>
-                @if (creationError(); as message) {
-                  <p id="new-property-error" class="property-row-errors" role="alert">
-                    {{ message }}
-                    @if (canReviewReplacement()) {
-                      <button
-                        type="button"
-                        class="cursor-pointer font-medium underline underline-offset-2"
-                        [disabled]="isBusy()"
-                        data-review-replacement
-                        (mousedown)="$event.preventDefault()"
-                        (click)="reviewReplacement()"
-                      >
-                        {{ t('editor.sharedAnnotationProperty.review') }}
-                      </button>
-                    }
-                  </p>
-                }
+                <ng-container *ngTemplateOutlet="issueList; context: { $implicit: creationIssues(), id: 'new-property-error' }" />
               </div>
             </div>
           }
@@ -341,9 +284,32 @@
     </div>
     <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
   </div>
+  <ng-template #issueList let-issues let-property="property" let-id="id">
+    @if (issues.length) {
+      <ul class="property-row-errors" role="alert" [id]="id">
+        @for (issue of issues; track $index) {
+          <li>
+            {{ issue.message }}
+            @if (issue.field === 'name' && canReviewReplacement(property)) {
+              <button
+                type="button"
+                class="cursor-pointer font-medium underline underline-offset-2"
+                [disabled]="isBusy()"
+                data-review-replacement
+                (mousedown)="$event.preventDefault()"
+                (click)="reviewReplacement(property)"
+              >
+                {{ t('editor.sharedAnnotationProperty.review') }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </ng-template>
   <ng-template #nameStatus let-property>
     <span class="absolute inset-y-0 end-2 flex items-center gap-2">
-      @if (property.bounds.lowerBound > 0) {
+      @if (isRequired(property)) {
         <span class="text-error cursor-help text-sm font-semibold" [noriTooltip]="t('editor.propertyCount.required')" aria-hidden="true"
           >*</span
         >
