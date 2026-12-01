@@ -1,1 +1,1 @@
-export const features: Readonly<{ annotationEditing: boolean }> = { annotationEditing: false };
+export const features: Readonly<{ annotationEditing: boolean }> = { annotationEditing: true };
