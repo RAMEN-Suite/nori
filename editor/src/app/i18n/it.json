@@ -3,7 +3,6 @@
     "home": "Pagina iniziale",
     "settings": "Impostazioni",
     "confirm": "Conferma azione",
-    "version": "Versione {{version}}",
     "minimise": "Riduci a icona",
     "maximise": "Ingrandisci",
     "close": "Chiudi",
@@ -41,7 +40,6 @@
     "help": "Aiuto e supporto",
     "credits": "Crediti",
     "logoMotion": "Logo, motion design e visual design",
-    "contact": "Contatti",
     "contactDescription": "Hai bisogno di aiuto, hai trovato un errore o hai un’idea? Contattaci tramite il repository GitHub.",
     "theme": "Tema",
     "behaviour": "Comportamento",
@@ -189,8 +187,6 @@
     "colours": "Colori dei nodi",
     "adjustNodeColours": "Modifica colori dei nodi",
     "levelName": "Nome del livello",
-    "relationDetails": "Dettagli della relazione",
-    "relationActions": "Azioni della relazione",
     "nodeNameRequired": "Inserisci un nome del nodo.",
     "nodeName": "Nome del nodo",
     "refineNode": "Raffina nodo",
@@ -235,18 +231,15 @@
     "connectionSourceHint": "Scegli il nodo di destinazione per {{name}}",
     "undoModel": "Annulla modifica",
     "redoModel": "Ripeti modifica",
-    "saveProject": "Salva progetto",
     "editProject": "Modifica progetto",
     "updateProjectTitle": "Modifica progetto",
     "projectNameLength": "Scegli un nome descrittivo per il progetto, da 3 a 70 caratteri.",
     "projectNameTooShort": "Inserisci un nome per il progetto di almeno 3 caratteri.",
     "removeConnectionTitle": "Eliminare la relazione?",
     "removeNodeTitle": "Eliminare il nodo?",
-    "affectedNodes": "Nodi interessati: {{count}}",
     "affectedNodesLabel": "Nodi interessati",
     "affectedRelationsLabel": "Relazioni interessate",
     "relationTarget": "a",
-    "affectedRelations": "Relazioni interessate, inclusi i raffinamenti: {{count}}",
     "removeLevelTitle": "Eliminare il livello del modello?",
     "removeProperty": "Elimina proprietà",
     "confirmRemoveProperty": "Eliminare {{name}} e le sue regole? I raffinamenti non erediteranno più questa proprietà.",
@@ -263,7 +256,6 @@
     "uniqueValues": "Senza duplicati",
     "duplicateValues": "Duplicati consentiti",
     "removeNamedProperty": "Elimina {{name}}",
-    "removeBaseNode": "Rimuovi {{name}} dall’area di disegno",
     "baseNodeConnected": "Questo nodo di base è usato da relazioni. Elimina prima le relazioni per rimuoverlo dall’area di disegno.",
     "nodeUnavailable": "Questo nodo non è più disponibile.",
     "baseNodes": "Nodi di base",
@@ -326,11 +318,9 @@
     "inspectRemovalItem": "Visualizza {{name}} nel grafo",
     "nodeRelationshipCount": "{{count}} relazioni",
     "nodePropertyCount": "{{count}} proprietà",
-    "nodeConstraintCount": "{{count}} regole",
     "removalLevelGroup": "In {{name}}",
     "nodeRelationshipSingle": "{{count}} relazione",
     "nodePropertySingle": "{{count}} proprietà",
-    "nodeConstraintSingle": "{{count}} regola",
     "refinesLabel": "Affina",
     "backToNode": "Torna a {{name}}",
     "operationInProgress": "Attendi il completamento dell’operazione in corso.",
@@ -338,7 +328,6 @@
     "affectedNodesRemoval": "Verranno eliminati {{count}} nodi",
     "affectedRelationRemoval": "Verrà eliminata 1 relazione",
     "affectedRelationsRemoval": "Verranno eliminate {{count}} relazioni",
-    "relation": "Relazione",
     "relationSourceLabel": "Origine",
     "relationTargetLabel": "Destinazione",
     "relationMin": "Min",
@@ -347,7 +336,6 @@
     "outgoingRelationship": "In uscita",
     "relationCardinalityLabel": "Cardinalità",
     "relationCardinality": "Cardinalità: {{value}}",
-    "constraints": "Regole",
     "relationUnavailable": "Questa relazione non è più disponibile.",
     "selectNamedRelation": "Seleziona {{name}} da {{from}} a {{to}}",
     "affectedLevelRemoval": "Verrà eliminato 1 livello del modello",
@@ -396,13 +384,11 @@
       "simpleRules": {
         "selectTargets": "Modifica destinazioni",
         "keepTarget": "Mantieni almeno una destinazione. Usa Rimuovi regola per rimuoverle tutte.",
-
         "removeTarget": "Rimuovi {{name}}",
         "addTarget": "Aggiungi destinazione",
         "allTargetsIncluded": "Tutte le destinazioni disponibili sono già incluse.",
         "itemsPerAnnotation": "Destinazioni per annotazione",
         "referencesPerAnnotation": "Riferimenti per annotazione",
-
         "dialog": {
           "add": "Aggiungi",
           "addTarget": "Aggiungi destinazione dell’annotazione",
@@ -557,40 +543,22 @@
       "rulesIntro": "Quali relazioni modellate può impostare questa annotazione."
     },
     "description": {
-      "add": "Aggiungi descrizione",
-      "showMore": "Mostra di più",
-      "showLess": "Mostra meno",
       "label": "Descrizione",
-      "tooLong": "Usa al massimo {{maximum}} caratteri.",
-      "edit": "Modifica descrizione"
+      "tooLong": "Usa al massimo {{maximum}} caratteri."
     },
     "propertyCardinality": {
       "optional": {
-        "label": "Facoltativo",
-        "hint": "Nessun valore o un valore."
+        "label": "Facoltativo"
       },
       "required": {
-        "label": "Obbligatorio",
-        "hint": "Esattamente un valore."
+        "label": "Obbligatorio"
       },
       "list": {
-        "label": "Qualsiasi quantità",
-        "hint": "Un numero qualsiasi di valori, anche nessuno."
+        "label": "Qualsiasi quantità"
       },
       "nonEmpty": {
-        "label": "Almeno uno",
-        "hint": "Almeno un valore, senza limite massimo."
-      },
-      "custom": {
-        "label": "Imposta limiti",
-        "hint": "Imposta tu il minimo e il massimo."
+        "label": "Almeno uno"
       }
-    },
-    "propertyShorthand": {
-      "label": "Nuova proprietà",
-      "format": "Usa nome, nome: Tipo oppure nome: Tipo[min..max].",
-      "unknownType": "Tipo di dati sconosciuto {{type}}.",
-      "bounds": "Il massimo deve essere almeno 1 e non inferiore al minimo."
     },
     "neighbourhood": {
       "jumpToNode": "Vai a un nodo",
@@ -598,12 +566,9 @@
       "viewOptions": "Strumenti del grafo",
       "fullGraph": "Grafo completo",
       "title": "Collegamenti",
-      "label": "Nodi collegati direttamente",
-      "empty": "Questo nodo non ha ancora relazioni.",
       "navigationHint": "Scorri per ingrandire. Trascina lo sfondo o un nodo per spostarlo. Tastiera: più, meno e 0 per adattare."
     },
     "propertyList": {
-      "own": "Definite su questo nodo",
       "details": "Impostazioni per {{name}}",
       "array": "Consenti più valori",
       "newName": "Nuova proprietà…",
@@ -618,8 +583,7 @@
       "noMatchingNodes": "Nessun nodo corrispondente",
       "relationships": "Relazioni",
       "noRelationships": "Questo nodo non ha relazioni.",
-      "forwardTo": "Avanti a {{name}}",
-      "forward": "Avanti"
+      "forwardTo": "Avanti a {{name}}"
     },
     "connectSelfHint": "Fai doppio clic su un nodo per collegarlo a sé stesso.",
     "valueRules": {
@@ -656,16 +620,11 @@
       "schemaJson": "Inserisci JSON valido.",
       "schemaInvalid": "Schema non valido: {{reason}}",
       "edit": "Modifica tipi di dati",
-      "title": "Tipi di dato · {{name}}",
       "label": "Tipi di dato",
       "builtins": "Tipi di base",
-      "scope": "I tipi appartengono a questo livello del modello. I tipi importati sono utilizzabili, ma non modificabili.",
-      "create": "Nuovo tipo di dati",
       "name": "Nome del tipo",
       "baseType": "Tipo di base",
       "remove": "Rimuovi tipo di dato",
-      "confirmRemove": "Rimuovere {{name}}? I tipi usati nel progetto non possono essere rimossi.",
-      "nameTaken": "Questo nome di tipo è già in uso.",
       "settings": "Impostazioni dei tipi di dati",
       "formatRules": "Regole di formato",
       "format": "Formato del valore",
@@ -679,12 +638,9 @@
       },
       "createIn": "Nuovo tipo di dati in {{name}}",
       "removeNamed": "Rimuovi {{name}}",
-      "inUse": "{{name}} è usato da {{count}} proprietà. Modifica prima i loro tipi di dati. Nessuna proprietà verrà eliminata.",
       "confirmUnused": "Rimuovere {{name}}? Nessuna proprietà usa questo tipo di dati. Le proprietà e i loro valori rimarranno invariati.",
       "unnamed": "Senza nome",
       "confirmReplacement": "Rimuovere {{name}}? Le proprietà vengono riassegnate al tipo incorporato sottostante, se possibile.",
-      "propertyRulesKept": "Le proprietà e le loro regole restano. Le proprietà ereditate seguono il nuovo tipo.",
-      "typeRulesRemoved": "Le regole del tipo eliminato non si applicano più ({{count}}).",
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà",

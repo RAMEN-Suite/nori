@@ -3,7 +3,6 @@
     "home": "Home",
     "settings": "Settings",
     "confirm": "Confirm action",
-    "version": "Version {{version}}",
     "minimise": "Minimise",
     "maximise": "Maximise",
     "close": "Close",
@@ -41,7 +40,6 @@
     "help": "Help & Support",
     "credits": "Credits",
     "logoMotion": "Logo, motion design & visual design",
-    "contact": "Contact",
     "contactDescription": "Need help, found a bug or have an idea? Get in touch through the GitHub repository.",
     "theme": "Theme",
     "behaviour": "Behaviour",
@@ -189,8 +187,6 @@
     "colours": "Node colours",
     "adjustNodeColours": "Adjust node colours",
     "levelName": "Level name",
-    "relationDetails": "Relationship details",
-    "relationActions": "Relationship actions",
     "nodeNameRequired": "Enter a node name.",
     "nodeName": "Node name",
     "refineNode": "Refine node",
@@ -235,18 +231,15 @@
     "connectionSourceHint": "Choose a target node for {{name}}",
     "undoModel": "Undo change",
     "redoModel": "Redo change",
-    "saveProject": "Save project",
     "editProject": "Edit project",
     "updateProjectTitle": "Edit project",
     "projectNameLength": "Choose a descriptive project name with 3–70 characters.",
     "projectNameTooShort": "Enter a project name with at least 3 characters.",
     "removeConnectionTitle": "Remove relationship?",
     "removeNodeTitle": "Remove node?",
-    "affectedNodes": "Affected nodes: {{count}}",
     "affectedNodesLabel": "Affected nodes",
     "affectedRelationsLabel": "Affected relationships",
     "relationTarget": "to",
-    "affectedRelations": "Affected relationships, including refinements: {{count}}",
     "removeLevelTitle": "Remove model level?",
     "removeProperty": "Remove property",
     "confirmRemoveProperty": "Remove {{name}} and its rules? Refinements will no longer inherit this property.",
@@ -263,7 +256,6 @@
     "uniqueValues": "No duplicates",
     "duplicateValues": "Duplicates allowed",
     "removeNamedProperty": "Remove {{name}}",
-    "removeBaseNode": "Remove {{name}} from canvas",
     "baseNodeConnected": "This base node is used by relationships. Remove the relationships first to remove it from the canvas.",
     "nodeUnavailable": "This node is no longer available.",
     "baseNodes": "Base Nodes",
@@ -326,11 +318,9 @@
     "inspectRemovalItem": "View {{name}} in the graph",
     "nodeRelationshipCount": "{{count}} Relationships",
     "nodePropertyCount": "{{count}} Properties",
-    "nodeConstraintCount": "{{count}} Rules",
     "removalLevelGroup": "In {{name}}",
     "nodeRelationshipSingle": "{{count}} Relationship",
     "nodePropertySingle": "{{count}} Property",
-    "nodeConstraintSingle": "{{count}} Rule",
     "refinesLabel": "Refines",
     "backToNode": "Back to {{name}}",
     "operationInProgress": "Wait for the current operation to finish.",
@@ -338,7 +328,6 @@
     "affectedNodesRemoval": "{{count}} Nodes will be removed",
     "affectedRelationRemoval": "1 Relationship will be removed",
     "affectedRelationsRemoval": "{{count}} Relationships will be removed",
-    "relation": "Relationship",
     "relationSourceLabel": "Source",
     "relationTargetLabel": "Target",
     "relationMin": "Min",
@@ -347,7 +336,6 @@
     "outgoingRelationship": "Outgoing",
     "relationCardinalityLabel": "Cardinality",
     "relationCardinality": "Cardinality: {{value}}",
-    "constraints": "Rules",
     "relationUnavailable": "This relationship is no longer available.",
     "selectNamedRelation": "Select {{name}} from {{from}} to {{to}}",
     "affectedLevelRemoval": "1 Model level will be removed",
@@ -396,13 +384,11 @@
       "simpleRules": {
         "selectTargets": "Edit targets",
         "keepTarget": "Keep at least one target. Use Remove rule to remove all targets.",
-
         "removeTarget": "Remove {{name}}",
         "addTarget": "Add target",
         "allTargetsIncluded": "All available targets are already included.",
         "itemsPerAnnotation": "Targets per annotation",
         "referencesPerAnnotation": "References per annotation",
-
         "dialog": {
           "add": "Add",
           "addTarget": "Add annotation target",
@@ -557,40 +543,22 @@
       "rulesIntro": "Which modelled relationships this annotation may set."
     },
     "description": {
-      "add": "Add description",
-      "showMore": "Show more",
-      "showLess": "Show less",
       "label": "Description",
-      "tooLong": "Use no more than {{maximum}} characters.",
-      "edit": "Edit description"
+      "tooLong": "Use no more than {{maximum}} characters."
     },
     "propertyCardinality": {
       "optional": {
-        "label": "Optional",
-        "hint": "No value or one value."
+        "label": "Optional"
       },
       "required": {
-        "label": "Required",
-        "hint": "Exactly one value."
+        "label": "Required"
       },
       "list": {
-        "label": "Any number",
-        "hint": "Any number of values, including none."
+        "label": "Any number"
       },
       "nonEmpty": {
-        "label": "At least one",
-        "hint": "At least one value, no upper limit."
-      },
-      "custom": {
-        "label": "Set limits",
-        "hint": "Set the minimum and maximum yourself."
+        "label": "At least one"
       }
-    },
-    "propertyShorthand": {
-      "label": "New property",
-      "format": "Use name, name: Type or name: Type[min..max].",
-      "unknownType": "Unknown data type {{type}}.",
-      "bounds": "The maximum must be at least 1 and not below the minimum."
     },
     "neighbourhood": {
       "jumpToNode": "Jump to a node",
@@ -598,12 +566,9 @@
       "viewOptions": "Graph tools",
       "fullGraph": "Full graph",
       "title": "Connections",
-      "label": "Directly connected nodes",
-      "empty": "This node has no relationships yet.",
       "navigationHint": "Scroll to zoom. Drag the background to pan or drag a node to move it. Keyboard: plus, minus and 0 to fit."
     },
     "propertyList": {
-      "own": "Defined on this node",
       "details": "Settings for {{name}}",
       "array": "Allow multiple values",
       "newName": "New property…",
@@ -618,8 +583,7 @@
       "noMatchingNodes": "No matching nodes",
       "relationships": "Relationships",
       "noRelationships": "This node has no relationships.",
-      "forwardTo": "Forward to {{name}}",
-      "forward": "Forward"
+      "forwardTo": "Forward to {{name}}"
     },
     "connectSelfHint": "Double-click a node to connect it to itself.",
     "valueRules": {
@@ -656,16 +620,11 @@
       "schemaJson": "Enter valid JSON.",
       "schemaInvalid": "Invalid schema: {{reason}}",
       "edit": "Edit data types",
-      "title": "Data types · {{name}}",
       "label": "Data types",
       "builtins": "Built-in types",
-      "scope": "Types belong to this model level. Imported types remain read-only and can be used here.",
-      "create": "New data type",
       "name": "Type name",
       "baseType": "Base type",
       "remove": "Remove data type",
-      "confirmRemove": "Remove {{name}}? Types still used in the project cannot be removed.",
-      "nameTaken": "This type name is already in use.",
       "settings": "Data type settings",
       "formatRules": "Format rules",
       "format": "Value format",
@@ -679,12 +638,9 @@
       },
       "createIn": "New data type in {{name}}",
       "removeNamed": "Remove {{name}}",
-      "inUse": "{{name}} is used by {{count}} properties. Change their data types before removing it. No properties will be deleted.",
       "confirmUnused": "Remove {{name}}? No properties use this data type. Properties and their values will remain unchanged.",
       "unnamed": "Unnamed",
       "confirmReplacement": "Remove {{name}}? Properties are reassigned to the underlying built-in type where possible.",
-      "propertyRulesKept": "Properties and their own rules are kept. Inherited properties follow the new type.",
-      "typeRulesRemoved": "Rules from the deleted data type no longer apply ({{count}}).",
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes",

@@ -3,7 +3,6 @@
     "home": "Startseite",
     "settings": "Einstellungen",
     "confirm": "Aktion bestätigen",
-    "version": "Version {{version}}",
     "minimise": "Minimieren",
     "maximise": "Maximieren",
     "close": "Schließen",
@@ -41,7 +40,6 @@
     "help": "Hilfe & Support",
     "credits": "Mitwirkende",
     "logoMotion": "Logo, Motion Design & Visual Design",
-    "contact": "Kontakt",
     "contactDescription": "Du brauchst Hilfe, hast einen Fehler gefunden oder eine Idee? Melde dich gerne über das GitHub-Repository.",
     "theme": "Darstellung",
     "behaviour": "Verhalten",
@@ -189,8 +187,6 @@
     "colours": "Knotenfarben",
     "adjustNodeColours": "Knotenfarben anpassen",
     "levelName": "Ebenenname",
-    "relationDetails": "Beziehungsdetails",
-    "relationActions": "Beziehungsaktionen",
     "nodeNameRequired": "Gib einen Knotennamen ein.",
     "nodeName": "Knotenname",
     "refineNode": "Knoten verfeinern",
@@ -235,18 +231,15 @@
     "connectionSourceHint": "Zielknoten für {{name}} wählen",
     "undoModel": "Änderung rückgängig machen",
     "redoModel": "Änderung wiederholen",
-    "saveProject": "Projekt speichern",
     "editProject": "Projekt bearbeiten",
     "updateProjectTitle": "Projekt bearbeiten",
     "projectNameLength": "Wähle einen aussagekräftigen Projektnamen mit 3–70 Zeichen.",
     "projectNameTooShort": "Gib einen Projektnamen mit mindestens 3 Zeichen ein.",
     "removeConnectionTitle": "Beziehung entfernen?",
     "removeNodeTitle": "Knoten entfernen?",
-    "affectedNodes": "Betroffene Knoten: {{count}}",
     "affectedNodesLabel": "Betroffene Knoten",
     "affectedRelationsLabel": "Betroffene Beziehungen",
     "relationTarget": "zu",
-    "affectedRelations": "Betroffene Beziehungen einschließlich Verfeinerungen: {{count}}",
     "removeLevelTitle": "Modellebene entfernen?",
     "removeProperty": "Eigenschaft entfernen",
     "confirmRemoveProperty": "{{name}} und ihre Regeln entfernen? Verfeinerungen erben diese Eigenschaft danach nicht mehr.",
@@ -263,7 +256,6 @@
     "uniqueValues": "Keine Duplikate",
     "duplicateValues": "Duplikate erlaubt",
     "removeNamedProperty": "{{name}} entfernen",
-    "removeBaseNode": "{{name}} von der Zeichenfläche entfernen",
     "baseNodeConnected": "Dieser Basisknoten wird von Beziehungen verwendet. Entferne zuerst die Beziehungen, um ihn von der Zeichenfläche zu entfernen.",
     "nodeUnavailable": "Dieser Knoten ist nicht mehr verfügbar.",
     "baseNodes": "Basisknoten",
@@ -326,11 +318,9 @@
     "inspectRemovalItem": "{{name}} im Graph ansehen",
     "nodeRelationshipCount": "{{count}} Beziehungen",
     "nodePropertyCount": "{{count}} Eigenschaften",
-    "nodeConstraintCount": "{{count}} Regeln",
     "removalLevelGroup": "In {{name}}",
     "nodeRelationshipSingle": "{{count}} Beziehung",
     "nodePropertySingle": "{{count}} Eigenschaft",
-    "nodeConstraintSingle": "{{count}} Regel",
     "refinesLabel": "Verfeinert",
     "backToNode": "Zurück zu {{name}}",
     "operationInProgress": "Warte, bis die laufende Aktion abgeschlossen ist.",
@@ -338,7 +328,6 @@
     "affectedNodesRemoval": "{{count}} Knoten werden entfernt",
     "affectedRelationRemoval": "1 Beziehung wird entfernt",
     "affectedRelationsRemoval": "{{count}} Beziehungen werden entfernt",
-    "relation": "Beziehung",
     "relationSourceLabel": "Quelle",
     "relationTargetLabel": "Ziel",
     "relationMin": "Min.",
@@ -347,7 +336,6 @@
     "outgoingRelationship": "Ausgehend",
     "relationCardinalityLabel": "Kardinalität",
     "relationCardinality": "Kardinalität: {{value}}",
-    "constraints": "Regeln",
     "relationUnavailable": "Diese Beziehung ist nicht mehr verfügbar.",
     "selectNamedRelation": "{{name}} von {{from}} nach {{to}} auswählen",
     "affectedLevelRemoval": "1 Modellebene wird entfernt",
@@ -396,13 +384,11 @@
       "simpleRules": {
         "selectTargets": "Ziele bearbeiten",
         "keepTarget": "Mindestens ein Ziel muss ausgewählt bleiben. Mit „Regel entfernen“ entfernst du alle Ziele.",
-
         "removeTarget": "{{name}} entfernen",
         "addTarget": "Ziel hinzufügen",
         "allTargetsIncluded": "Alle verfügbaren Ziele sind bereits enthalten.",
         "itemsPerAnnotation": "Ziele pro Annotation",
         "referencesPerAnnotation": "Verweise pro Annotation",
-
         "dialog": {
           "add": "Hinzufügen",
           "addTarget": "Annotationsziel hinzufügen",
@@ -557,40 +543,22 @@
       "rulesIntro": "Welche modellierten Beziehungen diese Annotation setzen darf."
     },
     "description": {
-      "add": "Beschreibung hinzufügen",
-      "showMore": "Mehr anzeigen",
-      "showLess": "Weniger anzeigen",
       "label": "Beschreibung",
-      "tooLong": "Verwende höchstens {{maximum}} Zeichen.",
-      "edit": "Beschreibung bearbeiten"
+      "tooLong": "Verwende höchstens {{maximum}} Zeichen."
     },
     "propertyCardinality": {
       "optional": {
-        "label": "Optional",
-        "hint": "Kein oder ein Wert."
+        "label": "Optional"
       },
       "required": {
-        "label": "Pflicht",
-        "hint": "Genau ein Wert."
+        "label": "Pflicht"
       },
       "list": {
-        "label": "Beliebig viele",
-        "hint": "Beliebig viele Werte, auch keiner."
+        "label": "Beliebig viele"
       },
       "nonEmpty": {
-        "label": "Mindestens einer",
-        "hint": "Mindestens ein Wert, nach oben offen."
-      },
-      "custom": {
-        "label": "Grenzen festlegen",
-        "hint": "Mindest- und Höchstanzahl frei festlegen."
+        "label": "Mindestens einer"
       }
-    },
-    "propertyShorthand": {
-      "label": "Neue Eigenschaft",
-      "format": "Schreibweise: name, name: Typ oder name: Typ[min..max].",
-      "unknownType": "Unbekannter Datentyp {{type}}.",
-      "bounds": "Die Höchstanzahl muss mindestens 1 und darf nicht kleiner als die Mindestanzahl sein."
     },
     "neighbourhood": {
       "jumpToNode": "Zu einem Knoten springen",
@@ -598,12 +566,9 @@
       "viewOptions": "Graphwerkzeuge",
       "fullGraph": "Gesamter Graph",
       "title": "Verbindungen",
-      "label": "Direkt verbundene Knoten",
-      "empty": "Dieser Knoten hat noch keine Beziehungen.",
       "navigationHint": "Zum Zoomen scrollen. Den Hintergrund oder einen Knoten durch Ziehen verschieben. Tastatur: Plus, Minus und 0 zum Einpassen."
     },
     "propertyList": {
-      "own": "An diesem Knoten definiert",
       "details": "Einstellungen für {{name}}",
       "array": "Mehrere Werte erlauben",
       "newName": "Neue Eigenschaft…",
@@ -618,8 +583,7 @@
       "noMatchingNodes": "Keine passenden Knoten",
       "relationships": "Beziehungen",
       "noRelationships": "Dieser Knoten hat keine Beziehungen.",
-      "forwardTo": "Vorwärts zu {{name}}",
-      "forward": "Vorwärts"
+      "forwardTo": "Vorwärts zu {{name}}"
     },
     "connectSelfHint": "Doppelklicke auf einen Knoten, um ihn mit sich selbst zu verbinden.",
     "valueRules": {
@@ -656,16 +620,11 @@
       "schemaJson": "Gültiges JSON eingeben.",
       "schemaInvalid": "Ungültiges Schema: {{reason}}",
       "edit": "Datentypen bearbeiten",
-      "title": "Datentypen · {{name}}",
       "label": "Datentypen",
       "builtins": "Grundtypen",
-      "scope": "Datentypen gehören zu dieser Modellebene. Importierte Typen sind hier nutzbar, aber nicht bearbeitbar.",
-      "create": "Neuer Datentyp",
       "name": "Name des Datentyps",
       "baseType": "Grundtyp",
       "remove": "Datentyp entfernen",
-      "confirmRemove": "{{name}} entfernen? Im Projekt verwendete Datentypen können nicht entfernt werden.",
-      "nameTaken": "Dieser Datentypname wird bereits verwendet.",
       "settings": "Datentyp-Einstellungen",
       "formatRules": "Formatregeln",
       "format": "Werteformat",
@@ -679,12 +638,9 @@
       },
       "createIn": "Neuer Datentyp in {{name}}",
       "removeNamed": "{{name}} entfernen",
-      "inUse": "{{name}} wird von {{count}} Eigenschaften verwendet. Ändere zuerst deren Datentypen. Es werden keine Eigenschaften gelöscht.",
       "confirmUnused": "{{name}} entfernen? Keine Eigenschaften verwenden diesen Datentyp. Eigenschaften und ihre Werte bleiben erhalten.",
       "unnamed": "Unbenannt",
       "confirmReplacement": "{{name}} entfernen? Eigenschaften werden nach Möglichkeit dem zugrunde liegenden Built-in-Typ zugeordnet.",
-      "propertyRulesKept": "Eigenschaften und ihre eigenen Regeln bleiben erhalten. Geerbte Eigenschaften übernehmen den neuen Typ.",
-      "typeRulesRemoved": "Regeln des gelöschten Datentyps entfallen ({{count}}).",
       "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
       "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
       "changedProperties": "Änderungen an Eigenschaften",
