@@ -43,7 +43,14 @@
             "browser": "editor/src/main.ts",
             "tsConfig": "editor/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
-            "allowedCommonJsDependencies": ["short-unique-id", "iwanthue", "elkjs", "uri-js", "valid-url", "fast-deep-equal"],
+            "allowedCommonJsDependencies": [
+              "short-unique-id",
+              "iwanthue",
+              "elkjs",
+              "uri-js",
+              "valid-url",
+              "fast-deep-equal"
+            ],
             "assets": [
               {
                 "glob": "**/*",
@@ -83,6 +90,9 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "web": {
+              "outputPath": "dist/web"
             }
           },
           "defaultConfiguration": "production"
@@ -102,7 +112,10 @@
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["editor/src/**/*.ts", "editor/src/**/*.html"]
+            "lintFilePatterns": [
+              "editor/src/**/*.ts",
+              "editor/src/**/*.html"
+            ]
           }
         },
         "extract-i18n": {

@@ -44,13 +44,23 @@ npm run verify:e2e
 | `npm start`                                | Electron against the development server                                  |
 | `npm run start:network`                    | Browser access on the same trusted network                               |
 | `npm test` / `npm run test:watch`          | Unit tests                                                               |
-| `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows against the production build                           |
+| `npm run build:web`                        | GitHub Pages build in `dist/web/` (base path from `NORI_BASE_HREF`)      |
+| `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows against the Pages build                                |
 | `npm run test:e2e:dev`                     | Browser workflows against the development server                         |
 | `npm run lint:fix` / `npm run format:fix`  | Apply supported lint fixes and formatting                                |
 | `npm run typecheck`                        | Editor, unit tests, Electron, tools and E2E types                        |
 | `npm run verify`                           | Non-browser checks and builds                                            |
 | `npm run make:mac` / `npm run make:win`    | Unsigned desktop packages                                                |
 | `npm run make:mac:signed`                  | Signed and notarised macOS distribution; requires local signing settings |
+
+## Builds and deployment
+
+Nori ships two builds of the same editor:
+
+- **Desktop:** `npm run build` writes `dist/editor/` with base path `./`, because Electron loads `file://` URLs.
+- **Web:** `npm run build:web` writes `dist/web/` for GitHub Pages. The base path defaults to `/NORI/` (project page `sebenns.github.io/NORI/`); set `NORI_BASE_HREF=/` for a custom domain.
+
+Both builds use hash URLs such as `/NORI/#/ws/…`, so deep links and reloads work without server rewrites, which Pages does not offer. The `GitHub Pages` workflow takes the base path from `actions/configure-pages`, builds the site, runs the browser suite in Chromium against that exact build and deploys it. Enable Pages with "GitHub Actions" as the source in the repository settings once.
 
 ## Branches and commits
 

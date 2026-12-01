@@ -46,6 +46,7 @@ Animation mocks such as those in `property-suggestions.component.spec.ts` check 
 - Assert layout invariants such as contained, aligned or scrollable rather than arbitrary pixel positions or default colours.
 - Run modelling journeys in Chromium, Firefox and WebKit. These initial journeys exercise desktop layout; add responsive cases where a different interaction is promised.
 - Screenshots and traces are failure diagnostics, not committed fixtures. CI rejects focused tests and tests that pass only on retry.
+- Navigate with hash URLs relative to the base path, for example `page.goto('./#/start')`; absolute paths such as `/start` miss the Pages base path.
 - Import `test` and `expect` from `../support/console-guard`, never directly from `@playwright/test`, so the console guard runs.
 
 ## Playwright scenario catalogue
@@ -153,7 +154,7 @@ These are the journeys that must keep working. **P1** scenarios gate a release, 
 
 Playwright starts its own server, keeping the regular `4200` development server separate:
 
-- **Production (`test:e2e`, CI):** `npm run serve:e2e` builds the editor into `dist/e2e/` and serves it statically on `127.0.0.1:4201`, with an `index.html` fallback for deep links and real 404s for missing assets. This is the regular target because it checks what we ship. The build uses `--base-href=/`; the `production` configuration keeps `./` for the desktop app, whose file URLs need relative paths.
+- **Pages build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/NORI/` by default). The server behaves like GitHub Pages: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the Pages workflow runs it once more with the deployed base path before publishing.
 - **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
 
 Locally, Playwright reuses a server that is already running on the port. Stop a stale `serve:e2e` server after changing code, or the suite tests the old build. CI installs browser system dependencies before running the browser gate.

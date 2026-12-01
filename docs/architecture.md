@@ -28,7 +28,7 @@ Paths start at `editor/src/app/`.
 
 | Location                 | Responsibility                                                                                                                   |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `app.*`, `app.routes.ts` | Bootstrap, providers and routes (`/`, `/start`, `/open`, `/ws/:project/:level[/:node \| /relation/:id]`)                         |
+| `app.*`, `app.routes.ts` | Bootstrap, providers and hash routes (`#/`, `#/start`, `#/open`, `#/ws/:project/:level[/:node \| /relation/:id]`)                |
 | `app.database.ts`        | Dexie schema and migrations                                                                                                      |
 | `models/`                | Plain interfaces and error types shared across layers                                                                            |
 | `states/`                | Root signal stores: application preferences, window title and the loaded workspace                                               |
@@ -88,6 +88,10 @@ Keep a component's template, styles and spec beside it in its own folder.
 - **New pure logic:** put it in `utils/` with a spec, not in a component.
 
 See also the [coding conventions](coding-conventions.md) and the [testing guide](testing-conventions.md).
+
+## Builds and routing
+
+The editor is built twice from one configuration set in `angular.json`: `production` for the desktop app (base path `./`, output `dist/editor/`) and `production,web` for GitHub Pages (base path from `tools/web-base.mts`, output `dist/web/`). The router always uses hash URLs (`withHashLocation()` in `app.config.ts`): static hosting and `file://` both serve only `index.html`, so the route lives after the `#`. Packaged desktop builds additionally keep `index.html` in their URLs through `DesktopLocationStrategy`.
 
 ## Desktop bridge contract
 
