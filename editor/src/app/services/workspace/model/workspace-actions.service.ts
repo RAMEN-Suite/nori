@@ -41,7 +41,7 @@ import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
-import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
+import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
@@ -569,7 +569,7 @@ export class WorkspaceActionsService {
   }
 
   private requirePropertyNameLength(name: string): void {
-    if (name.trim().length <= PROPERTY_NAME_MAX_LENGTH) return;
+    if (nameLength(name.trim()) <= PROPERTY_NAME_MAX_LENGTH) return;
     throw new FieldValidationError(
       'name',
       this.translations.translate('editor.propertyNameTooLong', { maximum: PROPERTY_NAME_MAX_LENGTH }),

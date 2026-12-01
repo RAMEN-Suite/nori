@@ -622,3 +622,14 @@ it('does not strip the owner from a foreign reference and accidentally edit a lo
   await expect(actions.updateNode(ModelRef.qualify(foreignModelId, node.id), { name: 'Writer' })).rejects.toThrow();
   expect(store.getDraft().getNode(node.id)?.name).toBe('Person');
 });
+
+it('limits property names by code points, not UTF-16 units', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const node: Node = await actions.createNode({ name: 'Text', baseNodeId: RAMEN_ELEMENT.CONTENT });
+  const name: string = '𐐨'.repeat(40);
+  const attribute: Attribute = await actions.createAttribute(node.id, { name, typeId: DataTypes.String });
+  expect(attribute.name).toBe(name);
+  await expect(actions.updateAttribute(node.id, attribute.id, { name: name + 'a' })).rejects.toThrow(
+    'editor.propertyNameTooLong',
+  );
+});
