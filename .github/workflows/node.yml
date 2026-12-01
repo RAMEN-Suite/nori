@@ -7,8 +7,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  # A fixed prefix: in a reusable workflow, github.workflow is the caller's name.
-  group: node-ci-${{ github.ref_name }}
+  # Separate callers and event types while cancelling superseded runs of the same check.
+  group: node-ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions: {}

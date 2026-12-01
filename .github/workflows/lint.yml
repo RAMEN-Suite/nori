@@ -6,8 +6,8 @@ on:
   workflow_call:
 
 concurrency:
-  # A fixed prefix: in a reusable workflow, github.workflow is the caller's name.
-  group: config-lint-${{ github.ref_name }}
+  # Separate callers and event types while cancelling superseded runs of the same check.
+  group: config-lint-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions: {}
