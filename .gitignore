@@ -50,3 +50,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Playwright browser reports and traces
+/playwright-report
+/test-results

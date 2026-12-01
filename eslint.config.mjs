@@ -93,7 +93,7 @@ export default defineConfig(
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
   {
-    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}'],
+    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}', 'e2e/**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       globals: globals.node,

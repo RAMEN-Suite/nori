@@ -27,7 +27,7 @@
     "lint:fix": "npm run lint:editor -- --fix && npm run lint:tools -- --fix",
     "format": "prettier --check . --ignore-unknown",
     "format:fix": "prettier --write . --ignore-unknown",
-    "typecheck": "tsc -p editor/tsconfig.app.json --noEmit && tsc -p editor/tsconfig.spec.json --noEmit && tsc -p electron/tsconfig.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p editor/tsconfig.app.json --noEmit && tsc -p editor/tsconfig.spec.json --noEmit && tsc -p electron/tsconfig.json --noEmit && tsc -p tsconfig.json --noEmit && tsc -p e2e/tsconfig.json --noEmit",
     "verify": "npm run lint && npm run format && npm run typecheck && npm test && npm run build",
     "package": "npm run build && electron-forge package",
     "make": "npm run build && electron-forge make",
@@ -37,7 +37,11 @@
     "setup:electron": "node node_modules/electron/install.js",
     "prepare": "git config core.hooksPath .githooks",
     "ng": "ng",
-    "test": "ng test editor --watch=false"
+    "test": "ng test editor --watch=false",
+    "test:watch": "ng test editor --watch",
+    "test:e2e": "playwright test --config=e2e/playwright.config.ts",
+    "test:e2e:ui": "npm run test:e2e -- --ui",
+    "verify:e2e": "npm run verify && npm run test:e2e"
   },
   "dependencies": {
     "@angular/aria": "^22.2.5",
@@ -76,6 +80,7 @@
     "@electron-forge/plugin-auto-unpack-natives": "^8.0.1",
     "@electron-forge/shared-types": "^8.0.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/d3": "^7.4.3",
     "@types/node": "^26.6.6",
