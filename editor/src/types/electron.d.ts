@@ -1,15 +1,10 @@
+import type { ElectronBridge } from '../../../shared/electron-bridge';
+
+export type { ElectronBridge as Electron } from '../../../shared/electron-bridge';
+
 declare global {
   interface Window {
-    electron?: Electron;
+    electron?: ElectronBridge;
     platform?: string;
   }
-}
-
-/** The desktop bridge exposes only actions used by the editor. */
-export interface Electron {
-  ready(): void;
-  minimise(): void;
-  maximise(): void;
-  close(): void;
-  openExternal(url: string): Promise<void>;
 }
