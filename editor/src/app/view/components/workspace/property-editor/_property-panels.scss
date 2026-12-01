@@ -1,5 +1,4 @@
-@use "../../../../../styles/interaction";
-// List, scrolling and focus rules shared by the node column and the editing windows of the property workspace.
+// List and scrolling rules shared by the node column and the editing windows of the property workspace.
 
 .property-list-scroll,
 .property-detail-scroll {
@@ -15,14 +14,4 @@
 }
 .property-list-scroll > [suiDivider]:first-child {
   margin-top: 0.5rem;
-}
-
-.property-list-item:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--color-base-content) 4%, transparent);
-}
-.property-list-item.is-selected {
-  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
-}
-.property-list-item:focus-visible {
-  @include interaction.focus-ring($inset: true);
 }
