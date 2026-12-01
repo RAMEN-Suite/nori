@@ -31,8 +31,8 @@ import {
   LucideShieldCheck,
   type LucideIconData,
 } from '@lucide/angular';
-import { lucideMask } from '../../../../utils/lucide-mask';
 import { Tab, Tabs } from '@sushi-kit/angular';
+import { lucideMask } from '../../../../utils/lucide-mask';
 
 /** A settings page definition; Sushi retains tab selection and keyboard navigation. */
 @Directive({ selector: 'ng-template[noriSettingsTab]' })

@@ -1,9 +1,9 @@
-import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import en from '../../../../../i18n/en.json';
 import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import { FieldValidationError } from '../../../../../models/FieldValidationError';

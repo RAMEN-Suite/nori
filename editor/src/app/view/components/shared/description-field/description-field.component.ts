@@ -1,4 +1,3 @@
-import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +13,7 @@ import { LucideTextAlignStart } from '@lucide/angular';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { DESCRIPTION_MAX_LENGTH } from '@ramen-suite/core/model';
 import { Textarea } from '@sushi-kit/angular';
+import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import { descriptionLength } from '../../../../utils/descriptions';
 
 @Component({

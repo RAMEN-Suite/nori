@@ -1,7 +1,7 @@
-import { TranslocoService } from '@jsverse/transloco';
 import { signal, type Provider, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 import { type Model, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';

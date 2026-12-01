@@ -1,6 +1,3 @@
-import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
-import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
-import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
@@ -51,6 +48,9 @@ import {
   type Attribute,
   type UpdateAttributeInput,
 } from '@ramen-suite/core/model';
+import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
+import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { DialogService } from '../../../../../services/interaction/dialog.service';

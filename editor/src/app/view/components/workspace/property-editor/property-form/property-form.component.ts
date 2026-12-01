@@ -1,7 +1,3 @@
-import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
-import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   afterNextRender,
@@ -45,6 +41,10 @@ import {
   Toggle,
   type ListTrackBy,
 } from '@sushi-kit/angular';
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
+import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
+import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import { FieldValidationError } from '../../../../../models/FieldValidationError';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { ProjectService } from '../../../../../services/projects/project.service';

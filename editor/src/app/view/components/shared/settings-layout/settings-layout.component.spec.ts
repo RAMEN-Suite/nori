@@ -1,6 +1,6 @@
-import { LucideListTree, LucideUsers, type LucideIconData } from '@lucide/angular';
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { LucideListTree, LucideUsers, type LucideIconData } from '@lucide/angular';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsLayoutComponent, SettingsTabDirective } from './settings-layout.component';
 import { SettingsPageComponent } from './settings-page.component';

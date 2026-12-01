@@ -4,8 +4,10 @@ import angular from 'angular-eslint';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
 import { defineConfig } from 'eslint/config';
+import nori from './tools/eslint/import-groups.mjs';
 
 const rules = {
+  'nori/import-groups': 'error',
   '@typescript-eslint/restrict-template-expressions': ['error', { allowBoolean: true, allowNullish: true, allowNumber: true }],
   '@typescript-eslint/explicit-member-accessibility': [
     'error',
@@ -40,6 +42,7 @@ const rules = {
 
 export default defineConfig(
   { ignores: ['.angular/**', 'dist/**', 'out/**', 'coverage/**', 'node_modules/**', '**/*.js'] },
+  { plugins: { nori } },
   {
     files: ['editor/src/**/*.ts'],
     extends: [

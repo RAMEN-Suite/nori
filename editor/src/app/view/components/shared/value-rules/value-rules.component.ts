@@ -1,4 +1,3 @@
-import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,6 +19,7 @@ import { LucideShieldCheck } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 import { Card, Input, InputNumber, List, ListItemTemplate, Textarea, type ListTrackBy } from '@sushi-kit/angular';
+import { SettingsHeadingDirective } from '../settings-layout/settings-heading.directive';
 import {
   readValueRules,
   choiceValues,

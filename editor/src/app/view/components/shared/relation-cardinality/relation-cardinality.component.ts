@@ -1,9 +1,4 @@
 import {
-  CardinalityOptionsComponent,
-  formatCardinality,
-  equalCardinality,
-} from '../cardinality-options/cardinality-options.component';
-import {
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -16,10 +11,15 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
 import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { type Bounds, type Relation } from '@ramen-suite/core/model';
 import { Button, Popover, PopoverTrigger } from '@sushi-kit/angular';
+import {
+  CardinalityOptionsComponent,
+  formatCardinality,
+  equalCardinality,
+} from '../cardinality-options/cardinality-options.component';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 

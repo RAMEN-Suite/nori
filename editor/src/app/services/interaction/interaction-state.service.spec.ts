@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom, Subject } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { InteractionBlockedError } from '../../models/InteractionBlockedError';
 import { InteractionStateService } from './interaction-state.service';

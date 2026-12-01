@@ -1,9 +1,9 @@
-import { ProjectService } from '../../projects/project.service';
-import { type AffectedProperty } from '../../../utils/removal-summary';
-import { FieldValidationError } from '../../../models/FieldValidationError';
 import { effect, inject, Injectable, Injector, type EffectRef } from '@angular/core';
 import { ModelRef, type Attribute, type AttributeInput } from '@ramen-suite/core/model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ProjectService } from '../../projects/project.service';
+import { type AffectedProperty } from '../../../utils/removal-summary';
+import { FieldValidationError } from '../../../models/FieldValidationError';
 import { DialogService, type OpenDialog } from '../../interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';

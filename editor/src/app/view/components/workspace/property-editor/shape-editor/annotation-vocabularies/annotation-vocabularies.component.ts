@@ -1,4 +1,3 @@
-import { annotationPresetInput } from './annotation-preset-input';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -20,6 +19,7 @@ import { LucidePlus, LucideCheck, LucideTags, LucideSearch } from '@lucide/angul
 import { Button, Input, List, ListItemTemplate, Message } from '@sushi-kit/angular';
 import { RamenModelFormat, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { type Model } from '@ramen-suite/core/model';
+import { annotationPresetInput } from './annotation-preset-input';
 import { SettingsLayoutComponent, SettingsTabDirective } from '../../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';

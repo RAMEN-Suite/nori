@@ -1,8 +1,8 @@
 import { computed, effect, inject, Injectable, type Signal, signal, type WritableSignal } from '@angular/core';
+import { Subject, type Observable } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { type Model } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_MODEL } from '@ramen-suite/core/ramen';
-import { Subject, type Observable } from 'rxjs';
 import { type CreateManifest, type Manifest, type UpdateManifest } from '../../models/Manifest';
 import { type ModelRecord, type ViewSettings } from '../../models/ModelRecord';
 import { indexBy } from '../../utils/collections';

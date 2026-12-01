@@ -1,13 +1,3 @@
-import { FieldValidationError } from '../../../../models/FieldValidationError';
-import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
-import { ProjectService } from '../../../../services/projects/project.service';
-import { ApplicationState } from '../../../../states/application.state';
-import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
-import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
-import { JsonSchemaRulesComponent } from '../../shared/json-schema-rules/json-schema-rules.component';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -68,6 +58,16 @@ import {
   Autocomplete,
   type AutocompleteOption,
 } from '@sushi-kit/angular';
+import { FieldValidationError } from '../../../../models/FieldValidationError';
+import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
+import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
+import { ProjectService } from '../../../../services/projects/project.service';
+import { ApplicationState } from '../../../../states/application.state';
+import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
+import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
+import { JsonSchemaRulesComponent } from '../../shared/json-schema-rules/json-schema-rules.component';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { builtinType } from '../../../../utils/value-rules';

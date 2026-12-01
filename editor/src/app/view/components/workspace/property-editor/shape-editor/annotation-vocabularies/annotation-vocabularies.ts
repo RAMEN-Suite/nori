@@ -1,6 +1,6 @@
+import { type Bounds, type BuiltinType, type Constraint, type TypeRef } from '@ramen-suite/core/model';
 import { STANDOFF_TEI } from './standoff-tei';
 import { ATAG_PRESETS, CIDOC_PRESETS, CORRESPONDENCE_PRESETS, editorialTeiProperties } from './annotation-vocabulary-presets';
-import { type Bounds, type BuiltinType, type Constraint, type TypeRef } from '@ramen-suite/core/model';
 
 export type VocabularyId = 'tei' | 'atag' | 'cidoc';
 export type LocalizedText = Readonly<Partial<Record<'en' | 'de' | 'it', string>>>;

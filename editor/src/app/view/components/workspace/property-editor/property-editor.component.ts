@@ -1,5 +1,3 @@
-import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
-import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import {
   afterEveryRender,
   afterNextRender,
@@ -20,7 +18,6 @@ import {
 } from '@angular/core';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
-import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -31,6 +28,9 @@ import {
   type AccordionValue,
   type MenuItem,
 } from '@sushi-kit/angular';
+import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
+import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
+import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import type { InheritedAttribute, NodeDefinition } from '../../../../models/WorkspaceDetails';
 import type { WorkspaceLocation } from '../../../../models/WorkspaceLocation';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';

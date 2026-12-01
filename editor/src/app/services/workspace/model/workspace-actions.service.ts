@@ -34,6 +34,7 @@ import {
   type AnnotationShapeInput,
   type AnnotationShapeUpdate,
 } from '@ramen-suite/core/ramen';
+import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 import { FieldValidationError } from '../../../models/FieldValidationError';
 import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/ModelRecord';
 import { ProjectService } from '../../projects/project.service';
@@ -44,7 +45,6 @@ import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
-import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
 export type UpdateLevelInput = CreateLevelInput;

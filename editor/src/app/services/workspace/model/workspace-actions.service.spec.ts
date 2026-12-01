@@ -1,6 +1,6 @@
-import { planAnnotationPropertySharing } from '../../../utils/annotation-property-sharing';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { firstValueFrom, ReplaySubject, Subject } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import {
   DataTypes,
@@ -15,8 +15,8 @@ import {
   type Relation,
 } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
-import { firstValueFrom, ReplaySubject, Subject } from 'rxjs';
 import { beforeEach, expect, it, vi, type MockInstance } from 'vitest';
+import { planAnnotationPropertySharing } from '../../../utils/annotation-property-sharing';
 import { type ModelRecord } from '../../../models/ModelRecord';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';

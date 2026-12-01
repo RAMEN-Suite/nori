@@ -1,9 +1,4 @@
 import {
-  CardinalityOptionsComponent,
-  formatCardinality,
-  equalCardinality,
-} from '../../../shared/cardinality-options/cardinality-options.component';
-import {
   afterRenderEffect,
   DestroyRef,
   linkedSignal,
@@ -23,13 +18,18 @@ import {
   type OutputEmitterRef,
 } from '@angular/core';
 import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
-import { ShapeRelationFormComponent } from './shape-relation-form.component';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideTrash, LucidePencil, LucideGitBranch } from '@lucide/angular';
-import { describeAnnotationRule } from './annotation-rule-summary';
 import { Button, Popover } from '@sushi-kit/angular';
 import { ModelRef, type Node, type Relation, type Bounds } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation } from '@ramen-suite/core/ramen';
+import {
+  CardinalityOptionsComponent,
+  formatCardinality,
+  equalCardinality,
+} from '../../../shared/cardinality-options/cardinality-options.component';
+import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { describeAnnotationRule } from './annotation-rule-summary';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 

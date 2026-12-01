@@ -1,5 +1,3 @@
-import { ActionFeedbackComponent } from '../../components/shell/action-feedback/action-feedback.component';
-import { NotificationsComponent } from '../../components/shell/notifications/notifications.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,9 +13,11 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, type ParamMap, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBoxes, LucideGitBranch, LucideLayers, LucideScanEye } from '@lucide/angular';
-import { filter } from 'rxjs';
+import { ActionFeedbackComponent } from '../../components/shell/action-feedback/action-feedback.component';
+import { NotificationsComponent } from '../../components/shell/notifications/notifications.component';
 import { PARAMETERS } from '../../../app-route-parameters';
 import { type Manifest } from '../../../models/Manifest';
 import { type ModelRecord } from '../../../models/ModelRecord';

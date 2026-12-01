@@ -1,7 +1,7 @@
 import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import { Subject, type Observable } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
 import { type Node, type NodeRemovalPreview, type RelationRemovalPreview } from '@ramen-suite/core/model';
-import { Subject, type Observable } from 'rxjs';
 import { getAffectedNodes, getAffectedRelations } from '../../../utils/removal-summary';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 import { DialogService } from '../../interaction/dialog.service';

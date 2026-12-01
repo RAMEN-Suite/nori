@@ -1,6 +1,3 @@
-import { SettingsLayoutComponent, SettingsTabDirective } from '../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -44,6 +41,9 @@ import {
   Input,
   Button,
 } from '@sushi-kit/angular';
+import { SettingsLayoutComponent, SettingsTabDirective } from '../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { ExternalLinkDirective } from '../../../../directives/external-link.directive';
 import { type APP_THEME, APP_THEMES, LIGHT_THEME, type AppTheme } from '../../../../models/Appearance';
 import { Languages, type AppLanguage } from '../../../../i18n/languages';

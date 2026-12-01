@@ -1,5 +1,3 @@
-import { ShapeRelationFormComponent } from './shape-relation-form.component';
-import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -73,6 +71,8 @@ import {
   PopoverTrigger,
   type ListTrackBy,
 } from '@sushi-kit/angular';
+import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { FieldValidationError } from '../../../../../models/FieldValidationError';

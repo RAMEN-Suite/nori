@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { LucideInfo } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
 import { type Node } from '@ramen-suite/core/model';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
-import { TranslocoDirective } from '@jsverse/transloco';
 import { NodeAttributesComponent } from './node-attributes/node-attributes.component';
 import { NodeBasicsComponent } from './node-basics/node-basics.component';
 

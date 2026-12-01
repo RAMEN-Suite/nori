@@ -1,10 +1,10 @@
-import { FieldValidationError } from '../../../../../models/FieldValidationError';
-import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { DataTypes, type Attribute } from '@ramen-suite/core/model';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { FieldValidationError } from '../../../../../models/FieldValidationError';
+import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { TranslationLoader } from '../../../../../i18n/translation-loader';
 import en from '../../../../../i18n/en.json';
 import { ProjectService } from '../../../../../services/projects/project.service';

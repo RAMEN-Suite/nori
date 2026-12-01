@@ -1,4 +1,3 @@
-import type { DataTypeOption } from '../../../../../../utils/data-type-options';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,6 +15,7 @@ import { DOCUMENT } from '@angular/common';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideBookOpen, LucideLayers } from '@lucide/angular';
 import { Autocomplete, AutocompleteItemTemplate, Button } from '@sushi-kit/angular';
+import type { DataTypeOption } from '../../../../../../utils/data-type-options';
 import { TooltipDirective } from '../../../../../../directives/tooltip.directive';
 
 @Component({
