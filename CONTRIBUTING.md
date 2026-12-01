@@ -74,7 +74,7 @@ fix(editor): preserve annotation fields when cancelling a review
 - Scopes: `editor`, `desktop`, `tools`, `deps`, `release`; combine scopes for a change spanning layers.
 - Keep commits focused and use the same convention for pull request titles.
 
-The local commit hook checks commit messages after `npm run prepare`. CI currently checks the application, configuration and browser workflows; it does not lint commit messages or pull request titles. Nori does not currently generate a changelog from commit types.
+The local commit hook checks commit messages after `npm run prepare`. CI checks the application, configuration and browser workflows. Commit messages and pull request titles use the same pinned shared RAMEN Suite workflows as Sushi Angular. Nori does not currently generate a changelog from commit types.
 
 ## Review checklist
 
