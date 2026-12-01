@@ -25,6 +25,7 @@ jobs:
     uses: ./.github/workflows/lint.yml
     permissions:
       contents: read # required by the called jobs to check out the repository
+      security-events: write # required by the called jobs to upload SARIF reports
 
   build:
     name: Build and test the Pages site
