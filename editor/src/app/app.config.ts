@@ -57,7 +57,7 @@ export const appConfig: ApplicationConfig = {
           if (isWorkspaceRoute(to)) transition.types.add('open-workspace');
         },
       }),
-      // Hash URLs (`/NORI/#/ws/…`) need no server rewrites, so they work on GitHub Pages and in Electron alike.
+      // Hash URLs keep client routes out of file requests, supporting static hosting and Electron without server rewrites.
       withHashLocation(),
     ),
     ...(window.location.protocol === 'file:' ? [{ provide: LocationStrategy, useClass: DesktopLocationStrategy }] : []),

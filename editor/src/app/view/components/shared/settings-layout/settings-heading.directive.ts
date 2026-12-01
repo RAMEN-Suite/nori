@@ -1,6 +1,5 @@
 import { Directive } from '@angular/core';
 
-/** Align text and decorative icons consistently on headings, legends and labels. */
 @Directive({
   selector: '[noriSettingsHeading]',
   host: {

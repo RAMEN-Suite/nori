@@ -10,7 +10,6 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
-/** Plays the logo intro and reports when it has finished. */
 @Component({
   selector: 'nori-logo-intro',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -6,7 +6,6 @@ import { Button, List, ListItemTemplate } from '@sushi-kit/angular';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 
-/** Lets the user pick a relation when several fit between two nodes. */
 @Component({
   selector: 'nori-choose-relation-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

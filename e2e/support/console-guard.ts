@@ -3,7 +3,6 @@ import { test as base, expect, type ConsoleMessage, type JSHandle } from '@playw
 export type AppTarget = 'production' | 'development';
 
 interface Fixtures {
-  /** Which build the suite runs against; set per config, see `support/config.ts`. */
   appTarget: AppTarget;
   /** Automatic fixture without a value; it only observes the page. */
   consoleGuard: undefined;
@@ -14,13 +13,7 @@ interface ErrorDetails {
   readonly message: string;
 }
 
-/**
- * Development-only exception. With motion off or inside the workspace, `app.config.ts` calls `skipTransition()` on
- * the router's view transition. Angular's router then logs the rejected `ready` promise with `console.error`, but
- * only when `ngDevMode` is on; production builds stay silent. Each engine words the AbortError differently; only
- * these exact messages for an explicit `skipTransition()` are allowed. Firefox's wording is unconfirmed: if a dev run
- * fails with a different skip message, add that exact text here.
- */
+// Angular logs intentional transition aborts in development; production and page errors have no exception.
 const SKIPPED_TRANSITION_MESSAGES: ReadonlySet<string> = new Set([
   'Transition was skipped', // Chromium, older releases
   'Transition was skipped. skipTransition() called', // Chromium
@@ -42,7 +35,9 @@ async function errorDetails(argument: JSHandle): Promise<ErrorDetails | null> {
 async function describe(message: ConsoleMessage): Promise<{ text: string; errors: readonly ErrorDetails[] }> {
   const details: readonly (ErrorDetails | null)[] = await Promise.all(message.args().map(errorDetails));
   const errors: readonly ErrorDetails[] = details.filter((detail): detail is ErrorDetails => detail !== null);
-  const text: string = errors.length ? errors.map((error): string => `${error.name}: ${error.message}`).join(' ') : message.text();
+  const text: string = errors.length
+    ? errors.map((error): string => `${error.name}: ${error.message}`).join(' ')
+    : message.text();
   const { url, lineNumber } = message.location();
   return { text: `${text}${url ? ` (${url}:${String(lineNumber)})` : ''}`, errors };
 }

@@ -6,7 +6,6 @@ import { Badge } from '@sushi-kit/angular';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../../../services/workspace/workspace.service';
 
-/** Displays a property’s name, data type, bounds and status hints. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-attribute',

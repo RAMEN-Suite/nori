@@ -7,7 +7,6 @@ import { IconTooltipDirective } from '../../../../../directives/tooltip.directiv
 import { NodeEditingService } from '../../../../../services/workspace/editing/node-editing.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 
-/** Floating actions for the selected node on the canvas. */
 @Component({
   selector: 'nori-node-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,

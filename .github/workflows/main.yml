@@ -1,6 +1,6 @@
 name: Main
 
-# Every push to main runs the complete CI and deploys GitHub Pages only if all of it passes.
+# Deploy the tested web build only after all checks pass.
 on:
   push:
     branches: [main]

@@ -18,7 +18,6 @@ import { FeedbackComponent } from '../../shared/feedback/feedback.component';
 import { NotificationService } from '../../../../services/interaction/notification.service';
 import { ApplicationState } from '../../../../states/application.state';
 
-/** Outlet for transient status notifications. */
 @Component({
   selector: 'nori-notifications',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -7,7 +7,6 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
 import { SettingsDialog } from '../../dialogs/settings/settings.dialog';
 
-/** Opens the settings dialog and shows its shortcut. */
 @Component({
   selector: 'nori-settings-button',
   host: { class: 'inline-flex shrink-0' },

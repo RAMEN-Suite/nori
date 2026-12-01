@@ -6,7 +6,6 @@ import italian from './it.json';
 export type TranslationLanguage = 'de' | 'en' | 'it';
 export type AppLanguage = 'system' | TranslationLanguage;
 
-/** Supported translation catalogues and language helpers. */
 export class Languages {
   public static readonly translations: Readonly<Record<TranslationLanguage, Translation>> = {
     de: german,

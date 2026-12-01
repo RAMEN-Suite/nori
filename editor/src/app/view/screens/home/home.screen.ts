@@ -15,7 +15,6 @@ import { BrandIllustrationComponent } from '../../components/projects/brand-illu
 import { EntryBackdropComponent } from '../../components/projects/entry-backdrop/entry-backdrop.component';
 import { SettingsButtonComponent } from '../../components/shell/settings-button/settings-button.component';
 
-/** Start page with the intro and entry points to create, open or import a project. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-home',

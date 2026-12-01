@@ -1,8 +1,4 @@
-/**
- * Base path of the GitHub Pages build. The project page `sebenns.github.io/NORI/` needs `/NORI/`;
- * a custom domain or a user page needs `/`. CI passes the value from `actions/configure-pages` as `NORI_BASE_HREF`.
- * The desktop build keeps `./` from the `production` configuration, because Electron loads `file://` URLs.
- */
+// Subdirectory deployments need a base path such as /NORI/; an empty path means the domain root.
 export const DEFAULT_WEB_BASE_HREF: string = '/NORI/';
 
 /** Normalises a base path to start and end with a slash; an empty value means the site root. */

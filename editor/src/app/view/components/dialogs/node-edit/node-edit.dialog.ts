@@ -21,7 +21,6 @@ import { nameLength } from '../../../../utils/model-names';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
-/** Dialog for a node's name and description. */
 @Component({
   selector: 'nori-node-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,

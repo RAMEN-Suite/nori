@@ -58,7 +58,6 @@ import { ModelValidationComponent } from '../model-validation/model-validation.c
 import { SettingsButtonComponent } from '../../shell/settings-button/settings-button.component';
 import { type GraphImageFormat } from '../graph-view/graph/graph.image-export';
 
-/** Workspace tool bar: graph tools, panel toggles, validation and export. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-tool-bar',

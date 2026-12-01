@@ -3,7 +3,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideFolderOpen, LucideFolderPlus } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
 
-/** Switches between the create and open workflows. */
 @Component({
   selector: 'nori-project-alternative',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -9,7 +9,6 @@ import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
 import { NodeAttributesComponent } from './node-attributes/node-attributes.component';
 import { NodeBasicsComponent } from './node-basics/node-basics.component';
 
-/** Inspector summary of the selected node. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-view',

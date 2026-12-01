@@ -25,7 +25,6 @@ import { WorkspaceService } from '../../../../services/workspace/workspace.servi
 
 type RelationEnd = 'from' | 'to';
 
-/** Shows and edits the cardinality of one relation end. */
 @Component({
   selector: 'nori-relation-cardinality',
   changeDetection: ChangeDetectionStrategy.OnPush,

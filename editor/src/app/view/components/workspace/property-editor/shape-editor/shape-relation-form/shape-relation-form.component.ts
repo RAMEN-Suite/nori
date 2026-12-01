@@ -26,7 +26,6 @@ import { describeAnnotationRule } from '../annotation-rule-summary';
 import { FieldValidationError } from '../../../../../../models/field-validation-error';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
 
-/** Form for one annotation rule: direction, relationship targets and cardinality. */
 @Component({
   selector: 'nori-shape-relation-form',
   changeDetection: ChangeDetectionStrategy.OnPush,

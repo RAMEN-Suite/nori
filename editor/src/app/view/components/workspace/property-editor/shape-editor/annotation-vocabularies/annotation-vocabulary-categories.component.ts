@@ -16,7 +16,6 @@ import { Button } from '@sushi-kit/angular';
 import { type VocabularyCategory } from './vocabulary-categories';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 
-/** Paged menu of vocabulary categories that emits the chosen category. */
 @Component({
   selector: 'nori-annotation-vocabulary-categories',
   changeDetection: ChangeDetectionStrategy.OnPush,

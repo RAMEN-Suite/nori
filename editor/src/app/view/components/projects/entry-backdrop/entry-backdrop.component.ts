@@ -6,7 +6,6 @@ interface BackdropNode {
   readonly radius: number;
 }
 
-/** Decorative network artwork behind the project entry forms. */
 @Component({
   selector: 'nori-entry-backdrop',
   changeDetection: ChangeDetectionStrategy.OnPush,

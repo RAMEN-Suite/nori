@@ -10,14 +10,11 @@ interface Server {
   readonly port: number;
   readonly path: string;
   readonly timeout: number;
-  /** Reuse a server that is already running on the port; never for the Pages build, which must be fresh. */
   readonly reuse: boolean;
 }
 
 const servers: Readonly<Record<AppTarget, Server>> = {
-  // The GitHub Pages build under its real base path, served like Pages. Building takes a while.
   production: { command: 'npm run serve:e2e', port: 4201, path: webBaseHref(), timeout: 300_000, reuse: false },
-  // The development server shows Angular's dev-mode diagnostics, such as emits on destroyed outputs.
   development: {
     command: 'npm run start:editor -- --host=127.0.0.1 --port=4202 --prebundle=false',
     port: 4202,
@@ -27,7 +24,6 @@ const servers: Readonly<Record<AppTarget, Server>> = {
   },
 };
 
-/** Shared Playwright settings for both targets; only the server and `appTarget` differ. */
 export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarget: AppTarget }> {
   const server: Server = servers[target];
   const baseURL: string = `http://127.0.0.1:${String(server.port)}${server.path}`;

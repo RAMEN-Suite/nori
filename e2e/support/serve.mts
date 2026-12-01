@@ -1,10 +1,4 @@
-/**
- * Serves the GitHub Pages build for Playwright and behaves like Pages: files are served below the base path,
- * the base path without a trailing slash redirects, and everything else is a 404. There is deliberately no
- * index.html fallback, so a route that only works with server rewrites fails here as it would on Pages.
- *
- * Usage: node e2e/support/serve.mts [port]
- */
+// Match static hosting: serve existing files below the base path without a route fallback.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
