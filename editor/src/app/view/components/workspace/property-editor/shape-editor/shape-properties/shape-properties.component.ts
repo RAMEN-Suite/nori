@@ -14,6 +14,7 @@ import {
   type Signal,
   type WritableSignal,
   type OutputEmitterRef,
+  DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -65,6 +66,7 @@ interface ShapePropertyItem {
   styleUrl: './shape-properties.component.scss',
 })
 export class ShapePropertiesComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private mutationQueue: Promise<void> = Promise.resolve();
   public readonly shapeId: InputSignal<string> = input.required();
   public readonly properties: InputSignal<readonly Attribute[]> = input.required();
@@ -199,7 +201,8 @@ export class ShapePropertiesComponent {
   protected async details(id: string): Promise<void> {
     const shapeId: string = this.shapeId();
     await this.mutationQueue;
-    if (shapeId === this.shapeId() && this.properties().some((item) => item.id === id)) this.inspect.emit(id);
+    if (this.destroyRef.destroyed || shapeId !== this.shapeId()) return;
+    if (this.properties().some((item) => item.id === id)) this.inspect.emit(id);
   }
 
   protected async duplicate(property: Attribute): Promise<void> {

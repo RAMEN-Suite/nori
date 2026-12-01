@@ -148,7 +148,8 @@ export class ProjectOpenComponent implements OnInit {
       this.error.set(this.translations.translate(errorKey));
     } finally {
       this.isBusy.set(false);
-      this.busyChange.emit(false);
+      // Opening a project navigates away and destroys this component.
+      if (!this.destroyRef.destroyed) this.busyChange.emit(false);
     }
   }
 }

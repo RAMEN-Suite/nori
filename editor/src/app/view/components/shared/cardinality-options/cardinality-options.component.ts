@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, output, type InputSignal, type OutputEmitterRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  type InputSignal,
+  type OutputEmitterRef,
+  DestroyRef,
+  inject,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button, Divider, InputNumber } from '@sushi-kit/angular';
 import type { Bounds } from '@ramen-suite/core/model';
@@ -17,6 +26,7 @@ export function equalCardinality(left: Bounds, right: Bounds): boolean {
   templateUrl: './cardinality-options.component.html',
 })
 export class CardinalityOptionsComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   public readonly bounds: InputSignal<Bounds> = input.required();
   public readonly inputId: InputSignal<string> = input.required();
   public readonly disabled: InputSignal<boolean> = input(false);
@@ -33,7 +43,7 @@ export class CardinalityOptionsComponent {
     { key: 'editor.propertyCardinality.nonEmpty.label', bounds: { lowerBound: 1, upperBound: -1 } },
   ];
   protected async selectPreset(bounds: Bounds): Promise<void> {
-    if (!this.disabled() && (await this.save()(bounds))) this.presetSaved.emit();
+    if (!this.disabled() && (await this.save()(bounds)) && !this.destroyRef.destroyed) this.presetSaved.emit();
   }
   protected async saveCustom(minimum: InputNumber, maximum: InputNumber): Promise<void> {
     if (this.disabled()) return;

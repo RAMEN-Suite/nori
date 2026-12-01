@@ -8,6 +8,7 @@ import {
   type OutputEmitterRef,
   type Signal,
   type WritableSignal,
+  DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -68,6 +69,7 @@ interface BaseNodeGroup {
   styleUrl: './base-nodes.component.scss',
 })
 export class BaseNodesComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly nodeEditing: NodeEditingService = inject(NodeEditingService);
   private readonly projects: ProjectService = inject(ProjectService);
@@ -114,7 +116,7 @@ export class BaseNodesComponent {
   protected async handleSelect(reference: string): Promise<void> {
     try {
       await this.navigation.navigateToNode(this.workspace.store.currentLevelIndex(), reference);
-      this.nodeSelected.emit();
+      if (!this.destroyRef.destroyed) this.nodeSelected.emit();
     } catch (error: unknown) {
       this.projects.reportError(error);
     }

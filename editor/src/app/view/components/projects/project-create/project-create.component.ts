@@ -8,6 +8,7 @@ import {
   type InputSignal,
   type OutputEmitterRef,
   type WritableSignal,
+  DestroyRef,
 } from '@angular/core';
 import { FormsModule, type NgForm } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -45,6 +46,7 @@ import { ProjectAlternativeComponent } from '../project-alternative/project-alte
   styleUrls: ['../styles/entry-shell.scss', '../styles/project-entry.scss'],
 })
 export class ProjectCreateComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly navigation: NavigationService = inject(NavigationService);
@@ -91,7 +93,8 @@ export class ProjectCreateComponent {
       this.error.set(this.translations.translate('create.error'));
     } finally {
       this.isBusy.set(false);
-      this.busyChange.emit(false);
+      // A successful create navigates away and destroys this component.
+      if (!this.destroyRef.destroyed) this.busyChange.emit(false);
     }
   }
 }

@@ -11,6 +11,7 @@ import {
   linkedSignal,
   type Signal,
   type WritableSignal,
+  DestroyRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -89,6 +90,7 @@ interface MutableNodeGroup extends Omit<NodeGroup, 'items'> {
   styleUrl: './refinements.component.scss',
 })
 export class RefinementsComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly nodeEditing: NodeEditingService = inject(NodeEditingService);
@@ -160,7 +162,7 @@ export class RefinementsComponent {
   protected async handleSelect(id: string): Promise<void> {
     try {
       await this.navigation.navigateToNode(this.workspace.store.currentLevelIndex(), id);
-      this.nodeSelected.emit();
+      if (!this.destroyRef.destroyed) this.nodeSelected.emit();
     } catch (error: unknown) {
       this.projects.reportError(error);
     }
