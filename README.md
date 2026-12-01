@@ -9,7 +9,7 @@ With Nori you can:
 - define annotation shapes, reuse curated vocabularies (TEI, ATAG, CIDOC CRM) and share annotation properties
 - work on a graph canvas, inspect a node's neighbourhood and export either view as SVG or PNG
 - validate models, undo and redo every command, and import or export RAMEN files
-- switch between English, German and Italian, and between light, dark and custom themes
+- switch between English, German, French, Spanish and Italian, and between light, dark and custom themes
 
 ## Quick start
 
@@ -57,3 +57,5 @@ You may obtain a copy of the License at:
 http://www.apache.org/licenses/LICENSE-2.0
 
 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an **"AS IS" BASIS**, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+
+Roboto Flex is licensed under the [SIL Open Font License 1.1](editor/public/licences/RobotoFlex-OFL.txt). Its copyright notice and full licence ship with both builds under `licences/RobotoFlex-OFL.txt`.
