@@ -65,7 +65,6 @@ interface ShapePropertyItem {
   styleUrl: './shape-properties.component.scss',
 })
 export class ShapePropertiesComponent {
-  protected readonly nameMaxLength: number = PROPERTY_NAME_MAX_LENGTH;
   private mutationQueue: Promise<void> = Promise.resolve();
   public readonly shapeId: InputSignal<string> = input.required();
   public readonly properties: InputSignal<readonly Attribute[]> = input.required();

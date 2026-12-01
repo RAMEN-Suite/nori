@@ -139,7 +139,6 @@
                         size="sm"
                         class="text-sm"
                         [class]="statusPadding(property)"
-                        [maxlength]="nameMaxLength"
                         [attr.aria-label]="
                           t('editor.propertyName') +
                           ': ' +
@@ -236,7 +235,6 @@
                     class="text-sm"
                     (blur)="leaveNewName($event)"
                     data-new-property
-                    [maxlength]="nameMaxLength"
                     [attr.aria-label]="t('editor.propertyList.newName')"
                     [placeholder]="t('editor.propertyList.newName')"
                     [readonly]="isCreating()"

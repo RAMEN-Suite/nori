@@ -48,7 +48,6 @@
             size="sm"
             name="name"
             [disabled]="!editable()"
-            [maxlength]="nameMaxLength"
             [ngModel]="name()"
             (ngModelChange)="handleName($event)"
             [invalid]="!!nameError()"

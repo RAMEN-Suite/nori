@@ -80,8 +80,12 @@ export class WorkspaceActionsService {
   public async updateNode(nodeId: string, patch: UpdateNodeInput): Promise<void> {
     this.interactions.assertCanMutate();
 
-    if (patch.name !== undefined) this.requireAvailableNodeName(patch.name, nodeId);
-    await this.persistValidatedChange((draft: RamenModel): ModelChange<Node> => draft.updateNode(nodeId, patch));
+    const modelId: string = this.store.getDraft().getModel().id;
+    if (ModelRef.isQualified(nodeId) && ModelRef.splitQualified(nodeId).modelId !== modelId)
+      throw new Error(this.translations.translate('editor.nodeUnavailable'));
+    const localId: string = ModelRef.localId(nodeId);
+    if (patch.name !== undefined) this.requireAvailableNodeName(patch.name, localId);
+    await this.persistValidatedChange((draft: RamenModel): ModelChange<Node> => draft.updateNode(localId, patch));
   }
 
   public getAvailableNodeName(preferred: string): string {

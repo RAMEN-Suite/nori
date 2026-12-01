@@ -599,3 +599,26 @@ it('renames a node property and replaces shape declarations as a single undoable
   await actions.undo(true, 'properties');
   expect(store.getModels()).toEqual(before);
 });
+
+it('renames a local node selected through a qualified chip reference and preserves undo', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
+  const modelId: string = store.getDraft().getModel().id;
+  const reference: string = ModelRef.qualify(modelId, node.id);
+  expect(store.getDraft().getNode(reference)?.id).toBe(node.id);
+  await actions.updateNode(reference, { name: 'Writer' });
+  expect(store.getDraft().getNode(node.id)?.name).toBe('Writer');
+  await actions.undo();
+  expect(store.getDraft().getNode(node.id)?.name).toBe('Person');
+});
+
+it('does not strip the owner from a foreign reference and accidentally edit a local node', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = await actions.createNode({ name: 'Person', baseNodeId: RAMEN_ELEMENT.ENTITY });
+  const foreignModelId: string | undefined = store.getModels().find((model) => model.id !== store.getDraft().getModel().id)?.id;
+  if (!foreignModelId) throw new Error('Missing imported model');
+  await expect(actions.updateNode(ModelRef.qualify(foreignModelId, node.id), { name: 'Writer' })).rejects.toThrow();
+  expect(store.getDraft().getNode(node.id)?.name).toBe('Person');
+});

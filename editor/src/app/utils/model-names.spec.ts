@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { availableName, copyName, exportFileName } from './model-names';
+import { availableName, copyName, exportFileName, nameLength } from './model-names';
 
 it('appends the first free numeric suffix and keeps every candidate within the limit', (): void => {
   const taken: ReadonlySet<string> = new Set(['title', 'title2', 'abcdefghij']);
@@ -17,4 +17,10 @@ it('counts Unicode code points rather than UTF-16 units', (): void => {
 
 it('derives lowercase export file names from model names', (): void => {
   expect(exportFileName('Letter Edition', 'json')).toBe('letteredition.json');
+});
+
+it('counts actual code points without changing the property name being validated', (): void => {
+  expect(nameLength('𐐨'.repeat(40))).toBe(40);
+  expect(nameLength('a'.repeat(41))).toBe(41);
+  expect(nameLength('e\u0301')).toBe(2);
 });

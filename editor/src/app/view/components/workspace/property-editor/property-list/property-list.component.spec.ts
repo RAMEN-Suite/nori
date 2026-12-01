@@ -209,3 +209,14 @@ it('keeps the rename draft and its conflict when replacement confirmation is can
   expect(property.name).toBe('value');
   expect(update).not.toHaveBeenCalled();
 });
+
+it('counts supplementary Unicode letters as single characters when validating property drafts', (): void => {
+  const list: PropertyListHarness = TestBed.runInInjectionContext(() => new PropertyListHarness());
+  const name: string = '𐐨'.repeat(40);
+  expect(name.length).toBe(80);
+  list.typeNewName(name);
+  expect(list.creationMessage()).toBeNull();
+  expect(list.creationName()).toBe(name);
+  list.typeNewName(name + 'a');
+  expect(list.creationMessage()).toBe(en.editor.propertyNameTooLong.replace('{{maximum}}', '40'));
+});

@@ -48,7 +48,7 @@ import {
   type Attribute,
   type UpdateAttributeInput,
 } from '@ramen-suite/core/model';
-import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
+import { nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
 import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
@@ -108,7 +108,6 @@ interface PropertyIssue {
   styleUrl: './property-list.component.scss',
 })
 export class PropertyListComponent {
-  protected readonly nameMaxLength: number = PROPERTY_NAME_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -416,7 +415,7 @@ export class PropertyListComponent {
   private nameError(value: string, property?: Attribute, allowReplacement: boolean = false): string | null {
     const name: string = value.trim();
     if (!name) return this.translations.translate('editor.propertyNameRequired');
-    if (name.length > PROPERTY_NAME_MAX_LENGTH)
+    if (nameLength(name) > PROPERTY_NAME_MAX_LENGTH)
       return this.translations.translate('editor.propertyNameTooLong', { maximum: PROPERTY_NAME_MAX_LENGTH });
     if (
       [...this.properties(), ...this.inherited().map((item) => item.attribute)].some(

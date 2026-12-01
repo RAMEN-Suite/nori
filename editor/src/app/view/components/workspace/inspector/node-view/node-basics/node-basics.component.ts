@@ -26,7 +26,6 @@ import { WorkspaceService } from '../../../../../../services/workspace/workspace
   templateUrl: './node-basics.component.html',
 })
 export class NodeBasicsComponent {
-  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   private readonly projects: ProjectService = inject(ProjectService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
 

@@ -5,6 +5,11 @@ export const PROPERTY_NAME_MAX_LENGTH: number = 40;
 
 const COPY_SUFFIX: string = 'Copy';
 
+/** Counts name characters in Unicode code points, as Core's schemas do. */
+export function nameLength(name: string): number {
+  return Array.from(name).length;
+}
+
 /** Truncates by Unicode code points, the unit Core uses for name lengths. */
 export function truncateName(name: string, maxLength: number): string {
   return Array.from(name).slice(0, maxLength).join('');

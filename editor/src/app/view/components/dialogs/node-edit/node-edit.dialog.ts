@@ -17,6 +17,7 @@ import { Input } from '@sushi-kit/angular';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
+import { nameLength } from '../../../../utils/model-names';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
@@ -28,7 +29,6 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {
-  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
   protected readonly dialogs: DialogService = inject(DialogService);
@@ -44,6 +44,12 @@ export class NodeEditDialog implements OnInit {
     return this.workspace.queries
       .currentNodes()
       .some((entry: Node): boolean => entry.id !== this.node().id && entry.name === name);
+  });
+  protected readonly nameIssue: Signal<string | null> = computed(() => {
+    const name: string = ModelNames.normaliseClassifierName(this.draftName().trim());
+    if (!name) return 'editor.nodeNameRequired';
+    if (nameLength(name) > ModelNames.CLASSIFIER_MAX_LENGTH) return 'editor.classifierNameInvalid';
+    return this.hasDuplicateName() ? 'editor.nodeNameTaken' : null;
   });
   private readonly projects: ProjectService = inject(ProjectService);
   private saveQueue: Promise<void> = Promise.resolve();
@@ -70,7 +76,7 @@ export class NodeEditDialog implements OnInit {
     const context: WorkspaceContext | null = this.context;
     if (!context || !this.editable() || !this.workspace.isCurrent(context) || !isDescriptionValid(this.draftDescription()))
       return;
-    if (!this.draftName().trim() || this.draftName().length > ModelNames.CLASSIFIER_MAX_LENGTH || this.hasDuplicateName()) return;
+    if (this.nameIssue()) return;
     const patch: { name: string; description: string } = {
       name: ModelNames.toPascalName(this.draftName().trim()),
       description: descriptionValue(this.draftDescription()),

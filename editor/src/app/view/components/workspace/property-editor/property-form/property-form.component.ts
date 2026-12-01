@@ -51,7 +51,6 @@ import { ProjectService } from '../../../../../services/projects/project.service
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
-import { PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
 import { builtinType } from '../../../../../utils/value-rules';
 import { ValueRulesComponent } from '../../../shared/value-rules/value-rules.component';
 
@@ -130,8 +129,6 @@ export class PropertyFormComponent {
   private readonly multipleWithToggle: readonly PropertyOption[] = ['multiple', ...this.multipleOptions];
   private readonly listUsageOptions: readonly PropertyOption[] = ['readonly', 'key'];
   private readonly singleUsageOptions: readonly PropertyOption[] = ['required', ...this.listUsageOptions];
-
-  protected readonly nameMaxLength: number = PROPERTY_NAME_MAX_LENGTH;
 
   private readonly draft: WritableSignal<PropertyDraft> = linkedSignal({
     source: this.currentAttribute,

@@ -5,7 +5,6 @@
         <nori-inline-name-input
           name="nodeName"
           fieldClass="h-8 text-xl font-semibold"
-          [maxLength]="nameMaxLength"
           [label]="t('editor.nodeName')"
           [value]="rename.draft()"
           (valueChange)="rename.change($event)"
