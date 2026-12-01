@@ -107,6 +107,7 @@ interface PropertyIssue {
   styleUrl: './property-list.component.scss',
 })
 export class PropertyListComponent {
+  protected readonly nameMaxLength: number = PROPERTY_NAME_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);

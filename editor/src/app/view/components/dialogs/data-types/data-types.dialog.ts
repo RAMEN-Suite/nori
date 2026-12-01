@@ -76,6 +76,7 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
 import { ValueRulesComponent } from '../../shared/value-rules/value-rules.component';
 import { catalogueDataTypes, dataTypeUsages } from '../../../../utils/data-type-catalogue';
 import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
+import { availableName } from '../../../../utils/model-names';
 
 interface DataTypeGroup {
   readonly id: string;
@@ -410,16 +411,11 @@ export class DataTypesDialog implements OnDestroy {
         .find((model: Model): boolean => model.id === modelId)
         ?.classifiers.map((item): string => ModelNames.foldClassifierName(item.name.trim())) ?? []),
     ]);
-    let name: string = base;
-    let suffix: number = 2;
-    while (names.has(ModelNames.foldClassifierName(name))) {
-      const ending: string = String(suffix++);
-      name =
-        Array.from(base)
-          .slice(0, ModelNames.CLASSIFIER_MAX_LENGTH - ending.length)
-          .join('') + ending;
-    }
-    return name;
+    return availableName(
+      base,
+      (name: string): boolean => names.has(ModelNames.foldClassifierName(name)),
+      ModelNames.CLASSIFIER_MAX_LENGTH,
+    );
   }
 
   protected update(patch: Partial<DataTypeDraft>): void {

@@ -18,7 +18,7 @@
             [attr.aria-label]="t('editor.propertyName')"
             [ngModel]="nameDrafts()[property.id] ?? property.name"
             (ngModelChange)="changeName(property, $event)"
-            maxlength="40"
+            [maxlength]="nameMaxLength"
             [disabled]="!editable()"
             [invalid]="issue?.field === 'name'"
             [touched]="issue?.field === 'name'"
@@ -100,7 +100,7 @@
           data-new-shape-property
           [attr.aria-label]="t('editor.propertyList.newName')"
           [placeholder]="t('editor.propertyList.newName')"
-          maxlength="40"
+          [maxlength]="nameMaxLength"
           [invalid]="newIssue?.field === 'name'"
           [touched]="newIssue?.field === 'name'"
           [attr.aria-invalid]="newIssue?.field === 'name' ? 'true' : null"

@@ -28,6 +28,7 @@ import { IconTooltipDirective } from '../../../../../../directives/tooltip.direc
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../../dialogs/confirmation/confirmation.dialog';
 import { DataTypesDialog } from '../../../../dialogs/data-types/data-types.dialog';
 import { PropertyTypeComponent } from '../../property-list/property-type/property-type.component';
+import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../../../../utils/model-names';
 
 interface ShapePropertyError {
   readonly id: string;
@@ -63,6 +64,7 @@ interface ShapePropertyItem {
   styleUrl: './shape-properties.component.scss',
 })
 export class ShapePropertiesComponent {
+  protected readonly nameMaxLength: number = PROPERTY_NAME_MAX_LENGTH;
   private mutationQueue: Promise<void> = Promise.resolve();
   public readonly shapeId: InputSignal<string> = input.required();
   public readonly properties: InputSignal<readonly Attribute[]> = input.required();
@@ -203,10 +205,12 @@ export class ShapePropertiesComponent {
   protected async duplicate(property: Attribute): Promise<void> {
     await this.mutationQueue;
     property = this.properties().find((item) => item.id === property.id) ?? property;
-    const names: Set<string> = new Set(this.properties().map((item) => item.name));
-    const base: string = property.name.slice(0, 36) + 'Copy';
-    let name: string = base;
-    for (let suffix: number = 2; names.has(name); suffix++) name = `${base.slice(0, 40 - String(suffix).length)}${suffix}`;
+    const names: ReadonlySet<string> = new Set(this.properties().map((item) => item.name));
+    const name: string = availableName(
+      copyName(property.name, PROPERTY_NAME_MAX_LENGTH),
+      (candidate: string): boolean => names.has(candidate),
+      PROPERTY_NAME_MAX_LENGTH,
+    );
     const { id: _id, ...values }: Attribute = property;
     await this.mutate(async (shapeId) => {
       const copy: Attribute = await this.workspace.actions.saveShapeProperty(shapeId, {

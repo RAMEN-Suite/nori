@@ -68,7 +68,7 @@ import { type WorkspaceLocation } from '../../../../../models/workspace-location
 import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
 import { ExportService } from '../../../../../services/persistence/export.service';
 import { type ShortcutAction } from '../../../../../utils/shortcuts/definitions';
-import { toCamelName } from '../../../../../utils/model-names';
+import { exportFileName } from '../../../../../utils/model-names';
 import { GraphImageExport, type GraphImageFormat } from '../../graph-view/graph/graph.image-export';
 
 interface NodeSearchOption extends AutocompleteOption, NodeDefinition {
@@ -379,11 +379,9 @@ export class NodeNeighbourhoodComponent {
     const svg: SVGSVGElement | undefined = this.root?.svg;
     const root: SVGGElement | null | undefined = this.root?.selection.node();
     if (!svg || !root || !this.graph().nodes.length) return;
-    const name: string = toCamelName(this.workspace.store.currentModelRecord()?.name ?? 'model').toLowerCase();
+    const fileName: string = exportFileName(this.workspace.store.currentModelRecord()?.name ?? 'model', format);
     try {
-      const snapshot: Blob = GraphImageExport.svg(svg, root);
-      const image: Blob = format === 'svg' ? snapshot : await GraphImageExport.png(snapshot);
-      await this.export.exportBlob(image, `${name}.${format}`, format.toUpperCase());
+      await this.export.exportBlob(await GraphImageExport.render(svg, root, format), fileName, format.toUpperCase());
     } catch (error: unknown) {
       this.projects.reportError(error);
     }

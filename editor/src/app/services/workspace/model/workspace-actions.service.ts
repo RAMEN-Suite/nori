@@ -41,7 +41,7 @@ import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
-import { PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
+import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
@@ -86,15 +86,7 @@ export class WorkspaceActionsService {
 
   public getAvailableNodeName(preferred: string): string {
     const names: ReadonlySet<string> = this.usedNodeNames();
-    let name: string = Array.from(preferred).slice(0, ModelNames.CLASSIFIER_MAX_LENGTH).join('');
-    let suffix: number = 2;
-    while (names.has(name)) {
-      const ending: string = String(suffix++);
-      name = `${Array.from(preferred)
-        .slice(0, ModelNames.CLASSIFIER_MAX_LENGTH - ending.length)
-        .join('')}${ending}`;
-    }
-    return name;
+    return availableName(preferred, (name: string): boolean => names.has(name), ModelNames.CLASSIFIER_MAX_LENGTH);
   }
 
   public previewNodeRemoval(nodeId: string): NodeRemovalPreview {
@@ -236,7 +228,7 @@ export class WorkspaceActionsService {
       .getNode(nodeId)
       ?.attributes.find((item: Attribute): boolean => item.id === attributeId);
     if (!attribute) throw new Error('The selected property no longer exists.');
-    const name: string = this.getAvailableAttributeName(nodeId, `${attribute.name.slice(0, PROPERTY_NAME_MAX_LENGTH - 4)}Copy`);
+    const name: string = this.getAvailableAttributeName(nodeId, copyName(attribute.name, PROPERTY_NAME_MAX_LENGTH));
     const { id: _id, ...values } = attribute;
     const input: AttributeInput = { ...values, name, isKey: false };
     return this.createAttribute(nodeId, input);
@@ -249,13 +241,7 @@ export class WorkspaceActionsService {
         .getAttributes(nodeId)
         .map((item): string => item.name),
     );
-    let name: string = preferred.slice(0, PROPERTY_NAME_MAX_LENGTH);
-    let suffix: number = 2;
-    while (names.has(name)) {
-      const ending: string = String(suffix++);
-      name = `${preferred.slice(0, PROPERTY_NAME_MAX_LENGTH - ending.length)}${ending}`;
-    }
-    return name;
+    return availableName(preferred, (name: string): boolean => names.has(name), PROPERTY_NAME_MAX_LENGTH);
   }
 
   public async reorderAttributes(nodeId: string, ids: readonly string[]): Promise<void> {

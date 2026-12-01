@@ -19,9 +19,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { type Node as ModelNode } from '@ramen-suite/core/model';
+import { ModelNames, type Node as ModelNode } from '@ramen-suite/core/model';
 import * as d3 from 'd3';
-import { toCamelName, toPascalName } from '../../../../../utils/model-names';
+import { exportFileName } from '../../../../../utils/model-names';
 import type { GraphData } from './model-graph';
 import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
@@ -72,6 +72,7 @@ import {
   styleUrl: './graph.component.scss',
 })
 export class GraphComponent implements AfterViewInit {
+  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   protected readonly graphTools: GraphToolsService = inject(GraphToolsService);
   private readonly nodeEditing: NodeEditingService = inject(NodeEditingService);
   private readonly appearance: ApplicationState = inject(ApplicationState);
@@ -176,11 +177,9 @@ export class GraphComponent implements AfterViewInit {
     const svg: SVGSVGElement | null | undefined = this.svgSelection?.node();
     const root: SVGGElement | null | undefined = this.rootGroupSelection?.node();
     if (!svg || !root || !this.renderModel?.nodes.length) return;
-    const name: string = toCamelName(this.workspace.store.currentModelRecord()?.name ?? 'model').toLowerCase();
+    const fileName: string = exportFileName(this.workspace.store.currentModelRecord()?.name ?? 'model', format);
     try {
-      const snapshot: Blob = GraphImageExport.svg(svg, root);
-      const image: Blob = format === 'svg' ? snapshot : await GraphImageExport.png(snapshot);
-      await this.export.exportBlob(image, `${name}.${format}`, format.toUpperCase());
+      await this.export.exportBlob(await GraphImageExport.render(svg, root, format), fileName, format.toUpperCase());
     } catch (error: unknown) {
       this.projects.reportError(error);
     }
@@ -657,7 +656,7 @@ export class GraphComponent implements AfterViewInit {
     }
     return this.rename.save(
       ({ id }, enteredName: string): Promise<unknown> => {
-        const name: string = toPascalName(enteredName);
+        const name: string = ModelNames.toPascalName(enteredName);
         return name === this.workspace.queries.currentNodesById().get(id)?.name
           ? Promise.resolve()
           : this.workspace.actions.updateNode(id, { name });

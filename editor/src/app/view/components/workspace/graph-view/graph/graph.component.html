@@ -8,7 +8,7 @@
     [style.left.px]="position.x"
     [style.top.px]="position.y"
     [style.width.px]="position.width"
-    [maxLength]="40"
+    [maxLength]="nameMaxLength"
     [label]="t('editor.nodeName')"
     [value]="rename.draft()"
     (valueChange)="rename.change($event)"

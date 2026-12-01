@@ -10,7 +10,7 @@
             name="nodeName"
             #nameField="ngModel"
             required
-            maxlength="40"
+            [maxlength]="nameMaxLength"
             [ngModel]="draftName()"
             (ngModelChange)="updateName($event)"
             [invalid]="nameField.touched && (!draftName().trim() || hasDuplicateName())"

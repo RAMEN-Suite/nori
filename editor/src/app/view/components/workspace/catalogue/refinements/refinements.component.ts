@@ -16,7 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBox, LucideChevronRight, LucideCopy, LucidePlus, LucideTrash, LucideSearch } from '@lucide/angular';
-import { ModelRef } from '@ramen-suite/core/model';
+import { ModelNames, ModelRef } from '@ramen-suite/core/model';
 import {
   Accordion,
   AccordionActionsTemplate,
@@ -29,7 +29,6 @@ import {
   ListItemTemplate,
   type ListTrackBy,
 } from '@sushi-kit/angular';
-import { toPascalName } from '../../../../../utils/model-names';
 import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
@@ -89,6 +88,7 @@ interface MutableNodeGroup extends Omit<NodeGroup, 'items'> {
   styleUrl: './refinements.component.scss',
 })
 export class RefinementsComponent {
+  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly nodeEditing: NodeEditingService = inject(NodeEditingService);
   private readonly appearance: ApplicationState = inject(ApplicationState);
@@ -142,7 +142,8 @@ export class RefinementsComponent {
 
   protected handleSaveName(restoreFocus: boolean = false): Promise<void> {
     return this.rename.save(
-      (id: string, name: string): Promise<unknown> => this.workspace.actions.updateNode(id, { name: toPascalName(name) }),
+      (id: string, name: string): Promise<unknown> =>
+        this.workspace.actions.updateNode(id, { name: ModelNames.toPascalName(name) }),
       (): void => this.handleCancelRename(restoreFocus),
     );
   }

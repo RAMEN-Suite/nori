@@ -12,13 +12,12 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { type Node } from '@ramen-suite/core/model';
+import { ModelNames, type Node } from '@ramen-suite/core/model';
 import { Input } from '@sushi-kit/angular';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
-import { toPascalName } from '../../../../utils/model-names';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
 @Component({
@@ -28,6 +27,7 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {
+  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
   protected readonly dialogs: DialogService = inject(DialogService);
@@ -39,7 +39,7 @@ export class NodeEditDialog implements OnInit {
   protected readonly draftName: WritableSignal<string> = signal('');
   protected readonly draftDescription: WritableSignal<string> = signal('');
   protected readonly hasDuplicateName: Signal<boolean> = computed(() => {
-    const name: string = toPascalName(this.draftName().trim());
+    const name: string = ModelNames.toPascalName(this.draftName().trim());
     return this.workspace.queries
       .currentNodes()
       .some((entry: Node): boolean => entry.id !== this.node().id && entry.name === name);
@@ -69,9 +69,9 @@ export class NodeEditDialog implements OnInit {
     const context: WorkspaceContext | null = this.context;
     if (!context || !this.editable() || !this.workspace.isCurrent(context) || !isDescriptionValid(this.draftDescription()))
       return;
-    if (!this.draftName().trim() || this.draftName().length > 40 || this.hasDuplicateName()) return;
+    if (!this.draftName().trim() || this.draftName().length > ModelNames.CLASSIFIER_MAX_LENGTH || this.hasDuplicateName()) return;
     const patch: { name: string; description: string } = {
-      name: toPascalName(this.draftName().trim()),
+      name: ModelNames.toPascalName(this.draftName().trim()),
       description: descriptionValue(this.draftDescription()),
     };
     const snapshot: string = JSON.stringify(patch);

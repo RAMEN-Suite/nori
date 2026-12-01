@@ -12,11 +12,11 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ModelNames } from '@ramen-suite/core/model';
 import { InlineRename } from '../../../../shared/inline-name-input/inline-rename';
 import { InlineNameInputComponent } from '../../../../shared/inline-name-input/inline-name-input.component';
 import { ProjectService } from '../../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
-import { toPascalName } from '../../../../../../utils/model-names';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +25,7 @@ import { toPascalName } from '../../../../../../utils/model-names';
   templateUrl: './node-basics.component.html',
 })
 export class NodeBasicsComponent {
+  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   private readonly projects: ProjectService = inject(ProjectService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
 
@@ -66,7 +67,8 @@ export class NodeBasicsComponent {
   protected handleSaveName(restoreFocus: boolean = false): Promise<void> {
     if (!this.workspace.queries.isNodeEditable()) return Promise.resolve();
     return this.rename.save(
-      (id: string, name: string): Promise<unknown> => this.workspace.actions.updateNode(id, { name: toPascalName(name) }),
+      (id: string, name: string): Promise<unknown> =>
+        this.workspace.actions.updateNode(id, { name: ModelNames.toPascalName(name) }),
       (): void => {
         this.rename.cancel();
         if (restoreFocus) this.focusTitle();

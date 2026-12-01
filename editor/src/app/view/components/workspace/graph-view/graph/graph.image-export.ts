@@ -22,6 +22,12 @@ export class GraphImageExport {
   private static readonly PNG_SCALE: number = 2;
   private static readonly PNG_MAX_EDGE: number = 8192;
 
+  /** Renders the graph in `format`; PNG is rasterised from the SVG snapshot. */
+  public static async render(svg: SVGSVGElement, root: SVGGElement, format: GraphImageFormat): Promise<Blob> {
+    const snapshot: Blob = GraphImageExport.svg(svg, root);
+    return format === 'svg' ? snapshot : GraphImageExport.png(snapshot);
+  }
+
   public static svg(svg: SVGSVGElement, root: SVGGElement): Blob {
     const snapshot: SVGSVGElement = this.snapshot(svg, root);
     this.convertColours(snapshot);

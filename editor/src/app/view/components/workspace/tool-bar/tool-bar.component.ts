@@ -35,7 +35,7 @@ import {
   LucideScanEye,
 } from '@lucide/angular';
 import { Button, Card, Divider, Menu, MenuTrigger, MenuItemTemplate, type MenuItem } from '@sushi-kit/angular';
-import { toCamelName } from '../../../../utils/model-names';
+import { exportFileName } from '../../../../utils/model-names';
 import { IconTooltipDirective, TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type Manifest } from '../../../../models/manifest';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
@@ -237,7 +237,7 @@ export class ToolBarComponent {
     if (this.isExporting()) return;
     this.isExporting.set(true);
     const name: string = this.projects.selectedManifest()?.name ?? 'model';
-    const fileName: string = `${toCamelName(name).toLowerCase()}.json`;
+    const fileName: string = exportFileName(name, 'json');
     try {
       await this.export.exportJSON(this.workspace.store.exportModel(), fileName);
     } catch (error: unknown) {

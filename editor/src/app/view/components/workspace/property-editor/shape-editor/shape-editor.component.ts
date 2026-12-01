@@ -43,6 +43,7 @@ import {
 } from '@lucide/angular';
 import {
   ModelFactory,
+  ModelNames,
   ModelRef,
   type Attribute,
   type Constraint,
@@ -93,6 +94,7 @@ import { SettingsHeadingDirective } from '../../../shared/settings-layout/settin
 import { PropertyFormComponent } from '../property-form/property-form.component';
 import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
+import { availableName, copyName } from '../../../../../utils/model-names';
 
 interface ShapeEntry {
   readonly shape: AnnotationShape;
@@ -185,6 +187,7 @@ type LeaveScope = 'all' | 'detail';
   styleUrl: './shape-editor.component.scss',
 })
 export class ShapeEditorComponent {
+  protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly translations: TranslocoService = inject(TranslocoService);
@@ -789,10 +792,7 @@ export class ShapeEditorComponent {
 
   private availableCopyName(type: string): string {
     const names: ReadonlySet<string> = new Set(this.existingTypes());
-    const base: string = `${type.slice(0, 36)}Copy`;
-    let name: string = base;
-    for (let suffix: number = 2; names.has(name); suffix++) name = `${base.slice(0, 40 - String(suffix).length)}${suffix}`;
-    return name;
+    return availableName(copyName(type, this.nameMaxLength), (name: string): boolean => names.has(name), this.nameMaxLength);
   }
 
   protected ruleRelations(rule: AnnotationShapeRelation): readonly Relation[] {

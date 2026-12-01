@@ -1,24 +1,34 @@
+import { ModelNames } from '@ramen-suite/core/model';
+
+/** Maximum length of a property name. Nodes and data types use `ModelNames.CLASSIFIER_MAX_LENGTH`. */
 export const PROPERTY_NAME_MAX_LENGTH: number = 40;
 
-const NAME_START: RegExp = /(?:^|[^\p{L}\p{N}_]+)(\p{L})/gu;
-const NAME_INVALID_CHARS: RegExp = /[^\p{L}\p{N}_]/gu;
-const NAME_VALID_START: RegExp = /^\p{L}/u;
+const COPY_SUFFIX: string = 'Copy';
 
-export function toPascalName(value: string): string {
-  const pascalized: string = value
-    .replace(NAME_START, (_: string, letter: string): string => letter.toUpperCase())
-    .replace(NAME_INVALID_CHARS, '')
-    .slice(0, 40);
-
-  return NAME_VALID_START.test(pascalized) ? pascalized : `N${pascalized}`;
+/** Truncates by Unicode code points, the unit Core uses for name lengths. */
+export function truncateName(name: string, maxLength: number): string {
+  return Array.from(name).slice(0, maxLength).join('');
 }
 
-export function toCamelName(value: string): string {
-  const pascalized: string = value
-    .replace(NAME_START, (_: string, letter: string): string => letter.toUpperCase())
-    .replace(NAME_INVALID_CHARS, '')
-    .slice(0, 32);
+/**
+ * Returns `preferred` or the first free `preferred2`, `preferred3`, … Every candidate is truncated to `maxLength`.
+ * `isTaken` decides what counts as a clash, for example a case-folded comparison.
+ */
+export function availableName(preferred: string, isTaken: (name: string) => boolean, maxLength: number): string {
+  let name: string = truncateName(preferred, maxLength);
+  for (let suffix: number = 2; isTaken(name); suffix++) {
+    const ending: string = String(suffix);
+    name = truncateName(preferred, maxLength - ending.length) + ending;
+  }
+  return name;
+}
 
-  const camelized: string = pascalized.charAt(0).toLowerCase() + pascalized.slice(1);
-  return NAME_VALID_START.test(camelized) ? camelized : `p${camelized}`;
+/** Appends `Copy` to a name and keeps the result within `maxLength`. */
+export function copyName(name: string, maxLength: number): string {
+  return truncateName(name, maxLength - COPY_SUFFIX.length) + COPY_SUFFIX;
+}
+
+/** Builds a lowercase download name such as `letteredition.json` from a model or project name. */
+export function exportFileName(name: string, extension: string): string {
+  return `${ModelNames.toCamelName(name).toLowerCase()}.${extension}`;
 }
