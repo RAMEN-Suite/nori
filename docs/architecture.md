@@ -7,116 +7,20 @@ Nori has two applications in one repository:
 
 Two packages do the heavy lifting: **RAMEN Core** (`@ramen-suite/core`) owns schema, model semantics, validation, names and the file format; **Sushi** (`@sushi-kit/angular`) supplies the UI components and design tokens. Nori composes both and should not re-implement either.
 
-## System overview
+## Overview
 
-```mermaid
-flowchart LR
-  user(["Researcher"])
+![Nori architecture: the editor has three layers – view, workspace services and projects – and stores projects in the browser. Sushi supplies the UI, RAMEN Core the model rules. The desktop app optionally wraps the same editor.](images/architecture-overview.svg)
 
-  subgraph desktop["Desktop app (electron/)"]
-    host["Main process<br/>window lifecycle"]
-    bridge["Preload bridge<br/>window.electron"]
-  end
+- **View** shows the model and collects input. It changes the model only by calling workspace services.
+- **Workspace services** run every change: they check it with RAMEN Core, save it and record an undo step.
+- **Projects** load and save projects in the browser's IndexedDB.
+- The **desktop app** only adds a native window and safe external links; it has no access to project data.
 
-  subgraph editor["Editor (editor/, Angular)"]
-    ui["Screens and components"]
-    services["Workspace services<br/>commands · queries · history"]
-    storage["ProjectService<br/>ProjectRepositoryService"]
-  end
+## How a change is saved
 
-  core[["RAMEN Core<br/>model semantics, validation, file format"]]
-  sushi[["Sushi<br/>UI components and tokens"]]
-  db[("IndexedDB<br/>projects and model levels")]
-  files[/RAMEN JSON · SVG · PNG/]
+![The five steps of a change: edit, check that nothing else is running, validate with RAMEN Core, save to the browser database, then record one undo step. If validation or saving fails, the model is restored and the error appears at the field.](images/command-flow.svg)
 
-  user --> ui
-  ui --> services --> storage --> db
-  ui -. uses .-> sushi
-  services -. uses .-> core
-  ui <--> files
-  host -- loads --> editor
-  ui -- "typed IPC (sender-checked)" --> bridge --> host
-```
-
-The editor is a complete browser app. The desktop app loads the same build and adds window controls and safe external links through the preload bridge; it has no access to project data.
-
-## Editor layers
-
-```mermaid
-flowchart TB
-  subgraph view["view/ – what users see"]
-    screens["screens/<br/>home · project entry · workspace"]
-    components["components/<br/>dialogs · shell · shared · workspace"]
-  end
-
-  subgraph editing["services/workspace/editing + workflows"]
-    flows["Node, property, relation and graph workflows<br/>removal review · annotation sharing"]
-  end
-
-  subgraph facade["WorkspaceService"]
-    store["store<br/>WorkspaceStore"]
-    queries["queries<br/>WorkspaceQueriesService"]
-    actions["actions<br/>WorkspaceActionsService"]
-  end
-
-  subgraph support["Supporting services"]
-    history["ModelHistoryService"]
-    guard["InteractionStateService"]
-    feedback["Dialog · Notification · ActionFeedback"]
-  end
-
-  projects["services/projects<br/>ProjectService → ProjectRepositoryService → Dexie"]
-  utils["utils/<br/>pure helpers"]
-
-  screens --> components
-  components --> flows
-  components -- read --> queries
-  flows --> actions
-  flows --> feedback
-  actions --> guard
-  actions --> history
-  actions --> store
-  actions --> projects
-  queries --> store
-  components -.-> utils
-  actions -.-> utils
-```
-
-Arrows point from caller to callee. Components never write to the store directly; they read through `queries` and change the model through `actions`, usually via an editing workflow.
-
-## How a command runs
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor User
-  participant C as Component
-  participant A as WorkspaceActionsService
-  participant G as InteractionStateService
-  participant H as ModelHistoryService
-  participant M as RamenModel draft (Core)
-  participant P as ProjectService
-  participant S as WorkspaceStore
-
-  User->>C: edit (Enter, blur, click)
-  C->>A: command, e.g. updateAttribute()
-  A->>G: mutate(projectId)
-  Note over G: rejects while another<br/>change is pending
-  A->>H: capture() snapshot
-  A->>M: validate and apply edit
-  A->>S: notifyChange()
-  A->>P: saveModels() to IndexedDB
-  alt saved
-    A->>H: record(snapshot) – one undo step
-    S-->>C: signals update the view
-  else validation or save fails
-    A->>H: rollback(snapshot)
-    A-->>C: error
-    C-->>User: message at the edited field
-  end
-```
-
-Every model mutation follows this path. Undo and redo restore the recorded snapshots and save them through the same queue, so a failed restore is rolled back as well.
+Every change follows these steps in `WorkspaceActionsService`. Undo and redo use the same path, so a failed undo is rolled back too.
 
 ## Editor source map
 
