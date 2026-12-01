@@ -5,7 +5,7 @@ export async function createExample(page: Page): Promise<void> {
   await page.addInitScript((): void => {
     localStorage.setItem('application', JSON.stringify({ theme: 'light', language: 'en', animations: false }));
   });
-  await page.goto('/start');
+  await page.goto('./#/start');
   await page.getByRole('textbox', { name: 'Project name' }).fill('Correspondence review');
   await page.getByRole('checkbox', { name: 'Start with a correspondence example' }).check();
   await page.getByRole('button', { name: 'Create project', exact: true }).click();

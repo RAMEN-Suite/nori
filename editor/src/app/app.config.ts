@@ -57,7 +57,8 @@ export const appConfig: ApplicationConfig = {
           if (isWorkspaceRoute(to)) transition.types.add('open-workspace');
         },
       }),
-      ...(window.electron ? [withHashLocation()] : []),
+      // Hash URLs (`/NORI/#/ws/…`) need no server rewrites, so they work on GitHub Pages and in Electron alike.
+      withHashLocation(),
     ),
     ...(window.location.protocol === 'file:' ? [{ provide: LocationStrategy, useClass: DesktopLocationStrategy }] : []),
   ],
