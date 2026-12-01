@@ -1,3 +1,4 @@
+@use "../../../../styles/interaction";
 .home-backdrop {
   clip-path: inset(0 0 0 50%);
 }
@@ -74,8 +75,7 @@
 }
 
 .home-wordmark:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: var(--sui-focus-ring-offset);
+  @include interaction.focus-ring;
 }
 
 .home-logo {

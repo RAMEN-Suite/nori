@@ -1,5 +1,6 @@
 @use "../../../../../../styles/feedback-surface";
 @use "../../../../../../styles/surface-list";
+@use "../../../../../../styles/interaction";
 
 .impact-box {
   border: 1px solid var(--nori-border);
@@ -105,8 +106,7 @@
   margin-right: -0.25rem;
   padding-right: 0.375rem;
   &:focus-visible {
-    outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-    outline-offset: calc(-1 * var(--sui-focus-ring-offset));
+    @include interaction.focus-ring($inset: true);
   }
 }
 @keyframes impact-details-enter {

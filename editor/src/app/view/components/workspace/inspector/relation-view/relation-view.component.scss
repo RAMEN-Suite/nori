@@ -1,5 +1,6 @@
 @use "../../../../../../styles/editor-list";
 @use "../../../../../../styles/relationship-chips";
+@use "../../../../../../styles/interaction";
 
 @include relationship-chips.node-chip;
 @include relationship-chips.cardinality-chip;
@@ -17,20 +18,8 @@
   grid-template-columns: minmax(0, 1fr) 3.5rem 1.5rem;
   align-items: center;
   gap: 0.5rem;
-  width: 100%;
-  min-width: 0;
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--nori-radius-input);
-  text-align: left;
-  cursor: pointer;
   user-select: none;
-}
-.relation-entry:hover {
-  background: color-mix(in oklab, var(--color-base-content) 4%, transparent);
-}
-.relation-entry:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: calc(-1 * var(--sui-focus-ring-offset));
+  @include interaction.entry-button;
 }
 .relation-direction {
   display: inline-flex;

@@ -1,3 +1,4 @@
+@use "../../../../../../styles/interaction";
 svg.nori-graph:not(.is-connecting, .is-erasing) {
   cursor: grab;
 
@@ -50,8 +51,7 @@ svg.nori-graph:not(.is-connecting, .is-erasing) {
     outline-offset: 5px;
   }
   .node .node-body:focus-visible {
-    outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-    outline-offset: var(--sui-focus-ring-offset);
+    @include interaction.focus-ring;
   }
   .link {
     stroke: var(--color-base-content);

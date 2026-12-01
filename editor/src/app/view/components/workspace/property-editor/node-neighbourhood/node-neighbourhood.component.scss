@@ -1,3 +1,4 @@
+@use "../../../../../../styles/interaction";
 :host {
   display: flex;
   flex-direction: column;
@@ -28,6 +29,5 @@
   outline: none;
 }
 .neighbourhood-canvas:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: calc(-1 * var(--sui-focus-ring-offset));
+  @include interaction.focus-ring($inset: true);
 }

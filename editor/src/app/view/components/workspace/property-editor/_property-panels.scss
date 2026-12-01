@@ -1,3 +1,4 @@
+@use "../../../../../styles/interaction";
 // List, scrolling and focus rules shared by the node column and the editing windows of the property workspace.
 
 .property-list-scroll,
@@ -23,6 +24,5 @@
   background: color-mix(in oklab, var(--color-primary) 10%, transparent);
 }
 .property-list-item:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: calc(-1 * var(--sui-focus-ring-offset));
+  @include interaction.focus-ring($inset: true);
 }

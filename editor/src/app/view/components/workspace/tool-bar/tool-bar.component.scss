@@ -1,3 +1,4 @@
+@use "../../../../../styles/interaction";
 .editor-chrome {
   display: flex;
   align-items: center;
@@ -10,8 +11,7 @@
   cursor: pointer;
 }
 .editor-project-name:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: var(--sui-focus-ring-offset);
+  @include interaction.focus-ring;
 }
 .editor-back {
   position: absolute;
