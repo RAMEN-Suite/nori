@@ -1,8 +1,14 @@
 @if (isElectronRuntime) {
   <nori-title-bar />
 }
-<router-outlet (activate)="handleViewReady()" />
+<div class="application-content" [inert]="viewport.isBlocked()">
+  <router-outlet (activate)="handleViewReady()" />
 
-@if (!propertyEditing.isOpen()) {
-  <nori-dialog-host />
+  @if (!propertyEditing.isOpen()) {
+    <nori-dialog-host />
+  }
+</div>
+
+@if (viewport.isBlocked()) {
+  <nori-viewport-notice />
 }

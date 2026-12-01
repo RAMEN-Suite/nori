@@ -11,20 +11,23 @@ import {
 import { RouterOutlet } from '@angular/router';
 
 import { NotificationService } from './services/interaction/notification.service';
+import { ViewportService } from './services/interaction/viewport.service';
 import { PropertyEditingService } from './services/workspace/editing/property-editing.service';
 import { DialogService } from './services/interaction/dialog.service';
 import { ProjectService } from './services/projects/project.service';
 import { ApplicationState } from './states/application.state';
 import { DialogHostComponent } from './view/components/shell/dialog-host/dialog-host.component';
 import { TitleBarComponent } from './view/components/shell/title-bar/title-bar.component';
+import { ViewportNoticeComponent } from './view/components/shell/viewport-notice/viewport-notice.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-root',
-  imports: [DialogHostComponent, TitleBarComponent, RouterOutlet],
+  imports: [DialogHostComponent, TitleBarComponent, RouterOutlet, ViewportNoticeComponent],
   templateUrl: './app.html',
 })
 export class App {
+  protected readonly viewport: ViewportService = inject(ViewportService);
   protected readonly propertyEditing: PropertyEditingService = inject(PropertyEditingService);
   protected readonly dialogs: DialogService = inject(DialogService);
   private readonly projects: ProjectService = inject(ProjectService);
@@ -60,6 +63,7 @@ export class App {
       html.classList.toggle('dark', this.editorState.theme().colourScheme === 'dark');
       html.dataset['theme'] = this.editorState.theme().sushiTheme;
       html.dataset['motion'] = this.editorState.isMotionEnabled() ? 'on' : 'off';
+      html.dataset['viewport'] = this.viewport.isBlocked() ? 'small' : 'desktop';
     });
   }
 

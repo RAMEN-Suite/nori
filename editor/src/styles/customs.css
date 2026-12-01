@@ -1,4 +1,14 @@
 @import "./settings-tabs.css";
+
+.application-content {
+  display: contents;
+}
+
+html[data-viewport="small"] .application-content,
+html[data-viewport="small"] .cdk-overlay-container {
+  visibility: hidden;
+}
+
 html,
 body {
   height: 100%;

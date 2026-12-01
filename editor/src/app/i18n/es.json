@@ -683,5 +683,9 @@
     "annotationDictionaries": "Vocabularios de anotación",
     "classifierNameInvalid": "De 1 a 40 caracteres: empieza con letra; usa letras, números o guiones bajos.",
     "classifierNameTaken": "Este nombre ya lo usa aquí un nodo o un tipo de datos. Elige otro nombre."
+  },
+  "viewport": {
+    "title": "Nori necesita más espacio",
+    "description": "Nori está diseñado para ordenadores. Amplía esta ventana o abre Nori en un ordenador para continuar."
   }
 }
