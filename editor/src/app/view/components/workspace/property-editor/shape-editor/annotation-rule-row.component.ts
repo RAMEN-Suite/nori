@@ -1,25 +1,36 @@
 import {
+  CardinalityOptionsComponent,
+  formatCardinality,
+  equalCardinality,
+} from '../../../shared/cardinality-options/cardinality-options.component';
+import {
+  afterRenderEffect,
+  DestroyRef,
+  linkedSignal,
+  type ElementRef,
+  signal,
+  viewChild,
+  viewChildren,
+  type WritableSignal,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   input,
   output,
-  signal,
-  viewChildren,
   type InputSignal,
   type Signal,
   type OutputEmitterRef,
-  type WritableSignal,
 } from '@angular/core';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideTrash } from '@lucide/angular';
 import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
 import { ShapeRelationFormComponent } from './shape-relation-form.component';
-import { Button, Popover, PopoverTrigger } from '@sushi-kit/angular';
-import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { LucideTrash, LucidePencil, LucideGitBranch } from '@lucide/angular';
+import { describeAnnotationRule } from './annotation-rule-summary';
+import { Button, Popover } from '@sushi-kit/angular';
+import { ModelRef, type Node, type Relation, type Bounds } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation } from '@ramen-suite/core/ramen';
-import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
+import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 
 interface RuleTarget {
@@ -36,34 +47,141 @@ interface RuleGroup {
 @Component({
   selector: 'nori-annotation-rule-row',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, LucideTrash, Button, IconTooltipDirective, Popover, PopoverTrigger, ShapeRelationFormComponent],
+  imports: [
+    TranslocoDirective,
+    LucideTrash,
+    LucidePencil,
+    LucideGitBranch,
+    Button,
+    Popover,
+    CardinalityOptionsComponent,
+    ShapeRelationFormComponent,
+    IconTooltipDirective,
+    TooltipDirective,
+  ],
   templateUrl: './annotation-rule-row.component.html',
   styleUrl: './annotation-rule-row.component.scss',
 })
 export class AnnotationRuleRowComponent {
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  protected readonly countSaving: WritableSignal<boolean> = signal(false);
+  protected readonly countError: WritableSignal<string | null> = linkedSignal({
+    source: () => `${this.shape().id}:${this.index()}`,
+    computation: () => null,
+  });
+  private pendingBounds: Promise<boolean> = Promise.resolve(true);
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   public readonly relations: InputSignal<readonly Relation[]> = input.required<readonly Relation[]>();
   public readonly direction: InputSignal<'incoming' | 'outgoing'> = input.required<'incoming' | 'outgoing'>();
   public readonly bounds: InputSignal<AnnotationShapeRelation['bounds']> = input.required<AnnotationShapeRelation['bounds']>();
+  public readonly showRelationLabel: InputSignal<boolean> = input(true);
   public readonly editable: InputSignal<boolean> = input(false);
   public readonly shape: InputSignal<AnnotationShape> = input.required();
   public readonly ownerModelId: InputSignal<string> = input.required();
   public readonly index: InputSignal<number> = input.required();
-  private readonly popovers: Signal<readonly Popover[]> = viewChildren(Popover);
-  public readonly isOpen: Signal<boolean> = computed(() => this.popovers().some((popover) => popover.open()));
-  private readonly editors: Signal<readonly ShapeRelationFormComponent[]> = viewChildren(ShapeRelationFormComponent);
-  public readonly isSaving: Signal<boolean> = computed(() => this.editors().some((editor) => editor.isSaving()));
+  protected readonly targetEditor: Signal<Popover | undefined> = viewChild('targetPopover');
+  protected readonly countEditor: Signal<Popover | undefined> = viewChild('countPopover');
+  private readonly addTrigger: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild('addTrigger');
+  private readonly countTrigger: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild('countTrigger');
+  private readonly forms: Signal<readonly ShapeRelationFormComponent[]> = viewChildren(ShapeRelationFormComponent);
   private readonly focusMonitor: FocusMonitor = inject(FocusMonitor);
   private readonly modality: InputModalityDetector = inject(InputModalityDetector);
   protected readonly pointerRestoredFocus: WritableSignal<boolean> = signal(false);
+  public readonly isOpen: Signal<boolean> = computed(() => !!this.targetEditor()?.open() || !!this.countEditor()?.open());
+  public readonly isSaving: Signal<boolean> = computed(() => this.countSaving() || this.forms().some((form) => form.isSaving()));
 
-  protected restoreFocus(open: boolean, trigger: HTMLButtonElement): void {
-    if (open) return;
+  public focusTargets(): void {
+    const trigger: HTMLButtonElement | undefined = this.addTrigger()?.nativeElement;
+    if (trigger) this.focusMonitor.focusVia(trigger, this.modality.mostRecentModality === 'keyboard' ? 'keyboard' : 'mouse');
+  }
+
+  protected targetPopoverChanged(open: boolean): void {
+    this.popoverChanged(open, this.addTrigger()?.nativeElement, this.countEditor());
+  }
+  protected countPopoverChanged(open: boolean): void {
+    this.popoverChanged(open, this.countTrigger()?.nativeElement, this.targetEditor());
+  }
+  private popoverChanged(open: boolean, trigger: HTMLButtonElement | undefined, other: Popover | undefined): void {
+    if (open) {
+      other?.hide(false);
+      return;
+    }
+    if (!trigger || other?.open()) return;
     const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
     this.pointerRestoredFocus.set(!keyboard);
     this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
   }
+  protected readonly summary: Signal<ReturnType<typeof describeAnnotationRule>> = computed(() =>
+    describeAnnotationRule(
+      this.direction(),
+      this.bounds(),
+      this.groups().flatMap((group) => group.nodes.map((node) => node.name)),
+    ),
+  );
+
+  protected readonly cardinality: Signal<string> = computed(() => formatCardinality(this.bounds()));
+  protected readonly saveBounds: (bounds: Bounds) => Promise<boolean> = (bounds) => {
+    const context: ReturnType<WorkspaceService['context']> = this.workspace.context();
+    const id: string = this.shape().id;
+    const index: number = this.index();
+    const save: Promise<boolean> = this.pendingBounds.then(() => {
+      if (!context || !this.workspace.isCurrent(context) || this.shape().id !== id || this.index() !== index) return false;
+      return this.persistBounds(bounds);
+    });
+    this.pendingBounds = save.catch(() => false);
+    return save;
+  };
+  private async persistBounds(bounds: Bounds): Promise<boolean> {
+    if (!this.editable() || this.isSaving()) return false;
+    const shape: AnnotationShape = this.shape();
+    const index: number = this.index();
+    const rule: AnnotationShapeRelation | undefined = shape.relations[index];
+    if (!rule) return false;
+    if (equalCardinality(rule.bounds, bounds)) return true;
+    this.countError.set(null);
+    this.countSaving.set(true);
+    try {
+      await this.workspace.actions.updateAnnotationShape(shape.id, {
+        relations: shape.relations.map((entry, i) => (i === index ? { ...entry, bounds } : entry)),
+      });
+      return true;
+    } catch (error: unknown) {
+      if (!this.destroyRef.destroyed) this.countError.set(error instanceof Error ? error.message : String(error));
+      return false;
+    } finally {
+      this.countSaving.set(false);
+    }
+  }
+
+  private readonly targets: Signal<ElementRef<HTMLElement> | undefined> = viewChild('targets');
+  protected readonly isMultiline: WritableSignal<boolean> = signal(false);
+
+  public constructor() {
+    afterRenderEffect({
+      read: (onCleanup): void => {
+        const targets: HTMLElement | undefined = this.targets()?.nativeElement;
+        this.groups();
+        if (!targets) return;
+        const measure: () => void = (): void => {
+          const chip: HTMLElement | null = targets.querySelector('.node-chip');
+          this.isMultiline.set(!!chip && targets.getBoundingClientRect().height > chip.getBoundingClientRect().height + 1);
+        };
+        measure();
+        const observer: ResizeObserver = new ResizeObserver(measure);
+        observer.observe(targets);
+        onCleanup((): void => observer.disconnect());
+      },
+    });
+  }
+
+  protected requestRemoval(): void {
+    if (this.isSaving()) return;
+    this.targetEditor()?.hide(false);
+    this.countEditor()?.hide(false);
+    this.remove.emit();
+  }
   public readonly remove: OutputEmitterRef<void> = output();
+  public readonly inspect: OutputEmitterRef<string> = output();
 
   protected readonly groups: Signal<readonly RuleGroup[]> = computed(() => {
     const groups: Map<string, RuleGroup> = new Map();

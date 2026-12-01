@@ -164,7 +164,7 @@
             <div
               noriScrollOverflow
               #shapeWindowScroll="scrollOverflow"
-              class="property-detail-scroll editor-panel-scroll property-panel-scroll px-5.5 pt-2 pb-3"
+              class="property-detail-scroll editor-panel-scroll property-panel-scroll px-5.5 pt-[1.1875rem] pb-3"
             >
               <button
                 suiButton
@@ -235,66 +235,77 @@
                   />
                 </section>
 
-                <section class="mt-7" aria-labelledby="annotation-rules-title">
-                  <h3 id="annotation-rules-title" noriSettingsHeading class="mb-3">
-                    <svg lucideGitBranch class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.shapes.relationRules') }}
-                    <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
-                    @if (isEditable()) {
-                      <button
-                        suiButton
-                        type="button"
-                        size="xs"
-                        shape="circle"
-                        severity="success"
-                        variant="text"
-                        [suiPopoverTrigger]="newRuleEditor"
-                        [disabled]="isPending()"
-                        [attr.aria-label]="t('editor.shapes.addRelation')"
-                      >
-                        <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
-                      </button>
-                      <sui-popover #newRuleEditor="suiPopover" class="contents" [ariaLabel]="t('editor.shapes.addRelation')">
-                        @if (newRuleEditor.open()) {
-                          <div class="max-h-[min(30rem,70vh)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
-                            <nori-shape-relation-form
-                              #newRuleForm
-                              [shape]="entry.shape"
-                              [ownerModelId]="entry.modelId"
-                              section="targets"
-                              [autoSave]="true"
-                              (saved)="newRuleEditor.hide(true)"
-                            />
-                          </div>
-                        }
-                      </sui-popover>
-                    }
-                  </h3>
-                  @if (entry.shape.relations.length) {
-                    <sui-list
-                      class="editor-list"
-                      size="xs"
-                      [items]="entry.shape.relations"
-                      [trackBy]="trackRule"
-                      [rowHover]="false"
-                      [dividers]="false"
-                      [ariaLabel]="t('editor.shapes.relationRules')"
+                @for (section of ruleSections(); track section.direction) {
+                  <section
+                    class="min-w-0"
+                    [class.mt-10]="section.direction === 'incoming'"
+                    [class.mt-7]="section.direction === 'outgoing'"
+                    [attr.aria-labelledby]="'annotation-rule-' + section.direction"
+                  >
+                    <h3 noriSettingsHeading class="mb-3" [id]="'annotation-rule-' + section.direction">
+                      @if (section.direction === 'incoming') {
+                        <svg lucideScan class="size-4 opacity-60" aria-hidden="true"></svg>
+                      } @else {
+                        <svg lucideWaypoints class="size-4 opacity-60" aria-hidden="true"></svg>
+                      }
+                      {{ t(section.label) }}
+                      <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
+                      @if (isEditable()) {
+                        <button
+                          suiButton
+                          type="button"
+                          size="xs"
+                          shape="circle"
+                          severity="success"
+                          variant="text"
+                          [disabled]="isPending()"
+                          [attr.aria-label]="t('editor.shapes.addRelation') + ' — ' + t(section.label)"
+                          [suiPopoverTrigger]="ruleCreator"
+                        >
+                          <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+                        </button>
+                      }
+                    </h3>
+                    <sui-popover
+                      #ruleCreator="suiPopover"
+                      class="contents"
+                      [ariaLabel]="t('editor.shapes.simpleRules.selectTargets')"
+                      [dismissible]="!isPending()"
+                      [closeOnEscape]="!isPending()"
                     >
-                      <ng-template [suiListItem]="entry.shape.relations" let-rule let-index="index">
+                      @if (ruleCreator.open()) {
+                        <div class="w-72 max-w-[calc(100vw-2rem)]">
+                          <nori-shape-relation-form
+                            #newRuleForm
+                            [shape]="entry.shape"
+                            [ownerModelId]="entry.modelId"
+                            [fixedDirection]="section.direction"
+                            section="targets"
+                            targetsMode="chips"
+                            [autoSave]="true"
+                            (saved)="ruleCreated($event, ruleCreator)"
+                          />
+                        </div>
+                      }
+                    </sui-popover>
+                    <div class="flex min-w-0 flex-col gap-1">
+                      @for (item of section.rules; track item.index) {
                         <nori-annotation-rule-row
-                          class="col-span-full"
-                          [relations]="ruleRelations(rule)"
-                          [direction]="rule.direction"
-                          [bounds]="rule.bounds"
+                          [relations]="ruleRelations(item.rule)"
+                          [direction]="item.rule.direction"
+                          [bounds]="item.rule.bounds"
+                          [showRelationLabel]="false"
                           [editable]="isEditable()"
                           [shape]="entry.shape"
                           [ownerModelId]="entry.modelId"
-                          [index]="index"
-                          (remove)="removeRelation(index)"
+                          [index]="item.index"
+                          (remove)="removeRelation(item.index)"
+                          (inspect)="inspectNode.emit($event)"
                         />
-                      </ng-template>
-                    </sui-list>
-                  }
-                </section>
+                      }
+                    </div>
+                  </section>
+                }
               }
             </div>
             <nori-scroll-hints [up]="shapeWindowScroll.canScrollUp()" [down]="shapeWindowScroll.canScrollDown()" />

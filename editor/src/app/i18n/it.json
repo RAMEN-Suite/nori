@@ -394,8 +394,24 @@
     "unlimitedValues": "Illimitato",
     "shapes": {
       "simpleRules": {
+        "selectTargets": "Modifica destinazioni",
+        "keepTarget": "Mantieni almeno una destinazione. Usa Rimuovi regola per rimuoverle tutte.",
+
+        "removeTarget": "Rimuovi {{name}}",
+        "addTarget": "Aggiungi destinazione",
+        "allTargetsIncluded": "Tutte le destinazioni disponibili sono già incluse.",
+        "itemsPerAnnotation": "Destinazioni per annotazione",
+        "referencesPerAnnotation": "Riferimenti per annotazione",
+
+        "dialog": {
+          "add": "Aggiungi",
+          "addTarget": "Aggiungi destinazione dell’annotazione",
+          "editTarget": "Modifica destinazione dell’annotazione",
+          "addReference": "Aggiungi riferimento",
+          "editReference": "Modifica riferimento"
+        },
         "annotates": "Annota",
-        "refersTo": "Rimanda a",
+        "refersTo": "Riferimenti",
         "kind": "Questa annotazione…",
         "targets": "Destinazioni consentite",
         "total": "Totale",
@@ -406,7 +422,54 @@
         "optional": "Opzionale",
         "one": "Esattamente una",
         "atLeastOne": "Almeno una",
-        "chooseTarget": "Scegli almeno una destinazione."
+        "chooseTarget": "Scegli almeno una destinazione.",
+        "edit": "Modifica regola",
+        "itemTargets": "Che cosa viene annotato?",
+        "referenceTargets": "A che cosa può fare riferimento?",
+        "itemRequired": "È necessaria una destinazione",
+        "referenceRequired": "Un riferimento è obbligatorio",
+        "multipleItems": "Consenti più destinazioni per annotazione",
+        "multipleReferences": "Consenti più destinazioni",
+        "moreOptions": "Altre impostazioni",
+        "alternatives": "Un’annotazione può usare ciascuno di questi tipi.",
+        "overview": {
+          "namedTarget": {
+            "one": "Esattamente un {{targets}} per annotazione",
+            "optional": "Al massimo un {{targets}} per annotazione",
+            "any": "{{targets}}: qualsiasi numero per annotazione",
+            "requiredMany": "Almeno un {{targets}} per annotazione",
+            "minimum": "{{targets}}: almeno {{min}} per annotazione",
+            "range": "{{targets}}: tra {{min}} e {{max}} per annotazione",
+            "none": "{{targets}}: nessuno consentito"
+          },
+          "namedTargets": {
+            "one": "Esattamente una di queste destinazioni per annotazione",
+            "optional": "Al massimo una di queste destinazioni per annotazione",
+            "any": "Qualsiasi numero di queste destinazioni per annotazione",
+            "requiredMany": "Almeno una di queste destinazioni per annotazione",
+            "minimum": "Almeno {{min}} di queste destinazioni per annotazione",
+            "range": "Tra {{min}} e {{max}} di queste destinazioni per annotazione",
+            "none": "Nessuna di queste destinazioni consentita"
+          },
+          "item": {
+            "one": "Esattamente un contenuto per annotazione",
+            "optional": "Facoltativo · un contenuto per annotazione",
+            "any": "Facoltativo · più contenuti consentiti",
+            "requiredMany": "Almeno un contenuto per annotazione",
+            "minimum": "Almeno {{min}} contenuti per annotazione",
+            "range": "Da {{min}} a {{max}} contenuti per annotazione",
+            "none": "Nessun contenuto consentito"
+          },
+          "reference": {
+            "one": "Un riferimento obbligatorio",
+            "optional": "Facoltativo · una destinazione",
+            "any": "Facoltativo · più destinazioni consentite",
+            "requiredMany": "Almeno un riferimento · più destinazioni consentite",
+            "minimum": "Almeno {{min}} riferimenti",
+            "range": "Da {{min}} a {{max}} riferimenti",
+            "none": "Nessun riferimento consentito"
+          }
+        }
       },
       "title": "Annotazioni",
       "details": "Dettagli dell’annotazione",
@@ -438,7 +501,7 @@
       },
       "removeAction": "Rimuovi",
       "removeAnnotation": "Rimuovi annotazione",
-      "removeRelationRule": "Rimuovi regola di relazione",
+      "removeRelationRule": "Rimuovi regola",
       "changes": "Modifiche all’annotazione",
       "nameTaken": "Un’annotazione con questo nome esiste già sul nodo o sui suoi antenati.",
       "relationRules": "Regole di relazione",

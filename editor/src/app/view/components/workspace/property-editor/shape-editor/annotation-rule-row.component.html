@@ -1,108 +1,142 @@
 <ng-container *transloco="let t">
-  <div class="annotation-rule-row">
-    <div class="annotation-rule col-span-full w-full rounded-[var(--nori-radius-input)]">
-      <button
-        #targetsTrigger
-        type="button"
-        class="annotation-rule-targets-control annotation-rule-groups text-left"
-        [suiPopoverTrigger]="targetsEditor"
-        [disabled]="!editable() || isSaving()"
-        [class.pointer-restored-focus]="pointerRestoredFocus()"
-        (keydown)="pointerRestoredFocus.set(false)"
-        (blur)="pointerRestoredFocus.set(false)"
-        [attr.aria-label]="t('editor.shapes.simpleRules.targets')"
-      >
-        @for (group of groups(); track group.name) {
-          <span class="annotation-rule-group">
-            <span class="annotation-rule-label text-xs font-medium">{{ group.label ? t(group.label) : group.name }}</span>
-            <span class="annotation-rule-targets">
-              @for (node of group.nodes; track node.reference) {
-                <span class="node-chip" [style.--chip-colour]="node.colour"
-                  ><span class="truncate">{{ node.name }}</span></span
-                >
+  <div class="annotation-rule-row" [class.is-multiline]="isMultiline()" [class.is-editing]="isOpen()" [class.is-editable]="editable()">
+    <svg lucideGitBranch class="annotation-rule-icon size-4 opacity-45" aria-hidden="true"></svg>
+    <div class="annotation-rule">
+      <div class="annotation-rule-summary">
+        <span #targets class="annotation-rule-groups">
+          @for (group of groups(); track group.name) {
+            <span class="annotation-rule-group">
+              @if (showRelationLabel() || !group.label) {
+                <span class="text-xs font-medium">{{ group.label ? t(group.label) : group.name }}</span>
               }
+              <span class="annotation-rule-targets">
+                @for (node of group.nodes; track node.reference) {
+                  <button
+                    suiButton
+                    type="button"
+                    size="xs"
+                    severity="neutral"
+                    variant="text"
+                    class="node-chip"
+                    [style.--chip-colour]="node.colour"
+                    (click)="!isSaving() && inspect.emit(node.reference)"
+                  >
+                    <span class="truncate">{{ node.name }}</span>
+                  </button>
+                }
+              </span>
             </span>
-          </span>
+          }
+        </span>
+        @if (editable()) {
+          <button
+            #countTrigger
+            suiButton
+            type="button"
+            size="xs"
+            severity="neutral"
+            variant="outlined"
+            class="annotation-rule-cardinality cardinality-control text-xs font-normal"
+            (click)="!isSaving() && countPopover.toggle(countTrigger)"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="countPopover.open()"
+            [attr.aria-controls]="countPopover.popoverId"
+            [noriTooltip]="t(summary().key, summary().params)"
+            [attr.aria-label]="t(summary().key, summary().params)"
+            [class.pointer-restored-focus]="pointerRestoredFocus()"
+            (keydown)="pointerRestoredFocus.set(false)"
+            (blur)="pointerRestoredFocus.set(false)"
+          >
+            {{ cardinality() }}
+          </button>
+        } @else {
+          <span
+            class="annotation-rule-cardinality text-xs"
+            [noriTooltip]="t(summary().key, summary().params)"
+            [attr.aria-label]="t(summary().key, summary().params)"
+            >{{ cardinality() }}</span
+          >
         }
-      </button>
-      <span class="flex shrink-0 items-center gap-2">
-        <span class="text-[0.625rem] opacity-60">{{ t('editor.shapes.simpleRules.total') }}</span>
-        <button
-          #countTrigger
-          suiButton
-          type="button"
-          size="xs"
-          severity="neutral"
-          variant="outlined"
-          [suiPopoverTrigger]="countEditor"
-          [disabled]="!editable() || isSaving()"
-          [class.pointer-restored-focus]="pointerRestoredFocus()"
-          (keydown)="pointerRestoredFocus.set(false)"
-          (blur)="pointerRestoredFocus.set(false)"
-          class="cardinality-chip inline-flex shrink-0 items-center justify-center text-xs font-normal tabular-nums"
-          [attr.aria-label]="
-            t('editor.relationCardinality', {
-              value: bounds().lowerBound + '…' + (bounds().upperBound === -1 ? '∞' : bounds().upperBound),
-            })
-          "
-        >
-          {{ bounds().lowerBound }}…{{ bounds().upperBound === -1 ? '∞' : bounds().upperBound }}
-        </button>
-      </span>
+      </div>
+      @if (editable()) {
+        <div class="annotation-rule-actions flex shrink-0 items-center gap-0.5">
+          <button
+            #addTrigger
+            suiButton
+            type="button"
+            size="sm"
+            shape="circle"
+            severity="neutral"
+            variant="text"
+            class="annotation-rule-target-picker"
+            [noriIconTooltip]="t('editor.shapes.simpleRules.selectTargets')"
+            (click)="!isSaving() && targetPopover.toggle(addTrigger)"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="targetPopover.open()"
+            [attr.aria-controls]="targetPopover.popoverId"
+            [class.pointer-restored-focus]="pointerRestoredFocus()"
+            (keydown)="pointerRestoredFocus.set(false)"
+            (blur)="pointerRestoredFocus.set(false)"
+          >
+            <svg lucidePencil class="size-4" aria-hidden="true"></svg>
+          </button>
+          <button
+            suiButton
+            type="button"
+            size="sm"
+            shape="circle"
+            severity="error"
+            variant="text"
+            [noriIconTooltip]="t('editor.shapes.removeRelationRule')"
+            [disabled]="isSaving()"
+            (click)="requestRemoval()"
+          >
+            <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+          </button>
+        </div>
+      }
     </div>
-    <sui-popover
-      #targetsEditor="suiPopover"
-      class="contents"
-      [ariaLabel]="t('editor.shapes.simpleRules.targets')"
-      (openChange)="restoreFocus($event, targetsTrigger)"
-    >
-      @if (targetsEditor.open()) {
-        <div class="max-h-[min(30rem,70vh)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
-          <nori-shape-relation-form
-            [shape]="shape()"
-            [ownerModelId]="ownerModelId()"
-            [index]="index()"
-            section="targets"
-            [autoSave]="true"
-            [editable]="editable()"
-          />
-        </div>
-      }
-    </sui-popover>
-    <sui-popover
-      #countEditor="suiPopover"
-      class="contents"
-      [ariaLabel]="t('editor.shapes.simpleRules.count')"
-      (openChange)="restoreFocus($event, countTrigger)"
-    >
-      @if (countEditor.open()) {
-        <div class="w-64 max-w-[calc(100vw-2rem)]">
-          <nori-shape-relation-form
-            [shape]="shape()"
-            [ownerModelId]="ownerModelId()"
-            [index]="index()"
-            section="count"
-            [autoSave]="true"
-            [editable]="editable()"
-          />
-        </div>
-      }
-    </sui-popover>
-    @if (editable()) {
-      <button
-        suiButton
-        type="button"
-        size="sm"
-        shape="circle"
-        severity="error"
-        variant="text"
-        class="annotation-rule-remove"
-        [noriIconTooltip]="t('editor.shapes.removeRelationRule')"
-        [disabled]="isSaving()"
-        (click)="remove.emit()"
-      >
-        <svg lucideTrash class="size-4" aria-hidden="true"></svg>
-      </button>
-    }
   </div>
+  <sui-popover
+    #targetPopover="suiPopover"
+    class="contents"
+    [ariaLabel]="t('editor.shapes.simpleRules.selectTargets')"
+    [dismissible]="!isSaving()"
+    [closeOnEscape]="!isSaving()"
+    (openChange)="targetPopoverChanged($event)"
+  >
+    @if (targetPopover.open() && editable()) {
+      <div class="w-72 max-w-[calc(100vw-2rem)]">
+        <nori-shape-relation-form
+          [shape]="shape()"
+          [ownerModelId]="ownerModelId()"
+          [index]="index()"
+          [fixedDirection]="direction()"
+          section="targets"
+          targetsMode="chips"
+          [autoSave]="true"
+        />
+      </div>
+    }
+  </sui-popover>
+  <sui-popover
+    #countPopover="suiPopover"
+    class="contents"
+    [ariaLabel]="t('editor.shapes.simpleRules.' + (direction() === 'incoming' ? 'itemsPerAnnotation' : 'referencesPerAnnotation'))"
+    [dismissible]="!isSaving()"
+    [closeOnEscape]="!isSaving()"
+    (openChange)="countPopoverChanged($event)"
+  >
+    @if (countPopover.open() && editable()) {
+      <nori-cardinality-options
+        [bounds]="bounds()"
+        [inputId]="'annotation-' + shape().id + '-' + index()"
+        [disabled]="!editable()"
+        [saving]="countSaving()"
+        [error]="countError()"
+        [save]="saveBounds"
+        (presetSaved)="countPopover.hide(true)"
+      />
+    }
+  </sui-popover>
 </ng-container>

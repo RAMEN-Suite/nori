@@ -394,8 +394,24 @@
     "unlimitedValues": "Unbegrenzt",
     "shapes": {
       "simpleRules": {
+        "selectTargets": "Ziele bearbeiten",
+        "keepTarget": "Mindestens ein Ziel muss ausgewählt bleiben. Mit „Regel entfernen“ entfernst du alle Ziele.",
+
+        "removeTarget": "{{name}} entfernen",
+        "addTarget": "Ziel hinzufügen",
+        "allTargetsIncluded": "Alle verfügbaren Ziele sind bereits enthalten.",
+        "itemsPerAnnotation": "Ziele pro Annotation",
+        "referencesPerAnnotation": "Verweise pro Annotation",
+
+        "dialog": {
+          "add": "Hinzufügen",
+          "addTarget": "Annotationsziel hinzufügen",
+          "editTarget": "Annotationsziel bearbeiten",
+          "addReference": "Verweis hinzufügen",
+          "editReference": "Verweis bearbeiten"
+        },
         "annotates": "Annotiert",
-        "refersTo": "Verweist auf",
+        "refersTo": "Verweise",
         "kind": "Diese Annotation …",
         "targets": "Erlaubte Ziele",
         "total": "Insgesamt",
@@ -406,7 +422,54 @@
         "optional": "Optional",
         "one": "Genau eins",
         "atLeastOne": "Mindestens eins",
-        "chooseTarget": "Wähle mindestens ein Ziel."
+        "chooseTarget": "Wähle mindestens ein Ziel.",
+        "edit": "Regel bearbeiten",
+        "itemTargets": "Was wird annotiert?",
+        "referenceTargets": "Worauf darf verwiesen werden?",
+        "itemRequired": "Ein Ziel ist erforderlich",
+        "referenceRequired": "Ein Verweis ist erforderlich",
+        "multipleItems": "Mehrere Ziele pro Annotation erlauben",
+        "multipleReferences": "Mehrere Ziele erlauben",
+        "moreOptions": "Weitere Einstellungen",
+        "alternatives": "Eine Annotation kann jeden dieser Typen verwenden.",
+        "overview": {
+          "namedTarget": {
+            "one": "Genau ein Ziel vom Typ {{targets}} pro Annotation",
+            "optional": "Höchstens ein Ziel vom Typ {{targets}} pro Annotation",
+            "any": "{{targets}}: beliebig viele pro Annotation",
+            "requiredMany": "Mindestens ein Ziel vom Typ {{targets}} pro Annotation",
+            "minimum": "{{targets}}: mindestens {{min}} pro Annotation",
+            "range": "{{targets}}: zwischen {{min}} und {{max}} pro Annotation",
+            "none": "{{targets}}: keine erlaubt"
+          },
+          "namedTargets": {
+            "one": "Genau eines dieser Ziele pro Annotation",
+            "optional": "Höchstens eines dieser Ziele pro Annotation",
+            "any": "Beliebig viele dieser Ziele pro Annotation",
+            "requiredMany": "Mindestens eines dieser Ziele pro Annotation",
+            "minimum": "Mindestens {{min}} dieser Ziele pro Annotation",
+            "range": "Zwischen {{min}} und {{max}} dieser Ziele pro Annotation",
+            "none": "Keines dieser Ziele erlaubt"
+          },
+          "item": {
+            "one": "Genau ein Inhalt pro Annotation",
+            "optional": "Freiwillig · ein Inhalt pro Annotation",
+            "any": "Freiwillig · mehrere Inhalte erlaubt",
+            "requiredMany": "Mindestens ein Inhalt pro Annotation",
+            "minimum": "Mindestens {{min}} Inhalte pro Annotation",
+            "range": "Zwischen {{min}} und {{max}} Inhalte pro Annotation",
+            "none": "Keine Inhalte erlaubt"
+          },
+          "reference": {
+            "one": "Ein Verweis erforderlich",
+            "optional": "Freiwillig · ein Ziel",
+            "any": "Freiwillig · mehrere Ziele erlaubt",
+            "requiredMany": "Mindestens ein Verweis · mehrere Ziele erlaubt",
+            "minimum": "Mindestens {{min}} Verweise",
+            "range": "Zwischen {{min}} und {{max}} Verweise",
+            "none": "Keine Verweise erlaubt"
+          }
+        }
       },
       "title": "Annotationen",
       "details": "Annotationsdetails",
@@ -438,7 +501,7 @@
       },
       "removeAction": "Entfernen",
       "removeAnnotation": "Annotation entfernen",
-      "removeRelationRule": "Beziehungsregel entfernen",
+      "removeRelationRule": "Regel entfernen",
       "changes": "Annotationsänderungen",
       "nameTaken": "Eine Annotation mit diesem Namen existiert bereits an diesem Knoten oder seinen Vorfahren.",
       "relationRules": "Beziehungsregeln",

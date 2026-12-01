@@ -335,7 +335,7 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
 .nori-panel-toggle:is([aria-pressed="true"], [aria-expanded="true"]):hover {
   background-color: var(--nori-selection-hover-background);
 }
-.sui-popover:has(> .nori-cardinality-options) {
+.sui-popover:has(> .nori-cardinality-options, > nori-cardinality-options) {
   padding: 0.75rem;
 }
 .neighbourhood-search [role="listbox"] > [role="option"] {

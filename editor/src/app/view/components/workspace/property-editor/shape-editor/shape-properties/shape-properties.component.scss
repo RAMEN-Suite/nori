@@ -1,13 +1,14 @@
 @use "../../../../../../../styles/surface-list";
 :host {
   --property-handle-gap: 0.875rem;
-  --property-actions-width: calc(var(--size-field, 0.25rem) * 24 + 1.5rem);
+  --property-actions-width: #{surface-list.$editor-actions-width};
   display: block;
   min-width: 0;
   container-type: inline-size;
 }
 sui-order-list {
   --sui-order-list-row-padding: 0 0.75rem 0 0.25rem;
+  --sui-order-list-row-radius: var(--nori-radius-input);
   --sui-order-list-row-gap: var(--property-handle-gap);
   --sui-order-list-row-hover-background: var(--sui-color-hover);
 }
@@ -20,6 +21,7 @@ sui-order-list {
   padding-inline-start: surface-list.$editor-row-actions-inset;
 }
 .new-shape-property {
+  border-radius: var(--nori-radius-input);
   display: grid;
   grid-template-columns: 1.5rem minmax(0, 1fr);
   gap: var(--property-handle-gap);

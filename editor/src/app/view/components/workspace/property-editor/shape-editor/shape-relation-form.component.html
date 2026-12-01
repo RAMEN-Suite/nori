@@ -1,78 +1,144 @@
-<form *transloco="let t" class="flex min-w-0 flex-col gap-5" (ngSubmit)="submitRequested.emit()" [inert]="isSaving()">
+<form
+  *transloco="let t"
+  class="flex min-w-0 flex-col gap-5"
+  (ngSubmit)="submitRequested.emit()"
+  [inert]="isSaving() && targetsMode() !== 'chips'"
+>
   <button type="submit" hidden [disabled]="!editable() || isSaving() || !canSubmit()">{{ t('common.save') }}</button>
   <fieldset class="flex min-w-0 flex-col gap-5" [disabled]="!editable()">
     @if (section() !== 'count') {
-      <fieldset class="min-w-0">
-        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.kind') }}</legend>
-        <div class="grid grid-cols-2 gap-2">
-          @for (choice of directions; track choice) {
-            <button
-              suiButton
-              type="button"
-              size="sm"
-              severity="neutral"
-              variant="text"
-              class="rule-kind"
-              [class.is-selected]="direction() === choice"
-              [attr.aria-pressed]="direction() === choice"
-              [disabled]="!editable()"
-              (click)="changeDirection(choice)"
-            >
-              {{ t(modeLabel(choice)) }}
-            </button>
-          }
-        </div>
-      </fieldset>
-      <fieldset class="nori-field-region flex min-w-0 flex-col gap-1">
-        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.targets') }}</legend>
-        @for (option of options(); track option.ref) {
-          <label
-            class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
-            [class.is-selected]="refs().includes(reference(option))"
-            [attr.aria-disabled]="!editable()"
-          >
-            <input
-              suiCheckbox
-              type="checkbox"
-              [invalid]="error()?.field === 'relations'"
-              [touched]="error()?.field === 'relations'"
-              [disabled]="!editable()"
-              [checked]="refs().includes(reference(option))"
-              (change)="toggle(option)"
-            />
-            <span class="node-chip" [style.--chip-colour]="targetColour(option)"
-              ><span class="truncate">{{ option.targetName }}</span></span
-            >
-            @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
-              <span class="truncate opacity-60">{{ option.name }}</span>
+      @if (!fixedDirection()) {
+        <fieldset class="min-w-0">
+          <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.kind') }}</legend>
+          <div class="grid grid-cols-2 gap-2">
+            @for (choice of directions; track choice) {
+              <button
+                suiButton
+                type="button"
+                size="sm"
+                severity="neutral"
+                variant="text"
+                class="rule-kind"
+                [class.is-selected]="direction() === choice"
+                [attr.aria-pressed]="direction() === choice"
+                [disabled]="!editable()"
+                (click)="changeDirection(choice)"
+              >
+                {{ t(modeLabel(choice)) }}
+              </button>
             }
-          </label>
-        } @empty {
-          <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.noTargets') }}</p>
-        }
-      </fieldset>
+          </div>
+        </fieldset>
+      }
+      @if (targetsMode() === 'chips') {
+        <ng-container [ngTemplateOutlet]="targetChoices" />
+      } @else {
+        <fieldset class="nori-field-region flex min-w-0 flex-col gap-1">
+          <legend class="nori-field-label mb-2">
+            {{ t('editor.shapes.simpleRules.' + (direction() === 'incoming' ? 'itemTargets' : 'referenceTargets')) }}
+          </legend>
+          @for (option of options(); track option.ref) {
+            <label
+              class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
+              [class.is-selected]="refs().includes(reference(option))"
+              [attr.aria-disabled]="!editable()"
+            >
+              <input
+                suiCheckbox
+                type="checkbox"
+                [invalid]="error()?.field === 'relations'"
+                [touched]="error()?.field === 'relations'"
+                [disabled]="!editable()"
+                [checked]="refs().includes(reference(option))"
+                (change)="toggle(option)"
+              />
+              <span class="node-chip" [style.--chip-colour]="targetColour(option)"
+                ><span class="truncate">{{ option.targetName }}</span></span
+              >
+              @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
+                <span class="truncate opacity-60">{{ option.name }}</span>
+              }
+            </label>
+          } @empty {
+            <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.noTargets') }}</p>
+          }
+          <p class="mt-1 text-xs text-(--sui-color-muted)">{{ t('editor.shapes.simpleRules.alternatives') }}</p>
+        </fieldset>
+      }
     }
     @if (section() !== 'targets') {
-      <fieldset class="nori-field-region flex min-w-0 flex-col gap-2">
-        <legend class="nori-field-label mb-2">{{ t('editor.shapes.simpleRules.count') }}</legend>
-        <div class="grid grid-cols-2 gap-1">
-          @for (preset of presets; track preset.label) {
-            <button
-              suiButton
-              type="button"
-              size="sm"
-              severity="neutral"
-              variant="text"
-              class="rule-kind"
-              [class.is-selected]="minimum() === preset.minimum && maximum() === preset.maximum"
-              [attr.aria-pressed]="minimum() === preset.minimum && maximum() === preset.maximum"
-              [disabled]="!editable()"
-              (click)="setCount(preset.minimum, preset.maximum)"
-            >
-              {{ t('editor.shapes.simpleRules.' + preset.label) }}
-            </button>
-          }
-        </div>
+      <ng-container [ngTemplateOutlet]="countControls" />
+    }
+  </fieldset>
+  <ng-template #targetChoices>
+    <div class="target-chip-scroll nori-scroll-frame">
+      <div noriScrollOverflow #targetScroll="scrollOverflow" class="target-chip-options editor-panel-scroll" [attr.aria-busy]="isSaving()">
+        @for (option of options(); track option.ref) {
+          <button
+            suiButton
+            type="button"
+            size="xs"
+            severity="neutral"
+            variant="text"
+            class="rule-target-choice"
+            [style.--chip-colour]="targetColour(option)"
+            [attr.aria-pressed]="refs().includes(reference(option))"
+            [disabled]="!editable()"
+            (click)="toggle(option)"
+          >
+            <span class="target-choice-dot" aria-hidden="true"></span><span class="truncate">{{ option.targetName }}</span>
+            <svg lucideCheck class="rule-target-check size-3 shrink-0" aria-hidden="true"></svg>
+            @if (option.name !== 'HAS_ANNOTATION' && option.name !== 'REFERS_TO') {
+              <small class="opacity-60">{{ option.name }}</small>
+            }
+          </button>
+        } @empty {
+          <p class="text-xs text-(--sui-color-muted)">
+            {{ t('editor.shapes.simpleRules.noTargets') }}
+          </p>
+        }
+      </div>
+      <nori-scroll-hints [up]="targetScroll.canScrollUp()" [down]="targetScroll.canScrollDown()" [animate]="false" />
+    </div>
+  </ng-template>
+  <ng-template #countControls>
+    <fieldset class="nori-field-region flex min-w-0 flex-col gap-2">
+      <legend class="sr-only">{{ t('editor.shapes.simpleRules.count') }}</legend>
+      <label class="rule-setting">
+        <span>{{ t('editor.shapes.simpleRules.' + (direction() === 'incoming' ? 'itemRequired' : 'referenceRequired')) }}</span>
+        <input
+          suiToggle
+          type="checkbox"
+          severity="neutral"
+          [checked]="minimum() > 0"
+          [disabled]="!editable()"
+          (change)="setRequired($event.target.checked)"
+        />
+      </label>
+      <label class="rule-setting">
+        <span>{{ t('editor.shapes.simpleRules.' + (direction() === 'incoming' ? 'multipleItems' : 'multipleReferences')) }}</span>
+        <input
+          suiToggle
+          type="checkbox"
+          severity="neutral"
+          [checked]="maximum() === null || (maximum() ?? 0) > 1"
+          [disabled]="!editable()"
+          (change)="setMultiple($event.target.checked)"
+        />
+      </label>
+      <button
+        suiButton
+        type="button"
+        size="xs"
+        severity="neutral"
+        variant="text"
+        class="self-start"
+        [attr.aria-expanded]="advancedOpen()"
+        (click)="advancedOpen.set(!advancedOpen())"
+      >
+        {{ t('editor.shapes.simpleRules.moreOptions') }}
+      </button>
+      @if (advancedOpen()) {
         <div class="grid grid-cols-2 gap-2">
           <sui-input-number
             fluid
@@ -106,13 +172,12 @@
             (keydown.enter)="$event.preventDefault(); setCount(minimum(), maximum())"
           />
         </div>
-        <p class="text-xs opacity-60">{{ t('editor.shapes.simpleRules.countHint') }}</p>
-      </fieldset>
-    }
-  </fieldset>
+      }
+    </fieldset>
+  </ng-template>
   @if (error(); as issue) {
     <span class="nori-field-error" role="alert">{{
-      issue.message === 'editor.shapes.simpleRules.chooseTarget' ? t('editor.shapes.simpleRules.chooseTarget') : issue.message
+      issue.message.startsWith('editor.shapes.simpleRules.') ? t(issue.message) : issue.message
     }}</span>
   }
 </form>

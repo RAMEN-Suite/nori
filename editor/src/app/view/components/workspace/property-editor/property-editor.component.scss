@@ -141,6 +141,7 @@
 }
 
 .relationship-row {
+  border-radius: var(--nori-radius-input);
   padding-inline: 0.875rem;
 }
 .relationship-row:is(:hover, :focus-within, .is-active) {

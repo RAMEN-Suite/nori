@@ -394,8 +394,24 @@
     "unlimitedValues": "Unlimited",
     "shapes": {
       "simpleRules": {
+        "selectTargets": "Edit targets",
+        "keepTarget": "Keep at least one target. Use Remove rule to remove all targets.",
+
+        "removeTarget": "Remove {{name}}",
+        "addTarget": "Add target",
+        "allTargetsIncluded": "All available targets are already included.",
+        "itemsPerAnnotation": "Targets per annotation",
+        "referencesPerAnnotation": "References per annotation",
+
+        "dialog": {
+          "add": "Add",
+          "addTarget": "Add annotation target",
+          "editTarget": "Edit annotation target",
+          "addReference": "Add reference",
+          "editReference": "Edit reference"
+        },
         "annotates": "Annotates",
-        "refersTo": "Refers to",
+        "refersTo": "References",
         "kind": "This annotation…",
         "targets": "Allowed targets",
         "total": "Total",
@@ -406,7 +422,54 @@
         "optional": "Optional",
         "one": "Exactly one",
         "atLeastOne": "At least one",
-        "chooseTarget": "Choose at least one target."
+        "chooseTarget": "Choose at least one target.",
+        "edit": "Edit rule",
+        "itemTargets": "What does this annotate?",
+        "referenceTargets": "What can this refer to?",
+        "itemRequired": "A target is required",
+        "referenceRequired": "A reference is required",
+        "multipleItems": "Allow multiple targets per annotation",
+        "multipleReferences": "Allow multiple targets",
+        "moreOptions": "More options",
+        "alternatives": "An annotation can use any of these types.",
+        "overview": {
+          "namedTarget": {
+            "one": "Exactly one {{targets}} per annotation",
+            "optional": "Up to one {{targets}} per annotation",
+            "any": "{{targets}}: any number per annotation",
+            "requiredMany": "At least one {{targets}} per annotation",
+            "minimum": "{{targets}}: at least {{min}} per annotation",
+            "range": "{{targets}}: between {{min}} and {{max}} per annotation",
+            "none": "{{targets}}: none allowed"
+          },
+          "namedTargets": {
+            "one": "Exactly one of these targets per annotation",
+            "optional": "Up to one of these targets per annotation",
+            "any": "Any number of these targets per annotation",
+            "requiredMany": "At least one of these targets per annotation",
+            "minimum": "At least {{min}} of these targets per annotation",
+            "range": "Between {{min}} and {{max}} of these targets per annotation",
+            "none": "None of these targets allowed"
+          },
+          "item": {
+            "one": "Exactly one item per annotation",
+            "optional": "Optional · one item per annotation",
+            "any": "Optional · multiple items allowed",
+            "requiredMany": "At least one item per annotation",
+            "minimum": "At least {{min}} items per annotation",
+            "range": "Between {{min}} and {{max}} items per annotation",
+            "none": "No items allowed"
+          },
+          "reference": {
+            "one": "One reference required",
+            "optional": "Optional · one target",
+            "any": "Optional · multiple targets allowed",
+            "requiredMany": "At least one reference · multiple targets allowed",
+            "minimum": "At least {{min}} references",
+            "range": "Between {{min}} and {{max}} references",
+            "none": "No references allowed"
+          }
+        }
       },
       "title": "Annotations",
       "details": "Annotation details",
@@ -438,7 +501,7 @@
       },
       "removeAction": "Remove",
       "removeAnnotation": "Remove annotation",
-      "removeRelationRule": "Remove relationship rule",
+      "removeRelationRule": "Remove rule",
       "changes": "Annotation changes",
       "nameTaken": "An annotation with this name already exists on the node or its ancestors.",
       "relationRules": "Relationship rules",

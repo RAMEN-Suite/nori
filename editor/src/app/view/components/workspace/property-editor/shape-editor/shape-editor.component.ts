@@ -30,7 +30,8 @@ import {
   LucideLayers,
   LucideSlidersHorizontal,
   LucideList,
-  LucideGitBranch,
+  LucideScan,
+  LucideWaypoints,
   LucideCopy,
   LucideEraser,
   LucideInfo,
@@ -67,9 +68,9 @@ import {
   Input,
   List,
   ListItemTemplate,
+  Message,
   Popover,
   PopoverTrigger,
-  Message,
   type ListTrackBy,
 } from '@sushi-kit/angular';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
@@ -100,6 +101,12 @@ interface ShapeEntry {
   readonly modelName: string;
 }
 
+interface RuleSection {
+  readonly direction: 'incoming' | 'outgoing';
+  readonly label: string;
+  readonly rules: readonly { readonly rule: AnnotationShapeRelation; readonly index: number }[];
+}
+
 interface AnnotationSource {
   readonly name: string;
   readonly colour: string;
@@ -126,7 +133,7 @@ type LeaveScope = 'all' | 'detail';
 
 /**
  * Owns the annotation list in the node column and the annotation windows beside it.
- * The annotation window keeps its name and description draft; the detail window reuses the property and relation forms.
+ * The annotation window keeps its name and description draft; property details and relationship rules reuse their dedicated forms.
  */
 @Component({
   selector: 'nori-shape-editor',
@@ -144,8 +151,6 @@ type LeaveScope = 'all' | 'detail';
     Input,
     List,
     ListItemTemplate,
-    Popover,
-    PopoverTrigger,
     Message,
     ScrollOverflowDirective,
     ScrollHintsComponent,
@@ -153,6 +158,8 @@ type LeaveScope = 'all' | 'detail';
     ShapePropertiesComponent,
     AnnotationRuleRowComponent,
     ShapeRelationFormComponent,
+    Popover,
+    PopoverTrigger,
     SettingsHeadingDirective,
     PropertyFormComponent,
     DescriptionFieldComponent,
@@ -161,7 +168,8 @@ type LeaveScope = 'all' | 'detail';
     LucideLayers,
     LucideSlidersHorizontal,
     LucideList,
-    LucideGitBranch,
+    LucideScan,
+    LucideWaypoints,
     LucideCopy,
     LucideEraser,
     LucideInfo,
@@ -219,6 +227,7 @@ export class ShapeEditorComponent {
   public readonly canActivate: InputSignal<() => boolean> = input((): boolean => true);
   public readonly switchingNode: InputSignal<boolean> = input(false);
   public readonly activated: OutputEmitterRef<void> = output();
+  public readonly inspectNode: OutputEmitterRef<string> = output();
   public readonly inspectSource: OutputEmitterRef<WorkspaceLocation> = output();
   public readonly inspectPropertySource: OutputEmitterRef<InheritedAttribute> = output();
 
@@ -280,7 +289,6 @@ export class ShapeEditorComponent {
   protected readonly trackProperty: ListTrackBy<Attribute> = (_index: number, item: Attribute): string => item.id;
   protected readonly trackShared: ListTrackBy<InheritedAttribute> = (_index: number, item: InheritedAttribute): string =>
     `${item.modelId}:${item.attribute.id}`;
-  protected readonly trackRule: ListTrackBy<AnnotationShapeRelation> = (index: number): number => index;
 
   protected readonly shapes: Signal<readonly ShapeEntry[]> = computed((): readonly ShapeEntry[] => {
     const nodeId: string | null = this.workspace.store.currentNodeId();
@@ -368,13 +376,41 @@ export class ShapeEditorComponent {
     this.selected()?.shape.properties.find((item: Attribute): boolean => item.id === this.propertyId()),
   );
   private readonly ruleRows: Signal<readonly AnnotationRuleRowComponent[]> = viewChildren(AnnotationRuleRowComponent);
-  private readonly newRuleForm: Signal<ShapeRelationFormComponent | undefined> = viewChild('newRuleForm');
+  private readonly creationForms: Signal<readonly ShapeRelationFormComponent[]> = viewChildren('newRuleForm');
+  protected ruleCreated(index: number, editor: Popover): void {
+    editor.hide(false);
+    afterNextRender(
+      () =>
+        this.ruleRows()
+          .find((row) => row.index() === index)
+          ?.focusTargets(),
+      { injector: this.injector },
+    );
+  }
+  protected readonly ruleSections: Signal<readonly RuleSection[]> = computed(() => {
+    const rules: readonly { readonly rule: AnnotationShapeRelation; readonly index: number }[] = (
+      this.selected()?.shape.relations ?? []
+    ).map((rule, index) => ({ rule, index }));
+    return [
+      {
+        direction: 'incoming',
+        label: 'editor.shapes.simpleRules.annotates',
+        rules: rules.filter(({ rule }) => rule.direction === 'incoming'),
+      },
+      {
+        direction: 'outgoing',
+        label: 'editor.shapes.simpleRules.refersTo',
+        rules: rules.filter(({ rule }) => rule.direction === 'outgoing'),
+      },
+    ];
+  });
   public readonly isPending: Signal<boolean> = computed(
     (): boolean =>
       this.isBusy() ||
       !!this.form()?.isSaving() ||
-      !!this.newRuleForm()?.isSaving() ||
-      this.ruleRows().some((row) => row.isSaving()),
+      this.dialogs.isPending() ||
+      this.ruleRows().some((row) => row.isSaving()) ||
+      this.creationForms().some((form) => form.isSaving()),
   );
   protected readonly sharedProperties: Signal<readonly InheritedAttribute[]> = computed((): InheritedAttribute[] => {
     const node: Node | null = this.workspace.queries.currentNode();
@@ -768,6 +804,7 @@ export class ShapeEditorComponent {
       return [
         {
           ...relation,
+          id: qualified,
           from: { ...relation.from, nodeId: this.qualify(relation.from.nodeId, ownerId) },
           to: { ...relation.to, nodeId: this.qualify(relation.to.nodeId, ownerId) },
         },

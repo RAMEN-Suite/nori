@@ -52,6 +52,7 @@
 }
 $editor-value-width: 12.75rem;
 $editor-row-actions-inset: 1.25rem;
+$editor-actions-width: calc(var(--size-field, 0.25rem) * 24 + 1.5rem);
 
 @mixin editor-fields-accordion {
   @include accordion-reset;
