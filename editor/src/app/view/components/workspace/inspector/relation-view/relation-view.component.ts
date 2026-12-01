@@ -1,17 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideArrowDownToDot, LucideArrowUpFromDot, LucideInfo } from '@lucide/angular';
+import { LucideArrowLeft, LucideArrowRight } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
-import { Button, Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
+import { Divider, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
 import { TooltipDirective } from '../../../../../directives/tooltip.directive';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
-
-import { DialogService } from '../../../../../services/interaction/dialog.service';
-import { RelationEditDialog } from '../../../dialogs/relation-edit/relation-edit.dialog';
 
 interface RelationEndpoint {
   readonly key: 'from' | 'to';
@@ -27,11 +24,9 @@ interface RelationEndpoint {
   imports: [
     TranslocoDirective,
     TooltipDirective,
-    Button,
     Divider,
-    LucideInfo,
-    LucideArrowDownToDot,
-    LucideArrowUpFromDot,
+    LucideArrowLeft,
+    LucideArrowRight,
     List,
     ListItemTemplate,
     ScrollOverflowDirective,
@@ -44,19 +39,6 @@ export class RelationViewComponent {
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly projects: ProjectService = inject(ProjectService);
-
-  private readonly dialogs: DialogService = inject(DialogService);
-
-  protected openDetails(): void {
-    const relation: Relation | null = this.workspace.queries.currentRelation();
-    if (!relation) return;
-    this.dialogs.open(RelationEditDialog, {
-      width: 'var(--nori-dialog-width-edit)',
-      closeOnBackdrop: true,
-      headerKey: 'editor.relationDetails',
-      inputValues: { relation, editable: this.workspace.queries.isEditable() },
-    });
-  }
 
   protected readonly trackEndpoint: ListTrackBy<RelationEndpoint> = (_index: number, endpoint: RelationEndpoint): string =>
     endpoint.key;

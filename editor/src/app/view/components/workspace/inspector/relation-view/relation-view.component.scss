@@ -34,6 +34,8 @@
 }
 .relation-direction {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 1.5rem;
   height: 1.5rem;
   color: color-mix(in oklab, var(--color-base-content) 60%, transparent);

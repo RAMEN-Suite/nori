@@ -2,19 +2,6 @@
   @if (workspace.queries.currentRelation(); as relation) {
     <header class="flex min-h-8 items-center gap-2">
       <h1 class="min-w-0 flex-1 text-xl leading-8 font-semibold break-words">{{ relation.name }}</h1>
-      <button
-        suiButton
-        type="button"
-        severity="neutral"
-        variant="text"
-        size="xs"
-        shape="circle"
-        class="shrink-0"
-        [attr.aria-label]="t('editor.relationDetails')"
-        (click)="openDetails()"
-      >
-        <svg lucideInfo class="size-3.5" aria-hidden="true"></svg>
-      </button>
     </header>
     <div class="nori-scroll-frame flex-1">
       <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll -mx-2 min-h-0 flex-1 overflow-y-auto">
@@ -69,9 +56,9 @@
                   [showDelay]="600"
                 >
                   @if (endpoint.key === 'from') {
-                    <svg lucideArrowUpFromDot class="size-6 rotate-90"></svg>
+                    <svg lucideArrowRight class="size-4"></svg>
                   } @else {
-                    <svg lucideArrowDownToDot class="size-6 -rotate-90"></svg>
+                    <svg lucideArrowLeft class="size-4"></svg>
                   }
                 </span>
               </button>
