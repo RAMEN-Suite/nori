@@ -75,4 +75,4 @@ When you copy markup or logic a second time, extract it. If the pattern would he
 
 Document intent, not mechanics: a one-line JSDoc on exported helpers, services and non-obvious components, and a short comment where a workaround or browser quirk explains the code. Remove comments that restate the code.
 
-See the [architecture guide](architecture.md) for ownership and the [testing guide](testing.md) for specs.
+See the [architecture guide](architecture.md) for ownership and the [testing guide](testing-conventions.md) for specs.

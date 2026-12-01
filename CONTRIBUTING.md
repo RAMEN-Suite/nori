@@ -1,42 +1,64 @@
 # Contributing to Nori
 
-## Set up
-
-Use the Node.js version in [`.nvmrc`](.nvmrc) and the npm range in [`package.json`](package.json). Install from the lockfile; install scripts are disabled in [`.npmrc`](.npmrc), so `npm start` prepares Electron itself.
+## Setup
 
 ```sh
+nvm use
 npm ci
-npm run prepare   # enables the commit-msg hook in .githooks/
+npm run prepare
+npx playwright install chromium firefox webkit
 ```
 
-## Everyday commands
+Use the Node.js version in `.nvmrc` and the npm range in `package.json`. Installation scripts are disabled in `.npmrc`; `npm start` explicitly prepares Electron. Dependencies have a three-day release cooldown. Keep the lockfile and do not bypass the cooldown for routine updates.
 
-| Command                                                    | Purpose                                                   |
-| ---------------------------------------------------------- | --------------------------------------------------------- |
-| `npm run start:editor`                                     | Browser editor on http://localhost:4200                   |
-| `npm start`                                                | Desktop app against the dev server                        |
-| `npm test`                                                 | All editor specs, single run                              |
-| `npx ng test editor --include="**/property-list*.spec.ts"` | One spec file, in watch mode                              |
-| `npm run lint:fix` / `npm run format:fix`                  | Apply lint fixes and Prettier                             |
-| `npm run typecheck`                                        | Type-check the editor, specs, Electron and tools          |
-| `npm run verify`                                           | Everything CI runs: lint, format, types, tests and builds |
-| `npm run make:mac` / `npm run make:win`                    | Desktop packages                                          |
+Nori is an application: `editor/` owns the Angular UI and local projects, `electron/` owns native integration and `shared/` holds type-only bridge contracts. Model semantics belong in RAMEN Core; reusable UI belongs in Sushi.
+
+## Choose the relevant guide
+
+| Task                                | Guide                                              |
+| ----------------------------------- | -------------------------------------------------- |
+| Find the owner of a behaviour       | [Architecture](docs/architecture.md)               |
+| Write TypeScript, Angular or styles | [Coding conventions](docs/coding-conventions.md)   |
+| Choose and write tests              | [Testing conventions](docs/testing-conventions.md) |
+| Use AI assistance                   | [AI conventions](docs/ai-conventions.md)           |
+| Report sensitive problems           | [Security policy](SECURITY.md)                     |
 
 ## Make a change
 
-1. Find the owning layer in the [architecture guide](docs/architecture.md). A model edit belongs in `WorkspaceActionsService`; a form collects input and shows field errors.
-2. Reuse what exists before you add something: Sushi components, the shared components in `view/components/shared/`, the helpers in `utils/` and the SCSS partials in `styles/`. If a pattern is generic enough for other RAMEN tools, propose it for Sushi.
-3. Follow the [coding conventions](docs/coding-conventions.md). ESLint enforces most of them, including import groups and member order.
-4. Add or update a spec when behaviour could regress; see the [testing guide](docs/testing.md).
-5. Update all three translation files for visible copy and remove keys you no longer use.
-6. Run `npm run verify` and try the changed flow by keyboard, including cancel and reload where persistence is involved.
+1. Define the user-visible behaviour and its owning layer.
+2. Reuse existing Sushi controls, Nori helpers and shared styles before adding an abstraction.
+3. Change implementation, documentation, translations and meaningful tests together. Preserve unrelated work and stored data formats.
+4. Run the narrowest relevant check while editing. For bugs, establish a regression that fails with the old behaviour.
+5. Exercise the changed flow with keyboard input, cancellation and reload where persistence matters. Native IPC and signing need separate desktop checks; a browser test cannot prove them.
+6. Run the handoff gate before review:
 
-## Commits and pull requests
+```sh
+npm run verify:e2e
+```
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org/); the commit-msg hook runs commitlint.
+## Commands
 
-- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`, `style`
-- Scopes (required): `editor`, `desktop`, `tools`, `deps`, `release`; combine with a comma when a change spans both apps, for example `refactor(editor,desktop): …`
-- Keep the subject short and imperative, and keep each commit focused on one change
+| Command                                    | Purpose                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------ |
+| `npm run start:editor`                     | Browser editor on http://localhost:4200                                  |
+| `npm start`                                | Electron against the development server                                  |
+| `npm run start:network`                    | Browser access on the same trusted network                               |
+| `npm test` / `npm run test:watch`          | Unit tests                                                               |
+| `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows                                                        |
+| `npm run lint:fix` / `npm run format:fix`  | Apply supported lint fixes and formatting                                |
+| `npm run typecheck`                        | Editor, unit tests, Electron, tools and E2E types                        |
+| `npm run verify`                           | Non-browser checks and builds                                            |
+| `npm run make:mac` / `npm run make:win`    | Unsigned desktop packages                                                |
+| `npm run make:mac:signed`                  | Signed and notarised macOS distribution; requires local signing settings |
 
-In a pull request, describe the user-visible change, how to reproduce it and what you verified.
+## Commits and review
+
+Keep changes focused and use scoped [Conventional Commits](https://www.conventionalcommits.org). The hook checks commit messages.
+
+- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`, `style`.
+- Scopes: `editor`, `desktop`, `tools`, `deps`, `release`; combine scopes for a change spanning layers.
+- Explain the problem, resulting behaviour and verification. Include screenshots for visual changes and call out model, persistence, accessibility, dependency and packaging changes.
+- Use a pull request for contributed changes. Passing checks do not replace review.
+- Do not commit generated output, reports, traces, local configuration or credentials.
+
+Review AI-assisted contributions as described in the [Code of Conduct](CODE_OF_CONDUCT.md). Nori uses the [Apache-2.0 licence](LICENSE); do not copy package-release or branch-protection claims from the library repositories unless they are configured here.

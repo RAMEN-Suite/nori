@@ -20,7 +20,7 @@ npm run start:editor   # browser editor on http://localhost:4200
 npm start              # desktop app (Electron) against the dev server
 ```
 
-Run `npm run verify` before you push. It runs lint, formatting, type checks, tests and both builds.
+Run `npm run verify:e2e` before review. It checks lint, formatting, types, units, both builds and browser model workflows. Install the browsers once with `npx playwright install chromium firefox webkit`.
 
 ## Repository layout
 
@@ -32,6 +32,8 @@ Run `npm run verify` before you push. It runs lint, formatting, type checks, tes
 | `editor/public/`      | Static assets: fonts, images, the intro video and vocabulary notices            |
 | `electron/`           | Desktop host: window lifecycle and the validated IPC bridge                     |
 | `tools/`              | Build and packaging scripts, the local ESLint rule and the vocabulary generator |
+| `e2e/`                | Playwright model workflows and their browser configuration                      |
+| `shared/`             | Type-only contracts used by the editor and desktop host                         |
 | `docs/`               | Architecture, coding conventions and testing guide                              |
 | `icons/`              | Desktop application icons                                                       |
 
@@ -40,7 +42,8 @@ Run `npm run verify` before you push. It runs lint, formatting, type checks, tes
 - [Contributing](CONTRIBUTING.md): setup, everyday commands, verification and commits
 - [Architecture](docs/architecture.md): where code lives and which layer owns a change
 - [Coding conventions](docs/coding-conventions.md): TypeScript, Angular, UI and styling rules
-- [Testing](docs/testing.md): what to test, how to keep specs compact and what is covered
+- [Testing conventions](docs/testing-conventions.md): unit and browser contracts, locations and commands
+- [AI conventions](docs/ai-conventions.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md)
 
 ## License
 

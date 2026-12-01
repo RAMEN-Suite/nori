@@ -88,8 +88,12 @@ Keep a component's template, styles and spec beside it in its own folder.
 - **New shortcut:** add it to `utils/shortcuts/definitions.ts`, route it to the existing command and translate its label in all catalogues.
 - **New pure logic:** put it in `utils/` with a spec, not in a component.
 
-See also the [coding conventions](coding-conventions.md) and the [testing guide](testing.md).
+See also the [coding conventions](coding-conventions.md) and the [testing guide](testing-conventions.md).
 
 ## Desktop bridge contract
 
 `shared/electron-bridge.d.ts` defines the preload actions once. The Electron preload implements that contract and the editor's `Window.electron` declaration imports it. It is type-only: the sandboxed preload does not load application modules at runtime.
+
+## Test boundaries
+
+Unit contracts are in adjacent `editor/src/app/**/*.spec.ts` files, with shared setup in `editor/src/testing/`. Browser modelling journeys are in `e2e/specs/` and run against the full application with fresh browser storage. The browser suite verifies user actions and reload persistence; it does not use Angular debug APIs or replace the separate Electron IPC boundary.
