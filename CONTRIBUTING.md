@@ -60,7 +60,7 @@ Nori ships two builds of the same editor:
 - **Desktop:** `npm run build` writes `dist/editor/` with base path `./`, because Electron loads `file://` URLs.
 - **Web:** `npm run build:web` writes `dist/web/` for GitHub Pages. The base path defaults to `/NORI/` (project page `sebenns.github.io/NORI/`); set `NORI_BASE_HREF=/` for a custom domain.
 
-Both builds use hash URLs such as `/NORI/#/ws/…`, so deep links and reloads work without server rewrites, which Pages does not offer. The `GitHub Pages` workflow takes the base path from `actions/configure-pages`, builds the site, runs the browser suite in Chromium against that exact build and deploys it. Enable Pages with "GitHub Actions" as the source in the repository settings once.
+Both builds use hash URLs such as `/NORI/#/ws/…`, so deep links and reloads work without server rewrites, which Pages does not offer. On every push to `main`, the `Main` workflow (`.github/workflows/main.yml`) runs Node CI and config linting as reusable workflows. Only when both pass does it take the base path from `actions/configure-pages`, build the site, run the browser suite in Chromium against that exact build and deploy it. Enable Pages with "GitHub Actions" as the source in the repository settings once.
 
 ## Branches and commits
 

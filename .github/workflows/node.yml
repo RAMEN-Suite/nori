@@ -1,13 +1,14 @@
 name: Node CI
 
+# Pushes to main run these checks through main.yml, which deploys only after they pass.
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
+  # A fixed prefix: in a reusable workflow, github.workflow is the caller's name.
+  group: node-ci-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions: {}

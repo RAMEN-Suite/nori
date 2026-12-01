@@ -1,12 +1,13 @@
 name: Config Linting
 
+# Pushes to main run these checks through main.yml, which deploys only after they pass.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
+  # A fixed prefix: in a reusable workflow, github.workflow is the caller's name.
+  group: config-lint-${{ github.ref_name }}
   cancel-in-progress: true
 
 permissions: {}

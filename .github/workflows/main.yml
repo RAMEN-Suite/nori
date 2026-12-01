@@ -1,5 +1,6 @@
-name: GitHub Pages
+name: Main
 
+# Every push to main runs the complete CI and deploys GitHub Pages only if all of it passes.
 on:
   push:
     branches: [main]
@@ -7,14 +8,28 @@ on:
 
 # Let a running deployment finish; queue the next one instead of cancelling it.
 concurrency:
-  group: pages
+  group: main-pages
   cancel-in-progress: false
 
 permissions: {}
 
 jobs:
+  node-ci:
+    name: Node CI
+    uses: ./.github/workflows/node.yml
+    permissions:
+      contents: read # required by the called jobs to check out the repository
+
+  config-lint:
+    name: Config linting
+    uses: ./.github/workflows/lint.yml
+    permissions:
+      contents: read # required by the called jobs to check out the repository
+
   build:
     name: Build and test the Pages site
+    needs: [node-ci, config-lint]
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read # required for actions/checkout
@@ -50,6 +65,7 @@ jobs:
   deploy:
     name: Deploy
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write # required to deploy to Pages
