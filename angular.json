@@ -82,21 +82,7 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "fileReplacements": [
-                {
-                  "replace": "editor/src/environments/environment.ts",
-                  "with": "editor/src/environments/environment.development.ts"
-                }
-              ]
-            },
-            "signed": {
-              "fileReplacements": [
-                {
-                  "replace": "editor/src/environments/features.ts",
-                  "with": "editor/src/environments/features.signed.ts"
-                }
-              ]
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"

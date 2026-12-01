@@ -79,7 +79,7 @@ Keep a component's template, styles and spec beside it in its own folder.
 - Built-in data type names are reserved. Distinct classifiers cannot share a canonical name within one scope; case and compatibility clashes remain Core warnings and are shown at the edited field.
 - Data types are declared on a model level and shared through imports. The data type dialog edits local declarations and shows imported ones read-only.
 - Property and data type value rules share one form. Generated rules are standard JSON Schema tagged with `ext.noriValueRules` and leave unrelated imported constraints intact.
-- `environments/features*.ts` hold build-time feature flags; the signed desktop build swaps in `features.signed.ts`.
+- `environments/features.ts` holds build-time feature flags shared by browser and desktop builds. Signing changes packaging, not editor features.
 
 ## Put a change in the right layer
 
