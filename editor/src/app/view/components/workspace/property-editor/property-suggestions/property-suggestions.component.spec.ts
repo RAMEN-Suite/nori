@@ -248,8 +248,8 @@ it('preserves suggestion content and appearance throughout a node switch, then p
   const oldSuggestion: HTMLButtonElement | undefined = visibleButtons(host)[0];
 
   expect(initial).toHaveLength(4);
-  expect(initial[0]).toContain('Add Provenance');
-  expect(initial[3]).toContain('Add Language');
+  expect(initial[0]).toContain('Add provenance');
+  expect(initial[3]).toContain('Add language');
 
   fixture.componentRef.setInput('disabled', true);
   await fixture.whenStable();
@@ -275,7 +275,7 @@ it('preserves suggestion content and appearance throughout a node switch, then p
   await fixture.whenStable();
 
   expect(labels()).toHaveLength(1);
-  expect(labels()[0]).toContain('Add Provenance');
+  expect(labels()[0]).toContain('Add provenance');
   expect(oldSuggestion?.isConnected).toBe(false);
   expect(host.inert).toBe(false);
   expect(host.querySelectorAll('.suggestion-context')).toHaveLength(1);
@@ -297,10 +297,10 @@ it('puts provenance first, with optional language lists and a single media type'
   const buttons: HTMLButtonElement[] = visibleButtons(host);
 
   expect(buttons.map((button: HTMLButtonElement): string => button.textContent.trim())).toEqual([
-    expect.stringContaining('Add Provenance'),
-    expect.stringContaining('Add Text'),
-    expect.stringContaining('Add Image'),
-    expect.stringContaining('Add Language'),
+    expect.stringContaining('Add provenance'),
+    expect.stringContaining('Add text'),
+    expect.stringContaining('Add image'),
+    expect.stringContaining('Add language'),
   ]);
 
   buttons[3]?.click();
@@ -311,7 +311,7 @@ it('puts provenance first, with optional language lists and a single media type'
   await fixture.whenStable();
 
   expect(visibleButtons(host)).toHaveLength(1);
-  expect(visibleButtons(host)[0]?.textContent).toContain('Add Media Type');
+  expect(visibleButtons(host)[0]?.textContent).toContain('Add media type');
 
   visibleButtons(host)[0]?.click();
 

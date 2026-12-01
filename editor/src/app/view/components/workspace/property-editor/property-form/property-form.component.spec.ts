@@ -78,7 +78,7 @@ it('keeps unfinished validation inputs when switching settings pages', async ():
 
   expect(host.querySelector('textarea')).not.toBeNull();
 
-  settingsTab(host, 'Validation Rules').click();
+  settingsTab(host, 'Validation rules').click();
   await fixture.whenStable();
   const minimum: HTMLInputElement | null = host.querySelector('input[aria-label="Minimum"]');
   const maximum: HTMLInputElement | null = host.querySelector('input[aria-label="Maximum"]');
@@ -92,7 +92,7 @@ it('keeps unfinished validation inputs when switching settings pages', async ():
   await fixture.whenStable();
   settingsTab(host, 'General').click();
   await fixture.whenStable();
-  settingsTab(host, 'Validation Rules').click();
+  settingsTab(host, 'Validation rules').click();
   await fixture.whenStable();
 
   expect(host.querySelector('input[aria-label="Minimum"]')).toBe(minimum);

@@ -78,10 +78,10 @@ test('opens an annotation vocabulary category without stale dialog inputs', asyn
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
   await editor
-    .getByRole('region', { name: 'Annotation Vocabularies', exact: true })
+    .getByRole('region', { name: 'Annotation vocabularies', exact: true })
     .getByRole('button', { name: /Text structure/ })
     .click();
-  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation Vocabularies', exact: true });
+  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabularies', exact: true });
   const choices: Locator = dialog.getByRole('list', { name: 'Text structure', exact: true });
 
   await expect(choices).toBeVisible();
