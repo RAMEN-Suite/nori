@@ -87,3 +87,70 @@ test('opens an annotation vocabulary category without stale dialog inputs', asyn
   await expect(choices).toBeVisible();
   await expect(choices.getByRole('button').first()).toBeVisible();
 });
+
+test('reviews a node deletion, cancels it, and restores the cascade in one undo step', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  const graph: Locator = page.getByRole('region', { name: 'Model graph', exact: true });
+  const edge: Locator = graph.getByRole('button', { name: 'Select PART_OF from Letter to Corpus', exact: true });
+
+  await expect(edge).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Letter', exact: true }).click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Remove node?', exact: true });
+
+  await dialog.getByRole('button', { name: '3 relationships will be removed', exact: true }).click();
+  await expect(dialog.getByRole('complementary', { name: 'Affected relationships' })).toContainText(/Letter\s*to\s*Corpus/);
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+  await expect(edge).toBeVisible();
+  await page.getByRole('button', { name: 'Remove Letter', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Remove node', exact: true }).click();
+
+  await expect(graph.getByRole('button', { name: 'Letter, Collection', exact: true })).toHaveCount(0);
+  await expect(edge).toHaveCount(0);
+  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+
+  await expect(graph.getByRole('button', { name: 'Letter, Collection', exact: true })).toBeVisible();
+  await expect(edge).toBeVisible();
+  await page.reload();
+
+  await expect(edge).toBeVisible();
+});
+
+test('adds a vocabulary annotation with its properties and keeps it after reload', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  const editor: Locator = await openNode(page, 'Annotation');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await editor
+    .getByRole('region', { name: 'Annotation vocabularies', exact: true })
+    .getByRole('button', { name: /Textual changes/ })
+    .click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabularies', exact: true });
+
+  await dialog.getByRole('button', { name: 'Create: unclear', exact: true }).click();
+
+  await expect(dialog.getByRole('button', { name: 'Added: unclear', exact: true })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await editor.getByRole('button', { name: 'unclear', exact: true }).click();
+
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('unclear');
+  await expect(editor.getByRole('textbox', { name: 'Property name', exact: true })).toHaveCount(2);
+  await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
+  await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('cert');
+  await editor.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.reload();
+  const reopened: Locator = await openNode(page, 'Annotation');
+
+  await reopened.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await reopened.getByRole('button', { name: 'unclear', exact: true }).click();
+
+  await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true })).toHaveCount(2);
+  await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
+  await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('cert');
+});

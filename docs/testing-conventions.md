@@ -48,69 +48,69 @@ Animation mocks such as those in `property-suggestions.component.spec.ts` check 
 - Assert layout invariants such as contained, aligned or scrollable rather than arbitrary pixel positions or default colours.
 - Run modelling journeys in Chromium, Firefox and WebKit. These initial journeys exercise desktop layout; add responsive cases where a different interaction is promised.
 - Screenshots and traces are failure diagnostics, not committed fixtures. CI rejects focused tests and tests that pass only on retry.
-- Navigate with hash URLs relative to the base path, for example `page.goto('./#/start')`; absolute paths such as `/start` miss the Pages base path.
+- Navigate with hash URLs relative to the base path, for example `page.goto('./#/start')`; absolute paths such as `/start` miss the configured web base path.
 - Import `test` and `expect` from `../support/console-guard`, never directly from `@playwright/test`, so the console guard runs.
 
 ## Playwright scenario catalogue
 
-These are the journeys that must keep working. **P1** scenarios gate a release, **P2** protect frequent editing work and **P3** cover secondary features. Each line is one test with one contract; "reload" means the assertion is repeated after `page.reload()`. ✅ marks scenarios already in `e2e/specs/`.
+These are the journeys that must keep working. **P1** scenarios are the release-critical coverage target, **P2** protect frequent editing work and **P3** cover secondary features. Unmarked scenarios are still planned, not enforced release gates. Each line describes one contract; "reload" means the assertion is repeated after `page.reload()`. ✅ marks scenarios already in `e2e/specs/`.
 
 ### Projects and files
 
-| Prio | Scenario                                                                                                                    |
-| ---- | --------------------------------------------------------------------------------------------------------------------------- |
-| P1   | Create an empty project, land in the workspace with the RAMEN level and one project level; reload keeps it in the open list |
-| P1   | Create the correspondence example; Corpus, Letter, Text, Person, Place and Annotation appear in Refinements                 |
-| P1   | Export the model as JSON, import that file from Home and get an equal project (same nodes, properties and annotation rules) |
-| P1   | Import an invalid or foreign file and see the import error without a new project in the list                                |
-| P2   | Search the open list by name, open a match, and see the empty-search hint for a non-match                                   |
-| P2   | Duplicate a project from the open list; editing the copy leaves the original unchanged                                      |
-| P2   | Remove a project after confirmation; cancelling keeps it; reload confirms both outcomes                                     |
-| P2   | Edit project name and description in the project dialog; the title bar and open list show the new name after reload         |
-| P3   | A deep link `/ws/:project/:level/:node` opens that node; an unknown project redirects to Home                               |
+| Prio | Scenario                                                                                                                       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------ |
+| P1   | ✅ Create an empty project, land in the workspace with the RAMEN level and one project level; reload keeps it in the open list |
+| P1   | ✅ Create the correspondence example; Corpus, Letter, Text, Person, Place and Annotation appear in Refinements                 |
+| P1   | ✅ Export the model as JSON, import that file from Home and get an equal project (same nodes, properties and annotation rules) |
+| P1   | ✅ Import an invalid or foreign file and see the import error without a new project in the list                                |
+| P2   | Search the open list by name, open a match, and see the empty-search hint for a non-match                                      |
+| P2   | Duplicate a project from the open list; editing the copy leaves the original unchanged                                         |
+| P2   | Remove a project after confirmation; cancelling keeps it; reload confirms both outcomes                                        |
+| P2   | Edit project name and description in the project dialog; the title bar and open list show the new name after reload            |
+| P3   | A deep link `/ws/:project/:level/:node` opens that node; an unknown project redirects to Home                                  |
 
 ### Levels, nodes and the canvas
 
-| Prio | Scenario                                                                                                               |
-| ---- | ---------------------------------------------------------------------------------------------------------------------- |
-| P1   | ✅ Rename a node in the node dialog; the new name survives reload and the old one is gone                              |
-| P1   | Refine a base node from Base nodes; the refinement appears in Refinements and on the canvas                            |
-| P1   | Create a level above the current one, switch to it and refine a node from the level below                              |
-| P1   | Connect two nodes with the connect tool, choose the relation when several fit, and see the edge after reload           |
-| P1   | Remove a node that has relations; the confirmation lists them, cancel keeps everything, confirm removes node and edges |
-| P2   | Erase an edge with the erase tool and undo it                                                                          |
-| P2   | Duplicate a node; the copy gets a free `…Copy` name and the original's properties                                      |
-| P2   | Remove a level that other levels import; the review lists the affected levels before anything is deleted               |
-| P2   | Rename a node inline in Refinements: Enter saves, Escape restores, a duplicate name shows an error at the field        |
-| P2   | Fit view and reset layout keep every node inside the canvas (layout invariant, not pixel positions)                    |
-| P3   | Export the canvas and the neighbourhood as SVG and PNG; the downloads are non-empty and correctly named                |
-| P3   | Change node colours manually and with the generated palette; colours persist after reload                              |
+| Prio | Scenario                                                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------- |
+| P1   | ✅ Rename a node in the node dialog; the new name survives reload and the old one is gone                                         |
+| P1   | Refine a base node from Base nodes; the refinement appears in Refinements and on the canvas                                       |
+| P1   | Create a level above the current one, switch to it and refine a node from the level below                                         |
+| P1   | ✅ Connect two nodes with the connect tool and see the edge after reload (keyboard path; ambiguous relation choice still planned) |
+| P1   | ✅ Remove a node that has relations; the confirmation lists them, cancel keeps everything, confirm removes node and edges         |
+| P2   | Erase an edge with the erase tool and undo it                                                                                     |
+| P2   | Duplicate a node; the copy gets a free `…Copy` name and the original's properties                                                 |
+| P2   | Remove a level that other levels import; the review lists the affected levels before anything is deleted                          |
+| P2   | Rename a node inline in Refinements: Enter saves, Escape restores, a duplicate name shows an error at the field                   |
+| P2   | Fit view and reset layout keep every node inside the canvas (layout invariant, not pixel positions)                               |
+| P3   | Export the canvas and the neighbourhood as SVG and PNG; the downloads are non-empty and correctly named                           |
+| P3   | Change node colours manually and with the generated palette; colours persist after reload                                         |
 
 ### Properties, data types and rules
 
-| Prio | Scenario                                                                                                                         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------- |
-| P1   | ✅ Create a property, undo, check it is gone, redo, and find it again after reload                                               |
-| P1   | Rename, retype and reorder properties; order and types survive reload                                                            |
-| P1   | An inherited property is read-only and its "Go to source" opens the owning node                                                  |
-| P1   | Create a data type with a text pattern, use it on a property, and see the rule in the property details                           |
-| P1   | Remove a data type in use; the review lists the replacements, cancel keeps it, confirm replaces the types and undo restores them |
-| P2   | Allowed values, minimum and maximum: invalid input shows a field error and keeps the last valid rule                             |
-| P2   | A JSON Schema rule rejects malformed JSON at the field and saves a valid schema                                                  |
-| P2   | Cardinality presets and custom bounds on a property and on a relationship end                                                    |
-| P2   | Mark a property as key and read-only; the list shows both markers and the list toggle is disabled for the key                    |
-| P3   | Property suggestions page with buttons and arrow keys and add a suggestion in one click                                          |
+| Prio | Scenario                                                                                                                            |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| P1   | ✅ Create a property, undo, check it is gone, redo, and find it again after reload                                                  |
+| P1   | Rename, retype and reorder properties; order and types survive reload                                                               |
+| P1   | An inherited property is read-only and its "Go to source" opens the owning node                                                     |
+| P1   | ✅ Create a data type with a text pattern, use it on a property, and see the rule in the property details                           |
+| P1   | ✅ Remove a data type in use; the review lists the replacements, cancel keeps it, confirm replaces the types and undo restores them |
+| P2   | Allowed values, minimum and maximum: invalid input shows a field error and keeps the last valid rule                                |
+| P2   | A JSON Schema rule rejects malformed JSON at the field and saves a valid schema                                                     |
+| P2   | Cardinality presets and custom bounds on a property and on a relationship end                                                       |
+| P2   | Mark a property as key and read-only; the list shows both markers and the list toggle is disabled for the key                       |
+| P3   | Property suggestions page with buttons and arrow keys and add a suggestion in one click                                             |
 
 ### Annotations
 
-| Prio | Scenario                                                                                                              |
-| ---- | --------------------------------------------------------------------------------------------------------------------- |
-| P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                               |
-| P1   | Add an annotation from the TEI vocabulary; it arrives with its properties and rules, and survives reload              |
-| P1   | Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing |
-| P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                    |
-| P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                  |
-| P3   | Vocabulary search and category paging work by keyboard                                                                |
+| Prio | Scenario                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ |
+| P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                                  |
+| P1   | ✅ Add an annotation from the TEI vocabulary; it arrives with its curated properties and survives reload                 |
+| P1   | ✅ Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing |
+| P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                       |
+| P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                     |
+| P3   | Vocabulary search and category paging work by keyboard                                                                   |
 
 ### Validation, history and keyboard
 
@@ -122,6 +122,8 @@ These are the journeys that must keep working. **P1** scenarios gate a release, 
 | P2   | Every tool bar command works through its default shortcut; a reassigned shortcut works after reload and the old key does not |
 | P2   | Dialogs trap focus, close with Escape and return focus to the control that opened them                                       |
 | P3   | Workspace flows are usable with keyboard only (Tab order through panels, Enter and Escape in inline editors)                 |
+
+The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. Broader theme combinations below remain planned.
 
 ### Settings and shell
 
@@ -135,8 +137,10 @@ These are the journeys that must keep working. **P1** scenarios gate a release, 
 
 ### Support to add
 
-- `e2e/support/`: `createEmpty`, `importFile`, `openLevel`, `connect(from, to)`, `confirmDialog`, `reloadAndReopen`.
+- `e2e/support/`: `openLevel`, ambiguous relation selection and reusable import fixtures as further scenarios need them.
 - `e2e/fixtures/`: a valid exported project, a structurally invalid file, a file from another format and a semantically invalid model.
+- The JSON round-trip disables the native save picker for that test only: Playwright cannot operate operating-system save dialogs. It exercises the real download and import path in all browsers. The native picker remains outside E2E coverage.
+- Editor interactions wait for `aria-busy="false"` after saved mutations rather than fixed delays.
 - Downloads through `page.waitForEvent('download')`; read the file and assert its content, not only its name.
 
 ## Commands
