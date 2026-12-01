@@ -1,20 +1,42 @@
 # Contributing to Nori
 
-Use the Node.js version in [`.nvmrc`](.nvmrc) and the npm version range in [`package.json`](package.json). Install from the lockfile.
+## Set up
+
+Use the Node.js version in [`.nvmrc`](.nvmrc) and the npm range in [`package.json`](package.json). Install from the lockfile; install scripts are disabled in [`.npmrc`](.npmrc), so `npm start` prepares Electron itself.
 
 ```sh
 npm ci
-npm run start:editor
+npm run prepare   # enables the commit-msg hook in .githooks/
 ```
 
-Open http://localhost:4200 for browser development. Run `npm start` when working on desktop behaviour. That command prepares Electron explicitly because install scripts are disabled. RAMEN Core and Sushi are installed from npm.
+## Everyday commands
 
-## Find the owner of a change
+| Command                                                    | Purpose                                                   |
+| ---------------------------------------------------------- | --------------------------------------------------------- |
+| `npm run start:editor`                                     | Browser editor on http://localhost:4200                   |
+| `npm start`                                                | Desktop app against the dev server                        |
+| `npm test`                                                 | All editor specs, single run                              |
+| `npx ng test editor --include="**/property-list*.spec.ts"` | One spec file, in watch mode                              |
+| `npm run lint:fix` / `npm run format:fix`                  | Apply lint fixes and Prettier                             |
+| `npm run typecheck`                                        | Type-check the editor, specs, Electron and tools          |
+| `npm run verify`                                           | Everything CI runs: lint, format, types, tests and builds |
+| `npm run make:mac` / `npm run make:win`                    | Desktop packages                                          |
 
-Start with the [component map](docs/architecture.md). Keep changes within the layer that owns the behaviour and follow the [coding conventions](docs/coding-conventions.md). For example, put a model edit in the workspace command service and keep the form responsible for collecting input and reporting field errors.
+## Make a change
 
-## Verify and submit
+1. Find the owning layer in the [architecture guide](docs/architecture.md). A model edit belongs in `WorkspaceActionsService`; a form collects input and shows field errors.
+2. Reuse what exists before you add something: Sushi components, the shared components in `view/components/shared/`, the helpers in `utils/` and the SCSS partials in `styles/`. If a pattern is generic enough for other RAMEN tools, propose it for Sushi.
+3. Follow the [coding conventions](docs/coding-conventions.md). ESLint enforces most of them, including import groups and member order.
+4. Add or update a spec when behaviour could regress; see the [testing guide](docs/testing.md).
+5. Update all three translation files for visible copy and remove keys you no longer use.
+6. Run `npm run verify` and try the changed flow by keyboard, including cancel and reload where persistence is involved.
 
-Run `npm test` for the Angular suite or `npx ng test editor --include="**/property-form.component.spec.ts"` for one spec. Add `--watch=false` for a single run. Keep specs next to the code they exercise. Use Angular TestBed for injected services and rendered components, and test the public behaviour that could regress. Run `npm run verify` for lint, formatting, type checks, tests and builds. Exercise changed UI flows with keyboard navigation and check persistence or cancellation where the change affects them.
+## Commits and pull requests
 
-Keep each commit focused. Commitlint checks Conventional Commits with a scope of `editor`, `desktop`, `tools`, `deps` or `release`. Run `npm run prepare` to configure the repository hook if needed. In a pull request, describe the user-visible change, how to reproduce it and what you verified.
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/); the commit-msg hook runs commitlint.
+
+- Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`, `style`
+- Scopes (required): `editor`, `desktop`, `tools`, `deps`, `release`; combine with a comma when a change spans both apps, for example `refactor(editor,desktop): …`
+- Keep the subject short and imperative, and keep each commit focused on one change
+
+In a pull request, describe the user-visible change, how to reproduce it and what you verified.

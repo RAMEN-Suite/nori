@@ -1,42 +1,91 @@
-# Architecture and component map
+# Architecture
 
-Nori has an Angular editor in `editor/` and an Electron host in `electron/`. The editor owns modelling and local project storage. Electron owns native windows, menus and file access. RAMEN Core owns schema and model semantics. Sushi supplies UI primitives.
+Nori has two applications in one repository:
 
-## Editor views
+- **`editor/`** – the Angular editor. It owns modelling, local project storage (IndexedDB via Dexie) and translations.
+- **`electron/`** – the desktop host. It owns the native window and a small IPC bridge; the editor runs unchanged inside it.
 
-Paths below start at `editor/src/app/view/`.
+Two packages do the heavy lifting: **RAMEN Core** (`@ramen-suite/core`) owns schema, model semantics, validation, names and the file format; **Sushi** (`@sushi-kit/angular`) supplies the UI components and design tokens. Nori composes both and should not re-implement either.
 
-| Location                                                                | Responsibility                                                                                                                         |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `screens/home/`                                                         | Home, first-visit intro and model import entry                                                                                         |
-| `screens/project-entry/`, `components/projects/`                        | Create/open workflows, search, project forms and entry artwork                                                                         |
-| `screens/workspace/`                                                    | Compose the main editor and node editor, coordinate route selection and panel visibility                                               |
-| `components/workspace/tool-bar/`                                        | Graph tools, panel controls, command shortcuts and export                                                                              |
-| `components/workspace/catalogue/`, `components/workspace/model-levels/` | Browse base nodes and refinements, manage model levels and their data types                                                            |
-| `components/workspace/graph-view/`                                      | Main canvas, node/relation actions and graph hints. Its `graph/` directory owns rendering, geometry, layout, viewport and image export |
-| `components/workspace/inspector/`                                       | Selected node or relation, descriptions and property summaries                                                                         |
-| `components/workspace/property-editor/`                                 | Node editing surface, node context, graph navigation, properties, relationships and annotation shapes                                  |
-| `components/workspace/model-validation/`                                | Entry point for model findings                                                                                                         |
-| `components/dialogs/`                                                   | Settings, project/model/node edits, property details, data types, colours, diagnostics, relationship selection and confirmations       |
-| `components/shell/`                                                     | Title bar, settings entry, dialog host and feedback outlets                                                                            |
-| `components/shared/`                                                    | Reusable panel, description field, feedback surface and scroll hints                                                                   |
+## How a change flows
 
-Keep related templates and styles beside the component. Shared styles live in `editor/src/styles/`, translations in `editor/src/app/i18n/` and runtime feature flags in `editor/src/environments/`.
+```
+template event ─► component ─► editing service (chooser, confirmation, navigation)
+                                     │
+                                     ▼
+                          WorkspaceActionsService ─► RamenModel draft ─► validation
+                                     │                                     │
+                     ModelHistoryService (undo/redo)          ProjectService.saveModels (IndexedDB)
+                                     │
+                                     ▼
+                     WorkspaceStore signals ─► WorkspaceQueriesService ─► templates
+```
+
+Every model mutation goes through `WorkspaceActionsService`. It checks `InteractionStateService` for pending work, validates the draft with Core, records one history step and persists the result. A failed save rolls the store back to the snapshot taken before the command.
+
+## Editor source map
+
+Paths start at `editor/src/app/`.
+
+| Location                 | Responsibility                                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `app.*`, `app.routes.ts` | Bootstrap, providers and routes (`/`, `/start`, `/open`, `/ws/:project/:level[/:node \| /relation/:id]`)                         |
+| `app.database.ts`        | Dexie schema and migrations                                                                                                      |
+| `models/`                | Plain interfaces and error types shared across layers                                                                            |
+| `states/`                | Root signal stores: application preferences, window title and the loaded workspace                                               |
+| `services/projects/`     | Project selection, persistence and repository access                                                                             |
+| `services/workspace/`    | `model/` commands, queries and history; `editing/` node, property, relation and graph workflows; `workflows/` multi-step reviews |
+| `services/interaction/`  | Dialogs, notifications, action feedback, shortcuts, navigation and the mutation guard                                            |
+| `services/persistence/`  | File export and local storage                                                                                                    |
+| `utils/`                 | Pure helpers without Angular dependencies; most have a spec beside them                                                          |
+| `directives/`            | Small reusable behaviours: tooltips, autoselect, external links, scroll hints, refinement chips                                  |
+| `i18n/`                  | `en`, `de` and `it` catalogues and the loader                                                                                    |
+| `examples/`              | The correspondence example model offered when a project is created                                                               |
+| `view/screens/`          | Routed pages: home, project entry and the workspace                                                                              |
+| `view/components/`       | Everything else, grouped by area (table below)                                                                                   |
+
+### View components
+
+Paths start at `editor/src/app/view/components/`.
+
+| Location                                | Responsibility                                                                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `projects/`                             | Create and open workflows, project forms and entry artwork                                                                                      |
+| `shell/`                                | Title bar, settings entry, dialog host and feedback outlets                                                                                     |
+| `dialogs/`                              | Settings, project/model/node edits, property details, data types, colours, diagnostics, confirmations                                           |
+| `shared/`                               | Building blocks used in several places: editor panel, rule editors, cardinality options, inline rename, settings layout, feedback, scroll hints |
+| `workspace/tool-bar/`                   | Graph tools, panel toggles, shortcuts and export                                                                                                |
+| `workspace/catalogue/`, `model-levels/` | Base nodes, refinements and model levels                                                                                                        |
+| `workspace/graph-view/`                 | Main canvas; `graph/` owns rendering, geometry, layout, viewport and image export                                                               |
+| `workspace/inspector/`                  | Read-only summary of the selected node or relation                                                                                              |
+| `workspace/property-editor/`            | Node editing: context, neighbourhood graph, properties, relationships and annotation shapes                                                     |
+| `workspace/model-validation/`           | Entry point for model findings                                                                                                                  |
+
+Keep a component's template, styles and spec beside it in its own folder.
 
 ## State and service boundaries
 
-- `ProjectService` coordinates project selection and persistence. `ProjectRepositoryService` and `AppDatabase` own IndexedDB transactions and migrations. Project metadata is separate from model metadata.
-- `WorkspaceService` exposes the store, queries and commands. `WorkspaceStore` owns loaded Core facades and selection. `WorkspaceQueriesService` derives model information. `WorkspaceActionsService` owns edits and persistence.
-- Workspace editing services coordinate navigation, tools and confirmations. `PropertyEditingService` owns the active node editing session. The neighbourhood and main graph share rendering primitives and keep their own viewport state.
-- Data types are declared on a model level and shared through imports. The data type dialog edits local declarations and shows imported declarations read-only. Property and data type value rules share one form; generated rules use standard JSON Schema and preserve unrelated imported constraints.
-- Node and data type names follow Core's NFC-normalised Unicode identifier rules (1–40 code points). Built-in data type names are reserved; distinct classifiers cannot share a canonical name within the scope where they are used. Case/compatibility conflicts remain Core warnings. NORI uses Core's public `ModelNames` helpers and displays name failures at the edited field.
-- Value rules use `ext.noriValueRules` to identify the rules owned by the guided form.
-- `InteractionStateService` guards model mutations while a decision or operation is pending. `ModelHistoryService` records successful commands and restores snapshots. Keep validation, rollback and history inside the shared command path.
-- `NotificationService` manages transient statuses. `ActionFeedbackService` manages persistent actions. `DialogService` owns dialog state and `DialogHostComponent` renders it.
-- `utils/project-import.ts` validates the file structure and declaration ownership before a project is saved. Semantic findings remain available in the editor. Desktop IPC stays behind the preload and validated handlers.
+- **Projects.** `ProjectService` coordinates selection and persistence. `ProjectRepositoryService` and `AppDatabase` own IndexedDB transactions and migrations. Project metadata (`Manifest`) is stored separately from model levels (`ModelRecord`).
+- **Workspace.** `WorkspaceService` is the façade components inject. It exposes `store` (`WorkspaceStore`: loaded Core facades and selection), `queries` (`WorkspaceQueriesService`: derived information) and `actions` (`WorkspaceActionsService`: edits and persistence).
+- **Editing sessions.** `PropertyEditingService` owns the open node editor. Node, relation and graph tool services add choosers, confirmations and navigation around actions. The neighbourhood view and the main graph share rendering primitives but keep their own viewport.
+- **History.** `ModelHistoryService` records successful commands, keeps the last 50 steps per session and restores snapshots. Keep validation, rollback and history inside the shared command path.
+- **Feedback.** `NotificationService` shows transient statuses, `ActionFeedbackService` keeps actions until they are resolved, and `DialogService` with `DialogHostComponent` renders dialogs.
+- **Import.** `utils/project-import.ts` validates the file structure and declaration ownership before a project is saved. Semantic findings stay visible in the editor so users can repair them.
+- **Desktop.** IPC stays behind `electron/src/preload.ts` and the sender-checked handlers in `electron/src/core/listener/`. The editor sees only the typed `window.electron` bridge.
+
+## Domain rules Nori relies on
+
+- Node and data type names follow Core's NFC-normalised Unicode identifier rules (1–40 code points); use `ModelNames` from Core. Property names are limited to `PROPERTY_NAME_MAX_LENGTH`. `utils/model-names.ts` adds suffixing, copy names and export file names on top.
+- Built-in data type names are reserved. Distinct classifiers cannot share a canonical name within one scope; case and compatibility clashes remain Core warnings and are shown at the edited field.
+- Data types are declared on a model level and shared through imports. The data type dialog edits local declarations and shows imported ones read-only.
+- Property and data type value rules share one form. Generated rules are standard JSON Schema tagged with `ext.noriValueRules` and leave unrelated imported constraints intact.
+- `environments/features*.ts` hold build-time feature flags; the signed desktop build swaps in `features.signed.ts`.
 
 ## Put a change in the right layer
 
-For a new command, connect the UI to an existing editing service where it needs a chooser, confirmation or navigation. Implement the mutation through `WorkspaceActionsService` and reuse its interaction and history boundaries. For a new view, compose shared UI in the owning feature directory and use queries for derived data. For a new shortcut, update the definitions in `utils/shortcuts/`, route it through the same command and translate its labels in every supported language.
+- **New command:** add the mutation to `WorkspaceActionsService`, reusing its interaction guard and history. Connect the UI through an editing service when the command needs a chooser, confirmation or navigation.
+- **New view:** compose Sushi and `shared/` components in the owning feature folder and read derived data from `workspace.queries`.
+- **New shortcut:** add it to `utils/shortcuts/definitions.ts`, route it to the existing command and translate its label in all catalogues.
+- **New pure logic:** put it in `utils/` with a spec, not in a component.
 
-See the [contribution guide](../CONTRIBUTING.md) and [coding conventions](coding-conventions.md).
+See also the [coding conventions](coding-conventions.md) and the [testing guide](testing.md).

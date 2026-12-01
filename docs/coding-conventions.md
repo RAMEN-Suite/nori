@@ -1,31 +1,63 @@
 # Coding conventions
 
-Write code and technical docs in British English. Preserve existing filenames, external APIs and stored keys. Use PascalCase for types and classes, camelCase for members and predicate names for internal booleans, such as `isSaving`, `canEdit` and `hasChanges`.
+These rules keep the code base predictable: the same problem is solved the same way everywhere. ESLint and Prettier enforce what they can (`npm run lint`, `npm run format`); the rest is listed here.
+
+Write code, comments and technical docs in British English. Keep stored keys, translation keys and external APIs stable unless a migration handles them.
+
+## Files and naming
+
+- File names are kebab-case with a role suffix: `property-list.component.ts`, `data-types.dialog.ts`, `home.screen.ts`, `project.service.ts`, `workspace.store.ts`, `tooltip.directive.ts`.
+- Each component, dialog and screen has its own folder with its template, styles and spec. Inline templates are fine up to about 20 lines; longer templates go into a sibling `.html` file.
+- Types and classes use PascalCase, members camelCase and constants `UPPER_SNAKE_CASE`. Internal booleans read as predicates: `isSaving`, `canEdit`, `hasChanges`.
+- Selectors use the `nori` prefix: `nori-property-list` for components, `noriTooltip` for directives.
 
 ## TypeScript
 
-- Keep imports at the top in framework/runtime, external and project groups. Use public package entry points and mark type-only imports.
-- Annotate fields, variables, parameters and return types. Contextually typed callback parameters and destructuring may use inference where lint permits it.
-- Use `unknown` for JSON, storage and IPC input and validate it at the boundary. Avoid `any`, unchecked casts and non-null assertions.
-- Use guard clauses, short functions with one responsibility and blank lines between distinct steps. Let Prettier handle formatting.
+- **Imports** come in three groups: framework/runtime (`@angular/*`, `rxjs`, `electron`, `node:`), external packages, then project files. The local `nori/import-groups` lint rule checks the order. Use public package entry points and `type` for type-only imports.
+- **Class members** are ordered fields (function-valued fields last), constructor, methods. `@typescript-eslint/member-ordering` checks this.
+- Annotate fields, variables, parameters and return types. Contextually typed callbacks may rely on inference.
+- Treat JSON, storage and IPC input as `unknown` and validate it at the boundary. Avoid `any`, unchecked casts and non-null assertions.
+- Prefer guard clauses, short single-purpose functions (lint caps them at 40 lines and complexity 12) and a blank line between steps.
+- Name magic numbers. Use the shared limits instead of literals, for example `ModelNames.CLASSIFIER_MAX_LENGTH` and `PROPERTY_NAME_MAX_LENGTH`.
 
 ## Angular and state
 
-- Use standalone OnPush components, `inject()`, host metadata and signal component APIs. Keep state with its owner and expose read-only signals to consumers where practical.
-- Use `computed()` for derived state and `linkedSignal()` for writable state that resets with its source. Use effects for synchronisation with external systems. Update signal collections immutably.
-- Keep workflow logic in services and pure calculations in helpers. Keep resource handles and D3 renderer bookkeeping in the layer that manages their lifecycle.
+- Standalone OnPush components, `inject()`, `host` metadata and signal APIs (`input`, `output`, `model`, `viewChild`).
+- Keep state with its owner and expose it read-only. Use `computed()` for derived values, `linkedSignal()` for writable state that resets with a source, and effects only to synchronise with something outside Angular. Update signal collections immutably.
+- Workflows live in services, pure calculations in `utils/`. Components collect input, call a service and render state.
+- Resource handles and D3 bookkeeping stay in the layer that creates and destroys them.
 
 ## Commands and persistence
 
-- Validate changes through the normal command boundary. Reuse cached Core facades and keep history and rollback with the command.
-- Serialise conflicting writes. Capture project and model identity before awaiting and verify it before applying the result. Handle promise rejections and clean up listeners, observers and timers with their owner.
-- Preserve the last valid value on a rejected edit. Keep field validation local and use shared feedback for operation outcomes.
+- Change models only through `WorkspaceActionsService`. Reuse cached Core facades and keep history and rollback inside the command.
+- Serialise conflicting writes. Capture the project and model identity before an `await` and check it before applying the result.
+- Handle every promise: `await` it inside `try`/`catch`, or attach `.catch()` that reports through `ProjectService.reportError`. Clean up listeners, observers and timers with their owner.
+- On a rejected edit keep the last valid value. Show field errors locally and operation outcomes through shared feedback.
 
-## UI
+## Reuse before you build
 
-- Reuse Sushi controls and tokens, shared panel and dialog frames, and the type scale in `editor/src/styles/tailwind.css`. Keep catalogue row styling in `_editor-list.scss` and bordered surface lists in `_surface-list.scss`.
-- Use semantic controls with translated labels. Icon-only buttons need accessible names. Preserve keyboard focus, reduced motion and overflow behaviour. Submit forms through the same guarded action for Enter and the primary button.
-- Keep statuses transient, actions available until resolved and hints contextual. Use shared feedback components and service lifecycles.
-- Update all supported translations for visible copy. Keep titles and short labels free of trailing periods. Emphasise affected names in confirmation text with semantic markup and keep accessible labels plain.
+| Need                                   | Use                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Buttons, inputs, selects, lists, cards | Sushi components and directives                                                                   |
+| Tooltips                               | `noriTooltip` (text) or `noriIconTooltip` (also sets the accessible name)                         |
+| Coloured link to another node          | `button[noriRefinementChip]`                                                                      |
+| Inline renaming                        | `nori-inline-name-input` with `InlineRename`                                                      |
+| Panels, settings pages, rule editors   | Components in `view/components/shared/`                                                           |
+| Unique or copied names, file names     | `availableName`, `copyName`, `exportFileName` in `utils/model-names.ts`                           |
+| Name conversion and validation         | Core's `ModelNames`                                                                               |
+| Focus rings, list rows, chips          | `styles/_interaction.scss`, `_surface-list.scss`, `_editor-list.scss`, `_relationship-chips.scss` |
 
-The [component map](architecture.md) identifies the owners of these patterns. Follow the [contribution guide](../CONTRIBUTING.md) for verification and commits.
+When you copy markup or logic a second time, extract it. If the pattern would help other RAMEN tools, propose it for Sushi rather than keeping a Nori-only variant.
+
+## UI and styles
+
+- Use Sushi tokens and the type scale in `styles/tailwind.css`. Prefer Tailwind utilities in templates; put repeated or stateful styling in the component stylesheet or a shared partial.
+- Use semantic controls with translated labels. Icon-only buttons need an accessible name. Preserve keyboard focus, reduced motion and overflow behaviour. Submit a form through the same guarded action for Enter and the primary button.
+- Keep statuses transient, actions visible until resolved and hints contextual.
+- Visible copy goes into all three catalogues (`en`, `de`, `it`). Titles and short labels have no trailing full stop. Emphasise affected names in confirmations with markup and keep accessible labels plain.
+
+## Comments
+
+Document intent, not mechanics: a one-line JSDoc on exported helpers, services and non-obvious components, and a short comment where a workaround or browser quirk explains the code. Remove comments that restate the code.
+
+See the [architecture guide](architecture.md) for ownership and the [testing guide](testing.md) for specs.

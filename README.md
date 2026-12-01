@@ -1,10 +1,46 @@
 # Nori
 
-A browser and desktop editor for multi-level modelling across heterogeneous domains, including the Digital Humanities. The editor uses Angular and Sushi; the desktop application uses Electron.
+Nori is a browser and desktop editor for multi-level modelling across heterogeneous domains, with a focus on the Digital Humanities. It is part of the RAMEN suite: [RAMEN Core](https://www.npmjs.com/package/@ramen-suite/core) defines the model semantics and [Sushi](https://ramen-suite.github.io/sushi-angular/) supplies the UI components.
 
-## Development
+With Nori you can:
 
-See [Contributing](CONTRIBUTING.md) for setup and verification, the [component map](docs/architecture.md) for code ownership and the [coding conventions](docs/coding-conventions.md) for implementation rules.
+- create projects with model levels that refine the RAMEN base level
+- model nodes, properties, relations and shared data types with value rules or JSON Schema
+- define annotation shapes, reuse curated vocabularies (TEI, ATAG, CIDOC CRM) and share annotation properties
+- work on a graph canvas, inspect a node's neighbourhood and export either view as SVG or PNG
+- validate models, undo and redo every command, and import or export RAMEN files
+- switch between English, German and Italian, and between light, dark and custom themes
+
+## Quick start
+
+```sh
+nvm use                # Node.js version from .nvmrc
+npm ci
+npm run start:editor   # browser editor on http://localhost:4200
+npm start              # desktop app (Electron) against the dev server
+```
+
+Run `npm run verify` before you push. It runs lint, formatting, type checks, tests and both builds.
+
+## Repository layout
+
+| Path                  | Contents                                                                        |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md)         |
+| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage                    |
+| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share               |
+| `editor/public/`      | Static assets: fonts, images, the intro video and vocabulary notices            |
+| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge                     |
+| `tools/`              | Build and packaging scripts, the local ESLint rule and the vocabulary generator |
+| `docs/`               | Architecture, coding conventions and testing guide                              |
+| `icons/`              | Desktop application icons                                                       |
+
+## Documentation
+
+- [Contributing](CONTRIBUTING.md): setup, everyday commands, verification and commits
+- [Architecture](docs/architecture.md): where code lives and which layer owns a change
+- [Coding conventions](docs/coding-conventions.md): TypeScript, Angular, UI and styling rules
+- [Testing](docs/testing.md): what to test, how to keep specs compact and what is covered
 
 ## License
 
