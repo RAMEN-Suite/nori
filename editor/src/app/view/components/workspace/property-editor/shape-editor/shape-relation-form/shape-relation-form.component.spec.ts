@@ -2,9 +2,9 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ModelRef } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 import { ShapeRelationFormComponent } from './shape-relation-form.component';
-import { provideEnglishTranslations } from '../../../../../../testing/translations';
+import { provideEnglishTranslations } from '../../../../../../../testing/translations';
 
 const update: ReturnType<typeof vi.fn> = vi.fn();
 function option(id: string, direction: 'incoming' | 'outgoing', target: string): RelationOption {

@@ -20,11 +20,11 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ModelRef, type Node, type Bounds } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation, RelationOption } from '@ramen-suite/core/ramen';
 import { Button, Checkbox, Toggle, InputNumber } from '@sushi-kit/angular';
-import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
-import { describeAnnotationRule } from './annotation-rule-summary';
-import { FieldValidationError } from '../../../../../models/field-validation-error';
-import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
+import { ScrollOverflowDirective } from '../../../../../../directives/scroll-overflow.directive';
+import { ScrollHintsComponent } from '../../../../shared/scroll-hints/scroll-hints.component';
+import { describeAnnotationRule } from '../annotation-rule-summary';
+import { FieldValidationError } from '../../../../../../models/field-validation-error';
+import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
 
 @Component({
   selector: 'nori-shape-relation-form',

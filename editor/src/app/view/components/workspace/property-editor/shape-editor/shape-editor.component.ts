@@ -72,7 +72,7 @@ import {
   PopoverTrigger,
   type ListTrackBy,
 } from '@sushi-kit/angular';
-import { ShapeRelationFormComponent } from './shape-relation-form.component';
+import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
 import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
@@ -93,7 +93,7 @@ import { ShapePropertiesComponent } from './shape-properties/shape-properties.co
 import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import { PropertyFormComponent } from '../property-form/property-form.component';
 import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
-import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
+import { AnnotationRuleRowComponent } from './annotation-rule-row/annotation-rule-row.component';
 import { availableName, copyName } from '../../../../../utils/model-names';
 import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 

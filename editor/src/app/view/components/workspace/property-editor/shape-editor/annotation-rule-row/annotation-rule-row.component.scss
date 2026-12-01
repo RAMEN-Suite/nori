@@ -1,5 +1,5 @@
-@use "../../../../../../styles/relationship-chips";
-@use "../../../../../../styles/surface-list";
+@use "../../../../../../../styles/relationship-chips";
+@use "../../../../../../../styles/surface-list";
 @include relationship-chips.node-chip;
 
 :host {

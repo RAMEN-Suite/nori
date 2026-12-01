@@ -1,4 +1,4 @@
-@use "../../../../../../styles/relationship-chips";
+@use "../../../../../../../styles/relationship-chips";
 @include relationship-chips.node-chip;
 .shape-relation-choice {
   cursor: pointer;

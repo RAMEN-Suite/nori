@@ -27,11 +27,11 @@ import {
   CardinalityOptionsComponent,
   formatCardinality,
   equalCardinality,
-} from '../../../shared/cardinality-options/cardinality-options.component';
-import { ShapeRelationFormComponent } from './shape-relation-form.component';
-import { describeAnnotationRule } from './annotation-rule-summary';
-import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
-import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+} from '../../../../shared/cardinality-options/cardinality-options.component';
+import { ShapeRelationFormComponent } from '../shape-relation-form/shape-relation-form.component';
+import { describeAnnotationRule } from '../annotation-rule-summary';
+import { IconTooltipDirective, TooltipDirective } from '../../../../../../directives/tooltip.directive';
+import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 
 interface RuleTarget {
   readonly reference: string;

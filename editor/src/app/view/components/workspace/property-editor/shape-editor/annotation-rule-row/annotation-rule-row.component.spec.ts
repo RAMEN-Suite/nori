@@ -2,11 +2,11 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { ModelRef, type Relation } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest';
-import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
-import { DialogService } from '../../../../../services/interaction/dialog.service';
+import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
+import { DialogService } from '../../../../../../services/interaction/dialog.service';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
-import { requireElement, stubResizeObserver } from '../../../../../../testing/dom';
-import { provideEnglishTranslations } from '../../../../../../testing/translations';
+import { requireElement, stubResizeObserver } from '../../../../../../../testing/dom';
+import { provideEnglishTranslations } from '../../../../../../../testing/translations';
 
 type ShapeUpdate = (id: string, patch: Partial<AnnotationShape>) => Promise<void>;
 const update: ReturnType<typeof vi.fn<ShapeUpdate>> = vi.fn<ShapeUpdate>();
