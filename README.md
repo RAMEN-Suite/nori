@@ -4,7 +4,7 @@ _A visual editor for research data models._
 
 Nori helps you decide what your project records and how its data fits together. Define the types of objects you work with, the information you want to record about them, and the connections between them. Start with a simple model and refine it to fit your sources and research questions.
 
-<img src="docs/images/nori-abbw-editor.png" width="1440" height="960" alt="Editing a person-name annotation in the Antje Brons correspondence model: connected object types on the left, annotation types in the middle, and properties and reference targets on the right." />
+<img src="docs/images/nori-abbw-editor.png" width="1600" alt="Editing a person-name annotation in the Antje Brons correspondence model: connected object types on the left, annotation types in the middle, and properties and reference targets on the right." />
 
 _Editing a person-name annotation in the model for the correspondence of Antje Brons._
 
