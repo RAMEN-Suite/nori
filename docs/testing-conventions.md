@@ -154,16 +154,16 @@ These are the journeys that must keep working. **P1** scenarios gate a release, 
 
 Playwright starts its own server, keeping the regular `4200` development server separate:
 
-- **Pages build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/NORI/` by default). The server behaves like GitHub Pages: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the Pages workflow runs it once more with the deployed base path before publishing.
+- **Pages build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/NORI/` by default). The server behaves like GitHub Pages: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the `Main` workflow runs it once more with the deployed base path, after all other checks have passed, before publishing.
 - **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
 
-Locally, Playwright reuses a server that is already running on the port. Stop a stale `serve:e2e` server after changing code, or the suite tests the old build. CI installs browser system dependencies before running the browser gate.
+The Pages target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate.
 
 ## Browser console
 
 Every spec imports `test` and `expect` from `e2e/support/console-guard.ts`. The guard fails a test on any `console.error` and on uncaught page errors, and attaches console warnings to the report as `console-warnings.txt` without failing.
 
-There is one exception, and only for the development target: Angular's router logs the AbortError of a view transition that `app.config.ts` skips (motion off or navigation inside the workspace). Production builds do not log it. Do not add broader filters; fix the cause or document a new exception with the same precision.
+There is one exception, and only for the development target: Angular's router logs the AbortError of a view transition that `app.config.ts` skips (motion off or navigation inside the workspace). Production builds do not log it. The guard reads the error's `name` and `message` from the console arguments, because Firefox reports only `JSHandle@object` as text, and allows only the exact skip messages listed in `console-guard.ts`. Do not add broader filters; fix the cause or document a new exception with the same precision.
 
 ## Keep or remove a test
 
