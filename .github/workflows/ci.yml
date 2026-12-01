@@ -1,35 +1,48 @@
-name: Main
+name: CI
 
-# Deploy the tested web build only after all checks pass.
 on:
   push:
+    branches: [main, 'deps/**']
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
-# Let a running deployment finish; queue the next one instead of cancelling it.
 concurrency:
-  group: main-pages
-  cancel-in-progress: false
+  # Finish a running main deployment; superseded checks on other refs can stop.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions: {}
 
 jobs:
   node-ci:
-    name: Node CI
-    uses: ./.github/workflows/node.yml
+    name: CI
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/node-ci.yml@4d7ff68c07504c7b68a4f2b9ef2ae2062abc1239 # v0.2.11
+    with:
+      e2e-script: test:e2e
+      package-script: build
     permissions:
-      contents: read # required by the called jobs to check out the repository
+      contents: read # required for actions/checkout to fetch repo contents if this repo is private
 
-  config-lint:
-    name: Config linting
-    uses: ./.github/workflows/lint.yml
+  supply-chain:
+    name: CI
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/supply-chain.yml@4d7ff68c07504c7b68a4f2b9ef2ae2062abc1239 # v0.2.11
     permissions:
-      contents: read # required by the called jobs to check out the repository
-      security-events: write # required by the called jobs to upload SARIF reports
+      contents: read # required for actions/checkout to fetch repo contents if this repo is private
+
+  security:
+    name: CI
+    uses: RAMEN-Suite/ramen-workflows/.github/workflows/security.yml@4d7ff68c07504c7b68a4f2b9ef2ae2062abc1239 # v0.2.11
+    with:
+      semgrep-configs: p/security-audit p/secrets p/typescript p/javascript
+      codeql-config-file: ./.github/codeql/codeql-config.yml
+    permissions:
+      contents: read # required for actions/checkout to fetch repo contents if this repo is private
+      security-events: write # required for uploading results to code scanning
 
   build:
     name: Build and test the Pages site
-    needs: [node-ci, config-lint]
+    needs: [node-ci, supply-chain, security]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

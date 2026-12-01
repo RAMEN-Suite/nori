@@ -60,7 +60,7 @@ Nori ships two builds of the same editor:
 - **Desktop:** `npm run build` writes `dist/editor/` with base path `./`, because Electron loads `file://` URLs.
 - **Web:** `npm run build:web` writes `dist/web/` for GitHub Pages. The base path defaults to `/nori/` (project page `ramen-suite.github.io/nori/`); set `NORI_BASE_HREF=/` for a custom domain.
 
-Both builds use hash URLs such as `/nori/#/ws/…`, so deep links and reloads work without server rewrites, which Pages does not offer. On every push to `main`, the `Main` workflow (`.github/workflows/main.yml`) runs Node CI and config linting as reusable workflows. Only when both pass does it take the base path from `actions/configure-pages`, build the site, run the browser suite in Chromium against that exact build and deploy it. Enable Pages with "GitHub Actions" as the source in the repository settings once.
+Both builds use hash URLs such as `/nori/#/ws/…`, so deep links and reloads work without server rewrites, which Pages does not offer. On every push to `main`, the `CI` workflow (`.github/workflows/ci.yml`) uses the shared RAMEN Suite Node, supply-chain and security workflows at version 0.2.11. Only when these pass does it take the base path from `actions/configure-pages`, build the site, run the browser suite in Chromium against that exact build and deploy it. Enable Pages with "GitHub Actions" as the source in the repository settings once.
 
 ## Branches and commits
 
@@ -74,7 +74,7 @@ fix(editor): preserve annotation fields when cancelling a review
 - Scopes: `editor`, `desktop`, `tools`, `deps`, `release`; combine scopes for a change spanning layers.
 - Keep commits focused and use the same convention for pull request titles.
 
-The local commit hook checks commit messages after `npm run prepare`. CI checks the application, configuration and browser workflows. Commit messages and pull request titles use the same pinned shared RAMEN Suite workflows as Sushi Angular. Nori does not currently generate a changelog from commit types.
+The local commit hook checks commit messages after `npm run prepare`. CI checks the application, configuration and browser workflows. Commit messages, pull request titles and workflow linting use the same pinned shared RAMEN Suite workflows as Sushi Angular (0.2.11). Nori does not currently generate a changelog from commit types.
 
 ## Review checklist
 
