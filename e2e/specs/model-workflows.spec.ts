@@ -114,6 +114,7 @@ test('reviews a node deletion, cancels it, and restores the cascade in one undo 
 
   await expect(graph.getByRole('button', { name: 'Letter, Collection', exact: true })).toBeVisible();
   await expect(edge).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Redo change', exact: true })).toBeEnabled();
   await page.reload();
 
   await expect(edge).toBeVisible();
