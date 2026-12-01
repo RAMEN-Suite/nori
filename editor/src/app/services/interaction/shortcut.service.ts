@@ -15,10 +15,10 @@ const APPLE_PLATFORM_PATTERN: RegExp = /mac|darwin|iphone|ipad/i;
 /** Persists shortcut overrides and resolves actions through their active bindings. */
 @Injectable({ providedIn: 'root' })
 export class ShortcutService {
-  private static readonly STORAGE_KEY: string = 'shortcuts';
+  private static readonly STORAGE_KEY: string = 'nori.shortcuts';
   private readonly storage: LocalStorageService = inject(LocalStorageService);
 
-  private readonly storedBindings: unknown = this.storage.get(ShortcutService.STORAGE_KEY);
+  private readonly storedBindings: unknown = this.storage.get(ShortcutService.STORAGE_KEY, 'shortcuts');
   private readonly isMac: boolean = APPLE_PLATFORM_PATTERN.test(window.platform ?? navigator.platform);
   private readonly defaults: readonly ShortcutDefinition[] = EDITOR_SHORTCUTS.map(
     (shortcut: ShortcutDefinition): ShortcutDefinition =>

@@ -56,7 +56,7 @@ export class ApplicationState {
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly document: Document = inject(DOCUMENT);
 
-  private static readonly STORAGE_KEY: string = 'application';
+  private static readonly STORAGE_KEY: string = 'nori.application';
   private readonly systemLanguage: WritableSignal<TranslationLanguage> = signal(Languages.resolve(navigator.languages));
   private readonly preferences: WritableSignal<State> = signal(defaultState);
   private readonly colourPreference: MediaQueryList = window.matchMedia('(prefers-color-scheme: dark)');
@@ -142,7 +142,7 @@ export class ApplicationState {
   }
 
   private restorePreferences(): State {
-    const stored: unknown = this.storageService.get(ApplicationState.STORAGE_KEY);
+    const stored: unknown = this.storageService.get(ApplicationState.STORAGE_KEY, 'application');
 
     if (typeof stored !== 'object' || stored === null) return defaultState;
 

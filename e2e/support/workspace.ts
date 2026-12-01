@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 export async function createExample(page: Page): Promise<void> {
   await page.addInitScript((): void => {
-    localStorage.setItem('application', JSON.stringify({ theme: 'light', language: 'en', animations: false }));
+    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations: false }));
   });
   await page.goto('./#/start');
   await page.getByRole('textbox', { name: 'Project name' }).fill('Correspondence review');
