@@ -15,7 +15,7 @@ import { LucidePlus } from '@lucide/angular';
 import { type Model } from '@ramen-suite/core/model';
 import { RAMEN_MODEL } from '@ramen-suite/core/ramen';
 import { Button, Card, Checkbox, Input, Message } from '@sushi-kit/angular';
-import { createCorrespondenceModel } from '../../../../../data/correspondence';
+import { createCorrespondenceModel } from '../../../../examples/correspondence';
 import { type Manifest, type CreateManifest } from '../../../../models/manifest';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
