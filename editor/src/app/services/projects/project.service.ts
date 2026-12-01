@@ -16,6 +16,7 @@ import { ProjectRepositoryService } from './project-repository.service';
 export class ProjectService {
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly repository: ProjectRepositoryService = inject(ProjectRepositoryService);
+  private loadRequest: number = 0;
 
   private readonly projectSelectionChanges: Subject<string | null> = new Subject<string | null>();
   public readonly projectSelectionChanges$: Observable<string | null> = this.projectSelectionChanges.asObservable();
@@ -43,12 +44,17 @@ export class ProjectService {
   public constructor() {
     effect((): void => {
       const projectId: string | null = this.selectedProjectId();
+      const request: number = ++this.loadRequest;
 
       this.loadedProjectId.set(null);
       this.records.set([]);
       this.selectedManifest.set(null);
 
-      if (projectId) void this.loadProject(projectId).catch((error: unknown): void => this.reportError(error));
+      if (projectId) {
+        void this.loadProject(projectId, request).catch((error: unknown): void => {
+          if (this.isCurrentLoad(projectId, request)) this.reportError(error);
+        });
+      }
     });
   }
 
@@ -137,19 +143,23 @@ export class ProjectService {
     return manifest.projectId;
   }
 
-  private async loadProject(id: string): Promise<void> {
+  private async loadProject(id: string, request: number): Promise<void> {
     const [manifest, records]: [Manifest | undefined, ModelRecord[]] = await Promise.all([
       this.repository.find(id),
       this.repository.loadRecords(id),
     ]);
 
-    if (this.selectedProjectId() !== id) return;
+    if (!this.isCurrentLoad(id, request)) return;
 
     if (!manifest) throw new Error('Project not found.');
 
     this.selectedManifest.set(manifest);
     this.records.set(records);
     this.loadedProjectId.set(id);
+  }
+
+  private isCurrentLoad(id: string, request: number): boolean {
+    return this.selectedProjectId() === id && this.loadRequest === request;
   }
 
   private async persistProject(input: CreateManifest, models: readonly Model[]): Promise<Manifest> {
