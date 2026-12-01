@@ -12,6 +12,33 @@ body {
   background: var(--color-base-200);
   color: var(--color-base-content);
 }
+/* Prevent accidental text selection while operating the interface. */
+:where(
+  button,
+  select,
+  label,
+  legend,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"],
+  [role="option"],
+  [role="treeitem"],
+  [suiDialogHeader],
+  .nori-field-label,
+  .title-bar,
+  .editor-list-entry
+) {
+  user-select: none;
+}
+
+/* Fields and copyable feedback stay selectable inside controls and labels. */
+:where(input, textarea, [contenteditable]:not([contenteditable="false"]), .nori-field-error, [role="alert"], .select-text) {
+  user-select: text;
+}
+
 :root {
   --nori-editor-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --nori-motion-quick: 0.18s;

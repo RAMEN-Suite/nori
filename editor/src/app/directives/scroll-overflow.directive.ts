@@ -1,4 +1,13 @@
-import { afterNextRender, DestroyRef, Directive, ElementRef, inject, signal, type WritableSignal } from '@angular/core';
+import {
+  afterRenderEffect,
+  afterNextRender,
+  DestroyRef,
+  Directive,
+  ElementRef,
+  inject,
+  signal,
+  type WritableSignal,
+} from '@angular/core';
 
 /** Track available scroll directions as the container and its content change. */
 @Directive({
@@ -14,6 +23,7 @@ export class ScrollOverflowDirective {
   public readonly canScrollDown: WritableSignal<boolean> = signal(false);
 
   public constructor() {
+    afterRenderEffect({ read: (): void => this.measure() });
     afterNextRender((): void => {
       const host: HTMLElement = this.element.nativeElement;
       const resize: ResizeObserver = new ResizeObserver((): void => this.measure());

@@ -5,7 +5,7 @@ import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
   selector: 'nori-scroll-hints',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LucideChevronDown, LucideChevronUp],
-  host: { 'aria-hidden': 'true' },
+  host: { 'aria-hidden': 'true', '[class.immediate]': '!animate()' },
   template: `
     <div class="scroll-hint scroll-hint-up" [class.is-visible]="up()" data-nori-motion>
       <svg lucideChevronUp class="size-3.5"></svg>
@@ -17,6 +17,7 @@ import { LucideChevronDown, LucideChevronUp } from '@lucide/angular';
   styleUrl: './scroll-hints.component.scss',
 })
 export class ScrollHintsComponent {
+  public readonly animate: InputSignal<boolean> = input(true);
   public readonly up: InputSignal<boolean> = input(false);
   public readonly down: InputSignal<boolean> = input(false);
 }

@@ -55,3 +55,7 @@
 :host-context(html[data-motion="off"]) .scroll-hint {
   transition: none;
 }
+
+:host(.immediate) .scroll-hint {
+  transition: none;
+}
