@@ -98,6 +98,10 @@ export class PropertyEditingService {
     return selection;
   });
 
+  public readonly propertyFocus: WritableSignal<string | null> = signal(null);
+  public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
+  public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
+
   public open(attributeId?: string | null, section: PropertySection = 'properties'): void {
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
     const nodeId: string | null = this.workspace.store.currentNodeId();
@@ -110,10 +114,6 @@ export class PropertyEditingService {
     this.setSection(section);
     this.dialogs.error.set(null);
   }
-
-  public readonly propertyFocus: WritableSignal<string | null> = signal(null);
-  public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
-  public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
 
   public async openRelationship(reference: string, relationId: string): Promise<void> {
     const context: ReturnType<WorkspaceService['context']> = this.workspace.context();

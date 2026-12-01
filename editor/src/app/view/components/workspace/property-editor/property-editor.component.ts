@@ -203,6 +203,63 @@ export class PropertyEditorComponent {
     );
   });
 
+  protected readonly hoveredRelationship: WritableSignal<string | null> = linkedSignal({
+    source: (): string | null => this.workspace.store.currentNodeId(),
+    computation: (): null => null,
+  });
+  private readonly relationshipRows: Signal<readonly RelationshipRowComponent[]> = viewChildren(RelationshipRowComponent);
+  protected readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
+    if (this.editing.section() !== 'relationships') return this.shapeEditor()?.highlightedRelations() ?? new Set();
+    const activeRow: RelationshipRowComponent | undefined = this.relationshipRows().find(
+      (row: RelationshipRowComponent): boolean => row.isFocusedOrOpen(),
+    );
+    const relationId: string | null = activeRow?.relation().id ?? this.hoveredRelationship();
+    return relationId ? new Set([relationId]) : new Set();
+  });
+
+  protected readonly guardProperties: () => boolean = (): boolean => this.canRunAction();
+
+  public constructor() {
+    this.initializeSuggestionPanelMotion();
+    const openingSelection: ReturnType<PropertyEditingService['current']> = this.editing.current();
+    const openingFocus: ReturnType<typeof afterEveryRender> = afterEveryRender((): void => {
+      if (
+        this.editing.current() !== openingSelection ||
+        this.editing.section() !== 'properties' ||
+        !openingSelection?.attributeId
+      ) {
+        openingFocus.destroy();
+        this.focusScreenHeading();
+        return;
+      }
+      if (this.focusSelectedProperty(true)) openingFocus.destroy();
+    });
+    afterEveryRender((): void => {
+      const target: ReturnType<PropertyEditingService['relationshipFocus']> = this.editing.relationshipFocus();
+      if (!target || this.editing.section() !== 'relationships') return;
+      const row: RelationshipRowComponent | undefined = this.relationshipRows().find(
+        (entry: RelationshipRowComponent): boolean => entry.relation().id === target.relationId,
+      );
+      if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
+    });
+    afterEveryRender((): void => {
+      const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
+      if (!target || this.editing.section() !== 'shapes') return;
+      if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
+    });
+    afterEveryRender((): void => {
+      const attributeId: string | null = this.editing.propertyFocus();
+      if (!attributeId || this.editing.section() !== 'properties') return;
+      if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
+    });
+    this.destroyRef.onDestroy((): void => {
+      this.lifetime.abort();
+    });
+    effect((): void => {
+      if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
+    });
+  }
+
   protected inspectRelationshipEndpoint(nodeId: string): void {
     const context: WorkspaceContext | null = this.workspace.context();
     if (context && nodeId !== this.workspace.store.currentNodeId()) {
@@ -264,63 +321,6 @@ export class PropertyEditorComponent {
     if (!this.canRunAction()) return;
     this.hoveredRelationship.set(null);
     this.editing.setSection(value);
-  }
-
-  protected readonly hoveredRelationship: WritableSignal<string | null> = linkedSignal({
-    source: (): string | null => this.workspace.store.currentNodeId(),
-    computation: (): null => null,
-  });
-  private readonly relationshipRows: Signal<readonly RelationshipRowComponent[]> = viewChildren(RelationshipRowComponent);
-  protected readonly highlightedRelations: Signal<ReadonlySet<string>> = computed((): ReadonlySet<string> => {
-    if (this.editing.section() !== 'relationships') return this.shapeEditor()?.highlightedRelations() ?? new Set();
-    const activeRow: RelationshipRowComponent | undefined = this.relationshipRows().find(
-      (row: RelationshipRowComponent): boolean => row.isFocusedOrOpen(),
-    );
-    const relationId: string | null = activeRow?.relation().id ?? this.hoveredRelationship();
-    return relationId ? new Set([relationId]) : new Set();
-  });
-
-  protected readonly guardProperties: () => boolean = (): boolean => this.canRunAction();
-
-  public constructor() {
-    this.initializeSuggestionPanelMotion();
-    const openingSelection: ReturnType<PropertyEditingService['current']> = this.editing.current();
-    const openingFocus: ReturnType<typeof afterEveryRender> = afterEveryRender((): void => {
-      if (
-        this.editing.current() !== openingSelection ||
-        this.editing.section() !== 'properties' ||
-        !openingSelection?.attributeId
-      ) {
-        openingFocus.destroy();
-        this.focusScreenHeading();
-        return;
-      }
-      if (this.focusSelectedProperty(true)) openingFocus.destroy();
-    });
-    afterEveryRender((): void => {
-      const target: ReturnType<PropertyEditingService['relationshipFocus']> = this.editing.relationshipFocus();
-      if (!target || this.editing.section() !== 'relationships') return;
-      const row: RelationshipRowComponent | undefined = this.relationshipRows().find(
-        (entry: RelationshipRowComponent): boolean => entry.relation().id === target.relationId,
-      );
-      if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
-    });
-    afterEveryRender((): void => {
-      const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
-      if (!target || this.editing.section() !== 'shapes') return;
-      if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
-    });
-    afterEveryRender((): void => {
-      const attributeId: string | null = this.editing.propertyFocus();
-      if (!attributeId || this.editing.section() !== 'properties') return;
-      if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
-    });
-    this.destroyRef.onDestroy((): void => {
-      this.lifetime.abort();
-    });
-    effect((): void => {
-      if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
-    });
   }
 
   private initializeSuggestionPanelMotion(): void {

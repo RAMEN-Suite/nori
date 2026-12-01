@@ -45,9 +45,6 @@ export class NodeAttributesComponent {
   private readonly projects: ProjectService = inject(ProjectService);
   protected readonly propertyEditing: PropertyEditingService = inject(PropertyEditingService);
 
-  protected readonly trackProperty: ListTrackBy<InspectorProperty> = (_index: number, property: InspectorProperty): string =>
-    `${property.nodeId}:${property.attribute.id}`;
-
   protected readonly propertyGroups: Signal<readonly InspectorPropertyGroup[]> = computed(
     (): readonly InspectorPropertyGroup[] => {
       const node: Node | null = this.workspace.queries.currentNode();
@@ -74,4 +71,7 @@ export class NodeAttributesComponent {
         }));
     },
   );
+
+  protected readonly trackProperty: ListTrackBy<InspectorProperty> = (_index: number, property: InspectorProperty): string =>
+    `${property.nodeId}:${property.attribute.id}`;
 }

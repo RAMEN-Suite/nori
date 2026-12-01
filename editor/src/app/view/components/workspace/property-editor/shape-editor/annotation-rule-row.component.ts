@@ -89,28 +89,6 @@ export class AnnotationRuleRowComponent {
   protected readonly pointerRestoredFocus: WritableSignal<boolean> = signal(false);
   public readonly isOpen: Signal<boolean> = computed(() => !!this.targetEditor()?.open() || !!this.countEditor()?.open());
   public readonly isSaving: Signal<boolean> = computed(() => this.countSaving() || this.forms().some((form) => form.isSaving()));
-
-  public focusTargets(): void {
-    const trigger: HTMLButtonElement | undefined = this.addTrigger()?.nativeElement;
-    if (trigger) this.focusMonitor.focusVia(trigger, this.modality.mostRecentModality === 'keyboard' ? 'keyboard' : 'mouse');
-  }
-
-  protected targetPopoverChanged(open: boolean): void {
-    this.popoverChanged(open, this.addTrigger()?.nativeElement, this.countEditor());
-  }
-  protected countPopoverChanged(open: boolean): void {
-    this.popoverChanged(open, this.countTrigger()?.nativeElement, this.targetEditor());
-  }
-  private popoverChanged(open: boolean, trigger: HTMLButtonElement | undefined, other: Popover | undefined): void {
-    if (open) {
-      other?.hide(false);
-      return;
-    }
-    if (!trigger || other?.open()) return;
-    const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
-    this.pointerRestoredFocus.set(!keyboard);
-    this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
-  }
   protected readonly summary: Signal<ReturnType<typeof describeAnnotationRule>> = computed(() =>
     describeAnnotationRule(
       this.direction(),
@@ -120,6 +98,29 @@ export class AnnotationRuleRowComponent {
   );
 
   protected readonly cardinality: Signal<string> = computed(() => formatCardinality(this.bounds()));
+
+  private readonly targets: Signal<ElementRef<HTMLElement> | undefined> = viewChild('targets');
+  protected readonly isMultiline: WritableSignal<boolean> = signal(false);
+  public readonly remove: OutputEmitterRef<void> = output();
+  public readonly inspect: OutputEmitterRef<string> = output();
+
+  protected readonly groups: Signal<readonly RuleGroup[]> = computed(() => {
+    const groups: Map<string, RuleGroup> = new Map();
+    for (const relation of this.relations()) {
+      const name: string = relation.name;
+      const label: string =
+        this.direction() === 'incoming' && name === 'HAS_ANNOTATION'
+          ? 'editor.shapes.simpleRules.annotates'
+          : this.direction() === 'outgoing' && name === 'REFERS_TO'
+            ? 'editor.shapes.simpleRules.refersTo'
+            : '';
+      const group: RuleGroup = groups.get(name) ?? { name, label, nodes: [] };
+      const reference: string = this.direction() === 'incoming' ? relation.from.nodeId : relation.to.nodeId;
+      if (!group.nodes.some((node) => node.reference === reference)) group.nodes.push({ reference, ...this.nodeInfo(reference) });
+      groups.set(name, group);
+    }
+    return [...groups.values()];
+  });
   protected readonly saveBounds: (bounds: Bounds) => Promise<boolean> = (bounds) => {
     const context: ReturnType<WorkspaceService['context']> = this.workspace.context();
     const id: string = this.shape().id;
@@ -131,6 +132,49 @@ export class AnnotationRuleRowComponent {
     this.pendingBounds = save.catch(() => false);
     return save;
   };
+
+  public constructor() {
+    afterRenderEffect({
+      read: (onCleanup): void => {
+        const targets: HTMLElement | undefined = this.targets()?.nativeElement;
+        this.groups();
+        if (!targets) return;
+        const measure: () => void = (): void => {
+          const chip: HTMLElement | null = targets.querySelector('.node-chip');
+          this.isMultiline.set(!!chip && targets.getBoundingClientRect().height > chip.getBoundingClientRect().height + 1);
+        };
+        measure();
+        const observer: ResizeObserver = new ResizeObserver(measure);
+        observer.observe(targets);
+        onCleanup((): void => observer.disconnect());
+      },
+    });
+  }
+
+  public focusTargets(): void {
+    const trigger: HTMLButtonElement | undefined = this.addTrigger()?.nativeElement;
+    if (trigger) this.focusMonitor.focusVia(trigger, this.modality.mostRecentModality === 'keyboard' ? 'keyboard' : 'mouse');
+  }
+
+  protected targetPopoverChanged(open: boolean): void {
+    this.popoverChanged(open, this.addTrigger()?.nativeElement, this.countEditor());
+  }
+
+  protected countPopoverChanged(open: boolean): void {
+    this.popoverChanged(open, this.countTrigger()?.nativeElement, this.targetEditor());
+  }
+
+  private popoverChanged(open: boolean, trigger: HTMLButtonElement | undefined, other: Popover | undefined): void {
+    if (open) {
+      other?.hide(false);
+      return;
+    }
+    if (!trigger || other?.open()) return;
+    const keyboard: boolean = this.modality.mostRecentModality === 'keyboard';
+    this.pointerRestoredFocus.set(!keyboard);
+    this.focusMonitor.focusVia(trigger, keyboard ? 'keyboard' : 'mouse', { preventScroll: true });
+  }
+
   private async persistBounds(bounds: Bounds): Promise<boolean> {
     if (!this.editable() || this.isSaving()) return false;
     const shape: AnnotationShape = this.shape();
@@ -153,53 +197,12 @@ export class AnnotationRuleRowComponent {
     }
   }
 
-  private readonly targets: Signal<ElementRef<HTMLElement> | undefined> = viewChild('targets');
-  protected readonly isMultiline: WritableSignal<boolean> = signal(false);
-
-  public constructor() {
-    afterRenderEffect({
-      read: (onCleanup): void => {
-        const targets: HTMLElement | undefined = this.targets()?.nativeElement;
-        this.groups();
-        if (!targets) return;
-        const measure: () => void = (): void => {
-          const chip: HTMLElement | null = targets.querySelector('.node-chip');
-          this.isMultiline.set(!!chip && targets.getBoundingClientRect().height > chip.getBoundingClientRect().height + 1);
-        };
-        measure();
-        const observer: ResizeObserver = new ResizeObserver(measure);
-        observer.observe(targets);
-        onCleanup((): void => observer.disconnect());
-      },
-    });
-  }
-
   protected requestRemoval(): void {
     if (this.isSaving()) return;
     this.targetEditor()?.hide(false);
     this.countEditor()?.hide(false);
     this.remove.emit();
   }
-  public readonly remove: OutputEmitterRef<void> = output();
-  public readonly inspect: OutputEmitterRef<string> = output();
-
-  protected readonly groups: Signal<readonly RuleGroup[]> = computed(() => {
-    const groups: Map<string, RuleGroup> = new Map();
-    for (const relation of this.relations()) {
-      const name: string = relation.name;
-      const label: string =
-        this.direction() === 'incoming' && name === 'HAS_ANNOTATION'
-          ? 'editor.shapes.simpleRules.annotates'
-          : this.direction() === 'outgoing' && name === 'REFERS_TO'
-            ? 'editor.shapes.simpleRules.refersTo'
-            : '';
-      const group: RuleGroup = groups.get(name) ?? { name, label, nodes: [] };
-      const reference: string = this.direction() === 'incoming' ? relation.from.nodeId : relation.to.nodeId;
-      if (!group.nodes.some((node) => node.reference === reference)) group.nodes.push({ reference, ...this.nodeInfo(reference) });
-      groups.set(name, group);
-    }
-    return [...groups.values()];
-  });
 
   protected nodeInfo(reference: string): { name: string; colour: string } {
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);

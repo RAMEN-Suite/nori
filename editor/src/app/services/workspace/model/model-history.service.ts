@@ -55,6 +55,14 @@ export class ModelHistoryService {
     (): boolean => this.canRedo() && this.affectsCurrentNode(this.future().at(-1)),
   );
 
+  public constructor() {
+    this.projects.projectSelectionChanges$.pipe(takeUntilDestroyed()).subscribe((): void => {
+      this.session++;
+      this.past.set([]);
+      this.future.set([]);
+    });
+  }
+
   public canRestoreCurrentNode(direction: 'undo' | 'redo', section?: NodeHistorySection): boolean {
     return direction === 'undo'
       ? this.canUndo() && this.affectsCurrentNode(this.past().at(-1), section)
@@ -116,14 +124,6 @@ export class ModelHistoryService {
     return JSON.stringify([beforeNode, shapes(before)]) !== JSON.stringify([afterNode, shapes(after)]);
   }
 
-  public constructor() {
-    this.projects.projectSelectionChanges$.pipe(takeUntilDestroyed()).subscribe((): void => {
-      this.session++;
-      this.past.set([]);
-      this.future.set([]);
-    });
-  }
-
   public capture(): HistorySnapshot {
     const projectId: string | null = this.projects.loadedProjectId();
     if (!projectId || projectId !== this.projects.selectedProjectId()) throw new Error('No project is loaded.');
@@ -170,6 +170,7 @@ export class ModelHistoryService {
     if (currentNodeOnly ? this.canRestoreCurrentNode('undo', section) : this.canUndo())
       await this.restore(this.past, this.future, 'before', save, currentNodeOnly);
   }
+
   public async redo(save: SaveHistory, currentNodeOnly: boolean = false, section?: NodeHistorySection): Promise<void> {
     if (currentNodeOnly ? this.canRestoreCurrentNode('redo', section) : this.canRedo())
       await this.restore(this.future, this.past, 'after', save, currentNodeOnly);

@@ -150,16 +150,6 @@ export class SettingsDialog {
       );
     return { light: options('light'), dark: options('dark') };
   });
-
-  protected defaultTheme(scheme: 'light' | 'dark'): AppTheme {
-    const id: APP_THEME = scheme === 'light' ? this.appState.state().lightTheme : this.appState.state().darkTheme;
-    return APP_THEMES.find((theme) => theme.id === id) ?? LIGHT_THEME;
-  }
-
-  protected handleDefaultTheme(scheme: 'light' | 'dark', value: unknown): void {
-    const theme: AppTheme | undefined = APP_THEMES.find((theme) => theme.id === value && theme.colourScheme === scheme);
-    if (theme) this.appState.setDefaultTheme(scheme, theme.id);
-  }
   protected readonly animationSettings: readonly string[] = ['animations'];
   protected readonly shortcutGroups: readonly ShortcutGroup[] = SHORTCUT_CATEGORIES.map(
     (category: ShortcutCategory): ShortcutGroup => ({
@@ -174,14 +164,24 @@ export class SettingsDialog {
 
   private readonly shortcutErrorElement: Signal<ElementRef<HTMLElement> | undefined> = viewChild('shortcutErrorMessage');
 
+  protected readonly shortcutConflict: WritableSignal<ShortcutConflict | null> = signal(null);
+  protected readonly isConflictOpen: WritableSignal<boolean> = signal(false);
+
   public constructor() {
     afterRenderEffect((): void => {
       if (this.shortcutError()) this.shortcutErrorElement()?.nativeElement.scrollIntoView({ block: 'nearest' });
     });
   }
 
-  protected readonly shortcutConflict: WritableSignal<ShortcutConflict | null> = signal(null);
-  protected readonly isConflictOpen: WritableSignal<boolean> = signal(false);
+  protected defaultTheme(scheme: 'light' | 'dark'): AppTheme {
+    const id: APP_THEME = scheme === 'light' ? this.appState.state().lightTheme : this.appState.state().darkTheme;
+    return APP_THEMES.find((theme) => theme.id === id) ?? LIGHT_THEME;
+  }
+
+  protected handleDefaultTheme(scheme: 'light' | 'dark', value: unknown): void {
+    const theme: AppTheme | undefined = APP_THEMES.find((theme) => theme.id === value && theme.colourScheme === scheme);
+    if (theme) this.appState.setDefaultTheme(scheme, theme.id);
+  }
 
   protected confirmReassignment(): void {
     const conflict: ShortcutConflict | null = this.shortcutConflict();

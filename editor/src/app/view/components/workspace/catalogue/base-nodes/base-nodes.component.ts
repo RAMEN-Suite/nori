@@ -77,7 +77,6 @@ export class BaseNodesComponent {
   protected readonly search: WritableSignal<string> = signal('');
   protected readonly collapsedGroups: WritableSignal<ReadonlySet<string>> = signal(new Set<string>());
   protected readonly isPending: WritableSignal<boolean> = signal(false);
-  protected readonly trackNode: ListTrackBy<NodeSuggestion> = (_index: number, node: NodeSuggestion): string => node.ref;
 
   protected readonly visible: Signal<ReadonlySet<string>> = computed(
     (): ReadonlySet<string> =>
@@ -103,6 +102,7 @@ export class BaseNodesComponent {
       }))
       .filter((group: BaseNodeGroup): boolean => group.nodes.length > 0);
   });
+  protected readonly trackNode: ListTrackBy<NodeSuggestion> = (_index: number, node: NodeSuggestion): string => node.ref;
 
   protected handleGroupExpansion(key: string, expanded: readonly string[]): void {
     this.collapsedGroups.update((current: ReadonlySet<string>): ReadonlySet<string> =>

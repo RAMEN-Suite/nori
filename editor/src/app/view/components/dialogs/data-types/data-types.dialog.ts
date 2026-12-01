@@ -265,10 +265,6 @@ export class DataTypesDialog implements OnDestroy {
       },
     ];
   });
-  protected readonly trackType: (index: number, type: DataTypeSuggestion) => string = (
-    _index: number,
-    type: DataTypeSuggestion,
-  ): string => type.ref;
 
   protected readonly definitionFields: readonly string[] = ['name', 'baseType', 'description'];
   protected readonly baseTypes: readonly AutocompleteOption[] = Object.values(DataTypes).map(
@@ -318,6 +314,10 @@ export class DataTypesDialog implements OnDestroy {
       !dataTypeUsages(this.workspace.store.models(), type).length
     );
   });
+  protected readonly trackType: (index: number, type: DataTypeSuggestion) => string = (
+    _index: number,
+    type: DataTypeSuggestion,
+  ): string => type.ref;
 
   public constructor() {
     effect((): void => {

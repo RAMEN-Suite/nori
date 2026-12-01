@@ -97,8 +97,6 @@ export class RefinementsComponent {
   private readonly navigation: NavigationService = inject(NavigationService);
 
   public readonly nodeSelected: OutputEmitterRef<void> = output();
-
-  protected readonly trackNode: ListTrackBy<NodeItem> = (_index: number, item: NodeItem): string => item.value;
   protected readonly collapsedGroups: WritableSignal<ReadonlySet<string>> = signal(new Set<string>());
   private readonly renameContext: Signal<string> = computed((): string => JSON.stringify(this.workspace.context()));
   protected readonly editingId: WritableSignal<string | null> = linkedSignal({
@@ -115,6 +113,8 @@ export class RefinementsComponent {
   protected readonly groups: Signal<readonly NodeGroup[]> = computed((): readonly NodeGroup[] =>
     this.groupLocalNodes(this.search().trim().toLowerCase()),
   );
+
+  protected readonly trackNode: ListTrackBy<NodeItem> = (_index: number, item: NodeItem): string => item.value;
 
   public constructor() {
     afterEveryRender((): void => this.revealPendingNode());

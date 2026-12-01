@@ -201,26 +201,6 @@ export class ShapeEditorComponent {
       `${this.workspace.context()?.projectId}:${this.workspace.context()?.modelId}:${this.workspace.store.currentNodeId()}`,
   );
 
-  public constructor() {
-    afterRenderEffect((): void => {
-      const id: string | null = this.shapeId();
-      this.detail();
-      this.propertyId();
-      this.relationIndex();
-      if (!id || !this.active()) return;
-      const host: HTMLElement = this.element.nativeElement;
-      const row: HTMLElement | undefined = [...host.querySelectorAll<HTMLElement>('[data-shape-id]')].find(
-        (item) => item.dataset['shapeId'] === id,
-      );
-      const scroll: HTMLElement | null = host.querySelector('.shape-list [noriScrollOverflow]');
-      if (!row || !scroll) return;
-      const bounds: DOMRect = row.getBoundingClientRect();
-      const viewport: DOMRect = scroll.getBoundingClientRect();
-      if (bounds.top < viewport.top) scroll.scrollTop += bounds.top - viewport.top;
-      else if (bounds.bottom > viewport.bottom) scroll.scrollTop += bounds.bottom - viewport.bottom;
-    });
-  }
-
   /** Whether the annotation windows own the window area; the list stays visible either way. */
   public readonly active: InputSignal<boolean> = input(false);
   /** Lets the workspace resolve its own drafts before an annotation takes over the window area. */
@@ -283,12 +263,6 @@ export class ShapeEditorComponent {
     source: this.nodeContext,
     computation: (): string => '',
   });
-
-  protected readonly trackShape: ListTrackBy<ShapeEntry> = (_index: number, entry: ShapeEntry): string =>
-    `${entry.modelId}:${entry.shape.id}`;
-  protected readonly trackProperty: ListTrackBy<Attribute> = (_index: number, item: Attribute): string => item.id;
-  protected readonly trackShared: ListTrackBy<InheritedAttribute> = (_index: number, item: InheritedAttribute): string =>
-    `${item.modelId}:${item.attribute.id}`;
 
   protected readonly shapes: Signal<readonly ShapeEntry[]> = computed((): readonly ShapeEntry[] => {
     const nodeId: string | null = this.workspace.store.currentNodeId();
@@ -377,16 +351,6 @@ export class ShapeEditorComponent {
   );
   private readonly ruleRows: Signal<readonly AnnotationRuleRowComponent[]> = viewChildren(AnnotationRuleRowComponent);
   private readonly creationForms: Signal<readonly ShapeRelationFormComponent[]> = viewChildren('newRuleForm');
-  protected ruleCreated(index: number, editor: Popover): void {
-    editor.hide(false);
-    afterNextRender(
-      () =>
-        this.ruleRows()
-          .find((row) => row.index() === index)
-          ?.focusTargets(),
-      { injector: this.injector },
-    );
-  }
   protected readonly ruleSections: Signal<readonly RuleSection[]> = computed(() => {
     const rules: readonly { readonly rule: AnnotationShapeRelation; readonly index: number }[] = (
       this.selected()?.shape.relations ?? []
@@ -437,6 +401,43 @@ export class ShapeEditorComponent {
     const rules: readonly AnnotationShapeRelation[] = index >= 0 ? shape.relations.slice(index, index + 1) : shape.relations;
     return new Set(rules.flatMap((rule: AnnotationShapeRelation): string[] => rule.relationIds.map(ModelRef.localId)));
   });
+
+  protected readonly trackShape: ListTrackBy<ShapeEntry> = (_index: number, entry: ShapeEntry): string =>
+    `${entry.modelId}:${entry.shape.id}`;
+  protected readonly trackProperty: ListTrackBy<Attribute> = (_index: number, item: Attribute): string => item.id;
+  protected readonly trackShared: ListTrackBy<InheritedAttribute> = (_index: number, item: InheritedAttribute): string =>
+    `${item.modelId}:${item.attribute.id}`;
+
+  public constructor() {
+    afterRenderEffect((): void => {
+      const id: string | null = this.shapeId();
+      this.detail();
+      this.propertyId();
+      this.relationIndex();
+      if (!id || !this.active()) return;
+      const host: HTMLElement = this.element.nativeElement;
+      const row: HTMLElement | undefined = [...host.querySelectorAll<HTMLElement>('[data-shape-id]')].find(
+        (item) => item.dataset['shapeId'] === id,
+      );
+      const scroll: HTMLElement | null = host.querySelector('.shape-list [noriScrollOverflow]');
+      if (!row || !scroll) return;
+      const bounds: DOMRect = row.getBoundingClientRect();
+      const viewport: DOMRect = scroll.getBoundingClientRect();
+      if (bounds.top < viewport.top) scroll.scrollTop += bounds.top - viewport.top;
+      else if (bounds.bottom > viewport.bottom) scroll.scrollTop += bounds.bottom - viewport.bottom;
+    });
+  }
+
+  protected ruleCreated(index: number, editor: Popover): void {
+    editor.hide(false);
+    afterNextRender(
+      () =>
+        this.ruleRows()
+          .find((row) => row.index() === index)
+          ?.focusTargets(),
+      { injector: this.injector },
+    );
+  }
 
   /** Resolves unsaved annotation drafts; returns false while a decision is pending. */
   public canLeave(scope: LeaveScope = 'all'): boolean {

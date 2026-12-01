@@ -194,6 +194,84 @@ export class PropertySuggestionsComponent {
   private destroyed: boolean = false;
   private readonly animations: Set<Animation> = new Set();
 
+  private readonly existingPropertyNames: Signal<ReadonlySet<string>> = computed(
+    () =>
+      new Set([
+        ...(this.workspace.queries.currentNode()?.attributes ?? []).map((attribute): string => attribute.name.toLowerCase()),
+        ...[...this.workspace.queries.inheritedAttributes().values()].flatMap((items): string[] =>
+          items.map((item): string => item.attribute.name.toLowerCase()),
+        ),
+      ]),
+  );
+  private readonly availableSuggestions: Signal<readonly PropertySuggestion[]> = computed((): readonly PropertySuggestion[] => {
+    const node: Node | null = this.workspace.queries.currentNode();
+    if (!node) return [];
+    const existing: ReadonlySet<string> = this.existingPropertyNames();
+    const typeRef: (id: string) => string | undefined = (id: string): string | undefined => this.ramenType(id);
+    const property: (name: string, typeId: string | undefined, multiple?: boolean) => AttributeInput[] = (
+      name: string,
+      typeId: string | undefined,
+      multiple: boolean = false,
+    ): AttributeInput[] =>
+      typeId && !existing.has(name.toLowerCase())
+        ? [{ name, typeId, bounds: { lowerBound: 0, upperBound: multiple ? -1 : 1 } }]
+        : [];
+    const bundles: PropertySuggestion[] = [
+      {
+        id: 'provenance',
+        properties: [
+          ...property('creator', typeRef(RAMEN_ELEMENT.URI)),
+          ...property('created', typeRef(RAMEN_ELEMENT.DATE_TIME)),
+          ...property('modified', typeRef(RAMEN_ELEMENT.DATE_TIME)),
+        ].map((attribute): AttributeInput => ({ ...attribute, isReadOnly: true })),
+      },
+    ];
+    if (
+      this.workspace.queries
+        .currentNodeChain()
+        .some((item): boolean => item.modelId === RAMEN_MODEL.id && item.node.id === RAMEN_ELEMENT.CONTENT)
+    ) {
+      bundles.push(
+        { id: 'text', properties: property('text', 'String') },
+        { id: 'image', properties: property('url', typeRef(RAMEN_ELEMENT.URI)) },
+        { id: 'language', properties: property('language', 'String', true) },
+        { id: 'format', properties: property('format', 'String') },
+      );
+    }
+    return bundles.filter((bundle): boolean => bundle.properties.length > 0);
+  });
+  protected readonly suggestions: Signal<readonly PropertySuggestion[]> = linkedSignal({
+    source: () => ({ busy: this.disabled(), items: this.availableSuggestions() }),
+    computation: (source, previous): readonly PropertySuggestion[] => (source.busy && previous ? previous.value : source.items),
+  });
+  public readonly hasSuggestions: Signal<boolean> = computed((): boolean => this.suggestions().length > 0);
+  protected readonly suggestionNodeId: Signal<string | null> = linkedSignal({
+    source: () => ({ busy: this.disabled(), nodeId: this.workspace.store.currentNodeId() }),
+    computation: (source, previous): string | null => (source.busy && previous ? previous.value : source.nodeId),
+  });
+  protected readonly isEditable: Signal<boolean> = linkedSignal({
+    source: () => ({ busy: this.disabled(), editable: this.workspace.queries.isNodeEditable() }),
+    computation: (source, previous): boolean => (source.busy && previous ? previous.value : source.editable),
+  });
+
+  protected readonly pages: Signal<readonly (readonly PropertySuggestion[])[]> = computed(() => {
+    const items: readonly PropertySuggestion[] = this.suggestions();
+    return Array.from({ length: Math.max(1, Math.ceil(items.length / 4)) }, (_, index): readonly PropertySuggestion[] =>
+      items.slice(index * 4, index * 4 + 4),
+    );
+  });
+  protected readonly page: WritableSignal<number> = linkedSignal({
+    source: () => ({ nodeId: this.suggestionNodeId(), count: this.pages().length }),
+    computation: (source, previous): number =>
+      source.nodeId === previous?.source.nodeId ? Math.min(previous.value, Math.max(0, source.count - 1)) : 0,
+  });
+  protected readonly suggestionView: Signal<SuggestionView> = computed((): SuggestionView => {
+    const page: number = this.page();
+    const items: readonly PropertySuggestion[] = this.pages()[page] ?? [];
+    return { key: JSON.stringify([this.suggestionNodeId(), page]), page, items };
+  });
+  protected readonly swipeStart: WritableSignal<number | null> = signal(null);
+
   public constructor() {
     effect((): void => {
       const desired: SuggestionView = this.suggestionView();
@@ -279,69 +357,11 @@ export class PropertySuggestionsComponent {
     }
   }
 
-  private readonly existingPropertyNames: Signal<ReadonlySet<string>> = computed(
-    () =>
-      new Set([
-        ...(this.workspace.queries.currentNode()?.attributes ?? []).map((attribute): string => attribute.name.toLowerCase()),
-        ...[...this.workspace.queries.inheritedAttributes().values()].flatMap((items): string[] =>
-          items.map((item): string => item.attribute.name.toLowerCase()),
-        ),
-      ]),
-  );
-  private readonly availableSuggestions: Signal<readonly PropertySuggestion[]> = computed((): readonly PropertySuggestion[] => {
-    const node: Node | null = this.workspace.queries.currentNode();
-    if (!node) return [];
-    const existing: ReadonlySet<string> = this.existingPropertyNames();
-    const typeRef: (id: string) => string | undefined = (id: string): string | undefined => this.ramenType(id);
-    const property: (name: string, typeId: string | undefined, multiple?: boolean) => AttributeInput[] = (
-      name: string,
-      typeId: string | undefined,
-      multiple: boolean = false,
-    ): AttributeInput[] =>
-      typeId && !existing.has(name.toLowerCase())
-        ? [{ name, typeId, bounds: { lowerBound: 0, upperBound: multiple ? -1 : 1 } }]
-        : [];
-    const bundles: PropertySuggestion[] = [
-      {
-        id: 'provenance',
-        properties: [
-          ...property('creator', typeRef(RAMEN_ELEMENT.URI)),
-          ...property('created', typeRef(RAMEN_ELEMENT.DATE_TIME)),
-          ...property('modified', typeRef(RAMEN_ELEMENT.DATE_TIME)),
-        ].map((attribute): AttributeInput => ({ ...attribute, isReadOnly: true })),
-      },
-    ];
-    if (
-      this.workspace.queries
-        .currentNodeChain()
-        .some((item): boolean => item.modelId === RAMEN_MODEL.id && item.node.id === RAMEN_ELEMENT.CONTENT)
-    ) {
-      bundles.push(
-        { id: 'text', properties: property('text', 'String') },
-        { id: 'image', properties: property('url', typeRef(RAMEN_ELEMENT.URI)) },
-        { id: 'language', properties: property('language', 'String', true) },
-        { id: 'format', properties: property('format', 'String') },
-      );
-    }
-    return bundles.filter((bundle): boolean => bundle.properties.length > 0);
-  });
   private ramenType(id: string): string | undefined {
     return this.workspace.queries.dataTypeSuggestions().find((type) => type.modelId === RAMEN_MODEL.id && type.dataTypeId === id)
       ?.ref;
   }
-  protected readonly suggestions: Signal<readonly PropertySuggestion[]> = linkedSignal({
-    source: () => ({ busy: this.disabled(), items: this.availableSuggestions() }),
-    computation: (source, previous): readonly PropertySuggestion[] => (source.busy && previous ? previous.value : source.items),
-  });
-  public readonly hasSuggestions: Signal<boolean> = computed((): boolean => this.suggestions().length > 0);
-  protected readonly suggestionNodeId: Signal<string | null> = linkedSignal({
-    source: () => ({ busy: this.disabled(), nodeId: this.workspace.store.currentNodeId() }),
-    computation: (source, previous): string | null => (source.busy && previous ? previous.value : source.nodeId),
-  });
-  protected readonly isEditable: Signal<boolean> = linkedSignal({
-    source: () => ({ busy: this.disabled(), editable: this.workspace.queries.isNodeEditable() }),
-    computation: (source, previous): boolean => (source.busy && previous ? previous.value : source.editable),
-  });
+
   protected propertyNames(suggestion: PropertySuggestion): string {
     return suggestion.properties.map((property): string => property.name).join(', ');
   }
@@ -349,24 +369,6 @@ export class PropertySuggestionsComponent {
   protected addSuggestion(suggestion: PropertySuggestion): void {
     if (!this.disabled() && this.isEditable()) this.add.emit(suggestion.properties);
   }
-
-  protected readonly pages: Signal<readonly (readonly PropertySuggestion[])[]> = computed(() => {
-    const items: readonly PropertySuggestion[] = this.suggestions();
-    return Array.from({ length: Math.max(1, Math.ceil(items.length / 4)) }, (_, index): readonly PropertySuggestion[] =>
-      items.slice(index * 4, index * 4 + 4),
-    );
-  });
-  protected readonly page: WritableSignal<number> = linkedSignal({
-    source: () => ({ nodeId: this.suggestionNodeId(), count: this.pages().length }),
-    computation: (source, previous): number =>
-      source.nodeId === previous?.source.nodeId ? Math.min(previous.value, Math.max(0, source.count - 1)) : 0,
-  });
-  protected readonly suggestionView: Signal<SuggestionView> = computed((): SuggestionView => {
-    const page: number = this.page();
-    const items: readonly PropertySuggestion[] = this.pages()[page] ?? [];
-    return { key: JSON.stringify([this.suggestionNodeId(), page]), page, items };
-  });
-  protected readonly swipeStart: WritableSignal<number | null> = signal(null);
 
   protected movePage(direction: number): void {
     this.page.update((page): number => Math.max(0, Math.min(this.pages().length - 1, page + direction)));

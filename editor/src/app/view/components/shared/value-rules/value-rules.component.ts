@@ -61,7 +61,6 @@ export class ValueRulesComponent {
   protected readonly options: Signal<readonly string[]> = computed((): readonly string[] =>
     this.baseType() === 'String' ? ['minimum', 'maximum', 'pattern', 'choices'] : ['minimum', 'maximum', 'choices'],
   );
-  protected readonly trackOption: ListTrackBy<string> = (_index: number, option: string): string => option;
   protected readonly draft: WritableSignal<ValueRules> = linkedSignal({
     source: (): { rules: readonly Constraint[]; context: string; baseType: BuiltinType } => ({
       rules: this.rules(),
@@ -87,6 +86,7 @@ export class ValueRulesComponent {
     valueRulesError(this.draft(), this.baseType()),
   );
   public readonly isValid: Signal<boolean> = computed((): boolean => !this.error());
+  protected readonly trackOption: ListTrackBy<string> = (_index: number, option: string): string => option;
 
   public constructor() {
     effect((): void => this.validityChange.emit(this.isValid()));

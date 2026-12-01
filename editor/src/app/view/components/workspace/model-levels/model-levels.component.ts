@@ -54,8 +54,6 @@ export class ModelLevelsComponent {
   private readonly navigation: NavigationService = inject(NavigationService);
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly translations: TranslocoService = inject(TranslocoService);
-
-  protected readonly trackLevel: ListTrackBy<ModelRecord> = (_index: number, record: ModelRecord): string => record.modelId;
   private readonly renameContext: Signal<string> = computed((): string =>
     JSON.stringify([this.projects.loadedProjectId(), this.projects.selectedProjectId()]),
   );
@@ -76,6 +74,8 @@ export class ModelLevelsComponent {
   protected readonly levels: Signal<readonly ModelRecord[]> = computed((): readonly ModelRecord[] =>
     [...this.projects.records()].sort((left: ModelRecord, right: ModelRecord): number => right.levelIndex - left.levelIndex),
   );
+
+  protected readonly trackLevel: ListTrackBy<ModelRecord> = (_index: number, record: ModelRecord): string => record.modelId;
 
   protected handleRename(record: ModelRecord): void {
     if (record.levelIndex === 0 || this.rename.isSaving() || record.projectId !== this.projects.selectedProjectId()) return;

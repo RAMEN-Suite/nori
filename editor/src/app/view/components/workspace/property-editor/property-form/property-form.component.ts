@@ -125,11 +125,6 @@ export class PropertyFormComponent {
   public readonly isSaving: WritableSignal<boolean> = signal(false);
   public readonly currentAttribute: InputSignal<Attribute | undefined> = input();
 
-  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
-    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
-
-  protected readonly trackOption: ListTrackBy<PropertyOption> = (_index: number, option: PropertyOption): string => option;
-
   private readonly singleOptions: readonly PropertyOption[] = ['multiple'];
   private readonly multipleOptions: readonly PropertyOption[] = ['minimum', 'maximum', 'ordered', 'duplicates'];
   private readonly multipleWithToggle: readonly PropertyOption[] = ['multiple', ...this.multipleOptions];
@@ -227,6 +222,31 @@ export class PropertyFormComponent {
     return [...own, ...inherited].find((attribute) => attribute.isKey === true && attribute.id !== this.currentAttribute()?.id);
   });
 
+  protected readonly hasMultipleValues: Signal<boolean> = computed(() => this.upperBound() === -1 || this.upperBound() > 1);
+
+  protected readonly hasListSettings: Signal<boolean> = computed(
+    (): boolean => this.hasMultipleValues() || (!this.hideDefinition() && this.editable()),
+  );
+
+  protected readonly boundOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
+    if (!this.hasMultipleValues()) return this.singleOptions;
+    if (this.hideDefinition() || !this.editable()) return this.multipleOptions;
+    return this.multipleWithToggle;
+  });
+
+  protected readonly usageOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
+    return this.hasMultipleValues() ? this.listUsageOptions : this.singleUsageOptions;
+  });
+
+  protected readonly isKeyUnavailable: Signal<boolean> = computed((): boolean => {
+    return !!this.otherKey() || this.lowerBound() !== 1 || this.upperBound() !== 1;
+  });
+
+  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
+    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
+
+  protected readonly trackOption: ListTrackBy<PropertyOption> = (_index: number, option: PropertyOption): string => option;
+
   public constructor() {
     effect((): void => {
       if (!this.autoSave() || this.isSaving() || !this.isDescriptionValid() || this.valueRulesEditor()?.isValid() === false)
@@ -260,26 +280,6 @@ export class PropertyFormComponent {
     await this.saveDraft();
     return !this.hasChanges();
   }
-
-  protected readonly hasMultipleValues: Signal<boolean> = computed(() => this.upperBound() === -1 || this.upperBound() > 1);
-
-  protected readonly hasListSettings: Signal<boolean> = computed(
-    (): boolean => this.hasMultipleValues() || (!this.hideDefinition() && this.editable()),
-  );
-
-  protected readonly boundOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
-    if (!this.hasMultipleValues()) return this.singleOptions;
-    if (this.hideDefinition() || !this.editable()) return this.multipleOptions;
-    return this.multipleWithToggle;
-  });
-
-  protected readonly usageOptions: Signal<readonly PropertyOption[]> = computed((): readonly PropertyOption[] => {
-    return this.hasMultipleValues() ? this.listUsageOptions : this.singleUsageOptions;
-  });
-
-  protected readonly isKeyUnavailable: Signal<boolean> = computed((): boolean => {
-    return !!this.otherKey() || this.lowerBound() !== 1 || this.upperBound() !== 1;
-  });
 
   protected optionDisabled(option: PropertyOption): boolean {
     if (!this.editable()) return true;

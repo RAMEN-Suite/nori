@@ -29,8 +29,6 @@ export class PropertyTypeComponent {
   private readonly bookButton: Signal<ElementRef<HTMLButtonElement> | undefined> =
     viewChild<ElementRef<HTMLButtonElement>>('dataTypesButton');
   private readonly translations: TranslocoService = inject(TranslocoService);
-  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
-    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
   private readonly autocomplete: Signal<Autocomplete | undefined> = viewChild(Autocomplete);
   public readonly options: InputSignal<readonly DataTypeOption[]> = input.required();
   public readonly value: InputSignal<string> = input.required();
@@ -43,6 +41,8 @@ export class PropertyTypeComponent {
   public readonly manageDataTypes: OutputEmitterRef<string> = output<string>();
   public readonly typeChange: OutputEmitterRef<string> = output();
   public readonly arrayChange: OutputEmitterRef<boolean> = output();
+  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
+    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
 
   public constructor() {
     const document: Document = inject(DOCUMENT);

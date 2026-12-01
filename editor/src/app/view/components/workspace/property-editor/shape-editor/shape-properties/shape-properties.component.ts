@@ -88,14 +88,6 @@ export class ShapePropertiesComponent {
   protected readonly items: Signal<readonly ShapePropertyItem[]> = computed(() =>
     this.properties().map((attribute) => ({ label: attribute.name, value: attribute.id, attribute })),
   );
-  protected async reorder(event: OrderListReorderEvent<ShapePropertyItem>): Promise<void> {
-    const items: ShapePropertyItem[] = [...this.items()];
-    items.splice(event.previousIndex, 1);
-    items.splice(event.currentIndex, 0, event.item);
-    await this.mutate(async (shapeId) => {
-      await this.workspace.actions.updateAnnotationShape(shapeId, { properties: items.map((item) => item.attribute) });
-    });
-  }
 
   protected readonly types: Signal<readonly DataTypeOption[]> = computed(() =>
     dataTypeOptions(
@@ -104,6 +96,15 @@ export class ShapePropertiesComponent {
       this.translations.translate('editor.dataTypes.builtins'),
     ),
   );
+
+  protected async reorder(event: OrderListReorderEvent<ShapePropertyItem>): Promise<void> {
+    const items: ShapePropertyItem[] = [...this.items()];
+    items.splice(event.previousIndex, 1);
+    items.splice(event.currentIndex, 0, event.item);
+    await this.mutate(async (shapeId) => {
+      await this.workspace.actions.updateAnnotationShape(shapeId, { properties: items.map((item) => item.attribute) });
+    });
+  }
 
   protected async create(focusNext: boolean = true): Promise<void> {
     const name: string = this.name().trim();

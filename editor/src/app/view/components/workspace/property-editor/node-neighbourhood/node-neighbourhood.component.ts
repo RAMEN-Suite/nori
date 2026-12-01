@@ -143,8 +143,6 @@ export class NodeNeighbourhoodComponent {
       );
   });
   protected readonly searchQuery: WritableSignal<string> = signal('');
-  protected readonly matchesSearch: AutocompleteFilter = (option: AutocompleteOption, query: string): boolean =>
-    option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   protected readonly firstMatchByModel: Signal<ReadonlyMap<string, NodeSearchOption>> = computed(
     (): ReadonlyMap<string, NodeSearchOption> => {
       const query: string = this.searchQuery();
@@ -155,8 +153,6 @@ export class NodeNeighbourhoodComponent {
       return firstMatches;
     },
   );
-  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
-    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
   protected readonly isFullGraphVisible: WritableSignal<boolean> = signal(false);
   private readonly viewKey: Signal<string> = computed((): string =>
     JSON.stringify([
@@ -198,15 +194,10 @@ export class NodeNeighbourhoodComponent {
     },
     { equal: areGraphsEqual },
   );
-
-  protected selectSearchResult(value: unknown): void {
-    if (typeof value !== 'string') return;
-    this.nodeSearch()?.reset();
-    if (this.areControlsBusy()) return;
-    const option: NodeSearchOption | undefined = this.searchOptions().find((item): boolean => item.value === value);
-    if (!option) return;
-    this.inspectSearchResult.emit(option);
-  }
+  protected readonly matchesSearch: AutocompleteFilter = (option: AutocompleteOption, query: string): boolean =>
+    option.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+  protected readonly suggestionsMessage: (count: number) => string = (count: number): string =>
+    this.translations.translate(count === 1 ? 'common.suggestionOne' : 'common.suggestionMany', { count });
 
   public constructor() {
     effect((): void => {
@@ -225,6 +216,15 @@ export class NodeNeighbourhoodComponent {
       const svg: SVGSVGElement | undefined = this.canvas()?.nativeElement;
       if (svg) d3.select(svg).selectAll('*').interrupt();
     });
+  }
+
+  protected selectSearchResult(value: unknown): void {
+    if (typeof value !== 'string') return;
+    this.nodeSearch()?.reset();
+    if (this.areControlsBusy()) return;
+    const option: NodeSearchOption | undefined = this.searchOptions().find((item): boolean => item.value === value);
+    if (!option) return;
+    this.inspectSearchResult.emit(option);
   }
 
   private render(

@@ -90,6 +90,22 @@ export class AnnotationVocabulariesComponent {
     );
   });
 
+  private readonly availableShapes: Signal<readonly AvailableShape[]> = computed(() => {
+    const models: readonly Model[] = this.workspace.store.models();
+    const currentModelId: string | undefined = this.workspace.store.currentModel()?.id;
+    return this.workspace.store
+      .getDraft()
+      .suggestAnnotationShapes(this.nodeId())
+      .flatMap((suggestion) => {
+        const model: Model | undefined = models.find((item) => item.id === suggestion.modelId);
+        const shape: AnnotationShape | undefined =
+          model && RamenModelFormat.isDocument(model)
+            ? model.annotations.find((item) => item.id === suggestion.annotationId)
+            : undefined;
+        return shape ? [{ shape, editable: model?.id === currentModelId && this.workspace.queries.isEditable() }] : [];
+      });
+  });
+
   public constructor() {
     effect((): void => {
       this.selectedCategory();
@@ -116,22 +132,6 @@ export class AnnotationVocabulariesComponent {
   protected propertyNames(annotation: CategorizedAnnotation): string {
     return annotation.properties.map((property) => property.name).join(', ');
   }
-
-  private readonly availableShapes: Signal<readonly AvailableShape[]> = computed(() => {
-    const models: readonly Model[] = this.workspace.store.models();
-    const currentModelId: string | undefined = this.workspace.store.currentModel()?.id;
-    return this.workspace.store
-      .getDraft()
-      .suggestAnnotationShapes(this.nodeId())
-      .flatMap((suggestion) => {
-        const model: Model | undefined = models.find((item) => item.id === suggestion.modelId);
-        const shape: AnnotationShape | undefined =
-          model && RamenModelFormat.isDocument(model)
-            ? model.annotations.find((item) => item.id === suggestion.annotationId)
-            : undefined;
-        return shape ? [{ shape, editable: model?.id === currentModelId && this.workspace.queries.isEditable() }] : [];
-      });
-  });
 
   protected hasType(type: string): boolean {
     return this.availableShapes().some((entry) => canonicalAnnotationType(entry.shape.type) === canonicalAnnotationType(type));

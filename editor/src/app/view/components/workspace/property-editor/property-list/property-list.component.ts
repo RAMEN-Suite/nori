@@ -116,12 +116,6 @@ export class PropertyListComponent {
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly sharing: AnnotationPropertySharingService = inject(AnnotationPropertySharingService);
   private readonly dialogs: DialogService = inject(DialogService);
-  protected requestDataTypes(reference: string, modelId: string | undefined = this.workspace.store.currentModel()?.id): void {
-    const builtin: boolean = Object.values(DataTypes).some((value): boolean => value === reference);
-    this.manageDataTypes.emit(
-      modelId && !builtin && !ModelRef.isQualified(reference) ? ModelRef.qualify(modelId, reference) : reference,
-    );
-  }
 
   public readonly manageDataTypes: OutputEmitterRef<string> = output<string>();
   public readonly inspect: OutputEmitterRef<InheritedAttribute> = output();
@@ -239,6 +233,18 @@ export class PropertyListComponent {
     },
   );
 
+  protected readonly creationError: WritableSignal<string | null> = linkedSignal({
+    source: this.nodeContext,
+    computation: (): string | null => null,
+  });
+
+  protected requestDataTypes(reference: string, modelId: string | undefined = this.workspace.store.currentModel()?.id): void {
+    const builtin: boolean = Object.values(DataTypes).some((value): boolean => value === reference);
+    this.manageDataTypes.emit(
+      modelId && !builtin && !ModelRef.isQualified(reference) ? ModelRef.qualify(modelId, reference) : reference,
+    );
+  }
+
   protected issuesFor(
     id: string,
     modelId: string | undefined = this.workspace.store.currentModel()?.id,
@@ -269,11 +275,6 @@ export class PropertyListComponent {
   protected hasIssue(issues: readonly PropertyIssue[], field: string): boolean {
     return issues.some((issue: PropertyIssue): boolean => issue.field === field);
   }
-
-  protected readonly creationError: WritableSignal<string | null> = linkedSignal({
-    source: this.nodeContext,
-    computation: (): string | null => null,
-  });
 
   public canLeave(): boolean {
     const draft: ReturnType<typeof this.draft> = this.draft();

@@ -58,11 +58,12 @@ beforeEach((): void => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      public readonly observe: () => void = vi.fn<() => void>();
+      public readonly disconnect: () => void = vi.fn<() => void>();
+
       public constructor(callback: () => void) {
         resize = callback;
       }
-      public readonly observe: () => void = vi.fn<() => void>();
-      public readonly disconnect: () => void = vi.fn<() => void>();
     },
   );
   choices = defaultChoices;

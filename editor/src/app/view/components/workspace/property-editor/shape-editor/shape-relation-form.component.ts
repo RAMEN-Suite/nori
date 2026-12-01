@@ -110,6 +110,18 @@ export class ShapeRelationFormComponent {
     computation: (custom, previous) => custom || (previous?.value ?? false),
   });
 
+  public readonly preview: Signal<ReturnType<typeof describeAnnotationRule> | null> = computed(() =>
+    this.refs().length
+      ? describeAnnotationRule(
+          this.direction(),
+          this.values().bounds,
+          this.options()
+            .filter((option) => this.refs().includes(this.reference(option)))
+            .map((option) => option.targetName),
+        )
+      : null,
+  );
+
   protected async setRequired(required: boolean): Promise<void> {
     await this.setCount(required ? 1 : 0, this.maximum() === 0 && required ? 1 : this.maximum());
   }
@@ -208,18 +220,6 @@ export class ShapeRelationFormComponent {
     this.minimum.set(bounds.lowerBound);
     this.maximum.set(bounds.upperBound === -1 ? null : bounds.upperBound);
   }
-
-  public readonly preview: Signal<ReturnType<typeof describeAnnotationRule> | null> = computed(() =>
-    this.refs().length
-      ? describeAnnotationRule(
-          this.direction(),
-          this.values().bounds,
-          this.options()
-            .filter((option) => this.refs().includes(this.reference(option)))
-            .map((option) => option.targetName),
-        )
-      : null,
-  );
 
   public async commit(): Promise<boolean> {
     if (!this.editable() || this.isSaving() || !this.canSubmit()) return false;

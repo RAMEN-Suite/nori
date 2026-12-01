@@ -40,9 +40,6 @@ export class RelationViewComponent {
   private readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly projects: ProjectService = inject(ProjectService);
 
-  protected readonly trackEndpoint: ListTrackBy<RelationEndpoint> = (_index: number, endpoint: RelationEndpoint): string =>
-    endpoint.key;
-
   protected readonly endpoints: Signal<readonly RelationEndpoint[]> = computed((): readonly RelationEndpoint[] => {
     const relation: Relation | null = this.workspace.queries.currentRelation();
     return relation
@@ -58,6 +55,9 @@ export class RelationViewComponent {
         }))
       : [];
   });
+
+  protected readonly trackEndpoint: ListTrackBy<RelationEndpoint> = (_index: number, endpoint: RelationEndpoint): string =>
+    endpoint.key;
 
   private nodeColour(reference: string): string {
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);

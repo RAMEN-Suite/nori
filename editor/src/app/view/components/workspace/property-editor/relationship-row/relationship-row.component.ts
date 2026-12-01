@@ -58,13 +58,14 @@ export class RelationshipRowComponent {
   );
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  protected readonly ends: readonly RelationEnd[] = ['from', 'to'];
+
   public focusRelationship(): boolean {
     this.element.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.element.nativeElement.focus({ preventScroll: true });
     return true;
   }
 
-  protected readonly ends: readonly RelationEnd[] = ['from', 'to'];
   protected nodeInfo(end: RelationEnd): { name: string; colour: string } {
     const reference: string = this.relation()[end].nodeId;
     const node: Node | undefined = this.workspace.queries.resolveNode(reference);
