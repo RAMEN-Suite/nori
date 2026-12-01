@@ -95,6 +95,7 @@ import { PropertyFormComponent } from '../property-form/property-form.component'
 import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
 import { availableName, copyName } from '../../../../../utils/model-names';
+import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 
 interface ShapeEntry {
   readonly shape: AnnotationShape;
@@ -141,6 +142,7 @@ type LeaveScope = 'all' | 'detail';
   selector: 'nori-shape-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RefinementChipDirective,
     NgTemplateOutlet,
     FormsModule,
     TranslocoDirective,

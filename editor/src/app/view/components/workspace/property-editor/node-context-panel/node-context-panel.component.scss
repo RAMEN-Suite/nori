@@ -41,10 +41,3 @@
     visibility var(--nori-motion-quick),
     background-color var(--nori-motion-quick) ease;
 }
-.property-refinement-chip:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--refinement-colour) 20%, transparent);
-}
-.property-refinement-chip:focus-visible {
-  outline: var(--sui-focus-ring-width) solid var(--sui-focus-ring-color, currentColor);
-  outline-offset: var(--sui-focus-ring-offset);
-}

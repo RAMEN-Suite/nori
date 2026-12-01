@@ -18,11 +18,20 @@ import { DialogService } from '../../../../../services/interaction/dialog.servic
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
 import { NodeBasicsComponent } from '../../inspector/node-view/node-basics/node-basics.component';
+import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 
 @Component({
   selector: 'nori-node-context-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, NodeBasicsComponent, Button, LucideChevronLeft, LucideChevronRight, LucideInfo],
+  imports: [
+    TranslocoDirective,
+    NodeBasicsComponent,
+    Button,
+    LucideChevronLeft,
+    LucideChevronRight,
+    LucideInfo,
+    RefinementChipDirective,
+  ],
   templateUrl: './node-context-panel.component.html',
   styleUrl: './node-context-panel.component.scss',
 })

@@ -33,13 +33,7 @@
     <div class="text-base-content/55 mt-1 flex h-6 min-w-0 items-center gap-2 text-xs">
       @if (refinement(); as base) {
         <span class="shrink-0">{{ t('editor.refinesLabel') }}</span>
-        <button
-          type="button"
-          class="property-refinement-chip text-base-content inline-flex min-w-0 cursor-pointer items-center gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--refinement-colour)_40%,transparent)] bg-[color-mix(in_oklab,var(--refinement-colour)_10%,transparent)] px-2.5 py-0.5 text-xs"
-          [style.--refinement-colour]="colour()"
-          (click)="inspect.emit(base)"
-        >
-          <span class="size-1.5 shrink-0 rounded-full bg-[var(--refinement-colour)]" aria-hidden="true"></span>
+        <button [noriRefinementChip]="colour()" (click)="inspect.emit(base)">
           <span class="truncate">{{ base.node.name }}</span>
         </button>
       } @else {
