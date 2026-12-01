@@ -93,13 +93,30 @@ export default defineConfig(
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
   {
-    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}', 'e2e/**/*.ts'],
+    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}', 'e2e/**/*.{ts,mts}'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       globals: globals.node,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules,
+  },
+  {
+    files: ['e2e/specs/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test', 'expect'],
+              message: 'Import test and expect from ../support/console-guard so console errors fail the test.',
+            },
+          ],
+        },
+      ],
+    },
   },
   prettier,
 );

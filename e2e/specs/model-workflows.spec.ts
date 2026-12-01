@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { type Locator, type Page } from '@playwright/test';
+import { expect, test } from '../support/console-guard';
 import { createExample, openNode } from '../support/workspace';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {

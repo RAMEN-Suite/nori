@@ -46,6 +46,7 @@ Animation mocks such as those in `property-suggestions.component.spec.ts` check 
 - Assert layout invariants such as contained, aligned or scrollable rather than arbitrary pixel positions or default colours.
 - Run modelling journeys in Chromium, Firefox and WebKit. These initial journeys exercise desktop layout; add responsive cases where a different interaction is promised.
 - Screenshots and traces are failure diagnostics, not committed fixtures. CI rejects focused tests and tests that pass only on retry.
+- Import `test` and `expect` from `../support/console-guard`, never directly from `@playwright/test`, so the console guard runs.
 
 ## Playwright scenario catalogue
 
@@ -143,13 +144,25 @@ These are the journeys that must keep working. **P1** scenarios gate a release, 
 | `npm run test:watch`                                         | Units in watch mode                            |
 | `npx ng test editor --include="**/node-edit.dialog.spec.ts"` | One unit suite                                 |
 | `npx playwright install chromium firefox webkit`             | Install the browser binaries                   |
-| `npm run test:e2e`                                           | Model workflows in all three desktop engines   |
+| `npm run test:e2e`                                           | Browser workflows against the production build |
+| `npm run test:e2e:dev`                                       | Same workflows against the development server  |
 | `npm run test:e2e -- --project=chromium`                     | One browser                                    |
 | `npm run test:e2e:ui`                                        | Interactive browser runner                     |
 | `npm run verify`                                             | Lint, formatting, types, units and both builds |
 | `npm run verify:e2e`                                         | Complete handoff gate including browsers       |
 
-Playwright starts its own editor on `127.0.0.1:4201`, keeping the regular `4200` development server separate. CI installs browser system dependencies before running the browser gate.
+Playwright starts its own server, keeping the regular `4200` development server separate:
+
+- **Production (`test:e2e`, CI):** `npm run serve:e2e` builds the editor into `dist/e2e/` and serves it statically on `127.0.0.1:4201`, with an `index.html` fallback for deep links and real 404s for missing assets. This is the regular target because it checks what we ship. The build uses `--base-href=/`; the `production` configuration keeps `./` for the desktop app, whose file URLs need relative paths.
+- **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
+
+Locally, Playwright reuses a server that is already running on the port. Stop a stale `serve:e2e` server after changing code, or the suite tests the old build. CI installs browser system dependencies before running the browser gate.
+
+## Browser console
+
+Every spec imports `test` and `expect` from `e2e/support/console-guard.ts`. The guard fails a test on any `console.error` and on uncaught page errors, and attaches console warnings to the report as `console-warnings.txt` without failing.
+
+There is one exception, and only for the development target: Angular's router logs the AbortError of a view transition that `app.config.ts` skips (motion off or navigation inside the workspace). Production builds do not log it. Do not add broader filters; fix the cause or document a new exception with the same precision.
 
 ## Keep or remove a test
 

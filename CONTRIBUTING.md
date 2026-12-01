@@ -44,7 +44,8 @@ npm run verify:e2e
 | `npm start`                                | Electron against the development server                                  |
 | `npm run start:network`                    | Browser access on the same trusted network                               |
 | `npm test` / `npm run test:watch`          | Unit tests                                                               |
-| `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows                                                        |
+| `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows against the production build                           |
+| `npm run test:e2e:dev`                     | Browser workflows against the development server                         |
 | `npm run lint:fix` / `npm run format:fix`  | Apply supported lint fixes and formatting                                |
 | `npm run typecheck`                        | Editor, unit tests, Electron, tools and E2E types                        |
 | `npm run verify`                           | Non-browser checks and builds                                            |
