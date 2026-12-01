@@ -4,6 +4,20 @@ These rules keep the code base predictable: the same problem is solved the same 
 
 Write code, comments and technical docs in British English. Keep stored keys, translation keys and external APIs stable unless a migration handles them.
 
+## Shared baseline with RAMEN Core
+
+The shared TypeScript and testing rules below follow RAMEN Core's [contributor conventions](https://github.com/RAMEN-Suite/ramen-core/blob/e2631511e172161d77e8d2cc1ee29832955b61c4/CONTRIBUTING.md#coding-and-testing-conventions), checked against Core commit `e263151`. Keep this baseline in the repository so contributors do not need a neighbouring Core checkout.
+
+- Use strict TypeScript, explicit types, British English, ESLint and Prettier; avoid `any`, non-null assertions and suppression comments.
+- Prefer domain names, small methods, early returns and blank lines between semantic blocks.
+- Document public behaviour, ownership and failures. Explain decisions rather than restating the code.
+- Keep shared constants immutable and detach editable model values from shared reference data.
+- Keep model semantics in Core and application integration in Nori; use public package entry points.
+- Test public workflows and meaningful failures. Assert diagnostic codes and paths where they are a contract, and cover both accepted and rejected inputs.
+- Keep generated output outside version control and use scoped Conventional Commits.
+
+Core's library-specific rules are adapted deliberately: Nori uses Angular's extensionless source imports and kebab-case files, allows framework and persistence adapters in the application, and uses the `editor`, `desktop`, `tools`, `deps` and `release` commit scopes. Typed callbacks may use contextual inference; Core's stricter test callback parameter rule is not enabled here. The application-specific rules below extend this baseline.
+
 ## Files and naming
 
 - File names are kebab-case with a role suffix: `property-list.component.ts`, `data-types.dialog.ts`, `home.screen.ts`, `project.service.ts`, `workspace.store.ts`, `tooltip.directive.ts`.
@@ -14,10 +28,11 @@ Write code, comments and technical docs in British English. Keep stored keys, tr
 ## TypeScript
 
 - **Imports** come in three groups: framework/runtime (`@angular/*`, `rxjs`, `electron`, `node:`), external packages, then project files. The local `nori/import-groups` lint rule checks the order. Use public package entry points and `type` for type-only imports.
-- **Class members** are ordered fields (function-valued fields last), constructor, methods. `@typescript-eslint/member-ordering` checks this.
+- **Class members** are ordered fields (function-valued fields last), constructor, methods. `@typescript-eslint/member-ordering` checks fields before methods. Constructor placement is reviewed manually because the lint rule classifies function-valued fields as methods.
 - Annotate fields, variables, parameters and return types. Contextually typed callbacks may rely on inference.
 - Treat JSON, storage and IPC input as `unknown` and validate it at the boundary. Avoid `any`, unchecked casts and non-null assertions.
 - Prefer guard clauses, short single-purpose functions (lint caps them at 40 lines and complexity 12) and a blank line between steps.
+- Count model identifier lengths in Unicode code points with `nameLength`, not JavaScript UTF-16 `.length`. Let validation show an overlong draft; native `maxlength` must not block valid supplementary letters. Classifier names use Core's NFC normalisation.
 - Name magic numbers. Use the shared limits instead of literals, for example `ModelNames.CLASSIFIER_MAX_LENGTH` and `PROPERTY_NAME_MAX_LENGTH`.
 
 ## Angular and state

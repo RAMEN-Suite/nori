@@ -45,7 +45,7 @@ Add a helper here once a second spec needs the same setup.
 | Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                 |
 | Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                             |
 | Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies`, `vocabulary-categories`                                      |
-| Levels and projects                          | `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`                                             |
+| Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`   |
 | Graph                                        | `model-graph` (canvas and neighbourhood projection)                                                                                   |
 | Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar` |
 | Translations                                 | `translations.spec.ts` (keys and placeholders match English)                                                                          |
@@ -54,5 +54,5 @@ Known gaps, in order of value:
 
 1. **Project persistence** (`ProjectService`, `ProjectRepositoryService`, Dexie migrations). Needs `fake-indexeddb` as a dev dependency.
 2. **Desktop IPC** (`electron/src/core/listener/`). Needs a small Vitest setup for `electron/` with a mocked `electron` module.
-3. **Shape editor and neighbourhood flows** (`shape-editor.component.ts`, `node-neighbourhood.component.ts`). Split both components first; each has more than 450 lines.
+3. **Shape editor and neighbourhood flows** (`shape-editor.component.ts`, `node-neighbourhood.component.ts`). Cover selection, cancellation and navigation before extracting smaller components. File length alone is not a prerequisite for testing.
 4. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`). Pure functions, cheap to cover once layout behaviour settles.

@@ -8,7 +8,7 @@ import nori from './tools/eslint/import-groups.mjs';
 
 const rules = {
   'nori/import-groups': 'error',
-  // Fields (with function-valued fields last), then the constructor, then methods.
+  // Function-valued fields count as methods in this rule; constructor placement is reviewed manually.
   '@typescript-eslint/member-ordering': ['error', { default: ['signature', 'field', 'method'] }],
   '@typescript-eslint/restrict-template-expressions': ['error', { allowBoolean: true, allowNullish: true, allowNumber: true }],
   '@typescript-eslint/explicit-member-accessibility': [

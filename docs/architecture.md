@@ -89,3 +89,7 @@ Keep a component's template, styles and spec beside it in its own folder.
 - **New pure logic:** put it in `utils/` with a spec, not in a component.
 
 See also the [coding conventions](coding-conventions.md) and the [testing guide](testing.md).
+
+## Desktop bridge contract
+
+`shared/electron-bridge.d.ts` defines the preload actions once. The Electron preload implements that contract and the editor's `Window.electron` declaration imports it. It is type-only: the sandboxed preload does not load application modules at runtime.
