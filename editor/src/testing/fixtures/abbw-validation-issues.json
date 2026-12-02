@@ -1,0 +1,3862 @@
+{
+  "$schema": "https://ramen-schema.org/ramen/1.0.0/file.schema.json",
+  "id": "LRrbxSQcyjwJ2iTB",
+  "project": {
+    "name": "ABBW — Validierungstest",
+    "description": "Absichtlich fehlerhafte Testkopie des ABBW-Modells. Sieben behebbarer Problemstellen; nicht für die produktive Modellierung verwenden."
+  },
+  "models": [
+    {
+      "$schema": "https://ramen-schema.org/model/1.0.0/schema.json",
+      "$id": "https://ramen-schema.org/ramen/1.0.0/model.json",
+      "id": "lW611f30a2ky4276g3l8N",
+      "version": "1.0.0",
+      "kind": "Model",
+      "name": "RAMEN",
+      "description": "Base model for digital editions, defining collections, content, entities and annotations and the relations between them.",
+      "imports": [],
+      "ext": {}
+    },
+    {
+      "$schema": "https://ramen-schema.org/ramen/1.0.0/project.schema.json",
+      "$id": "urn:ramen:abbw:model:1.0.0",
+      "id": "LRrbxSQcyjwJ2iTB",
+      "version": "1.0.0",
+      "kind": "Model",
+      "name": "Antje Brons",
+      "description": "Project model of the Antje Brons correspondence: letters and witnesses, annotatable texts, register entities and 54 annotation shapes. Annotation relationships were reviewed against the supplied Neo4j inventory; text ranges use RAMEN selectors.",
+      "imports": [
+        {
+          "modelUri": "https://ramen-schema.org/ramen/1.0.0/model.json",
+          "modelId": "lW611f30a2ky4276g3l8N",
+          "version": "1.0.0",
+          "name": "RAMEN"
+        }
+      ],
+      "ext": {}
+    }
+  ],
+  "classifiers": [
+    {
+      "kind": "DataType",
+      "id": "Q9mT2aL7vK0pX4sN1cDz",
+      "name": "UUID",
+      "description": "A universally unique identifier represented as a string.",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "K8tKZTPud1b5JDZV",
+          "name": "Valid UUID",
+          "description": "Checks that the string has UUID format.",
+          "language": "format",
+          "expression": "uuid",
+          "message": "Value must be a UUID."
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "DataType",
+      "id": "WdlVlvh7jqs6DEUC",
+      "name": "Date",
+      "description": "A calendar date in RFC 3339 full-date format, such as 2026-10-21.",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "YdW8qnQHAtYBiAN8",
+          "name": "Valid date",
+          "description": "Checks that the string is an RFC 3339 calendar date.",
+          "language": "format",
+          "expression": "date",
+          "message": "Value must be an RFC 3339 full-date."
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "DataType",
+      "id": "mXhHHuR4mQoDq31D",
+      "name": "DateTime",
+      "description": "A date and time in RFC 3339 date-time format, including a UTC offset.",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "VWUbg6WMufCNlIo4",
+          "name": "Valid date-time",
+          "description": "Checks that the string is an RFC 3339 date and time.",
+          "language": "format",
+          "expression": "date-time",
+          "message": "Value must be an RFC 3339 date-time."
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "DataType",
+      "id": "T3YiJGOy7M7g1lTQ",
+      "name": "URI",
+      "description": "An absolute Uniform Resource Identifier used to identify a resource.",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "3UrCtNdlE5qh9RDe",
+          "name": "Valid URI",
+          "description": "Checks that the string is an absolute URI.",
+          "language": "format",
+          "expression": "uri",
+          "message": "Value must be an absolute URI."
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "DataType",
+      "id": "DJRorIpghXJGAi41",
+      "name": "Email",
+      "description": "An email address represented as a string.",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "L65BaGOJP4W9lUKQ",
+          "name": "Valid email",
+          "description": "Checks that the string has email address format.",
+          "language": "format",
+          "expression": "email",
+          "message": "Value must be an email address."
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "DataType",
+      "id": "selectorDataType01",
+      "name": "Selector",
+      "description": "A JSON object identifying a part of an annotated resource. RAMEN requires a non-empty type; the consuming tool interprets the remaining fields.",
+      "baseType": "Object",
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Node",
+      "id": "aP3xK8nV1qR6tY2uZ9wB",
+      "name": "Collection",
+      "description": "A group of resources in an edition, such as a letter or book. Collections can contain content and other collections.",
+      "superTypes": [],
+      "attributes": [
+        {
+          "name": "uuid",
+          "description": "The required, read-only unique identifier of this record.",
+          "typeId": "Q9mT2aL7vK0pX4sN1cDz",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "isKey": true,
+          "isReadOnly": true,
+          "id": "efe3cc0f99a3fd9a"
+        },
+        {
+          "name": "label",
+          "description": "The human-readable name of this record.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "id": "8c3cef32d4648158"
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Node",
+      "id": "n7Vb2Qx0Lm9P3sT6yK1h",
+      "name": "Entity",
+      "description": "A person, place or other entity described in an edition. Annotations can refer to entities.",
+      "superTypes": [],
+      "attributes": [
+        {
+          "name": "uuid",
+          "description": "The required, read-only unique identifier of this record.",
+          "typeId": "Q9mT2aL7vK0pX4sN1cDz",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "isKey": true,
+          "isReadOnly": true,
+          "id": "fb10d46599e686d5"
+        },
+        {
+          "name": "label",
+          "description": "The human-readable name of this record.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "id": "954699e0badc0d96"
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Node",
+      "id": "Z4kq1M8sV0bN2xR7pT6u",
+      "name": "Content",
+      "description": "The text, image or other content of a resource. Content can belong to a collection and carry annotations.",
+      "superTypes": [],
+      "attributes": [
+        {
+          "name": "uuid",
+          "description": "The required, read-only unique identifier of this record.",
+          "typeId": "Q9mT2aL7vK0pX4sN1cDz",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "isKey": true,
+          "isReadOnly": true,
+          "id": "0838eb93a8dcfd4f"
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Node",
+      "id": "m2Xv8qL0sP6tN1yK7rB3",
+      "name": "Annotation",
+      "description": "An annotation attached to a resource. Its type selects an annotation shape; shared properties apply to every shape on this node.",
+      "superTypes": [],
+      "attributes": [
+        {
+          "name": "uuid",
+          "description": "The required, read-only unique identifier of this record.",
+          "typeId": "Q9mT2aL7vK0pX4sN1cDz",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "isKey": true,
+          "isReadOnly": true,
+          "id": "40dee5e6d8fb2dfb"
+        },
+        {
+          "name": "type",
+          "description": "The name of the annotation shape that defines the properties and permitted relations of this annotation.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          },
+          "constraints": [],
+          "id": "474ec2797fdb07af"
+        },
+        {
+          "name": "selector",
+          "description": "Optionally identifies the annotated part of a resource, such as a text span or image region. The object must contain a non-empty type.",
+          "typeId": "selectorDataType01",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "id": "annotationSelector01"
+        }
+      ],
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Node",
+      "id": "myq4cdOQljLMBdSf",
+      "name": "Letter",
+      "superTypes": ["lW611f30a2ky4276g3l8N:aP3xK8nV1qR6tY2uZ9wB"],
+      "attributes": [
+        {
+          "id": "f88b23af51c1ff3f8a22",
+          "name": "status",
+          "typeId": "vmXnJ8S1rOolDuRq",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Editorial publication status; source vocabulary remains unchanged."
+        },
+        {
+          "id": "OW7XJfRFBYih4BAH",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "3ucw4UFnZXC9gfQ2",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "7EhKmLNzwdVZ4T6Z",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Editorial unit representing a letter, independently of its surviving witnesses.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "XWeg4hdxSgXzjAXT",
+      "name": "Witness",
+      "superTypes": ["lW611f30a2ky4276g3l8N:aP3xK8nV1qR6tY2uZ9wB"],
+      "attributes": [
+        {
+          "id": "056a037a9aaee71a969b",
+          "name": "collection",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source collection designation of the witness; distinct from graph membership."
+        },
+        {
+          "id": "a1f926c948a5b51ac08b",
+          "name": "license",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source license statement or identifier."
+        },
+        {
+          "id": "59b68f81cb6c6b3bda10",
+          "name": "language",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 3,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source language designation."
+        },
+        {
+          "id": "76a4ae2f8046c42f0f00",
+          "name": "extent",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source description of the physical or textual extent."
+        },
+        {
+          "id": "74f6eab13019fefe5ab0",
+          "name": "archive",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Repository designation of the witness."
+        },
+        {
+          "id": "c5fe17c2f84da39476d6",
+          "name": "shelfmark",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Repository shelfmark of the witness."
+        },
+        {
+          "id": "Xqo3P6JTf2u1p6u4",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "3epZ1bM0qmBRZlC7",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "gBHqqV1QvIeVVWZS",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Textual witness of a letter, with source, repository and transcription metadata.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "2sE18zuwrCtps0lk",
+      "name": "Text",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Z4kq1M8sV0bN2xR7pT6u"],
+      "attributes": [
+        {
+          "id": "WsbVJUTH6KXTTsFt",
+          "name": "text",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": true,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Textual content of the resource, to which text selectors refer."
+        },
+        {
+          "id": "WZ8c3xi4JE8bW44i",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "c1M8gtVHIVmRIGQs",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "xvLYrHFazHi1Ixov",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "AbbwDuplicateText001",
+          "name": "text",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": true,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Textual content of the resource, to which text selectors refer."
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Annotatable text used for transcriptions, abstracts, entity descriptions and editorial comments. These uses are distinguished through their relationships.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "Dol4RFyYsnQYqiX0",
+      "name": "Annotation",
+      "superTypes": ["lW611f30a2ky4276g3l8N:m2Xv8qL0sP6tN1yK7rB3"],
+      "attributes": [
+        {
+          "id": "8cFRj9vASJR6y8ts",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "a7wxqj39Egrggjy9",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "52sWIWTotRL7dNDY",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Project annotation node whose type selects one of the declared annotation shapes. Text ranges use the inherited selector property.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "kLdnwf9qBVDZkgzc",
+      "name": "Person",
+      "superTypes": ["lW611f30a2ky4276g3l8N:n7Vb2Qx0Lm9P3sT6yK1h"],
+      "attributes": [
+        {
+          "id": "3425221664118edff9cb",
+          "name": "forename",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Given name or names as represented in the register."
+        },
+        {
+          "id": "3aa7cde7f283892b3d75",
+          "name": "surname",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Family name as represented in the register."
+        },
+        {
+          "id": "f47c71e661b919164633",
+          "name": "birth",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source birth-date expression; may be partial or uncertain."
+        },
+        {
+          "id": "3869b446197f92912534",
+          "name": "death",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source death-date expression; may be partial or uncertain."
+        },
+        {
+          "id": "76dc58e4b08d77f57d6c",
+          "name": "floruitNotAfter",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source expression for the latest attested activity."
+        },
+        {
+          "id": "a61743d45a56def1cb88",
+          "name": "floruitNotBefore",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Source expression for the earliest attested activity."
+        },
+        {
+          "id": "eff0cbb81d46a7fe7eee",
+          "name": "mentions",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters mentioning this entity, including correspondence actions and main or abstract texts."
+        },
+        {
+          "id": "bd9986e81bff4f1ff680",
+          "name": "remarks",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters whose linked editorial comment texts mention this entity."
+        },
+        {
+          "id": "LHSpXpTyAcoruHHe",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "XjaKZklZVLMexbNH",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "yAj7ClUnHcBTkQrN",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "AbbwShadowUuid0001",
+          "name": "uuid",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": true,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Textual content of the resource, to which text selectors refer."
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Person represented in the edition register.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "uhMIP8LJ10BA5jVW",
+      "name": "Place",
+      "superTypes": ["lW611f30a2ky4276g3l8N:n7Vb2Qx0Lm9P3sT6yK1h"],
+      "attributes": [
+        {
+          "id": "b4671b32e44d7a776fde",
+          "name": "mentions",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters mentioning this entity, including correspondence actions and main or abstract texts."
+        },
+        {
+          "id": "ff2df0b99e646faea1b4",
+          "name": "remarks",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters whose linked editorial comment texts mention this entity."
+        },
+        {
+          "id": "LMEz0NDkKOfDBlTc",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "nPCKXDjMeqo9VChF",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "UezyTSLE6WupOKET",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Place represented in the edition register.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "jgh9eZi7drj89n5L",
+      "name": "Organisation",
+      "superTypes": ["lW611f30a2ky4276g3l8N:n7Vb2Qx0Lm9P3sT6yK1h"],
+      "attributes": [
+        {
+          "id": "3ad58a1f44cd86ab8633",
+          "name": "mentions",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters mentioning this entity, including correspondence actions and main or abstract texts."
+        },
+        {
+          "id": "293988d5d0988a2a3243",
+          "name": "remarks",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters whose linked editorial comment texts mention this entity."
+        },
+        {
+          "id": "O3eQSV90o232NcWh",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "bpNGrNkqDGsKI5KB",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "CijtdwaMy4IKPrSw",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Organisation represented in the edition register.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "1UHJKOFcNnJWjMZo",
+      "name": "Term",
+      "superTypes": ["lW611f30a2ky4276g3l8N:n7Vb2Qx0Lm9P3sT6yK1h"],
+      "attributes": [
+        {
+          "id": "b7850322e228f5edc342",
+          "name": "mentions",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters mentioning this entity, including correspondence actions and main or abstract texts."
+        },
+        {
+          "id": "2ce6bd60bee8e9c32f3f",
+          "name": "remarks",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters whose linked editorial comment texts mention this entity."
+        },
+        {
+          "id": "tRaKRvWyHC2PHlCX",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "UCLh7ptccuZLXiHw",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "8O5OIQml8MIrlvVJ",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Subject term or concept represented in the edition register.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "xzvomcCzbaB6iAPY",
+      "name": "BibleVerse",
+      "superTypes": ["lW611f30a2ky4276g3l8N:n7Vb2Qx0Lm9P3sT6yK1h"],
+      "attributes": [
+        {
+          "id": "c1b49d138bff65025b5d",
+          "name": "mentions",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters mentioning this entity, including correspondence actions and main or abstract texts."
+        },
+        {
+          "id": "b93da52614b362e7c438",
+          "name": "remarks",
+          "typeId": "Integer",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {},
+          "description": "Derived count of distinct letters whose linked editorial comment texts mention this entity."
+        },
+        {
+          "id": "wYFp5qSzgqDyMabB",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "Ii5nR9fdbs1kUii6",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "agD9zEdkEBwRL6JH",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "description": "Biblical passage represented in the edition register.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Node",
+      "id": "8075a308802addc0488e",
+      "name": "Abstract",
+      "description": "Editorial abstract of a letter, with its text represented by a separate Text node.",
+      "superTypes": ["lW611f30a2ky4276g3l8N:aP3xK8nV1qR6tY2uZ9wB"],
+      "attributes": [
+        {
+          "id": "XP8H9FEY8ZH16zSQ",
+          "name": "creator",
+          "typeId": "lW611f30a2ky4276g3l8N:T3YiJGOy7M7g1lTQ",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "cPlNcWGLPWL5P9xy",
+          "name": "created",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "b3M7vqQ6Jd6f2t2E",
+          "name": "modified",
+          "typeId": "lW611f30a2ky4276g3l8N:mXhHHuR4mQoDq31D",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": true,
+          "isUnique": true,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "constraints": [],
+      "ext": {},
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "DataType",
+      "id": "vmXnJ8S1rOolDuRq",
+      "name": "EditorialStatus",
+      "baseType": "String",
+      "constraints": [
+        {
+          "id": "qvjuFWkMtie3EsOC",
+          "name": "Value rules",
+          "language": "json-schema",
+          "expression": {
+            "enum": ["draft", "transcription", "final"]
+          },
+          "ext": {
+            "noriValueRules": 1
+          }
+        }
+      ],
+      "ext": {},
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "DataType",
+      "id": "AbbwReservedType001",
+      "modelId": "LRrbxSQcyjwJ2iTB",
+      "name": "String",
+      "baseType": "String",
+      "constraints": []
+    }
+  ],
+  "relations": [
+    {
+      "kind": "Relation",
+      "id": "V7pQ2xL9mR0sT6yK1nB3",
+      "superTypes": [],
+      "name": "PART_OF",
+      "description": "Places a collection within a collection.",
+      "from": {
+        "nodeId": "aP3xK8nV1qR6tY2uZ9wB",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "11882a4a1a1a92f0"
+      },
+      "to": {
+        "nodeId": "aP3xK8nV1qR6tY2uZ9wB",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "5296ec802aed7bb1"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "K0mT3aL7vQ9pX4sN1cDz",
+      "superTypes": [],
+      "name": "PART_OF",
+      "description": "Places a content item within a collection.",
+      "from": {
+        "nodeId": "Z4kq1M8sV0bN2xR7pT6u",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "ed2832e9484cc9ee"
+      },
+      "to": {
+        "nodeId": "aP3xK8nV1qR6tY2uZ9wB",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "357d8ae975078df2"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "sT6yK1nB3xV7pQ2L9mR0",
+      "superTypes": [],
+      "name": "HAS_ANNOTATION",
+      "description": "Attaches an annotation to a collection.",
+      "from": {
+        "nodeId": "aP3xK8nV1qR6tY2uZ9wB",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "f203ff8cc45e18d6"
+      },
+      "to": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "4a61755cb3d9a650"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "pX4sN1cDzK0mT3aL7vQ9",
+      "superTypes": [],
+      "name": "HAS_ANNOTATION",
+      "description": "Attaches an annotation to a content item.",
+      "from": {
+        "nodeId": "Z4kq1M8sV0bN2xR7pT6u",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "e8124ac0f6affeeb"
+      },
+      "to": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "9d1fb8a998d44055"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "Q2yT6vL9mR0sT6yK1nB3",
+      "superTypes": [],
+      "name": "HAS_ANNOTATION",
+      "description": "Attaches an annotation to an entity.",
+      "from": {
+        "nodeId": "n7Vb2Qx0Lm9P3sT6yK1h",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "01eff83f221ab3ff"
+      },
+      "to": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "09d895defd083d74"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "xL9mR0sT6yK1nB3xV7pQ",
+      "superTypes": [],
+      "name": "HAS_ANNOTATION",
+      "description": "Attaches an annotation to an annotation.",
+      "from": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "f782e8c214c6de2a"
+      },
+      "to": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "e8762d26b8de4a64"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "tN1yK7rB3m2Xv8qL0sP6",
+      "superTypes": [],
+      "name": "REFERS_TO",
+      "description": "Links an annotation to a collection that it refers to.",
+      "from": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "c7eb6cb19894f86b"
+      },
+      "to": {
+        "nodeId": "aP3xK8nV1qR6tY2uZ9wB",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "5a3c92c63ec68015"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "vQ9pX4sN1cDzK0mT3aL7",
+      "superTypes": [],
+      "name": "REFERS_TO",
+      "description": "Links an annotation to a content item that it refers to.",
+      "from": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "c1ce93334b435f1a"
+      },
+      "to": {
+        "nodeId": "Z4kq1M8sV0bN2xR7pT6u",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "ec5e8fa8a5ccc88c"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "mR0sT6yK1nB3xV7pQ2xL9",
+      "superTypes": [],
+      "name": "REFERS_TO",
+      "description": "Links an annotation to an entity that it refers to.",
+      "from": {
+        "nodeId": "m2Xv8qL0sP6tN1yK7rB3",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "828ed555908f66ce"
+      },
+      "to": {
+        "nodeId": "n7Vb2Qx0Lm9P3sT6yK1h",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "id": "421b47ea683a1a02"
+      },
+      "modelId": "lW611f30a2ky4276g3l8N"
+    },
+    {
+      "kind": "Relation",
+      "id": "86f3bed5b4eb136c0aef",
+      "superTypes": ["lW611f30a2ky4276g3l8N:pX4sN1cDzK0mT3aL7vQ9"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "51505490006d7297eb80",
+        "nodeId": "2sE18zuwrCtps0lk",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "1802f5ccfbc341ca3c07",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Text HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "138d313949d52e29394a",
+      "superTypes": ["lW611f30a2ky4276g3l8N:K0mT3aL7vQ9pX4sN1cDz"],
+      "name": "PART_OF",
+      "from": {
+        "id": "03e84d57e56dc0fde666",
+        "nodeId": "2sE18zuwrCtps0lk",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "efb6593da4f97762ba71",
+        "nodeId": "XWeg4hdxSgXzjAXT",
+        "bounds": {
+          "lowerBound": 3,
+          "upperBound": 1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Text belongs to Witness. Structural multiplicities remain permissive until the collection inventory is reviewed.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "7b87bbe36af35cd79573",
+      "superTypes": ["lW611f30a2ky4276g3l8N:V7pQ2xL9mR0sT6yK1nB3"],
+      "name": "PART_OF",
+      "from": {
+        "id": "1786ef19fc99d4e641fa",
+        "nodeId": "XWeg4hdxSgXzjAXT",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "58b54631ec94cd1ce073",
+        "nodeId": "myq4cdOQljLMBdSf",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Witness belongs to Letter. Structural multiplicities remain permissive until the collection inventory is reviewed.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "3a87bedf2bc5a52e0f5b",
+      "superTypes": ["lW611f30a2ky4276g3l8N:mR0sT6yK1nB3xV7pQ2xL9"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "b127e99f6a8c2b841de2",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "7185a6e04ac8486276ed",
+        "nodeId": "xzvomcCzbaB6iAPY",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO BibleVerse. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "c4f64b708e3d2bd6394b",
+      "superTypes": ["lW611f30a2ky4276g3l8N:mR0sT6yK1nB3xV7pQ2xL9"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "bead2ff11693381dc658",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "31bd6ef4b3bf2d633999",
+        "nodeId": "jgh9eZi7drj89n5L",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Organisation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "4e6c0dc601ed74ff3e49",
+      "superTypes": ["lW611f30a2ky4276g3l8N:mR0sT6yK1nB3xV7pQ2xL9"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "587c2b8c43a74a391996",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "9fe570d84a698a4e1684",
+        "nodeId": "kLdnwf9qBVDZkgzc",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Person. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "3d8547205fcbd276ee1f",
+      "superTypes": ["lW611f30a2ky4276g3l8N:mR0sT6yK1nB3xV7pQ2xL9"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "429c3ba39c07cea163e1",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "85a8cb02ce8a64579fab",
+        "nodeId": "uhMIP8LJ10BA5jVW",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Place. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "27bb7d181285f45bc5a1",
+      "superTypes": ["lW611f30a2ky4276g3l8N:mR0sT6yK1nB3xV7pQ2xL9"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "5e1ac93a3b03acc91ad1",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "90a285aa1af9cfa6e866",
+        "nodeId": "1UHJKOFcNnJWjMZo",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Term. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "4d3c9197f9861434e4d6",
+      "superTypes": ["lW611f30a2ky4276g3l8N:sT6yK1nB3xV7pQ2L9mR0"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "a1b555268a33cb818db6",
+        "nodeId": "myq4cdOQljLMBdSf",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "52156e58e5136e309363",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Letter HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "d90dfb73de26deec9619",
+      "superTypes": ["lW611f30a2ky4276g3l8N:V7pQ2xL9mR0sT6yK1nB3"],
+      "name": "PART_OF",
+      "from": {
+        "id": "17e0c75ddcba0aa8b316",
+        "nodeId": "8075a308802addc0488e",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "e9de7ad02ab10ea8d9a4",
+        "nodeId": "myq4cdOQljLMBdSf",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Abstract belongs to Letter. Structural multiplicities remain permissive until the collection inventory is reviewed.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "0992429c97957ced3f88",
+      "superTypes": ["lW611f30a2ky4276g3l8N:K0mT3aL7vQ9pX4sN1cDz"],
+      "name": "PART_OF",
+      "from": {
+        "id": "1e985f3376e07e251990",
+        "nodeId": "2sE18zuwrCtps0lk",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "4b273b4061bfdd4d58ba",
+        "nodeId": "8075a308802addc0488e",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Text belongs to Abstract. Structural multiplicities remain permissive until the collection inventory is reviewed.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "3ba8998f5a00b8cf4d41",
+      "superTypes": ["lW611f30a2ky4276g3l8N:vQ9pX4sN1cDzK0mT3aL7"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "a831d5de0c3166aa97e3",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "7df912dca0ecb94a97d0",
+        "nodeId": "2sE18zuwrCtps0lk",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Text. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "76942c4fc8a1945b8925",
+      "superTypes": ["lW611f30a2ky4276g3l8N:tN1yK7rB3m2Xv8qL0sP6"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "a34f87c2291c7d538a05",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "cd84f28673ba4ba0c878",
+        "nodeId": "myq4cdOQljLMBdSf",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Letter. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "ba41517dd35337286c1c",
+      "superTypes": ["lW611f30a2ky4276g3l8N:tN1yK7rB3m2Xv8qL0sP6"],
+      "name": "REFERS_TO",
+      "from": {
+        "id": "9b36acf797641c2ec6df",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "e8a115e794ea3f74931b",
+        "nodeId": "XWeg4hdxSgXzjAXT",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Annotation REFERS_TO Witness. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "059c61078043035e40e7",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Q2yT6vL9mR0sT6yK1nB3"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "7706b1bffcb63de0ab2e",
+        "nodeId": "kLdnwf9qBVDZkgzc",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "a88f674f7122015c00c7",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Person HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "5f7f124cfc919cf36348",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Q2yT6vL9mR0sT6yK1nB3"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "6f8ff2149cd77eb0486f",
+        "nodeId": "uhMIP8LJ10BA5jVW",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "ce3d7c5fb0dfe0d48692",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Place HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "b464dc4133f0700a6046",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Q2yT6vL9mR0sT6yK1nB3"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "4ff40ac8ca210e58bb23",
+        "nodeId": "jgh9eZi7drj89n5L",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "4a07393da140558a5d2f",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Organisation HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "21b258044da179d86945",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Q2yT6vL9mR0sT6yK1nB3"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "770e0c456d12dfae264d",
+        "nodeId": "1UHJKOFcNnJWjMZo",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "13b8534cf16b34626e35",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "Term HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "kind": "Relation",
+      "id": "ad0458db9ebf0daf6dd8",
+      "superTypes": ["lW611f30a2ky4276g3l8N:Q2yT6vL9mR0sT6yK1nB3"],
+      "name": "HAS_ANNOTATION",
+      "from": {
+        "id": "88e28dbf569a6ddd11a8",
+        "nodeId": "xzvomcCzbaB6iAPY",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "to": {
+        "id": "048bc4ff8df56e1e3d7b",
+        "nodeId": "Dol4RFyYsnQYqiX0",
+        "bounds": {
+          "lowerBound": 0,
+          "upperBound": -1
+        },
+        "constraints": [],
+        "ext": {}
+      },
+      "constraints": [],
+      "ext": {},
+      "description": "BibleVerse HAS_ANNOTATION Annotation. Annotation-specific participation and multiplicity are defined by the annotation shapes.",
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "f5de688918dcdc81f461",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "p",
+      "description": "Paragraph in a transcription, abstract, entity description or editorial comment.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "4d0dee751279e6cd4d87",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "postscript",
+      "description": "Postscript following the main letter text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "4e7c3d189b203d5d071b",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "div-writingSession",
+      "description": "Text division representing a distinct writing session.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "51decda1c010eff7d7b7",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "opener",
+      "description": "Opening section of a letter, including its introductory formulae.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "b0f71721b2a40c0fb31d",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "closer",
+      "description": "Closing section of a letter, including its concluding formulae.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "3dd49e19b46f409bbb25",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "salute",
+      "description": "Salutation or greeting occurring in the text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "8f1db777992fce0ba0a6",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "signed",
+      "description": "Signature or subscription as it appears in the text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "6c8e79e72761c33cbe74",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "address",
+      "description": "Postal address as it appears in the text.",
+      "properties": [
+        {
+          "id": "a22a79b5b4b89675eece",
+          "name": "rendition",
+          "description": "Source rendition token or token sequence; retained without normalizing its spelling.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "f9f18c6dc4e9a232d1e4",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "addrLine",
+      "description": "Single line within a postal address.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "da9ef67a4b1c68e256ea",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "head",
+      "description": "Heading in the annotated text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "ff64cdfc6acd53817da8",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "lg",
+      "description": "Group of verse lines.",
+      "properties": [
+        {
+          "id": "4f6f75bc84ca4472ecf9",
+          "name": "n",
+          "description": "Source designation or numbering of this unit.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "bf794e5dd412f7473dd7",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "lg-poem",
+      "description": "Group of verse lines identified as a poem.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "d3b9b194b960ea9295bb",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "l",
+      "description": "Individual verse line.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "cdd845e14399f4525dc8",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "hi",
+      "description": "Typographically or otherwise distinguished text; rendition records its presentation.",
+      "properties": [
+        {
+          "id": "f952a6fe421b4e546298",
+          "name": "rendition",
+          "description": "Source rendition token or token sequence; retained without normalizing its spelling.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "462e01f5650c260d50c1",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "del",
+      "description": "Deleted text; rendition records the source presentation of the deletion.",
+      "properties": [
+        {
+          "id": "5d4eacb6a394770c00e6",
+          "name": "rendition",
+          "description": "Source rendition token or token sequence; retained without normalizing its spelling.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "e6701fa57a4a20c47d11",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "add",
+      "description": "Text added to the source; place records the position of the addition.",
+      "properties": [
+        {
+          "id": "47fd029386efa1bc9709",
+          "name": "place",
+          "description": "Source description of the position of an addition or note.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["LRrbxSQcyjwJ2iTB:86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "a9dfc43084627db600e1",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "supplied",
+      "description": "Text supplied editorially; cert may qualify confidence in the supplied reading.",
+      "properties": [
+        {
+          "id": "345ddb05aa3a72149b2b",
+          "name": "cert",
+          "description": "Source certainty designation; retained as a string.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "d9b6f5cae683294eeddd",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "subst",
+      "description": "Substitution in the source; del preserves the imported representation of the deleted reading.",
+      "properties": [
+        {
+          "id": "0e63b462b5270e870740",
+          "name": "del",
+          "description": "Imported deleted reading associated with a substitution.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "be9e21caa5d55eba1cd3",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "choice",
+      "description": "Passage containing alternative editorial representations.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "065b18a90a95fcf0853b",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "orig",
+      "description": "Original form retained alongside another editorial representation.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "2111ba7011a4dd186c01",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "expan",
+      "description": "Expanded form of an abbreviation.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "d9b6b1c5647249c3a0a7",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "corr",
+      "description": "Editorially corrected reading; cert may qualify confidence in the correction.",
+      "properties": [
+        {
+          "id": "c7d85a977d6233bb57da",
+          "name": "cert",
+          "description": "Source certainty designation; retained as a string.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "34344a0b55bd52358c87",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "ex",
+      "description": "Letters supplied as part of an abbreviation expansion.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "07e3259b75a48b2a8c97",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "metamark",
+      "description": "Non-textual or metatextual mark represented in the transcription.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "6823d97534b6682de242",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "g",
+      "description": "Character or glyph identified by ref; the reference is retained as a source identifier.",
+      "properties": [
+        {
+          "id": "a546896662d64010f77f",
+          "name": "ref",
+          "description": "Source identifier for the referenced character or glyph.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "8da0c1572dfc0f85312a",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "abbr",
+      "description": "Abbreviation in the text; expansion contains its expanded reading when available.",
+      "properties": [
+        {
+          "id": "b5ed0b4ef255986dc380",
+          "name": "expansion",
+          "description": "Expanded reading of the abbreviated text.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["LRrbxSQcyjwJ2iTB:86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "aed0f69c62e3b7c86a0a",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "unclear",
+      "description": "Uncertain reading, qualified by reason and optionally cert.",
+      "properties": [
+        {
+          "id": "f3f237660820b2833a9b",
+          "name": "cert",
+          "description": "Source certainty designation; retained as a string.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "8f6701e80ee6fcf17f8e",
+          "name": "reason",
+          "description": "Source or editorial reason for the unclear reading or missing material.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "734c896a312e197d396a",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "sic",
+      "description": "Reading retained as written, with optional correction and certainty information.",
+      "properties": [
+        {
+          "id": "4550240dfb6c0a0d4585",
+          "name": "certainty",
+          "description": "Source certainty designation for the proposed correction.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "8abcb7e39702ffa411a1",
+          "name": "correction",
+          "description": "Proposed corrected reading.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "de6ff47b4fd7532f9cc7",
+          "name": "isDeleted",
+          "description": "Legacy source flag retained as a string until its value vocabulary is reviewed.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "2023bc05c3299972eb1e",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "reg",
+      "description": "Regularized reading; regularisation records the imported normalized form.",
+      "properties": [
+        {
+          "id": "6e876ee9044100cbeffe",
+          "name": "regularisation",
+          "description": "Regularized reading supplied by the source.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "96eaf50cf01b5e3c1cfa",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "note",
+      "description": "Note occurring in the source, optionally attributed to a hand and a position.",
+      "properties": [
+        {
+          "id": "6463455cec9d30bf3e11",
+          "name": "hand",
+          "description": "Source identifier or designation of the responsible hand.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "bba9af5cb14c5ecb6139",
+          "name": "id",
+          "description": "Source-local identifier of the note; distinct from the RAMEN annotation UUID.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "2fc703a84efebd3e77fb",
+          "name": "place",
+          "description": "Source description of the position of an addition or note.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "a29b8721a32062c2e89c",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "person",
+      "description": "Person name or collective designation in a text. May refer to several Person entities; an unlinked occurrence is permitted.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["4e6c0dc601ed74ff3e49"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "f31a6b8690886e38f5f0",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "place",
+      "description": "Place name in a text. May refer to several Place entities; an unlinked occurrence is permitted.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["3d8547205fcbd276ee1f"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "172501b8dac5b0911d42",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "orgName",
+      "description": "Organisation name in a text. Organisation references are intended; Term references remain permitted for four existing cross-category records pending editorial review.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["c4f64b708e3d2bd6394b", "27bb7d181285f45bc5a1"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "b6d6e3547d3822fb2c51",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "term",
+      "description": "Term reference in a text. Term references are intended; Organisation references remain permitted for two existing cross-category records pending editorial review.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["27bb7d181285f45bc5a1", "c4f64b708e3d2bd6394b"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "b0ad4ac0375e3b92b3b4",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "biblex",
+      "description": "Reference from a text to one or more BibleVerse entities.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["3a87bedf2bc5a52e0f5b"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": -1
+          }
+        },
+        {
+          "relationIds": ["LRrbxSQcyjwJ2iTB:86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "2ade44cc71498df8593b",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "comment",
+      "description": "Reference from a text to an editorial comment Text. An unresolved reference is permitted; both current records lack a resolved target.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["3ba8998f5a00b8cf4d41"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "c9ff20a38632ee6eefe4",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "commented",
+      "description": "Passage explained by a separate editorial comment Text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["3ba8998f5a00b8cf4d41"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "b83494f2ed314bac6c56",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "seg-comment",
+      "description": "Passage intended to reference an editorial comment Text. An unresolved reference is permitted; the 42 current records lack a resolved target.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["3ba8998f5a00b8cf4d41"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "fd7484e02f552189d46a",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "bibl",
+      "description": "Bibliographic reference with zero or more external identifiers in sameAs. External identifiers are property values rather than graph reference targets.",
+      "properties": [
+        {
+          "id": "89d229b0a5d8197e8fe4",
+          "name": "sameAs",
+          "description": "External bibliographic identifiers or links, preserved as an ordered list of strings.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": true,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["LRrbxSQcyjwJ2iTB:86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "579701c6ac76752e48ed",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "ptr",
+      "description": "Pointer whose target is preserved as an external or source-local identifier.",
+      "properties": [
+        {
+          "id": "65b36d9a21a6da9c18e4",
+          "name": "target",
+          "description": "External or source-local link target; may be relative or fragment-based.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "1542ec79d80681b98f9b",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "lb",
+      "description": "Line break at a text position; break may describe whether the break interrupts a word.",
+      "properties": [
+        {
+          "id": "18926a83f43e37e1832a",
+          "name": "break",
+          "description": "Source designation of the word-breaking behavior of a line or page break.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "369335d0b81a75487b9c",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "pb",
+      "description": "Page break at a text position, with a page designation and optional facsimile reference.",
+      "properties": [
+        {
+          "id": "7c6f30f80d0c6a083e7a",
+          "name": "break",
+          "description": "Source designation of the word-breaking behavior of a line or page break.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "485985a1eceb75a887f6",
+          "name": "facs",
+          "description": "Facsimile identifier or link associated with this page break; may be relative or fragment-based.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "9f46e37af85186abed6f",
+          "name": "n",
+          "description": "Source designation or numbering of this unit.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "012c2c13c3d17c9b9c5e",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "fw-folNum",
+      "description": "Folio or page number represented as source text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "35f09d82aca5c9d9af85",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "gap",
+      "description": "Omitted or missing material, qualified by quantity, unit and reason. Quantity remains a source string.",
+      "properties": [
+        {
+          "id": "03e1a04b5d2eb0b009dc",
+          "name": "quantity",
+          "description": "Source expression for the extent of missing material; retained as a string.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "787ed64c35667aa53575",
+          "name": "reason",
+          "description": "Source or editorial reason for the unclear reading or missing material.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "95695cd5b3b794056381",
+          "name": "unit",
+          "description": "Source unit for the extent of missing material.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "c37afd5ab2eaec57c1a5",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "altLabel",
+      "description": "Alternative name or label of exactly one register entity.",
+      "properties": [
+        {
+          "id": "37dd95acf2a87daf2016",
+          "name": "label",
+          "description": "Alternative label of the annotated entity.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": [
+            "059c61078043035e40e7",
+            "5f7f124cfc919cf36348",
+            "b464dc4133f0700a6046",
+            "21b258044da179d86945",
+            "ad0458db9ebf0daf6dd8"
+          ],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "c9a25cae66dbdee77fe9",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "description",
+      "description": "Description of exactly one register entity, represented by exactly one separately annotatable Text.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": [
+            "059c61078043035e40e7",
+            "5f7f124cfc919cf36348",
+            "b464dc4133f0700a6046",
+            "21b258044da179d86945",
+            "ad0458db9ebf0daf6dd8"
+          ],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["3ba8998f5a00b8cf4d41"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "4ca893ef6a3827b9bb79",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "normdata",
+      "description": "Authority record assignment for exactly one register entity, preserving identifier, namespace and URL.",
+      "properties": [
+        {
+          "id": "ac5ffa58331156745a17",
+          "name": "identifier",
+          "description": "Identifier of the authority record within its namespace.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "8fc7819e6e55acb98416",
+          "name": "namespace",
+          "description": "Authority identifier namespace; optional because two existing assignments lack it.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "d60070d54bce44322732",
+          "name": "url",
+          "description": "Link to the authority record; retained as a string until URL values are reviewed.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": [
+            "059c61078043035e40e7",
+            "5f7f124cfc919cf36348",
+            "b464dc4133f0700a6046",
+            "21b258044da179d86945",
+            "ad0458db9ebf0daf6dd8"
+          ],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "18095d529a623838516d",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "sent",
+      "description": "Reception action attached to exactly one Letter; may identify several recipients or remain unresolved.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["4d3c9197f9861434e4d6"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["4e6c0dc601ed74ff3e49"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "413c7d1d3e201d11169a",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "relation",
+      "description": "Curated relationship between register entities, with kind naming the relationship and note recording its explanation. Current records connect one Person to another.",
+      "properties": [
+        {
+          "id": "f9c3b3ccfc3f5e674e21",
+          "name": "kind",
+          "description": "Designation of the curated entity relationship.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "50f56ee849bff0a896de",
+          "name": "note",
+          "description": "Editorial explanation or qualification of the relationship.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": [
+            "059c61078043035e40e7",
+            "5f7f124cfc919cf36348",
+            "b464dc4133f0700a6046",
+            "21b258044da179d86945",
+            "ad0458db9ebf0daf6dd8"
+          ],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": [
+            "4e6c0dc601ed74ff3e49",
+            "3d8547205fcbd276ee1f",
+            "c4f64b708e3d2bd6394b",
+            "27bb7d181285f45bc5a1",
+            "3a87bedf2bc5a52e0f5b"
+          ],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "310ba73b4317949721ce",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "seeAlso",
+      "description": "Cross-reference from exactly one register entity to exactly one register entity.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": [
+            "059c61078043035e40e7",
+            "5f7f124cfc919cf36348",
+            "b464dc4133f0700a6046",
+            "21b258044da179d86945",
+            "ad0458db9ebf0daf6dd8"
+          ],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": [
+            "4e6c0dc601ed74ff3e49",
+            "3d8547205fcbd276ee1f",
+            "c4f64b708e3d2bd6394b",
+            "27bb7d181285f45bc5a1",
+            "3a87bedf2bc5a52e0f5b"
+          ],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "28439fc9be0cebcee56d",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "sent",
+      "description": "Sending action attached to exactly one Letter; may identify senders and sending places independently and preserve uncertain or partial dates.",
+      "properties": [
+        {
+          "id": "89a7743812df40993045",
+          "name": "dateCertainty",
+          "description": "Source qualification of certainty in the sending date.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "b120f976a8449ea72192",
+          "name": "dateEnd",
+          "description": "Source expression for the end of a sending-date interval; may occur without dateStart.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "4ab7b79b92543401f970",
+          "name": "dateStart",
+          "description": "Source expression for the date or beginning of a sending-date interval; partial and uncertain dates remain strings.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        },
+        {
+          "id": "7a138fde489ad546ab19",
+          "name": "dateType",
+          "description": "Source designation of the dating method or interval semantics.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["4d3c9197f9861434e4d6"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 3,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["4e6c0dc601ed74ff3e49"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        },
+        {
+          "relationIds": ["3d8547205fcbd276ee1f"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "8a09925583247fe848bd",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "letter",
+      "description": "Cross-reference from a text to Letter, Witness or Text. Retained for future records; none occur in the supplied inventory.",
+      "properties": [],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        },
+        {
+          "relationIds": ["76942c4fc8a1945b8925", "ba41517dd35337286c1c", "3ba8998f5a00b8cf4d41"],
+          "direction": "outgoing",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": -1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "a8adc6c8989d4bd58816",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "ref",
+      "description": "Textual reference whose target is preserved as an external or source-local identifier.",
+      "properties": [
+        {
+          "id": "d657f07e0767fb722607",
+          "name": "target",
+          "description": "External or source-local link target; may be relative or fragment-based.",
+          "typeId": "String",
+          "bounds": {
+            "lowerBound": 0,
+            "upperBound": 1
+          },
+          "isKey": false,
+          "isReadOnly": false,
+          "isUnique": false,
+          "isOrdered": false,
+          "constraints": [],
+          "ext": {}
+        }
+      ],
+      "relations": [
+        {
+          "relationIds": ["86f3bed5b4eb136c0aef"],
+          "direction": "incoming",
+          "bounds": {
+            "lowerBound": 1,
+            "upperBound": 1
+          }
+        }
+      ],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    },
+    {
+      "id": "ha341o4ld3Gx7BBg",
+      "annotationId": "Dol4RFyYsnQYqiX0",
+      "type": "dateline",
+      "ext": {
+        "vocabulary": {
+          "id": "tei",
+          "version": "4.12.0",
+          "term": "dateline",
+          "source": "https://www.tei-c.org/Vault/P5/4.12.0/"
+        },
+        "vocabularies": [
+          {
+            "id": "tei",
+            "version": "4.12.0",
+            "term": "dateline",
+            "source": "https://www.tei-c.org/Vault/P5/4.12.0/"
+          }
+        ]
+      },
+      "description": "A letter’s date and place.",
+      "properties": [],
+      "relations": [],
+      "modelId": "LRrbxSQcyjwJ2iTB"
+    }
+  ]
+}

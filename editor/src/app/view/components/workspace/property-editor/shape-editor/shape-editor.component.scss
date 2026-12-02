@@ -57,3 +57,15 @@
     display: inline-flex;
   }
 }
+
+.has-annotation-error .editor-list-entry {
+  color: var(--color-error);
+}
+.has-annotation-error .editor-list-entry svg {
+  opacity: 1;
+}
+.annotation-section-error {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--nori-radius-input);
+  background: var(--nori-field-error-background);
+}

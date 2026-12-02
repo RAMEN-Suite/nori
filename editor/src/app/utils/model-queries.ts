@@ -43,6 +43,33 @@ export class ModelQueries {
     });
   }
 
+  /** Existing declarations remain navigable while validation cannot provide a graph. */
+  public static repairAncestors(models: readonly Model[], modelId: string, reference: string): readonly NodeDefinition[] {
+    const ancestors: NodeDefinition[] = [];
+    const visited: Set<string> = new Set();
+    let owner: string = modelId;
+    let current: string | undefined = reference;
+
+    while (current) {
+      const parts: QualifiedParts = ModelRef.isQualified(current)
+        ? ModelRef.splitQualified(current)
+        : { modelId: owner, refId: current };
+      const key: string = ModelRef.qualify(parts.modelId, parts.refId);
+      const model: Model | undefined = models.find((item: Model): boolean => item.id === parts.modelId);
+      const node: Node | undefined = this.nodes(model).find((item: Node): boolean => item.id === parts.refId);
+
+      if (!node || visited.has(key)) break;
+
+      if (visited.size) ancestors.unshift({ modelId: parts.modelId, node });
+
+      visited.add(key);
+      owner = parts.modelId;
+      current = node.superTypes[0];
+    }
+
+    return ancestors;
+  }
+
   public static inheritedAttributes(
     draft: RamenModel,
     reference: string,

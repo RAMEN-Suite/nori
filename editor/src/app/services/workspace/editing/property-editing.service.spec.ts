@@ -55,7 +55,15 @@ function providers(): Provider[] {
     {
       provide: NavigationService,
       useValue: {
-        navigateToLocation: (location: WorkspaceLocation): Promise<boolean> => Promise.resolve(selectNode(location.nodeId)),
+        navigateToLocation: (location: WorkspaceLocation): Promise<boolean> => {
+          if (!location.relationId) return Promise.resolve(selectNode(location.nodeId));
+
+          currentNode.set(null);
+          nodeId.set(null);
+          url = `/ws/project/1/relation/${location.relationId}`;
+
+          return Promise.resolve(true);
+        },
         navigateToUrl: (target: string): Promise<boolean> => Promise.resolve(selectNode(target.split('/').at(-1))),
       },
     },
@@ -113,4 +121,25 @@ it('keeps node-only history and forward navigation while changing the current no
   expect(await editing.forward()).toBe(true);
   expect(editing.current()?.nodeId).toBe(nodes[1]?.id);
   expect(editing.current()?.attributeId).toBe('another-property');
+});
+
+it.each([0, 1])('keeps relationship inspection in the node editor for target node %s', async (index: number): Promise<void> => {
+  const editing: PropertyEditingService = TestBed.inject(PropertyEditingService);
+  const target: Node | undefined = nodes[index];
+
+  if (!target) throw new Error('Missing target node.');
+
+  editing.open('original-property');
+  const inspected: boolean = await editing.inspect({
+    projectId: 'project',
+    levelIndex: 1,
+    nodeId: target.id,
+    relationId: 'relationship',
+  });
+
+  expect(inspected).toBe(true);
+  expect(editing.isOpen()).toBe(true);
+  expect(editing.current()?.nodeId).toBe(target.id);
+  expect(url).toBe(`/ws/project/1/${target.id}`);
+  expect(editing.previous()?.name ?? null).toBe(index === 0 ? null : 'First');
 });

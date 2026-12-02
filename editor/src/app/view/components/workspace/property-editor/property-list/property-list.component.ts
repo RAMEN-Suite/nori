@@ -16,6 +16,7 @@ import {
   type OutputEmitterRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
@@ -50,6 +51,7 @@ import {
   type UpdateAttributeInput,
 } from '@ramen-suite/core/model';
 
+import { validationGuidance } from '../../../../../utils/validation-guidance';
 import { nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
 import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
@@ -64,6 +66,8 @@ import { PropertyTypeComponent } from './property-type/property-type.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
+
+type DiagnosticDescriptions = Readonly<Record<string, { readonly description: string }>>;
 
 const PROPERTY_DIAGNOSTIC_PATH_PATTERN: RegExp = /^\/models\/([^/]+)\/classifiers\/(\d+)\/attributes(?:\/(\d+))?(?:\/([^/]+))?/;
 
@@ -116,6 +120,10 @@ export class PropertyListComponent {
   protected readonly editing: PropertyEditingService = inject(PropertyEditingService);
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly translations: TranslocoService = inject(TranslocoService);
+  private readonly diagnosticDescriptions: Signal<DiagnosticDescriptions> = toSignal(
+    this.translations.selectTranslateObject<DiagnosticDescriptions>('validation.guidance'),
+    { initialValue: {} },
+  );
   private readonly injector: Injector = inject(Injector);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly projects: ProjectService = inject(ProjectService);
@@ -299,7 +307,11 @@ export class PropertyListComponent {
 
     const field: string = pathField ?? (finding.code.includes('ATTRIBUTE_NAME') ? 'name' : '');
 
-    return [JSON.stringify([modelId, attribute.id]), { field, message: finding.message }];
+    const reason: string =
+      this.diagnosticDescriptions()[validationGuidance(finding.code)]?.description ??
+      this.translations.translate('validation.guidance.other.description');
+
+    return [JSON.stringify([modelId, attribute.id]), { field, message: reason }];
   }
 
   protected hasIssue(issues: readonly PropertyIssue[], field: string): boolean {

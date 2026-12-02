@@ -97,6 +97,7 @@
       "views": "Ansichten",
       "graph": "Graph & Beziehungen",
       "project": "Projekt",
+      "level": "Ebene: {{name}}",
       "navigation": "Navigation"
     },
     "defaultTheme": {
@@ -693,5 +694,116 @@
   "viewport": {
     "title": "Nori am Computer nutzen",
     "description": "Nori benötigt eine Maus oder ein Trackpad. Mobile Geräte werden derzeit nicht unterstützt."
+  },
+  "validation": {
+    "issues": "Probleme",
+    "details": "Problemdetails",
+    "closeDetails": "Problemdetails schließen",
+    "count": "{{count}} Probleme",
+    "summary": "Die Prüfung hat {{count}} gefunden.",
+    "project": "Projekt",
+    "problem": "Was ist falsch?",
+    "where": "Wo tritt es auf?",
+    "solution": "Wie lässt es sich beheben?",
+    "projectIssue": "Dieses Problem betrifft das gesamte Projekt. Prüfe die Modelleinstellungen und Importe.",
+    "navigationFailed": "Die Stelle konnte nicht geöffnet werden.",
+    "severity": {
+      "error": "Fehler",
+      "warn": "Warnung",
+      "info": "Hinweis"
+    },
+    "guidance": {
+      "duplicateProperty": {
+        "title": "Property-Name mehrfach vergeben",
+        "description": "Dieser Knoten definiert denselben Property-Namen mehrfach.",
+        "solution": "Benenne eine der Properties um oder entferne sie."
+      },
+      "inheritedProperty": {
+        "title": "Property bereits geerbt",
+        "description": "Diese Property hat denselben Namen wie eine geerbte Property.",
+        "solution": "Entferne die lokale Property oder benenne sie um. Bearbeite die geerbte Definition an ihrem Ursprung."
+      },
+      "propertyBounds": {
+        "title": "Ungültige Anzahl von Werten",
+        "description": "Mindest- und Höchstanzahl der Werte passen nicht zusammen.",
+        "solution": "Die Höchstanzahl muss mindestens der Mindestanzahl entsprechen. Alternativ kannst du beliebig viele Werte erlauben."
+      },
+      "keyBounds": {
+        "title": "Kennung braucht genau einen Wert",
+        "description": "Eine identifizierende Property muss genau einen Wert enthalten.",
+        "solution": "Setze Mindest- und Höchstanzahl auf 1."
+      },
+      "multipleKeys": {
+        "title": "Mehrere identifizierende Properties",
+        "description": "Ein Knoten darf einschließlich geerbter Properties nur eine identifizierende Property haben.",
+        "solution": "Behalte eine Kennung und entferne die Schlüssel-Einstellung bei den anderen Properties."
+      },
+      "classifierName": {
+        "title": "Ungültiger Typname",
+        "description": "Der Typname entspricht nicht den Namensregeln.",
+        "solution": "Beginne mit einem Buchstaben und verwende höchstens 40 Buchstaben, Zahlen oder Unterstriche."
+      },
+      "nameConflict": {
+        "title": "Typname bereits vergeben",
+        "description": "Mehrere Typen haben widersprüchliche Namen in diesem Modell.",
+        "solution": "Gib den betroffenen Typen unterschiedliche Namen. Auch Unterschiede in der Großschreibung können kollidieren."
+      },
+      "reservedType": {
+        "title": "Name eines eingebauten Typs",
+        "description": "Dieser Datentyp verwendet einen Namen, der für einen eingebauten Typ reserviert ist.",
+        "solution": "Benenne den eigenen Datentyp um, beispielsweise in TranscriptionText."
+      },
+      "relationBounds": {
+        "title": "Ungültige Beziehungsgrenzen",
+        "description": "Die Grenzen der Beziehung widersprechen sich oder der geerbten Definition.",
+        "solution": "Prüfe die Grenzen an beiden Enden. Sie müssen innerhalb der geerbten Grenzen liegen."
+      },
+      "relationTarget": {
+        "title": "Unpassendes Beziehungsziel",
+        "description": "Ein Ende der Beziehung passt nicht zum erlaubten Typ der geerbten Beziehung.",
+        "solution": "Wähle einen erlaubten Typ oder eine seiner Verfeinerungen."
+      },
+      "annotationType": {
+        "title": "Ungültiger Annotationstyp",
+        "description": "Der Annotationstyp ist leer oder wird auf diesem Knoten bereits verwendet.",
+        "solution": "Vergib einen eindeutigen Annotationstyp. Berücksichtige dabei auch geerbte Typen."
+      },
+      "annotationProperty": {
+        "title": "Konflikt bei einer Annotationsproperty",
+        "description": "Eine Property der Annotation widerspricht ihrem Knoten oder einer geerbten Definition.",
+        "solution": "Benenne die Property um, entferne sie oder verwende eine gemeinsame Property am Annotation-Knoten."
+      },
+      "annotationBounds": {
+        "title": "Ungültige Annotationsgrenzen",
+        "description": "Die Grenzen der Annotation widersprechen sich oder der erlaubten Beziehung.",
+        "solution": "Prüfe die Grenzen der Regel. Sie müssen innerhalb der Beziehungsgrenzen liegen."
+      },
+      "annotationRule": {
+        "title": "Ungültige Annotationsregel",
+        "description": "Die ausgewählte Beziehung kann in dieser Annotationsregel nicht verwendet werden.",
+        "solution": "Wähle Beziehungen, die diesen Annotation-Knoten mit den gewünschten Zielen verbinden."
+      },
+      "reference": {
+        "title": "Verweis nicht auflösbar",
+        "description": "Ein referenziertes Element oder ein benötigtes Modell ist nicht verfügbar.",
+        "solution": "Wähle ein vorhandenes Element oder stelle das benötigte importierte Modell wieder her."
+      },
+      "inheritance": {
+        "title": "Ungültige Verfeinerung",
+        "description": "Die Verfeinerung fehlt oder bildet einen Kreis.",
+        "solution": "Wähle einen erlaubten Basistyp, der nicht wieder auf diesen Typ verweist."
+      },
+      "imports": {
+        "title": "Konflikt beim Modellimport",
+        "description": "Ein importiertes Modell fehlt oder Version beziehungsweise URI stimmen nicht überein.",
+        "solution": "Prüfe das importierte Modell und stelle die erwartete Abhängigkeit wieder her."
+      },
+      "other": {
+        "title": "Problem im Modell",
+        "description": "Diese Definition enthält ein Problem.",
+        "solution": "Prüfe die betroffene Definition und ihre Einstellungen."
+      }
+    },
+    "countSingle": "1 Problem"
   }
 }

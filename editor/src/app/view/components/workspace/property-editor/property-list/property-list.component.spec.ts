@@ -1,10 +1,12 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { DataTypes, type Attribute } from '@ramen-suite/core/model';
+import { TranslocoService } from '@jsverse/transloco';
+import { DataTypes, ModelFactory, type Attribute, type Model, type Diagnostic } from '@ramen-suite/core/model';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import en from '../../../../../i18n/en.json';
+import de from '../../../../../i18n/de.json';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { type InheritedAttribute } from '../../../../../models/workspace-details';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
@@ -31,6 +33,9 @@ const report: ReturnType<typeof vi.fn<(error: unknown) => void>> = vi.fn<(error:
 const attributes: WritableSignal<readonly Attribute[]> = signal([]);
 const inherited: WritableSignal<ReadonlyMap<string, readonly InheritedAttribute[]>> = signal(new Map());
 
+const importedModels: WritableSignal<readonly Model[]> = signal([]);
+const diagnostics: WritableSignal<readonly Diagnostic[]> = signal([]);
+
 function sharingMock(): object {
   return {
     nameError,
@@ -52,8 +57,8 @@ function workspaceMock(): object {
       currentNodeId: (): string => 'node',
       currentModel: (): object => ({ id: 'model' }),
       currentLevelIndex: (): number => 1,
-      models: (): readonly never[] => [],
-      getModels: (): readonly never[] => [],
+      models: importedModels,
+      getModels: importedModels,
     },
     queries: {
       isNodeEditable: (): boolean => true,
@@ -62,7 +67,7 @@ function workspaceMock(): object {
       nodeOwner: (): null => null,
       dataTypeSuggestions: (): readonly never[] => [],
       resolveTypeLabel: (typeId: string): string => typeId,
-      validation: (): null => null,
+      validation: (): { diagnostics: readonly Diagnostic[] } => ({ diagnostics: diagnostics() }),
     },
     actions: { updateAttribute: update, reorderAttributes: vi.fn() },
   };
@@ -72,6 +77,8 @@ beforeEach((): void => {
   vi.clearAllMocks();
   stubResizeObserver();
   attributes.set([]);
+  importedModels.set([]);
+  diagnostics.set([]);
   inherited.set(new Map());
   nameError.mockReturnValue(null);
   needsConfirmation.mockReturnValue(false);
@@ -269,3 +276,45 @@ it('counts supplementary Unicode letters as single characters', async (): Promis
 
   expect(errorText(host, 'new-property-error')).toBe(en.editor.propertyNameTooLong.replace('{{maximum}}', '40'));
 });
+
+it.each([
+  ['ATTRIBUTE_NAME_DUPLICATE', 'duplicateProperty'],
+  ['ATTRIBUTE_NAME_SHADOWS_SUPERTYPE', 'inheritedProperty'],
+  ['ATTRIBUTE_BOUNDS_INVALID', 'propertyBounds'],
+  ['FUTURE_ATTRIBUTE_ERROR', 'other'],
+])(
+  'translates imported %s errors without redundant context and updates them when the language changes',
+  async (code: string, guidance: string): Promise<void> => {
+    const model: Model = ModelFactory.createRootModel({ id: 'model', name: 'Edition', uri: 'urn:test:model', version: '1.0.0' });
+
+    model.id = 'model';
+    model.classifiers = [{ kind: 'Node', id: 'node', name: 'Text', superTypes: [], attributes: [title] }];
+    attributes.set([title]);
+    importedModels.set([model]);
+    diagnostics.set([
+      {
+        code,
+        severity: 'error',
+        ref: title.id,
+        path: '/models/model/classifiers/0/attributes/0',
+        message: "English Core error on node 'InternalNodeId0001'.",
+      },
+    ]);
+    const { fixture, host }: { fixture: ComponentFixture<PropertyListComponent>; host: HTMLElement } = await render();
+    const copy: Readonly<Record<string, { description: string }>> = en.validation.guidance;
+
+    expect(host.querySelector('[role="alert"]')?.textContent.trim()).toBe(copy[guidance]?.description);
+    expect(host.textContent).not.toContain('InternalNodeId0001');
+    expect(host.textContent).not.toContain('English Core error');
+
+    const translations: TranslocoService = TestBed.inject(TranslocoService);
+
+    translations.setAvailableLangs(['en', 'de']);
+    translations.setTranslation(de, 'de');
+    translations.setActiveLang('de');
+    await fixture.whenStable();
+    const german: Readonly<Record<string, { description: string }>> = de.validation.guidance;
+
+    expect(host.querySelector('[role="alert"]')?.textContent.trim()).toBe(german[guidance]?.description);
+  },
+);

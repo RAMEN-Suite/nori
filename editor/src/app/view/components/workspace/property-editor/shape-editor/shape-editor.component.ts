@@ -79,12 +79,15 @@ import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-ca
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
-import type { InheritedAttribute } from '../../../../../models/workspace-details';
+import { type ModelRecord } from '../../../../../models/model-record';
+import type { InheritedAttribute, NodeDefinition } from '../../../../../models/workspace-details';
 import type { WorkspaceLocation } from '../../../../../models/workspace-location';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { InteractionStateService } from '../../../../../services/interaction/interaction-state.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
+import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
+import { annotationIssues, type AnnotationIssues } from '../../../../../utils/annotation-issues';
 import { groupBy, updateSetMembership } from '../../../../../utils/collections';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../dialogs/confirmation/confirmation.dialog';
@@ -193,6 +196,7 @@ type LeaveScope = 'all' | 'detail';
 export class ShapeEditorComponent {
   protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
+  private readonly validation: ValidationBrowserService = inject(ValidationBrowserService);
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly interactions: InteractionStateService = inject(InteractionStateService);
@@ -274,7 +278,9 @@ export class ShapeEditorComponent {
   protected readonly shapes: Signal<readonly ShapeEntry[]> = computed((): readonly ShapeEntry[] => {
     const nodeId: string | null = this.workspace.store.currentNodeId();
 
-    if (!nodeId || !this.workspace.queries.validation()?.valid) return [];
+    if (!nodeId) return [];
+
+    if (!this.workspace.queries.validation()?.valid) return this.shapesForRepair();
 
     const models: readonly Model[] = this.workspace.store.models();
 
@@ -338,6 +344,12 @@ export class ShapeEditorComponent {
   protected readonly selected: Signal<ShapeEntry | undefined> = computed((): ShapeEntry | undefined =>
     this.shapes().find((item: ShapeEntry): boolean => item.shape.id === this.shapeId()),
   );
+  protected readonly selectedIssues: Signal<AnnotationIssues> = computed((): AnnotationIssues => {
+    const entry: ShapeEntry | undefined = this.selected();
+
+    return annotationIssues(this.validation.findings(), entry?.modelId ?? '', entry?.shape.id ?? '');
+  });
+
   private readonly sourceLocation: Signal<WorkspaceLocation | null> = computed((): WorkspaceLocation | null => {
     const projectId: string | undefined = this.workspace.context()?.projectId;
 
@@ -526,6 +538,10 @@ export class ShapeEditorComponent {
     return this.detail() === 'property' && (this.form()?.hasChanges() ?? false);
   }
 
+  protected hasIssues(entry: ShapeEntry): boolean {
+    return annotationIssues(this.validation.findings(), entry.modelId, entry.shape.id).all.length > 0;
+  }
+
   protected open(entry: ShapeEntry): void {
     if (!this.takeOver()) return;
 
@@ -603,6 +619,41 @@ export class ShapeEditorComponent {
     );
 
     return true;
+  }
+
+  public focusAnnotation(id: string): boolean {
+    const entry: ShapeEntry | undefined = this.shapes().find((item: ShapeEntry): boolean => item.shape.id === id);
+
+    if (!entry) return false;
+
+    this.showShape(entry.shape);
+
+    return true;
+  }
+
+  private shapesForRepair(): readonly ShapeEntry[] {
+    const node: Node | null = this.workspace.queries.currentNode();
+    const modelId: string | undefined = this.workspace.queries.nodeOwner()?.gmodel.id;
+
+    if (!node || !modelId) return [];
+
+    const owners: readonly NodeDefinition[] = [{ modelId, node }, ...this.workspace.queries.currentNodeChain()];
+
+    return owners.flatMap((owner: NodeDefinition): ShapeEntry[] => {
+      const record: ModelRecord | undefined = this.projects.recordsByModelId().get(owner.modelId);
+      const model: Model | undefined = this.workspace.store.models().find((item: Model): boolean => item.id === owner.modelId);
+
+      if (!record || !model || !RamenModelFormat.isDocument(model)) return [];
+
+      return model.annotations
+        .filter((shape: AnnotationShape): boolean => shape.annotationId === owner.node.id)
+        .map((shape: AnnotationShape): ShapeEntry => ({
+          shape,
+          modelId: model.id,
+          modelName: model.name,
+          levelIndex: record.levelIndex,
+        }));
+    });
   }
 
   public captureSourceSelection(): AnnotationSourceSelection | undefined {

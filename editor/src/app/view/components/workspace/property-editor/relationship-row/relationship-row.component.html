@@ -1,67 +1,76 @@
-<div *transloco="let t" class="relationship-fields">
-  @for (end of ends; track end) {
-    @let node = nodeInfo(end);
-    @let name = node.name;
-    <div
-      class="relationship-end row-start-1 grid min-w-0 items-center gap-2"
-      [class.col-start-1]="$first"
-      [class.col-start-3]="!$first"
-      [class.relationship-end-target]="!$first"
-    >
-      @if (!$first) {
-        <ng-container [ngTemplateOutlet]="cardinality" />
-      }
-      <div class="flex min-w-0 justify-center">
-        @if ($first !== isIncoming() || isSelfRelation()) {
-          <span class="node-chip" [style.--chip-colour]="node.colour" aria-current="true">
-            <span class="truncate">{{ name }}</span>
-          </span>
-        } @else {
-          <div class="min-w-0">
-            <button
-              suiButton
-              type="button"
-              size="xs"
-              severity="neutral"
-              variant="text"
-              class="node-chip"
-              [style.--chip-colour]="node.colour"
-              [disabled]="isDisabled()"
-              (click)="inspect.emit()"
-            >
+<ng-container *transloco="let t">
+  <div class="relationship-fields">
+    @for (end of ends; track end) {
+      @let node = nodeInfo(end);
+      @let name = node.name;
+      <div
+        class="relationship-end row-start-1 grid min-w-0 items-center gap-2"
+        [class.col-start-1]="$first"
+        [class.col-start-3]="!$first"
+        [class.relationship-end-target]="!$first"
+      >
+        @if (!$first) {
+          <ng-container [ngTemplateOutlet]="cardinality" />
+        }
+        <div class="flex min-w-0 justify-center">
+          @if ($first !== isIncoming() || isSelfRelation()) {
+            <span class="node-chip" [style.--chip-colour]="node.colour" aria-current="true">
               <span class="truncate">{{ name }}</span>
-            </button>
-          </div>
+            </span>
+          } @else {
+            <div class="min-w-0">
+              <button
+                suiButton
+                type="button"
+                size="xs"
+                severity="neutral"
+                variant="text"
+                class="node-chip"
+                [style.--chip-colour]="node.colour"
+                [disabled]="isDisabled()"
+                (click)="inspect.emit()"
+              >
+                <span class="truncate">{{ name }}</span>
+              </button>
+            </div>
+          }
+        </div>
+        @if ($first) {
+          <ng-container [ngTemplateOutlet]="cardinality" />
         }
       </div>
-      @if ($first) {
-        <ng-container [ngTemplateOutlet]="cardinality" />
+      <ng-template #cardinality>
+        <nori-relation-cardinality [relation]="relation()" [end]="end" [isReadOnly]="isReadOnly()" [isDisabled]="isDisabled()" />
+      </ng-template>
+    }
+    <span class="relationship-direction col-start-2 row-start-1 flex min-w-0 items-center gap-1.5 text-xs font-medium">
+      <span class="relationship-line" aria-hidden="true"></span>
+      <span class="min-w-0 truncate">{{ relation().name }}</span>
+      <span class="relationship-line relationship-line-end" aria-hidden="true"></span>
+      <span class="sr-only">{{ t(isIncoming() ? 'editor.incomingRelationship' : 'editor.outgoingRelationship') }}</span>
+    </span>
+    @if (!isReadOnly()) {
+      <button
+        suiButton
+        type="button"
+        size="sm"
+        severity="error"
+        variant="text"
+        shape="circle"
+        class="relationship-remove col-start-4 row-start-1"
+        [attr.aria-label]="t('editor.removeConnection')"
+        [disabled]="isDisabled() || isSaving()"
+        (click)="remove.emit()"
+      >
+        <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+      </button>
+    }
+  </div>
+  @if (issues().length) {
+    <ul class="relationship-errors" role="alert">
+      @for (guidance of issues(); track guidance) {
+        <li>{{ t('validation.guidance.' + guidance + '.description') }}</li>
       }
-    </div>
-    <ng-template #cardinality>
-      <nori-relation-cardinality [relation]="relation()" [end]="end" [isReadOnly]="isReadOnly()" [isDisabled]="isDisabled()" />
-    </ng-template>
+    </ul>
   }
-  <span class="relationship-direction col-start-2 row-start-1 flex min-w-0 items-center gap-1.5 text-xs font-medium">
-    <span class="relationship-line" aria-hidden="true"></span>
-    <span class="min-w-0 truncate">{{ relation().name }}</span>
-    <span class="relationship-line relationship-line-end" aria-hidden="true"></span>
-    <span class="sr-only">{{ t(isIncoming() ? 'editor.incomingRelationship' : 'editor.outgoingRelationship') }}</span>
-  </span>
-  @if (!isReadOnly()) {
-    <button
-      suiButton
-      type="button"
-      size="sm"
-      severity="error"
-      variant="text"
-      shape="circle"
-      class="relationship-remove col-start-4 row-start-1"
-      [attr.aria-label]="t('editor.removeConnection')"
-      [disabled]="isDisabled() || isSaving()"
-      (click)="remove.emit()"
-    >
-      <svg lucideTrash class="size-4" aria-hidden="true"></svg>
-    </button>
-  }
-</div>
+</ng-container>

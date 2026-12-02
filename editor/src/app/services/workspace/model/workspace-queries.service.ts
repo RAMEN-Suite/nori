@@ -30,6 +30,9 @@ export class WorkspaceQueriesService {
   public readonly validation: Signal<ProjectValidationResult | null> = computed((): ProjectValidationResult | null =>
     this.isEditable() ? this.store.getDraft().validate() : null,
   );
+  public readonly projectValidation: Signal<ProjectValidationResult | null> = computed((): ProjectValidationResult | null =>
+    this.store.currentModel() ? this.store.getWorkspace().validate() : null,
+  );
   public readonly baseModel: Signal<Model | null> = computed((): Model | null => {
     const id: string | undefined = this.store.currentModel()?.imports[0]?.modelId;
 
@@ -76,7 +79,11 @@ export class WorkspaceQueriesService {
   public readonly currentNodeChain: Signal<readonly NodeDefinition[]> = computed((): readonly NodeDefinition[] => {
     const reference: string | null = this.store.currentNodeId();
 
-    return reference && this.validation()?.valid ? ModelQueries.nodeAncestors(this.store.getDraft(), reference) : [];
+    if (!reference || !this.store.currentModel()) return [];
+
+    return this.validation()?.valid
+      ? ModelQueries.nodeAncestors(this.store.getDraft(), reference)
+      : ModelQueries.repairAncestors(this.store.models(), this.store.currentModel()?.id ?? '', reference);
   });
   public readonly inheritedAttributes: Signal<ReadonlyMap<string, readonly InheritedAttribute[]>> = computed(
     (): ReadonlyMap<string, readonly InheritedAttribute[]> => {

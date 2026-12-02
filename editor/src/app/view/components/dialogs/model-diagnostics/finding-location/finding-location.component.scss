@@ -1,0 +1,31 @@
+@use "../../../../../../styles/relationship-chips";
+
+@include relationship-chips.direction-line;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+.finding-location {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.finding-relation {
+  display: grid;
+  grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(35%);
+}
+.nori-refinement-chip {
+  max-width: 100%;
+  justify-self: start;
+  font-weight: var(--font-weight-normal);
+}
+.relationship-name {
+  min-width: 0;
+  padding-inline: 0.25rem;
+  font-size: var(--text-xs);
+}
+.finding-target::before {
+  display: none;
+}

@@ -1,0 +1,48 @@
+<div class="finding-location" [class.finding-relation]="!!relation()">
+  @for (node of nodes(); track $index) {
+    <button [noriRefinementChip]="node.colour" class="node-chip" [disabled]="disabled()" (click)="inspect.emit(node.target)">
+      <span class="truncate">{{ node.name }}</span>
+    </button>
+    @if ($first && relation(); as relation) {
+      <span class="relationship-direction flex min-w-0 items-center gap-1.5">
+        <span class="relationship-line" aria-hidden="true"></span>
+        <button
+          suiButton
+          type="button"
+          size="xs"
+          severity="neutral"
+          variant="text"
+          class="relationship-name"
+          [disabled]="disabled()"
+          (click)="inspect.emit(target())"
+        >
+          <span class="truncate">{{ relation.name }}</span>
+        </button>
+        <span class="relationship-line relationship-line-end" aria-hidden="true"></span>
+      </span>
+    }
+  }
+  @if (target().kind === 'property' && nodes().length) {
+    <svg lucideArrowRight class="size-3.5 shrink-0 opacity-60" aria-hidden="true"></svg>
+  }
+  @if (!relation() && target().kind !== 'node') {
+    <button
+      noriRefinementChip="var(--color-base-content)"
+      class="finding-target"
+      [attr.aria-label]="detailName()"
+      [disabled]="disabled()"
+      (click)="inspect.emit(target())"
+    >
+      @if (target().kind === 'property' || target().kind === 'datatype') {
+        @if (target().kind === 'property') {
+          <svg lucideList class="size-3.5 shrink-0 opacity-65" aria-hidden="true"></svg>
+        } @else {
+          <svg lucideShapes class="size-3.5 shrink-0 opacity-65" aria-hidden="true"></svg>
+        }
+        <span class="truncate">{{ detailName() }}</span>
+      } @else {
+        {{ detailName() }}
+      }
+    </button>
+  }
+</div>

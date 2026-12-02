@@ -97,6 +97,7 @@
       "views": "Vistas",
       "graph": "Grafo y relaciones",
       "project": "Proyecto",
+      "level": "Nivel: {{name}}",
       "navigation": "Navegación"
     },
     "defaultTheme": {
@@ -693,5 +694,116 @@
   "viewport": {
     "title": "Usa Nori en un ordenador",
     "description": "Nori necesita un ratón o un panel táctil. Los dispositivos móviles aún no son compatibles."
+  },
+  "validation": {
+    "issues": "Problemas",
+    "details": "Detalles del problema",
+    "closeDetails": "Cerrar detalles",
+    "count": "{{count}} problemas",
+    "summary": "La revisión ha encontrado {{count}}.",
+    "project": "Proyecto",
+    "problem": "¿Cuál es el problema?",
+    "where": "¿Dónde ocurre?",
+    "solution": "¿Cómo se corrige?",
+    "projectIssue": "Este problema afecta a todo el proyecto. Revisa la configuración y las importaciones.",
+    "navigationFailed": "No se pudo abrir la ubicación.",
+    "severity": {
+      "error": "Error",
+      "warn": "Advertencia",
+      "info": "Información"
+    },
+    "guidance": {
+      "duplicateProperty": {
+        "title": "Nombre de propiedad repetido",
+        "description": "Este nodo define varias propiedades con el mismo nombre.",
+        "solution": "Cambia el nombre de una de ellas o elimínala."
+      },
+      "inheritedProperty": {
+        "title": "Propiedad ya heredada",
+        "description": "El nombre ya pertenece a una propiedad heredada.",
+        "solution": "Renombra o elimina la propiedad local. Edita la definición heredada en su origen."
+      },
+      "propertyBounds": {
+        "title": "Límites de valores no válidos",
+        "description": "El mínimo y el máximo son incompatibles.",
+        "solution": "El máximo debe ser al menos igual al mínimo, o ilimitado."
+      },
+      "keyBounds": {
+        "title": "Un identificador necesita un valor",
+        "description": "Una propiedad identificadora debe tener exactamente un valor.",
+        "solution": "Establece el mínimo y el máximo en 1."
+      },
+      "multipleKeys": {
+        "title": "Varias propiedades identificadoras",
+        "description": "Un nodo solo puede tener un identificador, incluidas las propiedades heredadas.",
+        "solution": "Conserva uno y desactiva esta opción en las demás propiedades."
+      },
+      "classifierName": {
+        "title": "Nombre de tipo no válido",
+        "description": "El nombre no cumple las reglas.",
+        "solution": "Empieza con una letra y utiliza hasta 40 letras, números o guiones bajos."
+      },
+      "nameConflict": {
+        "title": "Nombre de tipo ya utilizado",
+        "description": "Varios tipos tienen nombres en conflicto en este modelo.",
+        "solution": "Usa nombres distintos, también al ignorar mayúsculas y minúsculas."
+      },
+      "reservedType": {
+        "title": "Nombre de un tipo integrado",
+        "description": "Este nombre está reservado para un tipo integrado.",
+        "solution": "Renombra el tipo personalizado, por ejemplo a TranscriptionText."
+      },
+      "relationBounds": {
+        "title": "Límites de relación no válidos",
+        "description": "Los límites son incompatibles entre sí o con la definición heredada.",
+        "solution": "Revisa ambos extremos y respeta los límites heredados."
+      },
+      "relationTarget": {
+        "title": "Destino de relación incompatible",
+        "description": "Un extremo no coincide con el tipo permitido por la relación heredada.",
+        "solution": "Elige un tipo permitido o uno de sus refinamientos."
+      },
+      "annotationType": {
+        "title": "Tipo de anotación no válido",
+        "description": "El tipo está vacío o ya se utiliza en este nodo.",
+        "solution": "Introduce un tipo único, teniendo en cuenta los heredados."
+      },
+      "annotationProperty": {
+        "title": "Propiedad de anotación en conflicto",
+        "description": "La propiedad entra en conflicto con el nodo o una definición heredada.",
+        "solution": "Renómbrala, elimínala o usa una propiedad compartida en el nodo Annotation."
+      },
+      "annotationBounds": {
+        "title": "Límites de anotación no válidos",
+        "description": "Los límites son incompatibles entre sí o con la relación permitida.",
+        "solution": "Respeta los límites de la relación en esta regla."
+      },
+      "annotationRule": {
+        "title": "Regla de anotación no válida",
+        "description": "Esta relación no se puede utilizar en la regla.",
+        "solution": "Elige relaciones que conecten este nodo Annotation con los destinos deseados."
+      },
+      "reference": {
+        "title": "Referencia no encontrada",
+        "description": "Un elemento o modelo referenciado no está disponible.",
+        "solution": "Elige un elemento existente o restablece el modelo importado necesario."
+      },
+      "inheritance": {
+        "title": "Refinamiento no válido",
+        "description": "El refinamiento falta o forma un ciclo.",
+        "solution": "Elige un tipo base permitido que no remita de nuevo a este tipo."
+      },
+      "imports": {
+        "title": "Conflicto al importar un modelo",
+        "description": "Falta un modelo o no coincide su versión o URI.",
+        "solution": "Revisa y restablece el modelo importado esperado."
+      },
+      "other": {
+        "title": "Problema en el modelo",
+        "description": "Esta definición contiene un problema.",
+        "solution": "Revisa la definición afectada y su configuración."
+      }
+    },
+    "countSingle": "1 problema"
   }
 }

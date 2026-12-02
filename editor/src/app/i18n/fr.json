@@ -97,6 +97,7 @@
       "views": "Vues",
       "graph": "Graphe et relations",
       "project": "Projet",
+      "level": "Niveau : {{name}}",
       "navigation": "Navigation"
     },
     "defaultTheme": {
@@ -693,5 +694,116 @@
   "viewport": {
     "title": "Utilisez Nori sur un ordinateur",
     "description": "Nori nécessite une souris ou un pavé tactile. Les appareils mobiles ne sont pas encore pris en charge."
+  },
+  "validation": {
+    "issues": "Problèmes",
+    "details": "Détails du problème",
+    "closeDetails": "Fermer les détails",
+    "count": "{{count}} problèmes",
+    "summary": "La vérification a trouvé {{count}}.",
+    "project": "Projet",
+    "problem": "Quel est le problème ?",
+    "where": "Où se trouve-t-il ?",
+    "solution": "Comment le corriger ?",
+    "projectIssue": "Ce problème concerne tout le projet. Vérifiez les paramètres et les imports.",
+    "navigationFailed": "Impossible d’ouvrir cet endroit.",
+    "severity": {
+      "error": "Erreur",
+      "warn": "Avertissement",
+      "info": "Information"
+    },
+    "guidance": {
+      "duplicateProperty": {
+        "title": "Nom de propriété répété",
+        "description": "Ce nœud définit plusieurs propriétés du même nom.",
+        "solution": "Renommez ou supprimez une de ces propriétés."
+      },
+      "inheritedProperty": {
+        "title": "Propriété déjà héritée",
+        "description": "Ce nom est déjà utilisé par une propriété héritée.",
+        "solution": "Renommez ou supprimez la propriété locale. Modifiez la définition héritée à sa source."
+      },
+      "propertyBounds": {
+        "title": "Limites de valeurs invalides",
+        "description": "Le minimum et le maximum sont incompatibles.",
+        "solution": "Le maximum doit être au moins égal au minimum, ou illimité."
+      },
+      "keyBounds": {
+        "title": "Un identifiant doit avoir une valeur",
+        "description": "Une propriété identifiante doit avoir exactement une valeur.",
+        "solution": "Fixez le minimum et le maximum à 1."
+      },
+      "multipleKeys": {
+        "title": "Plusieurs propriétés identifiantes",
+        "description": "Un nœud ne peut avoir qu’un identifiant, propriétés héritées comprises.",
+        "solution": "Gardez un identifiant et désactivez cette option sur les autres propriétés."
+      },
+      "classifierName": {
+        "title": "Nom de type invalide",
+        "description": "Le nom ne respecte pas les règles.",
+        "solution": "Commencez par une lettre et utilisez au plus 40 lettres, chiffres ou traits de soulignement."
+      },
+      "nameConflict": {
+        "title": "Nom de type déjà utilisé",
+        "description": "Plusieurs types ont des noms en conflit dans ce modèle.",
+        "solution": "Donnez-leur des noms distincts, y compris sans tenir compte de la casse."
+      },
+      "reservedType": {
+        "title": "Nom de type intégré",
+        "description": "Ce nom est réservé à un type intégré.",
+        "solution": "Renommez votre type, par exemple TranscriptionText."
+      },
+      "relationBounds": {
+        "title": "Limites de relation invalides",
+        "description": "Les limites sont incompatibles entre elles ou avec la définition héritée.",
+        "solution": "Vérifiez les deux extrémités et respectez les limites héritées."
+      },
+      "relationTarget": {
+        "title": "Cible de relation incompatible",
+        "description": "Une extrémité ne correspond pas au type autorisé par la relation héritée.",
+        "solution": "Choisissez un type autorisé ou un de ses raffinements."
+      },
+      "annotationType": {
+        "title": "Type d’annotation invalide",
+        "description": "Le type est vide ou déjà utilisé sur ce nœud.",
+        "solution": "Saisissez un type unique, en tenant compte des types hérités."
+      },
+      "annotationProperty": {
+        "title": "Propriété d’annotation en conflit",
+        "description": "Cette propriété entre en conflit avec le nœud ou une définition héritée.",
+        "solution": "Renommez-la, supprimez-la ou utilisez une propriété partagée sur le nœud Annotation."
+      },
+      "annotationBounds": {
+        "title": "Limites d’annotation invalides",
+        "description": "Les limites sont incompatibles entre elles ou avec la relation autorisée.",
+        "solution": "Respectez les limites de la relation dans cette règle."
+      },
+      "annotationRule": {
+        "title": "Règle d’annotation invalide",
+        "description": "Cette relation ne peut pas être utilisée par la règle.",
+        "solution": "Choisissez une relation reliant ce nœud Annotation aux cibles souhaitées."
+      },
+      "reference": {
+        "title": "Référence introuvable",
+        "description": "Un élément ou un modèle référencé est indisponible.",
+        "solution": "Choisissez un élément existant ou rétablissez le modèle importé requis."
+      },
+      "inheritance": {
+        "title": "Raffinement invalide",
+        "description": "Le raffinement manque ou forme un cycle.",
+        "solution": "Choisissez un type de base autorisé sans revenir à ce type."
+      },
+      "imports": {
+        "title": "Conflit d’import de modèle",
+        "description": "Un modèle manque ou sa version ou son URI ne correspond pas.",
+        "solution": "Vérifiez et rétablissez le modèle importé attendu."
+      },
+      "other": {
+        "title": "Problème dans le modèle",
+        "description": "Cette définition contient un problème.",
+        "solution": "Vérifiez la définition concernée et ses paramètres."
+      }
+    },
+    "countSingle": "1 problème"
   }
 }

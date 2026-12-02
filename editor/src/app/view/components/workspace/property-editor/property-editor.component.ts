@@ -49,6 +49,7 @@ import { PropertyEditingService } from '../../../../services/workspace/editing/p
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.component';
+import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
 import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
@@ -108,6 +109,7 @@ interface NodeChangeOptions {
     NodeContextPanelComponent,
     NodeNeighbourhoodComponent,
     DialogHostComponent,
+    ModelValidationComponent,
   ],
   templateUrl: './property-editor.component.html',
   styleUrl: './property-editor.component.scss',
@@ -250,6 +252,16 @@ export class PropertyEditorComponent {
       if (this.focusSelectedProperty(true)) openingFocus.destroy();
     });
 
+    this.registerEditorFocus();
+    this.destroyRef.onDestroy((): void => {
+      this.lifetime.abort();
+    });
+    effect((): void => {
+      if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
+    });
+  }
+
+  private registerEditorFocus(): void {
     afterEveryRender((): void => {
       const target: ReturnType<PropertyEditingService['relationshipFocus']> = this.editing.relationshipFocus();
 
@@ -261,6 +273,7 @@ export class PropertyEditorComponent {
 
       if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
     });
+    this.registerAnnotationFocus();
     afterEveryRender((): void => {
       const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
 
@@ -275,11 +288,14 @@ export class PropertyEditorComponent {
 
       if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
     });
-    this.destroyRef.onDestroy((): void => {
-      this.lifetime.abort();
-    });
-    effect((): void => {
-      if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
+  }
+
+  private registerAnnotationFocus(): void {
+    afterEveryRender((): void => {
+      const id: string | null = this.editing.annotationFocus();
+
+      if (id && this.editing.section() === 'shapes' && this.shapeEditor()?.focusAnnotation(id))
+        this.editing.annotationFocus.set(null);
     });
   }
 

@@ -1,21 +1,33 @@
-import { computed, effect, inject, Injectable, signal, untracked, type Signal, type WritableSignal } from '@angular/core';
+import {
+  computed,
+  effect,
+  inject,
+  Injectable,
+  signal,
+  untracked,
+  type Type,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 
 import { translateSignal } from '@jsverse/transloco';
 import { LucideShieldExclamationPoint } from '@lucide/angular';
 import { type Diagnostic } from '@ramen-suite/core/model';
 
 import { WorkspaceStore } from '../../../states/workspace.store';
-import { ModelDiagnosticsDialog } from '../../../view/components/dialogs/model-diagnostics/model-diagnostics.dialog';
+import { type ModelDiagnosticsDialog as DiagnosticsDialog } from '../../../view/components/dialogs/model-diagnostics/model-diagnostics.dialog';
 import { ActionFeedbackService, type ActionFeedbackOptions } from '../../interaction/action-feedback.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';
 import { WorkspaceQueriesService } from './workspace-queries.service';
+import { ValidationBrowserService } from './validation-browser.service';
 
 type ValidationCopy = Pick<ActionFeedbackOptions, 'title' | 'description' | 'label'>;
 
 /** Owns validation feedback across inspector/property views, independently of toolbar lifetime. */
 @Injectable({ providedIn: 'root' })
 export class ModelValidationFeedbackService {
+  private readonly browser: ValidationBrowserService = inject(ValidationBrowserService);
   private readonly queries: WorkspaceQueriesService = inject(WorkspaceQueriesService);
   private readonly store: WorkspaceStore = inject(WorkspaceStore);
   private readonly projects: ProjectService = inject(ProjectService);
@@ -26,7 +38,7 @@ export class ModelValidationFeedbackService {
   private readonly isDismissed: WritableSignal<boolean> = signal(false);
 
   public readonly findings: Signal<readonly Diagnostic[]> = computed(
-    (): readonly Diagnostic[] => this.queries.validation()?.diagnostics ?? [],
+    (): readonly Diagnostic[] => this.queries.projectValidation()?.diagnostics ?? [],
   );
   public readonly hasErrors: Signal<boolean> = computed((): boolean =>
     this.findings().some((finding: Diagnostic): boolean => finding.severity === 'error'),
@@ -50,13 +62,27 @@ export class ModelValidationFeedbackService {
       const findings: readonly Diagnostic[] = this.activeFindings();
       const signature: string = JSON.stringify([projectId, this.store.currentModel()?.id, findings]);
       const copy: ValidationCopy = { title: this.title(), description: this.description(), label: this.label() };
+      const isShowingDetails: boolean = this.dialogs.current()?.titleKey === 'editor.validationTitle';
 
-      untracked((): void => this.synchronise(signature, findings, copy));
+      untracked((): void => this.synchronise(signature, isShowingDetails ? [] : findings, copy));
     });
   }
 
   public showDetails(): void {
-    this.dialogs.open(ModelDiagnosticsDialog, { size: 'compact', headerKey: 'editor.validationTitle' });
+    void this.openDetails().catch((error: unknown): void => this.projects.reportError(error));
+  }
+
+  private async openDetails(): Promise<void> {
+    const { ModelDiagnosticsDialog }: { ModelDiagnosticsDialog: Type<DiagnosticsDialog> } =
+      await import('../../../view/components/dialogs/model-diagnostics/model-diagnostics.dialog');
+
+    this.dialogs.open(ModelDiagnosticsDialog, {
+      size: 'compact',
+      width: '24rem',
+      layout: 'split',
+      detailsOpen: !!this.browser.selected(),
+      headerKey: 'editor.validationTitle',
+    });
   }
 
   private synchronise(signature: string, findings: readonly Diagnostic[], copy: ValidationCopy): void {

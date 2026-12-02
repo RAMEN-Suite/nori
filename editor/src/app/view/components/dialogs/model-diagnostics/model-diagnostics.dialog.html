@@ -1,17 +1,110 @@
-<div *transloco="let t" class="nori-dialog-content">
-  <div class="nori-dialog-scroll flex min-w-0 flex-col gap-4">
-    <p class="text-sm font-medium">{{ workspace.store.currentModel()?.name }}</p>
-    <div class="flex min-w-0 flex-col gap-3">
-      <sui-list size="xs" [items]="workspace.queries.validation()?.diagnostics ?? []" [dividers]="false" [rowHover]="false">
-        <ng-template [suiListItem]="workspace.queries.validation()?.diagnostics ?? []" let-diagnostic>
-          <div suiMessage class="col-span-full" [severity]="diagnostic.severity === 'error' ? 'error' : 'warning'" variant="soft">
-            <p class="text-sm leading-relaxed">{{ diagnostic.message }}</p>
-          </div>
-        </ng-template>
-      </sui-list>
-      @if (!workspace.queries.validation()?.diagnostics?.length) {
-        <p suiMessage severity="success" variant="soft">{{ t('editor.valid') }}</p>
-      }
-    </div>
+<section *transloco="let t" class="nori-dialog-content">
+  <div class="issue-overview">
+    @if (browser.findings().length) {
+      @let summary = t('validation.summary', { count: '{count}' }).split('{count}');
+      <p class="text-sm">
+        <span [textContent]="summary[0]"></span
+        ><strong
+          class="font-semibold"
+          [textContent]="
+            t(browser.findings().length === 1 ? 'validation.countSingle' : 'validation.count', { count: browser.findings().length })
+          "
+        ></strong
+        ><span [textContent]="summary[1]"></span>
+      </p>
+      <div class="nori-scroll-frame issue-list-frame">
+        <div
+          #issueList
+          noriScrollOverflow
+          #overflow="scrollOverflow"
+          class="nori-scroll-container issue-list"
+          role="region"
+          [attr.aria-label]="t('validation.issues')"
+          (scroll)="rememberScroll()"
+        >
+          @for (finding of browser.findings(); track finding.id) {
+            <button
+              suiButton
+              size="sm"
+              variant="text"
+              severity="neutral"
+              class="issue-row"
+              [attr.aria-expanded]="browser.selected()?.id === finding.id"
+              (click)="select(finding)"
+            >
+              <span class="issue-status" [attr.data-severity]="finding.diagnostic.severity">
+                <svg [lucideIcon]="categoryIcons[finding.targets[0]?.kind ?? 'model']" class="size-4" aria-hidden="true"></svg>
+                <span class="sr-only">{{ t('validation.severity.' + finding.diagnostic.severity) }}</span>
+              </span>
+              <span class="min-w-0 flex-1 text-left">
+                <span class="block text-sm font-medium">{{ t('validation.guidance.' + finding.guidance + '.title') }}</span>
+                <span class="mt-1 flex items-center gap-2 text-xs font-normal opacity-60">
+                  <svg lucideLayers class="size-3.5 shrink-0" aria-hidden="true"></svg>
+                  {{ finding.targets[0]?.modelName ?? t('validation.project') }}
+                </span>
+              </span>
+            </button>
+          }
+        </div>
+        <nori-scroll-hints [up]="overflow.canScrollUp()" [down]="overflow.canScrollDown()" />
+      </div>
+    } @else {
+      <p suiMessage severity="success" variant="soft">{{ t('editor.valid') }}</p>
+    }
   </div>
-</div>
+  @if (browser.selected(); as finding) {
+    <aside class="issue-details" [attr.aria-label]="t('validation.details')">
+      <header suiDialogHeader class="nori-dialog-detail-header">
+        <h3>{{ t('validation.details') }}</h3>
+        <button
+          suiButton
+          size="sm"
+          severity="neutral"
+          variant="text"
+          shape="circle"
+          [attr.aria-label]="t('validation.closeDetails')"
+          (click)="closeDetails()"
+        >
+          <svg lucideX class="size-4" aria-hidden="true"></svg>
+        </button>
+      </header>
+      <div class="nori-scroll-frame issue-detail-frame">
+        <div
+          noriScrollOverflow
+          #detailOverflow="scrollOverflow"
+          class="nori-scroll-container issue-detail-scroll"
+          tabindex="0"
+          [attr.aria-label]="t('validation.details')"
+        >
+          <section>
+            <h4 noriSettingsHeading>{{ t('validation.problem') }}</h4>
+            <sui-card size="xs" variant="border">
+              <p class="text-sm leading-relaxed">
+                {{ t('validation.guidance.' + finding.guidance + '.description') }}
+              </p>
+            </sui-card>
+          </section>
+          <section>
+            <h4 noriSettingsHeading>{{ t('validation.where') }}</h4>
+            <sui-card size="xs" variant="border">
+              @for (target of finding.targets; track $index) {
+                <div class="issue-location">
+                  <nori-finding-location [target]="target" [disabled]="browser.isNavigating()" (inspect)="browser.inspect($event)" />
+                </div>
+              } @empty {
+                <p class="text-sm leading-relaxed">{{ t('validation.projectIssue') }}</p>
+              }
+            </sui-card>
+          </section>
+          <section>
+            <h4 noriSettingsHeading>{{ t('validation.solution') }}</h4>
+            <sui-card size="xs" variant="border"
+              ><p class="text-sm leading-relaxed">{{ t('validation.guidance.' + finding.guidance + '.solution') }}</p></sui-card
+            >
+          </section>
+        </div>
+        <nori-scroll-hints [up]="detailOverflow.canScrollUp()" [down]="detailOverflow.canScrollDown()" />
+      </div>
+    </aside>
+  }
+</section>

@@ -20,6 +20,8 @@ import { LucideTrash } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
 
+import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
+import { type ValidationFinding, type FindingTarget } from '../../../../../utils/validation-findings';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { RelationCardinalityComponent } from '../../../shared/relation-cardinality/relation-cardinality.component';
 
@@ -39,6 +41,7 @@ type RelationEnd = 'from' | 'to';
 })
 export class RelationshipRowComponent {
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
+  private readonly validation: ValidationBrowserService = inject(ValidationBrowserService);
   private readonly cardinalityPopovers: Signal<readonly RelationCardinalityComponent[]> =
     viewChildren(RelationCardinalityComponent);
   public readonly relation: InputSignal<Relation> = input.required();
@@ -60,6 +63,27 @@ export class RelationshipRowComponent {
   private readonly element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly ends: readonly RelationEnd[] = ['from', 'to'];
+
+  protected readonly issues: Signal<readonly string[]> = computed((): readonly string[] => {
+    const modelId: string | undefined = this.workspace.store.currentModel()?.id;
+    const relationId: string = this.relation().id;
+
+    return [
+      ...new Set(
+        this.validation
+          .findings()
+          .filter(
+            (finding: ValidationFinding): boolean =>
+              finding.diagnostic.severity === 'error' &&
+              finding.targets.some(
+                (target: FindingTarget): boolean =>
+                  target.kind === 'relation' && target.modelId === modelId && target.location.relationId === relationId,
+              ),
+          )
+          .map((finding: ValidationFinding): string => finding.guidance),
+      ),
+    ];
+  });
 
   public focusRelationship(): boolean {
     this.element.nativeElement.scrollIntoView({ block: 'nearest', inline: 'nearest' });

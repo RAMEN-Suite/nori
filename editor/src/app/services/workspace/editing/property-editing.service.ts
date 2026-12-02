@@ -107,6 +107,7 @@ export class PropertyEditingService {
   });
 
   public readonly propertyFocus: WritableSignal<string | null> = signal(null);
+  public readonly annotationFocus: WritableSignal<string | null> = signal(null);
   public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
   public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
 
@@ -185,6 +186,7 @@ export class PropertyEditingService {
     this.selection.set(null);
     this.relationshipFocus.set(null);
     this.shapePropertyFocus.set(null);
+    this.annotationFocus.set(null);
     this.propertyFocus.set(null);
     this.history.set([]);
     this.future.set([]);
@@ -213,7 +215,12 @@ export class PropertyEditingService {
     const ownerId: string | undefined = this.workspace.queries.nodeOwner()?.gmodel.id;
     const entry: PropertyHistoryEntry = { url: this.router.url, name: node.name, selection, section: this.section() };
     const navigated: boolean = await this.navigate(
-      (): Promise<boolean> => this.navigation.navigateToLocation(location),
+      (): Promise<boolean> =>
+        this.navigation.navigateToLocation({
+          projectId: location.projectId,
+          levelIndex: location.levelIndex,
+          nodeId: location.nodeId,
+        }),
       attributeId,
     );
 

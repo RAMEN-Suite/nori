@@ -1,0 +1,99 @@
+@use "../../../../../styles/surface-list";
+@use "../../../../../styles/feedback-surface";
+@use "../../../../../styles/interaction";
+
+.issue-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.issue-list-frame {
+  position: relative;
+  min-height: 0;
+  height: min(36dvh, 20rem);
+  @include surface-list.frame;
+  display: grid;
+  --nori-dialog-scroll-gap: 0.5rem;
+  padding-inline: 0;
+}
+.issue-list {
+  flex: 1;
+  @include surface-list.inset;
+  padding-inline: 0.5rem;
+  padding-block: 0.25rem;
+  scroll-padding-block: 0.25rem;
+}
+.issue-row {
+  @include surface-list.action;
+  padding: 0.75rem;
+  align-items: center;
+  white-space: normal;
+  & + & {
+    margin-top: 0.25rem;
+  }
+}
+.issue-status {
+  display: flex;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-error);
+  &[data-severity="warn"] {
+    color: var(--color-warning);
+  }
+  &[data-severity="info"] {
+    color: var(--color-info);
+  }
+}
+.issue-details {
+  position: absolute;
+  left: calc(100% + 1rem);
+  top: -1px;
+  width: var(--nori-dialog-details-width);
+  height: calc(100% + 2px);
+  display: flex;
+  flex-direction: column;
+  @include feedback-surface.frame;
+}
+
+.issue-detail-frame {
+  @include surface-list.frame;
+  display: grid;
+  position: relative;
+  flex: 1;
+  margin: var(--sui-dialog-padding);
+  margin-inline-end: 0.125rem;
+  --nori-dialog-scroll-gap: calc(var(--sui-dialog-padding) - 0.125rem);
+  padding: 0;
+  border: 0;
+}
+.issue-detail-scroll {
+  flex: 1;
+  padding: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  &:focus-visible {
+    @include interaction.focus-ring($inset: true);
+  }
+  section + section {
+    margin-top: 1.75rem;
+  }
+  sui-card {
+    padding: 0.25rem 0.5rem;
+  }
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  p + p {
+    margin-top: 0.5rem;
+  }
+}
+.issue-location + .issue-location {
+  margin-top: 1rem;
+}

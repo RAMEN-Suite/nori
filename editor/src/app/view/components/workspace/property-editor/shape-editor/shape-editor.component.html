@@ -67,7 +67,12 @@
                 >
                   <ng-template [suiListItem]="group.entries" let-entry>
                     @let current = active() && shapeId() === entry.shape.id;
-                    <div class="editor-list-row" [class.selected]="current" [attr.data-shape-id]="entry.shape.id">
+                    <div
+                      class="editor-list-row"
+                      [class.selected]="current"
+                      [class.has-annotation-error]="hasIssues(entry)"
+                      [attr.data-shape-id]="entry.shape.id"
+                    >
                       <button
                         suiButton
                         type="button"
@@ -184,7 +189,9 @@
                 </h3>
                 <form class="flex flex-col gap-1.5 px-6" (ngSubmit)="saveSettings()">
                   <button type="submit" hidden [disabled]="!isEditable() || isPending()">{{ t('common.save') }}</button>
-                  <div class="nori-field-region nori-field-block flex flex-col gap-1.5" [class.has-field-error]="!!nameError()">
+                  @let typeIssue = selectedIssues().type[0];
+                  @let typeError = nameError() || (typeIssue ? t('validation.guidance.' + typeIssue + '.description') : null);
+                  <div class="nori-field-region nori-field-block flex flex-col gap-1.5" [class.has-field-error]="!!typeError">
                     <label for="annotation-name" class="nori-field-label">{{ t('editor.shapes.name') }}</label>
                     <input
                       suiInput
@@ -198,12 +205,12 @@
                       (ngModelChange)="nameError.set(null)"
                       (blur)="saveSettings()"
                       [disabled]="!isEditable()"
-                      [invalid]="!!nameError()"
-                      [touched]="!!nameError()"
-                      [attr.aria-invalid]="nameError() ? 'true' : null"
-                      [attr.aria-describedby]="nameError() ? 'annotation-name-error' : 'annotation-name-hint'"
+                      [invalid]="!!typeError"
+                      [touched]="!!typeError"
+                      [attr.aria-invalid]="typeError ? 'true' : null"
+                      [attr.aria-describedby]="typeError ? 'annotation-name-error' : 'annotation-name-hint'"
                     />
-                    @if (nameError(); as message) {
+                    @if (typeError; as message) {
                       <span id="annotation-name-error" class="nori-field-error" role="alert">{{ message }}</span>
                     } @else {
                       <span id="annotation-name-hint" class="text-base-content/60 text-xs">{{ t('editor.shapes.nameHint') }}</span>
@@ -226,6 +233,11 @@
                     <svg lucideList class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.properties') }}
                     <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
                   </h3>
+                  @for (issue of selectedIssues().properties; track issue) {
+                    <p class="nori-field-error annotation-section-error" role="alert">
+                      {{ t('validation.guidance.' + issue + '.description') }}
+                    </p>
+                  }
                   <nori-shape-properties
                     [shapeId]="entry.shape.id"
                     [properties]="entry.shape.properties"
@@ -234,6 +246,16 @@
                   />
                 </section>
 
+                @for (issue of selectedIssues().relations; track issue) {
+                  <p class="nori-field-error annotation-section-error mt-7" role="alert">
+                    {{ t('validation.guidance.' + issue + '.description') }}
+                  </p>
+                }
+                @for (issue of selectedIssues().general; track issue) {
+                  <p class="nori-field-error annotation-section-error mt-7" role="alert">
+                    {{ t('validation.guidance.' + issue + '.description') }}
+                  </p>
+                }
                 @for (section of ruleSections(); track section.direction) {
                   <section
                     class="min-w-0"

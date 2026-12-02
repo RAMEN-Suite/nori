@@ -97,6 +97,7 @@
       "views": "Views",
       "graph": "Graph & relationships",
       "project": "Project",
+      "level": "Level: {{name}}",
       "navigation": "Navigation"
     },
     "defaultTheme": {
@@ -693,5 +694,116 @@
   "viewport": {
     "title": "Use Nori on a computer",
     "description": "Nori requires a mouse or trackpad. Mobile devices are currently not supported."
+  },
+  "validation": {
+    "issues": "Issues",
+    "details": "Issue details",
+    "closeDetails": "Close issue details",
+    "count": "{{count}} issues",
+    "summary": "The check found {{count}}.",
+    "project": "Project",
+    "problem": "What is wrong?",
+    "where": "Where does it occur?",
+    "solution": "How can I fix it?",
+    "projectIssue": "This issue affects the project as a whole. Check the model settings and imports.",
+    "navigationFailed": "The location could not be opened.",
+    "severity": {
+      "error": "Error",
+      "warn": "Warning",
+      "info": "Information"
+    },
+    "guidance": {
+      "duplicateProperty": {
+        "title": "Duplicate property name",
+        "description": "This node defines the same property name more than once.",
+        "solution": "Rename or remove one of the properties."
+      },
+      "inheritedProperty": {
+        "title": "Property already inherited",
+        "description": "This property has the same name as an inherited property.",
+        "solution": "Remove the local property or give it another name. Edit the inherited definition at its source."
+      },
+      "propertyBounds": {
+        "title": "Invalid property limits",
+        "description": "The minimum and maximum number of values do not fit together.",
+        "solution": "Set a maximum that is at least the minimum, or allow any number of values."
+      },
+      "keyBounds": {
+        "title": "Identifier must have one value",
+        "description": "An identifying property must contain exactly one value.",
+        "solution": "Set both the minimum and maximum to 1."
+      },
+      "multipleKeys": {
+        "title": "Several identifying properties",
+        "description": "A node may have only one identifying property, including inherited properties.",
+        "solution": "Keep one identifier and turn off the key setting on the other properties."
+      },
+      "classifierName": {
+        "title": "Invalid type name",
+        "description": "The type name does not follow the naming rules.",
+        "solution": "Start with a letter and use up to 40 letters, numbers or underscores."
+      },
+      "nameConflict": {
+        "title": "Type name already used",
+        "description": "Several types have conflicting names in this model.",
+        "solution": "Give the affected types distinct names. Differences in capitalisation may also conflict."
+      },
+      "reservedType": {
+        "title": "Built-in type name",
+        "description": "This data type uses a name reserved for a built-in type.",
+        "solution": "Rename the custom data type, for example to TranscriptionText."
+      },
+      "relationBounds": {
+        "title": "Invalid relationship limits",
+        "description": "The relationship limits conflict with each other or with the inherited definition.",
+        "solution": "Review the limits on both ends and keep them within the inherited limits."
+      },
+      "relationTarget": {
+        "title": "Incompatible relationship target",
+        "description": "An endpoint does not match the type allowed by the inherited relationship.",
+        "solution": "Choose an allowed type or one of its refinements."
+      },
+      "annotationType": {
+        "title": "Invalid annotation type",
+        "description": "The annotation type is empty or already used on this node.",
+        "solution": "Enter a unique annotation type, including inherited types."
+      },
+      "annotationProperty": {
+        "title": "Conflicting annotation property",
+        "description": "An annotation property conflicts with its node or another inherited definition.",
+        "solution": "Rename or remove the property, or use a shared property on the Annotation node."
+      },
+      "annotationBounds": {
+        "title": "Invalid annotation limits",
+        "description": "The annotation limits conflict with each other or with the allowed relationship.",
+        "solution": "Check the rule limits and keep them within the relationship limits."
+      },
+      "annotationRule": {
+        "title": "Invalid annotation rule",
+        "description": "The selected relationship cannot be used by this annotation rule.",
+        "solution": "Choose relationships that connect this Annotation node to the intended targets."
+      },
+      "reference": {
+        "title": "Missing reference",
+        "description": "An element or dependency referred to by this definition is unavailable.",
+        "solution": "Choose an existing element or restore the required imported model."
+      },
+      "inheritance": {
+        "title": "Invalid refinement",
+        "description": "The refinement is missing or forms a cycle.",
+        "solution": "Choose one permitted base type without referring back to this type."
+      },
+      "imports": {
+        "title": "Model import conflict",
+        "description": "An imported model is missing or its version or URI does not match.",
+        "solution": "Review the imported model and restore the expected dependency."
+      },
+      "other": {
+        "title": "Model issue",
+        "description": "This definition contains a problem.",
+        "solution": "Check the affected definition and its settings."
+      }
+    },
+    "countSingle": "1 issue"
   }
 }
