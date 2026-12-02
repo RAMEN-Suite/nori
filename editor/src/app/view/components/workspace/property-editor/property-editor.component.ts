@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
+import { LucideUndo2, LucideRedo2, LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
 import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -26,6 +26,7 @@ import {
   AccordionItem,
   Button,
   Card,
+  Divider,
   type AccordionValue,
   type MenuItem,
 } from '@sushi-kit/angular';
@@ -42,6 +43,7 @@ import { ModelHistoryService } from '../../../../services/workspace/model/model-
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
+import { IconTooltipDirective } from '../../../../directives/tooltip.directive';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
@@ -90,6 +92,10 @@ interface NodeChangeOptions {
   host: { '(keydown.escape)': 'handleEscape($event)', '(document:keydown)': 'handleShortcut($event)' },
   imports: [
     LucideX,
+    LucideUndo2,
+    LucideRedo2,
+    Divider,
+    IconTooltipDirective,
     TranslocoDirective,
     Accordion,
     AccordionHeaderTemplate,
@@ -120,7 +126,7 @@ export class PropertyEditorComponent {
   private readonly sourceReturn: WritableSignal<SourceReturn | null> = signal(null);
   protected readonly relationEditing: RelationEditingService = inject(RelationEditingService);
   private readonly shortcuts: ShortcutService = inject(ShortcutService);
-  private readonly modelHistory: ModelHistoryService = inject(ModelHistoryService);
+  protected readonly modelHistory: ModelHistoryService = inject(ModelHistoryService);
   private readonly feedback: ActionFeedbackService = inject(ActionFeedbackService);
   private readonly interactions: InteractionStateService = inject(InteractionStateService);
   protected readonly dialogs: DialogService = inject(DialogService);

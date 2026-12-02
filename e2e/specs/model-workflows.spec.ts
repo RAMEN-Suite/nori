@@ -26,25 +26,33 @@ test('keeps a renamed node after reloading the project', async ({ page }: { page
   await expect(refinements.getByRole('button', { name: 'Letter', exact: true })).toHaveCount(0);
 });
 
-test('can undo and redo a property edit without losing it after reload', async ({ page }: { page: Page }): Promise<void> => {
+test('can undo and redo a property edit inside the editor without losing it after reload', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
   const editor: Locator = await openNode(page, 'Person');
+  const toolbar: Locator = editor.locator('.property-toolbar');
+  const undo: Locator = toolbar.getByRole('button', { name: 'Undo change', exact: true });
+  const redo: Locator = toolbar.getByRole('button', { name: 'Redo change', exact: true });
 
+  await expect(undo).toBeVisible();
+  await expect(undo).toBeDisabled();
+  await expect(redo).toBeVisible();
+  await expect(redo).toBeDisabled();
   await editor.getByRole('textbox', { name: 'New property…', exact: true }).fill('occupation');
   await editor.getByRole('button', { name: 'Create property', exact: true }).click();
 
   await expect(editor.getByRole('textbox', { name: 'Property name: occupation', exact: true })).toHaveValue('occupation');
+  await expect(undo).toBeEnabled();
+  await undo.click();
 
-  await editor.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
-  const undone: Locator = await openNode(page, 'Person');
+  await expect(editor.getByRole('textbox', { name: 'Property name: occupation', exact: true })).toHaveCount(0);
+  await expect(redo).toBeEnabled();
+  await redo.click();
 
-  await expect(undone.getByRole('textbox', { name: 'Property name: occupation', exact: true })).toHaveCount(0);
-
-  await undone.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('button', { name: 'Redo change', exact: true }).click();
-
-  await expect(page.getByRole('button', { name: 'Undo change', exact: true })).toBeEnabled();
-
+  await expect(editor.getByRole('textbox', { name: 'Property name: occupation', exact: true })).toHaveValue('occupation');
+  await expect(redo).toBeDisabled();
   await page.reload();
   const reopened: Locator = await openNode(page, 'Person');
 

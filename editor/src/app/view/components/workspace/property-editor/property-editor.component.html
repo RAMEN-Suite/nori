@@ -13,6 +13,45 @@
             <h1 id="node-editing-screen-title" data-property-screen-heading tabindex="-1" class="sr-only">
               {{ t('editor.nodeDetails') }}
             </h1>
+            <div class="flex shrink-0 items-center gap-0.5">
+              <button
+                suiButton
+                type="button"
+                size="sm"
+                severity="neutral"
+                variant="text"
+                shape="circle"
+                [disabled]="
+                  !modelHistory.canRestoreCurrentNode('undo', editing.section()) || isActionPending() || !!shapeEditor()?.isPending()
+                "
+                [noriIconTooltip]="t('editor.undoModel')"
+                (click)="restoreModelHistory('undo')"
+              >
+                <svg lucideUndo2 class="size-4" aria-hidden="true"></svg>
+              </button>
+              <button
+                suiButton
+                type="button"
+                size="sm"
+                severity="neutral"
+                variant="text"
+                shape="circle"
+                [disabled]="
+                  !modelHistory.canRestoreCurrentNode('redo', editing.section()) || isActionPending() || !!shapeEditor()?.isPending()
+                "
+                [noriIconTooltip]="t('editor.redoModel')"
+                (click)="restoreModelHistory('redo')"
+              >
+                <svg lucideRedo2 class="size-4" aria-hidden="true"></svg>
+              </button>
+            </div>
+            <div
+              suiDivider
+              orientation="vertical"
+              class="mx-1 my-0 h-6 self-center"
+              style="--sui-divider-margin: 0"
+              aria-hidden="true"
+            ></div>
             <nav class="flex min-w-0 flex-1 flex-wrap items-center gap-2" [attr.aria-label]="t('editor.nodeDetails')">
               @for (item of navigationItems(); track item.value) {
                 @let active = editing.section() === item.value;
