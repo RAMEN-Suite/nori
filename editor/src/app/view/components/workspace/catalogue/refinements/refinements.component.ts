@@ -163,6 +163,16 @@ export class RefinementsComponent {
     );
   }
 
+  protected keepRenameFocus(event: PointerEvent, id: string): void {
+    if (event.button === 0 && this.editingId() === id) event.preventDefault();
+  }
+
+  protected handleRemove(id: string): void {
+    if (this.editingId() === id) this.rename.cancel();
+
+    this.nodeEditing.confirmRemoval(id);
+  }
+
   protected async handleSelect(id: string): Promise<void> {
     try {
       await this.navigation.navigateToNode(this.workspace.store.currentLevelIndex(), id);

@@ -1,0 +1,44 @@
+import { type Locator, type Page } from '@playwright/test';
+
+import { expect, test } from '../support/console-guard';
+import { createExample } from '../support/workspace';
+
+const scenarios: readonly { readonly name: string; readonly draft: string; readonly invalid: boolean }[] = [
+  { name: 'unsaved', draft: 'DraftLetter', invalid: false },
+  { name: 'invalid', draft: 'Person', invalid: true },
+];
+
+for (const scenario of scenarios) {
+  test(`removes a node during an ${scenario.name} rename and undoes only the deletion`, async ({
+    page,
+  }: {
+    page: Page;
+  }): Promise<void> => {
+    await createExample(page);
+    const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
+
+    await refinements.getByRole('button', { name: 'Letter', exact: true }).dblclick();
+    const name: Locator = refinements.getByRole('textbox', { name: 'Node name', exact: true });
+
+    await name.fill(scenario.draft);
+
+    if (scenario.invalid) {
+      await name.press('Enter');
+      await expect(name).toHaveAttribute('aria-invalid', 'true');
+    }
+
+    await expect(name).toHaveValue(scenario.draft);
+    await refinements.getByRole('button', { name: 'Remove Letter', exact: true }).click();
+    const dialog: Locator = page.getByRole('dialog', { name: 'Remove node?', exact: true });
+
+    await expect(dialog).toContainText('Removing Letter');
+    await dialog.getByRole('button', { name: 'Remove node', exact: true }).click();
+
+    await expect(refinements.getByRole('listitem')).toHaveCount(5);
+    await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+
+    await expect(refinements.getByRole('listitem')).toHaveCount(6);
+    await expect(refinements.getByRole('button', { name: 'Letter', exact: true })).toBeVisible();
+    await expect(refinements.getByRole('button', { name: 'DraftLetter', exact: true })).toHaveCount(0);
+  });
+}

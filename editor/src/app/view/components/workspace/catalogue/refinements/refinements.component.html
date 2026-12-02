@@ -117,7 +117,8 @@
                             [noriTooltip]="t('editor.removeNode')"
                             placement="bottom"
                             [showDelay]="600"
-                            (click)="nodeEditing.confirmRemoval(item.value)"
+                            (pointerdown)="keepRenameFocus($event, item.value)"
+                            (click)="handleRemove(item.value)"
                           >
                             <svg lucideTrash class="size-3.5" aria-hidden="true"></svg>
                           </button>
