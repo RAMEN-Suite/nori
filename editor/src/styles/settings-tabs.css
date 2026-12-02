@@ -1,6 +1,8 @@
 /* Decorative masks come from the installed Lucide icons; Sushi retains tab and keyboard handling. */
 .settings-tabs[data-settings-menu] [role="tab"] {
   display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
   align-items: center;
   gap: 0.625rem;
 }

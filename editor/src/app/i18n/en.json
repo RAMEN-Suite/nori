@@ -685,7 +685,7 @@
     "classifierNameTaken": "This name is already used by a node or data type available here. Choose another name."
   },
   "viewport": {
-    "title": "Nori needs a larger screen",
-    "description": "Nori is designed for desktop and laptop screens. Enlarge this window or open Nori on a computer to continue."
+    "title": "Use Nori on a computer",
+    "description": "Nori requires a mouse or trackpad. Mobile devices are currently not supported."
   }
 }

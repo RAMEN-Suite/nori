@@ -685,7 +685,7 @@
     "classifierNameTaken": "Dieser Name wird hier bereits von einem Knoten oder Datentyp verwendet. Wähle einen anderen Namen."
   },
   "viewport": {
-    "title": "Nori braucht mehr Platz",
-    "description": "Nori ist für Desktop- und Laptop-Bildschirme ausgelegt. Vergrößere das Fenster oder öffne Nori an einem Computer."
+    "title": "Nori am Computer nutzen",
+    "description": "Nori benötigt eine Maus oder ein Trackpad. Mobile Geräte werden derzeit nicht unterstützt."
   }
 }

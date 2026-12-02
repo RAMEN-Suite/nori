@@ -685,7 +685,7 @@
     "classifierNameTaken": "Ce nom est déjà utilisé ici par un nœud ou un type de données. Choisissez un autre nom."
   },
   "viewport": {
-    "title": "Nori a besoin de plus de place",
-    "description": "Nori est conçu pour les ordinateurs. Agrandissez cette fenêtre ou ouvrez Nori sur un ordinateur pour continuer."
+    "title": "Utilisez Nori sur un ordinateur",
+    "description": "Nori nécessite une souris ou un pavé tactile. Les appareils mobiles ne sont pas encore pris en charge."
   }
 }

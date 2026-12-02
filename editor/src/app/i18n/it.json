@@ -685,7 +685,7 @@
     "classifierNameTaken": "Questo nome è già usato da un nodo o tipo di dato disponibile qui. Scegli un altro nome."
   },
   "viewport": {
-    "title": "Nori ha bisogno di più spazio",
-    "description": "Nori è progettato per computer desktop e portatili. Ingrandisci la finestra o apri Nori su un computer per continuare."
+    "title": "Usa Nori su un computer",
+    "description": "Nori richiede un mouse o un trackpad. I dispositivi mobili non sono ancora supportati."
   }
 }
