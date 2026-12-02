@@ -42,7 +42,7 @@ interface BaseNodeGroup {
   readonly nodes: readonly NodeSuggestion[];
 }
 
-/** Catalogue of nodes from lower levels that can be refined or shown on the canvas. */
+/** Catalogue of local and imported nodes available for refinement. */
 @Component({
   selector: 'nori-base-nodes',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,7 +98,6 @@ export class BaseNodesComponent {
 
     return [...this.projects.records()]
       .sort((left: ModelRecord, right: ModelRecord): number => right.levelIndex - left.levelIndex)
-      .filter((record: ModelRecord): boolean => record.gmodel.id !== this.workspace.store.currentModel()?.id)
       .map((record: ModelRecord): BaseNodeGroup => ({
         record,
         nodes: suggestions.filter(

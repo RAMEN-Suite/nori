@@ -57,27 +57,29 @@
                       >
                         <svg lucideGitBranch class="size-3.5" aria-hidden="true"></svg>
                       </button>
-                      <button
-                        suiButton
-                        [severity]="visible().has(node.ref) ? 'error' : 'success'"
-                        variant="text"
-                        size="xs"
-                        shape="circle"
-                        [attr.aria-label]="
-                          t(visible().has(node.ref) ? 'editor.hideBaseNode' : 'editor.addNamedBaseNode', { name: node.name })
-                        "
-                        [noriTooltip]="t(visible().has(node.ref) ? 'editor.removeFromCanvas' : 'editor.addBaseNode')"
-                        placement="bottom"
-                        [showDelay]="600"
-                        [disabled]="isPending()"
-                        (click)="handleVisibility(node.ref)"
-                      >
-                        @if (visible().has(node.ref)) {
-                          <svg lucideTrash class="size-3.5" aria-hidden="true"></svg>
-                        } @else {
-                          <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
-                        }
-                      </button>
+                      @if (group.record.gmodel.id !== workspace.store.currentModel()?.id) {
+                        <button
+                          suiButton
+                          [severity]="visible().has(node.ref) ? 'error' : 'success'"
+                          variant="text"
+                          size="xs"
+                          shape="circle"
+                          [attr.aria-label]="
+                            t(visible().has(node.ref) ? 'editor.hideBaseNode' : 'editor.addNamedBaseNode', { name: node.name })
+                          "
+                          [noriTooltip]="t(visible().has(node.ref) ? 'editor.removeFromCanvas' : 'editor.addBaseNode')"
+                          placement="bottom"
+                          [showDelay]="600"
+                          [disabled]="isPending()"
+                          (click)="handleVisibility(node.ref)"
+                        >
+                          @if (visible().has(node.ref)) {
+                            <svg lucideTrash class="size-3.5" aria-hidden="true"></svg>
+                          } @else {
+                            <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
+                          }
+                        </button>
+                      }
                     </div>
                   </div>
                 </ng-template>

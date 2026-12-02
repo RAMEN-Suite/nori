@@ -20,9 +20,10 @@ test('keeps a renamed node after reloading the project', async ({ page }: { page
   await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Witness');
 
   await page.reload();
+  const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
 
-  await expect(page.getByRole('button', { name: 'Witness', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Letter', exact: true })).toHaveCount(0);
+  await expect(refinements.getByRole('button', { name: 'Witness', exact: true })).toBeVisible();
+  await expect(refinements.getByRole('button', { name: 'Letter', exact: true })).toHaveCount(0);
 });
 
 test('can undo and redo a property edit without losing it after reload', async ({ page }: { page: Page }): Promise<void> => {
