@@ -246,6 +246,25 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
   padding-top: 0.5rem;
   flex-shrink: 0;
 }
+.sui-dialog-header {
+  min-height: 3.5rem;
+  flex-shrink: 0;
+}
+.nori-dialog-detail-header {
+  position: relative;
+  border-start-start-radius: var(--nori-radius);
+  border-start-end-radius: var(--nori-radius);
+}
+.nori-dialog-detail-header > h3 {
+  margin: 0;
+  font: inherit;
+}
+.nori-dialog-detail-header > button {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  top: 50%;
+  translate: 0 -50%;
+}
 .sui-dialog-header__action {
   border-radius: 50%;
 }
@@ -368,6 +387,12 @@ html[data-motion="off"] .nori-dialog-motion dialog[data-motion="fade"][open][dat
 .sui-dialog .nori-scroll-frame > .nori-scroll-container {
   padding-inline-end: var(--nori-dialog-scroll-gap);
 }
+.sui-dialog-body:has(nori-model-diagnostics-dialog) {
+  overflow: visible;
+}
+.sui-dialog:has(nori-model-diagnostics-dialog) {
+  --nori-dialog-details-width: 28rem;
+}
 .nori-confirmation-host dialog {
   overflow: visible;
 }
@@ -376,7 +401,7 @@ html[data-motion="off"] .nori-dialog-motion dialog[data-motion="fade"][open][dat
 }
 @media (width>52rem) {
   .nori-confirmation-expanded dialog[open] {
-    transform: translate(-12rem);
+    transform: translate(calc((var(--nori-dialog-details-width, 23rem) + 1rem) / -2));
   }
 }
 html[data-motion="off"] .nori-confirmation-host.nori-dialog-motion dialog[open] {

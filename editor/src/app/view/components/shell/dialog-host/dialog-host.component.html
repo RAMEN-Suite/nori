@@ -1,9 +1,9 @@
 @for (frame of frames(); track frame.component) {
   <sui-dialog
     #dialog="suiDialog"
-    [class.nori-confirmation-host]="isConfirmation()"
+    [class.nori-confirmation-host]="isSplitLayout()"
     [class.nori-settings-host]="isSettingsLayout()"
-    [class.nori-confirmation-expanded]="isConfirmation() && isPositionReady() && dialogs.isDetailsOpen()"
+    [class.nori-confirmation-expanded]="isSplitLayout() && isPositionReady() && dialogs.isDetailsOpen()"
     [draggable]="false"
     [position]="isContentReady() ? dialogPosition() : 'top'"
     (keydown.escape)="handleEscape($event)"
@@ -17,7 +17,7 @@
       --sui-dialog-exit-duration: var(--nori-dialog-exit-duration);
       --sui-dialog-motion-easing: var(--nori-dialog-ease);
     "
-    [style.--sui-dialog-width]="isConfirmation() ? '24rem' : (content()?.width ?? 'var(--nori-dialog-width)')"
+    [style.--sui-dialog-width]="content()?.width ?? (isSplitLayout() ? '24rem' : 'var(--nori-dialog-width)')"
     [open]="dialogs.current() !== null && isContentReady()"
     [ariaLabel]="content()?.title || (content()?.titleKey || 'common.confirm' | transloco)"
     [closeLabel]="'common.close' | transloco"

@@ -13,7 +13,7 @@ import {
 
 import { TranslocoDirective, translateSignal } from '@jsverse/transloco';
 import { LucideArrowRight, LucideSearch, LucideX, LucideBox, LucideSpline, LucideLayers, LucideList } from '@lucide/angular';
-import { Button, List, ListItemTemplate } from '@sushi-kit/angular';
+import { DialogHeader, Button, List, ListItemTemplate } from '@sushi-kit/angular';
 
 import {
   type AffectedProperty,
@@ -65,6 +65,7 @@ interface ImpactAction {
     List,
     ListItemTemplate,
     Button,
+    DialogHeader,
     LucideArrowRight,
     LucideX,
     LucideSearch,

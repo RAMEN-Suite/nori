@@ -24,9 +24,8 @@ import { Dialog, DialogHeader, DialogBody, Message, type DialogPosition, type Di
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ApplicationState } from '../../../../states/application.state';
 import { NodeColoursDialog } from '../../dialogs/node-colors/node-colors.dialog';
-import { ConfirmationDialog } from '../../dialogs/confirmation/confirmation.dialog';
 
-/** Opens shared dialogs before expanding their dependent removal details. */
+/** Opens shared dialogs before expanding their separate details surface. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-dialog-host',
@@ -48,7 +47,7 @@ export class DialogHostComponent {
 
     return content ? [content] : [];
   });
-  protected readonly isConfirmation: Signal<boolean> = computed((): boolean => this.content()?.component === ConfirmationDialog);
+  protected readonly isSplitLayout: Signal<boolean> = computed((): boolean => this.content()?.layout === 'split');
 
   protected readonly isSettingsLayout: Signal<boolean> = computed((): boolean => this.content()?.size === 'settings');
 
@@ -61,7 +60,7 @@ export class DialogHostComponent {
   protected readonly dialogPosition: Signal<DialogPosition> = computed((): DialogPosition =>
     this.content()?.component === NodeColoursDialog
       ? this.colourPosition()
-      : this.isConfirmation() && this.dialogs.isDetailsOpen() && this.narrowViewport()?.matches
+      : this.isSplitLayout() && this.narrowViewport()?.matches
         ? 'top'
         : 'center',
   );
@@ -143,13 +142,15 @@ export class DialogHostComponent {
   }
 
   protected handleClosed(dialog: Dialog, frame: OpenDialog): void {
-    if (this.dialogs.current() !== frame) return;
-
-    if (this.dialogs.isPending()) {
+    if (this.dialogs.current() === frame && this.dialogs.isPending()) {
       dialog.show();
 
       return;
     }
+
+    this.dialogs.reportClosed(frame);
+
+    if (this.dialogs.current() !== frame) return;
 
     this.dialogs.close();
     this.content.set(null);

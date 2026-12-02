@@ -30,3 +30,40 @@ it('keeps real failures visible and returns success only for a completed action'
   await expect(dialogs.run((): Promise<void> => Promise.resolve())).resolves.toBe(true);
   expect(dialogs.error()).toBeNull();
 });
+
+it('waits for the native close event before letting navigation take focus', async (): Promise<void> => {
+  const dialogs: DialogService = TestBed.inject(DialogService);
+
+  dialogs.open(class TestDialog {});
+  const frame: ReturnType<typeof dialogs.current> = dialogs.current();
+
+  if (!frame) throw new Error('Missing open dialog.');
+
+  let completed: boolean = false;
+  const closing: Promise<boolean> = dialogs.closeAndWait().then((closed: boolean): boolean => {
+    completed = true;
+
+    return closed;
+  });
+
+  expect(dialogs.current()).toBeNull();
+  await Promise.resolve();
+  expect(completed).toBe(false);
+
+  dialogs.reportClosed(frame);
+
+  await expect(closing).resolves.toBe(true);
+  expect(completed).toBe(true);
+});
+
+it('keeps an active save open instead of waiting for a close that cannot happen', async (): Promise<void> => {
+  const dialogs: DialogService = TestBed.inject(DialogService);
+
+  dialogs.open(class TestDialog {});
+  const frame: ReturnType<typeof dialogs.current> = dialogs.current();
+
+  dialogs.isPending.set(true);
+
+  await expect(dialogs.closeAndWait()).resolves.toBe(false);
+  expect(dialogs.current()).toBe(frame);
+});

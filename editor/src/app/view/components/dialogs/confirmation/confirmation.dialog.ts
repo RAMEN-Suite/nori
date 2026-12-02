@@ -36,6 +36,7 @@ export interface ConfirmationButton {
   templateUrl: './confirmation.dialog.html',
 })
 export class ConfirmationDialog {
+  public static readonly dialogLayout: string = 'split';
   protected readonly dialogs: DialogService = inject(DialogService);
 
   public readonly options: InputSignal<ConfirmationOptions> = input.required();

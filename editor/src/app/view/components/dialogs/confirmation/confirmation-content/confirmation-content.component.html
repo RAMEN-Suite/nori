@@ -33,8 +33,8 @@
   }
   @if (selection(); as selected) {
     <aside id="confirmation-impact-details" class="confirmation-details" [attr.aria-label]="t(impactLabels()[selected].title)">
-      <header class="impact-detail-header">
-        <h3 class="text-sm font-medium">{{ t(impactLabels()[selected].title) }}</h3>
+      <header suiDialogHeader class="nori-dialog-detail-header">
+        <h3>{{ t(impactLabels()[selected].title) }}</h3>
         <button
           suiButton
           severity="neutral"
