@@ -781,3 +781,62 @@ it('identifies the exact data type blocking a node rename without changing the m
   expect(store.getModels()).toEqual(before);
   expect(store.getDraft().getNode(node.id)?.name).toBe('Letter');
 });
+
+it('translates the Core reason when rejecting inconsistent relationship limits', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const relation: Relation = draft.hasAnnotation(text, note).element;
+
+  store.notifyChange();
+  const translate: MockInstance<TranslocoService['translate']> = vi.spyOn(TestBed.inject(TranslocoService), 'translate');
+
+  await expect(
+    actions.updateRelation(relation.id, { to: { ...relation.to, bounds: { lowerBound: 3, upperBound: 1 } } }),
+  ).rejects.toThrow('editor.propertyChangeInvalid');
+  expect(translate).toHaveBeenCalledWith('editor.propertyChangeInvalid', {
+    reason: 'validation.guidance.relationBounds.description',
+  });
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual(relation.to.bounds);
+  expect(saveModels).not.toHaveBeenCalled();
+});
+
+it('repairs invalid relationship limits even when Core then reveals an existing annotation error', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const text: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const relation: Relation = draft.hasAnnotation(text, note).element;
+
+  draft.createAnnotationShape({ node: note, type: 'p' });
+  const duplicate: AnnotationShape = draft.createAnnotationShape({ node: note, type: 'q' }).element;
+
+  draft.updateAnnotationShape(duplicate.id, { type: 'p' });
+  draft.updateRelation(relation.id, { to: { ...relation.to, bounds: { lowerBound: 3, upperBound: 1 } } });
+  store.notifyChange();
+  const before: readonly string[] = store
+    .getDraft()
+    .validate()
+    .diagnostics.map((issue: Diagnostic): string => issue.code);
+
+  expect(before).toContain('RELATION_END_BOUNDS_INVALID');
+  expect(before).not.toContain('RAMEN_ANNOTATION_TYPE_DUPLICATE');
+
+  await actions.updateRelation(relation.id, { to: { ...relation.to, bounds: { lowerBound: 0, upperBound: 1 } } });
+
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 0, upperBound: 1 });
+  const after: readonly string[] = store
+    .getDraft()
+    .validate()
+    .diagnostics.map((issue: Diagnostic): string => issue.code);
+
+  expect(after).not.toContain('RELATION_END_BOUNDS_INVALID');
+  expect(after).toContain('RAMEN_ANNOTATION_TYPE_DUPLICATE');
+
+  await actions.undo();
+
+  expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 3, upperBound: 1 });
+});

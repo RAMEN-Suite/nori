@@ -49,6 +49,8 @@ import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
+import { validationGuidance } from '../../../utils/validation-guidance';
+import { introducedValidationIssues } from '../../../utils/validation-changes';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
 
@@ -233,7 +235,9 @@ export class WorkspaceActionsService {
   public async replaceAndRemoveDataType(target: DataTypeSuggestion): Promise<void> {
     this.interactions.assertCanMutate();
     await this.mutate(async (): Promise<void> => {
-      const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.store.getModels(), target);
+      const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.store.getModels(), target, (issue: Diagnostic): string =>
+        this.validationReason(issue.code),
+      );
 
       if (plan.errors.length) throw new Error(plan.errors.join('\n'));
 
@@ -685,22 +689,17 @@ export class WorkspaceActionsService {
   private requireValidChange<T>(edit: (draft: RamenModel) => ModelChange<T>, modelId?: string): void {
     const trial: RamenModel = this.store.getDraft(modelId).snapshot();
     const models: readonly Model[] = this.store.getModels().filter(RamenModelFormat.isDocument);
-    const errors: (levels: readonly RamenModel[]) => readonly Diagnostic[] = (
-      levels: readonly RamenModel[],
-    ): readonly Diagnostic[] =>
-      levels.flatMap((level: RamenModel): readonly Diagnostic[] =>
-        level.validate().diagnostics.filter((issue: Diagnostic): boolean => issue.severity === 'error'),
-      );
-    const previousErrors: ReadonlySet<string> = new Set(
-      errors(models.map((model: Model): RamenModel => this.store.getDraft(model.id))).map((issue: Diagnostic): string =>
-        JSON.stringify(issue),
-      ),
+    const previous: ReadonlyMap<string, readonly Diagnostic[]> = new Map(
+      models.map((model: Model): readonly [string, readonly Diagnostic[]] => [
+        model.id,
+        this.store.getDraft(model.id).validate().diagnostics,
+      ]),
     );
 
     edit(trial);
-    const issue: Diagnostic | undefined = errors(models.map((model: Model): RamenModel => trial.openLevel(model.id))).find(
-      (diagnostic: Diagnostic): boolean => !previousErrors.has(JSON.stringify(diagnostic)),
-    );
+    const issue: Diagnostic | undefined = models.flatMap((model: Model): readonly Diagnostic[] =>
+      introducedValidationIssues(previous.get(model.id) ?? [], trial.openLevel(model.id).validate().diagnostics),
+    )[0];
 
     if (!issue) return;
 
@@ -729,7 +728,7 @@ export class WorkspaceActionsService {
       ATTRIBUTE_KEY_BOUNDS_INVALID: 'editor.propertyKeyBounds',
     };
     const key: string = messageKeys[issue.code] ?? 'editor.propertyChangeInvalid';
-    const message: string = this.translations.translate(key, { reason: issue.message });
+    const message: string = this.translations.translate(key, { reason: this.validationReason(issue.code) });
     const fields: Record<string, string> = {
       RAMEN_ANNOTATION_TYPE_EMPTY: 'name',
       RAMEN_ANNOTATION_TYPE_DUPLICATE: 'name',
@@ -749,6 +748,10 @@ export class WorkspaceActionsService {
     const field: string | undefined = fields[issue.code];
 
     return field ? new FieldValidationError(field, message) : new Error(message);
+  }
+
+  private validationReason(code: string): string {
+    return this.translations.translate(`validation.guidance.${validationGuidance(code)}.description`);
   }
 
   private findAnnotationForRelationshipDiagnostic(

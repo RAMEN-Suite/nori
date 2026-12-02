@@ -37,6 +37,7 @@
           [inputId]="'relation-' + relation().id + '-' + end"
           [disabled]="isReadOnly() || isDisabled()"
           [saving]="isSaving()"
+          [error]="error()"
           [save]="saveBounds"
           (presetSaved)="editor.hide(true)"
         />

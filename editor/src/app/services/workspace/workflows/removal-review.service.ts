@@ -1,11 +1,11 @@
-import { inject, Injectable, signal, type WritableSignal } from '@angular/core';
+import { inject, Injectable, Injector, signal, type Type, type WritableSignal } from '@angular/core';
 
 import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { NavigationService } from '../../interaction/navigation.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';
 import { PropertyEditingService } from '../editing/property-editing.service';
-import { GraphToolsService } from '../editing/graph-tools.service';
+import { type GraphToolsService as GraphTools } from '../editing/graph-tools.service';
 
 /** Closes a removal preview for normal inspection; deleting later starts a fresh preview. */
 @Injectable({ providedIn: 'root' })
@@ -14,7 +14,7 @@ export class RemovalReviewService {
   private readonly dialogs: DialogService = inject(DialogService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly editing: PropertyEditingService = inject(PropertyEditingService);
-  private readonly tools: GraphToolsService = inject(GraphToolsService);
+  private readonly injector: Injector = inject(Injector);
   private readonly isInspecting: WritableSignal<boolean> = signal(false);
 
   public async inspect(location: WorkspaceLocation): Promise<void> {
@@ -23,7 +23,10 @@ export class RemovalReviewService {
     this.isInspecting.set(true);
 
     try {
-      this.tools.exit();
+      // Graph tools open confirmation dialogs; load them here to avoid a component import cycle.
+      const { GraphToolsService }: { GraphToolsService: Type<GraphTools> } = await import('../editing/graph-tools.service');
+
+      this.injector.get(GraphToolsService).exit();
       this.dialogs.close();
       await this.openInspection(location);
     } catch (error: unknown) {

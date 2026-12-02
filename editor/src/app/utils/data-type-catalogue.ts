@@ -12,8 +12,9 @@ import {
   type Attribute,
   type ProjectGraph,
   type Classifier,
-  type Diagnostic,
 } from '@ramen-suite/core/model';
+
+import { type DiagnosticFormatter } from './validation-guidance';
 
 export interface DataTypeUsage {
   readonly model: string;
@@ -49,7 +50,11 @@ export function catalogueDataTypes(models: readonly Model[]): readonly DataTypeS
 }
 
 /** Resolve property references through Core, including local and imported types. */
-export function dataTypeUsages(models: readonly Model[], type: DataTypeSuggestion): readonly DataTypeUsage[] {
+export function dataTypeUsages(
+  models: readonly Model[],
+  type: DataTypeSuggestion,
+  describe: DiagnosticFormatter,
+): readonly DataTypeUsage[] {
   if (!type.modelId) return [];
 
   const usages: DataTypeUsage[] = [];
@@ -58,7 +63,7 @@ export function dataTypeUsages(models: readonly Model[], type: DataTypeSuggestio
   for (const model of models) {
     const result: ProjectValidationResult = validator.validateModels(model.id, models);
 
-    if (!result.valid) throw new Error(result.diagnostics.map((issue: Diagnostic): string => issue.message).join('\n'));
+    if (!result.valid) throw new Error(result.diagnostics.map(describe).join('\n'));
 
     for (const entry of propertyDeclarations(model, result.graph)) {
       const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, entry.property.typeId);

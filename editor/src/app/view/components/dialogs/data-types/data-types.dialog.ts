@@ -36,6 +36,7 @@ import {
   ModelNames,
   type BuiltinType,
   type Constraint,
+  type Diagnostic,
   type DataType,
   type DataTypeSuggestion,
   type Model,
@@ -77,6 +78,7 @@ import { builtinType } from '../../../../utils/value-rules';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { ValueRulesComponent } from '../../shared/value-rules/value-rules.component';
+import { validationGuidance, type DiagnosticFormatter } from '../../../../utils/validation-guidance';
 import { catalogueDataTypes, dataTypeUsages } from '../../../../utils/data-type-catalogue';
 import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
 import { availableName } from '../../../../utils/model-names';
@@ -173,7 +175,7 @@ export class DataTypesDialog implements OnDestroy {
 
     if (!target || !this.suggestions().some((type: DataTypeSuggestion): boolean => type.ref === target.ref)) return null;
 
-    const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.workspace.store.models(), target);
+    const plan: DataTypeRemovalPlan = this.previewRemoval(target);
     const projectId: string | undefined = this.context?.projectId;
 
     return {
@@ -361,9 +363,11 @@ export class DataTypesDialog implements OnDestroy {
       !this.draft().constraints.length &&
       this.schemaValid() &&
       this.valueRulesValid() &&
-      !dataTypeUsages(this.workspace.store.models(), type).length
+      !dataTypeUsages(this.workspace.store.models(), type, this.describeDiagnostic).length
     );
   });
+  private readonly describeDiagnostic: DiagnosticFormatter = (issue: Diagnostic): string =>
+    this.translations.translate(`validation.guidance.${validationGuidance(issue.code)}.description`);
   protected readonly trackType: (index: number, type: DataTypeSuggestion) => string = (
     _index: number,
     type: DataTypeSuggestion,
@@ -552,6 +556,21 @@ export class DataTypesDialog implements OnDestroy {
       } else if (this.dialogs.current() === dialog)
         this.dialogs.error.set(error instanceof Error ? error.message : String(error));
       else this.projects.reportError(error);
+    }
+  }
+
+  private previewRemoval(type: DataTypeSuggestion): DataTypeRemovalPlan {
+    const models: readonly Model[] = this.workspace.store.models();
+
+    try {
+      return planDataTypeRemoval(models, type, this.describeDiagnostic);
+    } catch (error: unknown) {
+      return {
+        models,
+        properties: [],
+        removedRules: 0,
+        errors: [error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error')],
+      };
     }
   }
 

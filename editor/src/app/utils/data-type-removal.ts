@@ -1,10 +1,10 @@
 import {
-  ModelValidator,
+  buildProjectGraph,
+  type ProjectGraphResult,
   type Attribute,
   type DataTypeSuggestion,
   type Model,
   type Classifier,
-  type ProjectValidationResult,
   type ResolvedElement,
   type DataType,
   type ProjectGraph,
@@ -12,6 +12,8 @@ import {
 } from '@ramen-suite/core/model';
 import { RamenModel, RamenModelFormat, type RamenModelDocument, type AnnotationShape } from '@ramen-suite/core/ramen';
 
+import { introducedValidationIssues } from './validation-changes';
+import { type DiagnosticFormatter } from './validation-guidance';
 import { type AffectedProperty } from './removal-summary';
 
 export interface DataTypeRemovalPlan {
@@ -22,69 +24,89 @@ export interface DataTypeRemovalPlan {
 }
 
 /** Prepare the complete replacement before publishing any model changes. */
-export function planDataTypeRemoval(models: readonly Model[], target: DataTypeSuggestion): DataTypeRemovalPlan {
+export function planDataTypeRemoval(
+  models: readonly Model[],
+  target: DataTypeSuggestion,
+  describe: DiagnosticFormatter,
+): DataTypeRemovalPlan {
+  const previous: ReadonlyMap<string, readonly Diagnostic[]> = modelDiagnostics(models);
   const type: DataType = editableType(models, target);
   const properties: AffectedProperty[] = [];
-  const validator: ModelValidator = new ModelValidator();
-  const changed: readonly Model[] = models.map((model: Model): Model => {
-    const result: ProjectValidationResult = validator.validateModels(model.id, models);
-
-    if (!result.valid) throw new Error(result.diagnostics.map((issue: Diagnostic): string => issue.message).join('\n'));
-
-    const replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string, shapeType?: string) => Attribute = (
-      attribute: Attribute,
-      node: string,
-      nodeId: string,
-      shapeId?: string,
-      shapeType?: string,
-    ): Attribute => {
-      const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, attribute.typeId);
-
-      if (!resolved || resolved.modelId !== target.modelId || resolved.element.id !== target.dataTypeId) return attribute;
-
-      if (!RamenModelFormat.isDocument(model)) throw new Error('A read-only model uses this data type.');
-
-      properties.push({
-        name: node,
-        nodeId,
-        property: attribute.name,
-        attributeId: attribute.id,
-        shapeId,
-        shapeType,
-        modelName: model.name,
-        modelLevelIndex: models.indexOf(model),
-        previousType: type.name,
-        replacementType: type.baseType,
-      });
-
-      return { ...attribute, typeId: type.baseType };
-    };
-
-    return replaceProperties(model, target, replace, result.graph);
-  });
+  const context: RemovalContext = { models, target, type, properties, describe };
+  const changed: readonly Model[] = models.map((model: Model): Model => replaceTypeProperties(model, context));
 
   return {
     models: changed,
     properties,
     removedRules: (type.constraints?.length ?? 0) + (type.literals?.length ? 1 : 0),
-    errors: validationErrors(changed),
+    errors: [
+      ...new Set(
+        [...modelDiagnostics(changed)]
+          .flatMap(([modelId, diagnostics]: [string, readonly Diagnostic[]]): readonly Diagnostic[] =>
+            introducedValidationIssues(previous.get(modelId) ?? [], diagnostics),
+          )
+          .map(describe),
+      ),
+    ],
   };
 }
 
-function validationErrors(models: readonly Model[]): readonly string[] {
-  return [
-    ...new Set(
-      models.filter(RamenModelFormat.isDocument).flatMap((model: RamenModelDocument): string[] =>
-        RamenModel.load(
-          model,
-          models.filter((dependency: Model): boolean => dependency.id !== model.id),
-        )
-          .validate()
-          .diagnostics.filter((issue: Diagnostic): boolean => issue.severity === 'error')
-          .map((issue: Diagnostic): string => issue.message),
-      ),
-    ),
-  ];
+interface RemovalContext {
+  readonly models: readonly Model[];
+  readonly target: DataTypeSuggestion;
+  readonly type: DataType;
+  readonly properties: AffectedProperty[];
+  readonly describe: DiagnosticFormatter;
+}
+
+function replaceTypeProperties(model: Model, context: RemovalContext): Model {
+  const { models, target, type, properties, describe }: RemovalContext = context;
+  const result: ProjectGraphResult = buildProjectGraph({ rootModelId: model.id, models });
+
+  if (!result.ok) throw new Error(result.diagnostics.map(describe).join('\n'));
+
+  const replace: (attribute: Attribute, node: string, nodeId: string, shapeId?: string, shapeType?: string) => Attribute = (
+    attribute: Attribute,
+    node: string,
+    nodeId: string,
+    shapeId?: string,
+    shapeType?: string,
+  ): Attribute => {
+    const resolved: ResolvedElement<DataType> | undefined = result.graph.resolveDataType(model.id, attribute.typeId);
+
+    if (!resolved || resolved.modelId !== target.modelId || resolved.element.id !== target.dataTypeId) return attribute;
+
+    if (!RamenModelFormat.isDocument(model)) throw new Error('A read-only model uses this data type.');
+
+    properties.push({
+      name: node,
+      nodeId,
+      property: attribute.name,
+      attributeId: attribute.id,
+      shapeId,
+      shapeType,
+      modelName: model.name,
+      modelLevelIndex: models.indexOf(model),
+      previousType: type.name,
+      replacementType: type.baseType,
+    });
+
+    return { ...attribute, typeId: type.baseType };
+  };
+
+  return replaceProperties(model, target, replace, result.graph);
+}
+
+function modelDiagnostics(models: readonly Model[]): ReadonlyMap<string, readonly Diagnostic[]> {
+  return new Map(
+    models.filter(RamenModelFormat.isDocument).map((model: RamenModelDocument): readonly [string, readonly Diagnostic[]] => [
+      model.id,
+      RamenModel.load(
+        model,
+        models.filter((dependency: Model): boolean => dependency.id !== model.id),
+      ).validate().diagnostics,
+    ]),
+  );
 }
 
 function replaceProperties(

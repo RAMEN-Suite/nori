@@ -1,4 +1,13 @@
-import { ModelRef, type DataType, type DataTypeSuggestion, type Model, type Node } from '@ramen-suite/core/model';
+import {
+  ModelRef,
+  type Classifier,
+  type Attribute,
+  type Diagnostic,
+  type DataType,
+  type DataTypeSuggestion,
+  type Model,
+  type Node,
+} from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
@@ -39,7 +48,7 @@ it('finds local and imported property usages by qualified identity', (): void =>
 
   if (!type) throw new Error('Type missing');
 
-  expect(dataTypeUsages(models, type)).toEqual([
+  expect(dataTypeUsages(models, type, (issue: Diagnostic): string => issue.code)).toEqual([
     { model: 'Base', node: 'BaseText', property: 'code' },
     { model: 'Edition', node: 'LetterText', property: 'importedCode' },
   ]);
@@ -58,5 +67,34 @@ it('includes properties owned by RAMEN annotation shapes in the deletion impact'
 
   if (!suggestion) throw new Error('Type missing');
 
-  expect(dataTypeUsages(models, suggestion)).toEqual([{ model: 'Edition', node: 'Note [Comment]', property: 'code' }]);
+  expect(dataTypeUsages(models, suggestion, (issue: Diagnostic): string => issue.code)).toEqual([
+    { model: 'Edition', node: 'Note [Comment]', property: 'code' },
+  ]);
+});
+
+it('uses the supplied translation for validation failures instead of exposing Core messages', (): void => {
+  const draft: RamenModel = RamenModel.create('Edition');
+  const type: DataType = draft.createDataType({ name: 'Code', baseType: 'String' }).element;
+  const node: Node = draft.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const attribute: Attribute = draft.createAttribute(node, { name: 'title', typeId: 'String' }).element;
+  const models: readonly Model[] = draft.getModels();
+  const owner: Model | undefined = models.find((model: Model): boolean => model.id === draft.getModel().id);
+  const declaration: Node | undefined = owner?.classifiers.find(
+    (item: Classifier): item is Node => item.kind === 'Node' && item.id === node.id,
+  );
+
+  if (!declaration) throw new Error('Missing Text fixture.');
+
+  declaration.attributes.push({ ...attribute, id: 'DuplicateProp0001' });
+  const target: DataTypeSuggestion = {
+    ref: ModelRef.qualify(draft.getModel().id, type.id),
+    modelId: draft.getModel().id,
+    dataTypeId: type.id,
+    name: type.name,
+    baseType: type.baseType,
+  };
+
+  expect((): void => {
+    dataTypeUsages(models, target, (): string => 'Übersetzter Modellfehler');
+  }).toThrow('Übersetzter Modellfehler');
 });

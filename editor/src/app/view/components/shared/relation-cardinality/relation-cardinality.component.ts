@@ -5,6 +5,7 @@ import {
   type ElementRef,
   inject,
   input,
+  linkedSignal,
   signal,
   viewChild,
   type InputSignal,
@@ -22,6 +23,7 @@ import {
   formatCardinality,
   equalCardinality,
 } from '../cardinality-options/cardinality-options.component';
+import { FieldValidationError } from '../../../../models/field-validation-error';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 
@@ -49,6 +51,10 @@ export class RelationCardinalityComponent {
   public readonly isDisabled: InputSignal<boolean> = input(false);
   public readonly hasOpenCardinality: Signal<boolean> = computed((): boolean => this.editor()?.open() ?? false);
   public readonly isSaving: WritableSignal<boolean> = signal(false);
+  protected readonly error: WritableSignal<string | null> = linkedSignal({
+    source: (): string => `${this.relation().id}:${this.end()}`,
+    computation: (): null => null,
+  });
   private pendingBounds: Promise<boolean> = Promise.resolve(true);
   protected readonly isLocked: Signal<boolean> = computed(
     (): boolean => this.isReadOnly() || this.isDisabled() || this.isSaving(),
@@ -92,6 +98,7 @@ export class RelationCardinalityComponent {
 
     if (this.sameBounds(endpoint.bounds, bounds)) return true;
 
+    this.error.set(null);
     this.isSaving.set(true);
 
     try {
@@ -99,7 +106,8 @@ export class RelationCardinalityComponent {
 
       return true;
     } catch (error: unknown) {
-      this.projects.reportError(error);
+      if (error instanceof FieldValidationError) this.error.set(error.message);
+      else this.projects.reportError(error);
 
       return false;
     } finally {
