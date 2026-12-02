@@ -6,6 +6,9 @@
   display: block;
   min-width: 0;
 }
+.settings-page > .nori-scroll-frame {
+  margin-inline-end: 0.125rem;
+}
 .settings-scroll {
   display: flex;
   min-width: 0;
@@ -16,5 +19,5 @@
 .settings-page-navigation .settings-scroll {
   gap: 1.25rem;
   padding-block-start: 0.5625rem;
-  padding-inline: 0.5rem 0.75rem;
+  padding-inline: 0.5rem var(--nori-dialog-scroll-gap);
 }
