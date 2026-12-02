@@ -161,6 +161,24 @@ export class ShapePropertiesComponent {
     }, 'new');
   }
 
+  public async savePendingChanges(): Promise<void> {
+    await this.mutationQueue;
+
+    if (!this.destroyRef.destroyed && !this.error()) await this.create(false);
+  }
+
+  protected async changeNewType(typeId: string): Promise<void> {
+    this.type.set(typeId);
+
+    if (!this.error()) await this.create(false);
+  }
+
+  protected async changeNewArray(multiple: boolean): Promise<void> {
+    this.multiple.set(multiple);
+
+    if (!this.error()) await this.create(false);
+  }
+
   protected leaveNew(event: FocusEvent): void {
     const row: Element | null = event.target instanceof Element ? event.target.closest('.new-shape-property') : null;
 

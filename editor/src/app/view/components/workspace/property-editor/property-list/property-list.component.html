@@ -255,7 +255,7 @@
                   [multiple]="isNewList()"
                   [label]="t('editor.dataType')"
                   (typeChange)="changeNewType($event)"
-                  (arrayChange)="isNewList.set($event)"
+                  (arrayChange)="changeNewArray($event)"
                 />
                 <div class="row-actions flex justify-end">
                   <button

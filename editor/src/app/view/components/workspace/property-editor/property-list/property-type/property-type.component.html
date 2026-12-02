@@ -62,6 +62,7 @@
     [disabled]="disabled() || multipleDisabled()"
     [attr.aria-label]="t('editor.propertyList.array') + ': ' + label()"
     [noriTooltip]="t('editor.propertyList.multipleValues')"
+    (mousedown)="$event.preventDefault()"
     (click)="arrayChange.emit(!multiple())"
   >
     <svg lucideLayers class="size-4" aria-hidden="true"></svg>

@@ -490,6 +490,10 @@ export class ShapeEditorComponent {
     );
   }
 
+  public async savePendingProperties(): Promise<void> {
+    await this.propertyRows()?.savePendingChanges();
+  }
+
   /** Resolves unsaved annotation drafts; returns false while a decision is pending. */
   public canLeave(scope: LeaveScope = 'all'): boolean {
     if (this.isPending()) return false;

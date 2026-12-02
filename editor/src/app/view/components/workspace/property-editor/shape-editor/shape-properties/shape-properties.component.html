@@ -117,8 +117,8 @@
           [multiple]="multiple()"
           [label]="t('editor.dataType')"
           [disabled]="isSaving()"
-          (typeChange)="type.set($event)"
-          (arrayChange)="multiple.set($event)"
+          (typeChange)="changeNewType($event)"
+          (arrayChange)="changeNewArray($event)"
           (manageDataTypes)="manageDataTypes($event)"
         />
         <div class="row-actions flex justify-end">

@@ -350,6 +350,12 @@ export class PropertyListComponent {
     }
   }
 
+  public async savePendingChanges(): Promise<void> {
+    await this.mutationQueue;
+
+    if (!this.destroyRef.destroyed && !this.creationError()) await this.createInline(false);
+  }
+
   public guardLeave(): boolean {
     if (this.canLeave()) return true;
 
@@ -605,9 +611,18 @@ export class PropertyListComponent {
     return true;
   }
 
-  protected changeNewType(value: unknown): void {
-    if (typeof value === 'string' && this.types().some((type: DataTypeOption): boolean => type.value === value))
-      this.newType.set(value);
+  protected async changeNewType(value: unknown): Promise<void> {
+    if (typeof value !== 'string' || !this.types().some((type: DataTypeOption): boolean => type.value === value)) return;
+
+    this.newType.set(value);
+
+    if (!this.creationError()) await this.createInline(false);
+  }
+
+  protected async changeNewArray(multiple: boolean): Promise<void> {
+    this.isNewList.set(multiple);
+
+    if (!this.creationError()) await this.createInline(false);
   }
 
   protected leaveNewName(event: FocusEvent): void {

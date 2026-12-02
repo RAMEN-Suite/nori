@@ -429,10 +429,13 @@ export class PropertyEditorComponent {
   }
 
   public close(): void {
-    if (this.isActionPending()) return;
+    void this.runAction(async (): Promise<void> => {
+      await this.propertyList()?.savePendingChanges();
+      await this.shapeEditor()?.savePendingProperties();
 
-    this.propertyList()?.discardInvalidDrafts();
-    this.runWithCleanDraft((): void => this.editing.close());
+      this.propertyList()?.discardInvalidDrafts();
+      this.runWithCleanDraft((): void => this.editing.close());
+    });
   }
 
   protected handleShortcut(event: KeyboardEvent): void {
