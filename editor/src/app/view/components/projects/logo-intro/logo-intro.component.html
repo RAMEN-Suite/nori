@@ -1,3 +1,4 @@
 <video autoplay [muted]="true" playsinline preload="auto" disablepictureinpicture (ended)="reveal()" (error)="reveal()">
-  <source src="videos/nori-intro.webm" type="video/webm" (error)="reveal()" />
+  <source src="videos/nori-intro.mov" type='video/quicktime; codecs="hvc1"' />
+  <source src="videos/nori-intro.webm" type='video/webm; codecs="vp9"' />
 </video>
