@@ -79,6 +79,7 @@ import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-ca
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
+import { type AnnotationSourceSelection } from '../../../../../models/annotation-source-selection';
 import { type ModelRecord } from '../../../../../models/model-record';
 import type { InheritedAttribute, NodeDefinition } from '../../../../../models/workspace-details';
 import type { WorkspaceLocation } from '../../../../../models/workspace-location';
@@ -119,12 +120,6 @@ interface AnnotationSource {
   readonly name: string;
   readonly colour: string;
   readonly location: WorkspaceLocation;
-}
-
-export interface AnnotationSourceSelection {
-  readonly shapeId: string;
-  readonly modelId: string;
-  readonly property: { readonly id: string; readonly modelId: string } | null;
 }
 
 interface ShapeGroup {

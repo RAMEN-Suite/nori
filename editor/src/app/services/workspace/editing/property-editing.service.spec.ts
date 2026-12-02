@@ -143,3 +143,35 @@ it.each([0, 1])('keeps relationship inspection in the node editor for target nod
   expect(url).toBe(`/ws/project/1/${target.id}`);
   expect(editing.previous()?.name ?? null).toBe(index === 0 ? null : 'First');
 });
+
+it('keeps separate annotation selections for repeated visits and clears them on close', async (): Promise<void> => {
+  const editing: PropertyEditingService = TestBed.inject(PropertyEditingService);
+  const first: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: nodes[0]?.id };
+  const second: WorkspaceLocation = { projectId: 'project', levelIndex: 1, nodeId: nodes[1]?.id };
+
+  editing.open();
+  editing.rememberAnnotation({ modelId: model.id, shapeId: 'paragraph', property: null });
+  await editing.inspect(second);
+
+  expect(editing.current()?.annotation).toBeNull();
+  editing.rememberAnnotation({ modelId: model.id, shapeId: 'person', property: null });
+  await editing.inspect(first);
+  editing.rememberAnnotation({ modelId: model.id, shapeId: 'sent', property: null });
+  await editing.inspect(second);
+
+  expect(await editing.back()).toBe(true);
+  expect(editing.current()).toMatchObject({ annotation: { shapeId: 'sent' } });
+  expect(await editing.back()).toBe(true);
+  expect(editing.current()).toMatchObject({ annotation: { shapeId: 'person' } });
+  expect(await editing.back()).toBe(true);
+  expect(editing.current()).toMatchObject({ annotation: { shapeId: 'paragraph' } });
+  expect(await editing.forward()).toBe(true);
+  expect(editing.current()).toMatchObject({ annotation: { shapeId: 'person' } });
+  expect(await editing.forward()).toBe(true);
+  expect(editing.current()).toMatchObject({ annotation: { shapeId: 'sent' } });
+  editing.close();
+  editing.open();
+
+  expect(editing.current()?.annotation).toBeNull();
+  expect(editing.previous()).toBeNull();
+});

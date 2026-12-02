@@ -80,6 +80,14 @@ test('edits annotation targets and opens a selected node through its chip', asyn
 
   await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Letter');
   await expect(editor.getByRole('button', { name: 'Back to Annotation', exact: true })).toBeEnabled();
+  await editor.getByRole('button', { name: 'Back to Annotation', exact: true }).click();
+
+  await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Annotation');
+  await expect(editor.getByRole('button', { name: 'Annotations', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
+  await editor.getByRole('button', { name: 'Forward to Letter', exact: true }).click();
+
+  await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Letter');
 });
 
 test('opens an annotation vocabulary category without stale dialog inputs', async ({ page }: { page: Page }): Promise<void> => {
@@ -163,4 +171,45 @@ test('adds a vocabulary annotation with its properties and keeps it after reload
   await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true })).toHaveCount(2);
   await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
   await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('cert');
+});
+
+test('keeps the selected annotation when switching editor tabs', async ({ page }: { page: Page }): Promise<void> => {
+  const editor: Locator = await openNode(page, 'Annotation');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await editor.getByRole('button', { name: 'paragraph', exact: true }).click();
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
+
+  for (const section of ['Properties', 'Relationships']) {
+    await editor.getByRole('button', { name: section, exact: true }).click();
+    await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+
+    await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
+  }
+});
+
+test('keeps annotation selection through several back and forward steps', async ({ page }: { page: Page }): Promise<void> => {
+  const editor: Locator = await openNode(page, 'Annotation');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await editor.getByRole('button', { name: 'paragraph', exact: true }).click();
+  await editor
+    .getByRole('region', { name: /^Annotates\b/ })
+    .getByRole('button', { name: 'Text', exact: true })
+    .click();
+  await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Text');
+  await editor.getByRole('button', { name: 'Relationships', exact: true }).click();
+  await editor.locator('nori-relationship-row').getByRole('button', { name: 'Letter', exact: true }).click();
+  await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Letter');
+  await editor.getByRole('button', { name: 'Back to Text', exact: true }).click();
+  await editor.getByRole('button', { name: 'Back to Annotation', exact: true }).click();
+
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
+  await editor.getByRole('button', { name: 'Forward to Text', exact: true }).click();
+  await expect(editor.getByRole('button', { name: 'Relationships', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await editor.getByRole('button', { name: 'Forward to Letter', exact: true }).click();
+  await editor.getByRole('button', { name: 'Back to Text', exact: true }).click();
+  await editor.getByRole('button', { name: 'Back to Annotation', exact: true }).click();
+
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
 });

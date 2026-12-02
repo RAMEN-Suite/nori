@@ -21,6 +21,7 @@ import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { WorkspaceService } from '../workspace.service';
+import { type AnnotationSourceSelection } from '../../../models/annotation-source-selection';
 import { type NodeDefinition } from '../../../models/workspace-details';
 
 type PropertySection = 'properties' | 'shapes' | 'relationships';
@@ -33,6 +34,7 @@ interface PropertySelection {
   readonly modelId: string;
   readonly nodeId: string;
   readonly attributeId: string | null;
+  readonly annotation?: AnnotationSourceSelection | null;
 }
 
 interface PropertyHistoryEntry {
@@ -155,11 +157,20 @@ export class PropertyEditingService {
 
     if (!modelId || !nodeId) return;
 
+    const previous: PropertySelection | null = this.selection();
+
     this.selection.set({
+      annotation: previous?.modelId === modelId && previous.nodeId === nodeId ? previous.annotation : null,
       modelId,
       nodeId,
       attributeId: attributeId === undefined ? (this.workspace.queries.currentNode()?.attributes[0]?.id ?? null) : attributeId,
     });
+  }
+
+  public rememberAnnotation(annotation: AnnotationSourceSelection | null): void {
+    this.selection.update((current: PropertySelection | null): PropertySelection | null =>
+      current ? { ...current, annotation } : null,
+    );
   }
 
   public close(): void {
@@ -260,6 +271,7 @@ export class PropertyEditingService {
     );
 
     if (navigated) {
+      this.rememberAnnotation(entry.selection.annotation ?? null);
       this.setSection(entry.section);
       source.update((entries: readonly PropertyHistoryEntry[]): PropertyHistoryEntry[] => entries.slice(0, -1));
       destination.update((entries: readonly PropertyHistoryEntry[]): PropertyHistoryEntry[] => [...entries, current]);

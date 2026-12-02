@@ -54,7 +54,8 @@ import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.compone
 import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
-import { ShapeEditorComponent, type AnnotationSourceSelection } from './shape-editor/shape-editor.component';
+import { ShapeEditorComponent } from './shape-editor/shape-editor.component';
+import { type AnnotationSourceSelection } from '../../../../models/annotation-source-selection';
 import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
 import { PropertyListComponent } from './property-list/property-list.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
@@ -380,8 +381,17 @@ export class PropertyEditorComponent {
 
     if (!this.canRunAction()) return;
 
+    this.rememberAnnotationSelection();
     this.hoveredRelationship.set(null);
     this.editing.setSection(value);
+
+    if (value === 'shapes')
+      afterNextRender(
+        (): void => {
+          this.restoreAnnotationSelection();
+        },
+        { injector: this.injector },
+      );
   }
 
   private initializeSuggestionPanelMotion(): void {
@@ -613,6 +623,7 @@ export class PropertyEditorComponent {
   private async changeNode(action: () => Promise<boolean>, options: NodeChangeOptions = {}): Promise<void> {
     if (this.isActionPending()) return;
 
+    this.rememberAnnotationSelection();
     this.isSwitchingNode.set(true);
 
     try {
@@ -631,7 +642,7 @@ export class PropertyEditorComponent {
 
       if (!navigated) return;
 
-      if (options.restoreFocus?.()) return;
+      if (this.restoreAnnotationSelection() || options.restoreFocus?.()) return;
 
       if (options.focusProperty) this.focusDetail(true);
       else this.focusScreenHeading();
@@ -640,6 +651,18 @@ export class PropertyEditorComponent {
     } finally {
       this.isSwitchingNode.set(false);
     }
+  }
+
+  private rememberAnnotationSelection(): void {
+    const editor: ShapeEditorComponent | undefined = this.shapeEditor();
+
+    if (editor) this.editing.rememberAnnotation(editor.captureSourceSelection() ?? null);
+  }
+
+  private restoreAnnotationSelection(): boolean {
+    const annotation: AnnotationSourceSelection | null | undefined = this.editing.current()?.annotation;
+
+    return !!annotation && (this.shapeEditor()?.restoreSourceSelection(annotation) ?? false);
   }
 
   private waitForRender(): Promise<void> {
