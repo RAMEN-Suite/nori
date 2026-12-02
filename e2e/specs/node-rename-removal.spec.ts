@@ -24,7 +24,7 @@ for (const scenario of scenarios) {
 
     if (scenario.invalid) {
       await name.press('Enter');
-      await expect(name).toHaveAttribute('aria-invalid', 'true');
+      await expect(page.getByRole('alert').filter({ hasText: 'Name already in use' })).toContainText('Person');
     }
 
     await expect(name).toHaveValue(scenario.draft);

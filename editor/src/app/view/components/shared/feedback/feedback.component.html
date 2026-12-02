@@ -14,6 +14,7 @@
     @if (description()) {
       <span class="feedback-description">{{ description() }}</span>
     }
+    <ng-content select="[feedbackDescription]" />
   </div>
   @if (kind() !== 'hint') {
     <div class="feedback-actions">

@@ -682,7 +682,13 @@
     },
     "annotationDictionaries": "Annotation vocabularies",
     "classifierNameInvalid": "Use 1–40 characters. Start with a letter; use letters, numbers or underscores.",
-    "classifierNameTaken": "This name is already used by a node or data type available here. Choose another name."
+    "classifierNameTaken": "This name is already used by a node or data type available here. Choose another name.",
+    "nameConflict": {
+      "title": "Name already in use",
+      "node": "{{name}} is already a node in {{model}}.\nChoose another name.",
+      "dataType": "{{name}} is already a data type in {{model}}.\nChoose another name.",
+      "unavailable": "The conflicting definition could not be opened."
+    }
   },
   "viewport": {
     "title": "Use Nori on a computer",

@@ -1,6 +1,8 @@
 import { afterNextRender, DestroyRef, inject, Injector, signal, type Signal, type WritableSignal } from '@angular/core';
 
 import { FieldValidationError } from '../../../../models/field-validation-error';
+import { NameConflictError } from '../../../../models/name-conflict-error';
+import { NameConflictFeedbackService } from '../../../../services/interaction/name-conflict-feedback.service';
 
 /** State for one inline rename at a time: draft, saving flag, error and focus restoration. */
 export class InlineRename<T> {
@@ -8,6 +10,7 @@ export class InlineRename<T> {
   private readonly injector: Injector = inject(Injector);
   private readonly saving: WritableSignal<boolean> = signal(false);
   private session: number = 0;
+  private conflicts: NameConflictFeedbackService | undefined;
   public readonly error: WritableSignal<string | null> = signal(null);
   public readonly draft: WritableSignal<string> = signal('');
   public readonly isSaving: Signal<boolean> = this.saving.asReadonly();
@@ -16,14 +19,18 @@ export class InlineRename<T> {
     private readonly target: WritableSignal<T | null>,
     private readonly context: () => unknown,
     private readonly reportError: (error: unknown) => void,
-  ) {}
+  ) {
+    this.destroyRef.onDestroy((): void => this.conflicts?.dismiss());
+  }
 
   public change(value: string): void {
+    this.conflicts?.dismiss();
     this.draft.set(value);
     this.error.set(null);
   }
 
   public start(target: T, name: string): void {
+    this.conflicts?.dismiss();
     this.session++;
     this.error.set(null);
     this.draft.set(name);
@@ -31,6 +38,7 @@ export class InlineRename<T> {
   }
 
   public cancel(): T | null {
+    this.conflicts?.dismiss();
     const target: T | null = this.target();
 
     this.session++;
@@ -80,11 +88,22 @@ export class InlineRename<T> {
         finish();
       }
     } catch (error: unknown) {
-      if (error instanceof FieldValidationError && error.field === 'name') {
-        if (this.isCurrent(session, context, target)) this.error.set(error.message);
-      } else this.reportError(error);
+      this.handleError(error, this.isCurrent(session, context, target));
     } finally {
       this.saving.set(false);
     }
+  }
+
+  private handleError(error: unknown, isCurrent: boolean): void {
+    if (error instanceof NameConflictError) {
+      if (!isCurrent) return;
+
+      this.conflicts = this.injector.get(NameConflictFeedbackService);
+      this.conflicts.show(error, (): void => {
+        this.cancel();
+      });
+    } else if (error instanceof FieldValidationError && error.field === 'name') {
+      if (isCurrent) this.error.set(error.message);
+    } else this.reportError(error);
   }
 }

@@ -2,7 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
+  Injector,
   input,
   signal,
   type InputSignal,
@@ -17,6 +19,8 @@ import { ModelNames, type Node } from '@ramen-suite/core/model';
 import { Input } from '@sushi-kit/angular';
 
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
+import { NameConflictError } from '../../../../models/name-conflict-error';
+import { NameConflictFeedbackService } from '../../../../services/interaction/name-conflict-feedback.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { nameLength } from '../../../../utils/model-names';
@@ -30,6 +34,7 @@ import { DescriptionFieldComponent } from '../../shared/description-field/descri
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {
+  private readonly injector: Injector = inject(Injector);
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
   protected readonly dialogs: DialogService = inject(DialogService);
@@ -40,13 +45,6 @@ export class NodeEditDialog implements OnInit {
 
   protected readonly draftName: WritableSignal<string> = signal('');
   protected readonly draftDescription: WritableSignal<string> = signal('');
-  protected readonly hasDuplicateName: Signal<boolean> = computed((): boolean => {
-    const name: string = ModelNames.toPascalName(this.draftName().trim());
-
-    return this.workspace.queries
-      .currentNodes()
-      .some((entry: Node): boolean => entry.id !== this.node().id && entry.name === name);
-  });
   protected readonly nameIssue: Signal<string | null> = computed(
     (): 'editor.classifierNameInvalid' | 'editor.nodeNameRequired' | 'editor.nodeNameTaken' | null => {
       const name: string = ModelNames.normaliseClassifierName(this.draftName().trim());
@@ -55,13 +53,18 @@ export class NodeEditDialog implements OnInit {
 
       if (nameLength(name) > ModelNames.CLASSIFIER_MAX_LENGTH) return 'editor.classifierNameInvalid';
 
-      return this.hasDuplicateName() ? 'editor.nodeNameTaken' : null;
+      return null;
     },
   );
   private readonly projects: ProjectService = inject(ProjectService);
   private saveQueue: Promise<void> = Promise.resolve();
   private lastSaved: string = '';
   private latestDraft: string = '';
+  private conflicts: NameConflictFeedbackService | undefined;
+
+  public constructor() {
+    inject(DestroyRef).onDestroy((): void => this.conflicts?.dismiss());
+  }
 
   public ngOnInit(): void {
     this.draftName.set(this.node().name);
@@ -70,6 +73,7 @@ export class NodeEditDialog implements OnInit {
   }
 
   protected updateName(value: string): void {
+    this.conflicts?.dismiss();
     this.draftName.set(value);
     this.saveChanges();
   }
@@ -105,9 +109,17 @@ export class NodeEditDialog implements OnInit {
 
         if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
       } catch (error: unknown) {
-        if (this.dialogs.current() === dialog) this.dialogs.error.set(error instanceof Error ? error.message : String(error));
-        else this.projects.reportError(error);
+        this.handleSaveError(error, dialog);
       }
     });
+  }
+
+  private handleSaveError(error: unknown, dialog: OpenDialog | null): void {
+    if (error instanceof NameConflictError && this.dialogs.current() === dialog) {
+      this.conflicts = this.injector.get(NameConflictFeedbackService);
+      this.conflicts.show(error, (): void => this.dialogs.close());
+    } else if (this.dialogs.current() === dialog) {
+      this.dialogs.error.set(error instanceof Error ? error.message : String(error));
+    } else this.projects.reportError(error);
   }
 }

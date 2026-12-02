@@ -682,7 +682,13 @@
     },
     "annotationDictionaries": "Vocabulaires d’annotation",
     "classifierNameInvalid": "1 à 40 caractères : une lettre d’abord, puis lettres, chiffres ou tirets bas.",
-    "classifierNameTaken": "Ce nom est déjà utilisé ici par un nœud ou un type de données. Choisissez un autre nom."
+    "classifierNameTaken": "Ce nom est déjà utilisé ici par un nœud ou un type de données. Choisissez un autre nom.",
+    "nameConflict": {
+      "title": "Nom déjà utilisé",
+      "node": "{{name}} est déjà un nœud dans {{model}}.\nChoisissez un autre nom.",
+      "dataType": "{{name}} est déjà un type de données dans {{model}}.\nChoisissez un autre nom.",
+      "unavailable": "La définition existante n’a pas pu être ouverte."
+    }
   },
   "viewport": {
     "title": "Utilisez Nori sur un ordinateur",

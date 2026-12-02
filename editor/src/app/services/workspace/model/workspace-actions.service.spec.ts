@@ -759,3 +759,25 @@ it('limits property names by code points, not UTF-16 units', async (): Promise<v
     'editor.propertyNameTooLong',
   );
 });
+
+it('identifies the exact data type blocking a node rename without changing the model', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = await actions.createNode({ name: 'Letter', baseNodeId: RAMEN_ELEMENT.CONTENT });
+  const dataType: DataType = await actions.createDataType({ name: 'Shelfmark', baseType: 'String' });
+  const before: readonly Model[] = store.getModels();
+
+  await expect(actions.updateNode(node.id, { name: dataType.name })).rejects.toMatchObject({
+    field: 'name',
+    conflict: {
+      kind: 'DataType',
+      name: dataType.name,
+      modelId: store.currentModel()?.id,
+      elementId: dataType.id,
+      location: { projectId: 'project', levelIndex: 1 },
+    },
+  });
+
+  expect(store.getModels()).toEqual(before);
+  expect(store.getDraft().getNode(node.id)?.name).toBe('Letter');
+});

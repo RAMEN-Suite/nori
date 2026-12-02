@@ -24,7 +24,7 @@
     [motion]="appearance.isMotionEnabled() ? 'fade' : 'none'"
     [closeOnEscape]="!dialogs.isPending()"
     [closeOnBackdrop]="!!content()?.closeOnBackdrop && !dialogs.isPending()"
-    (closed)="handleClosed(dialog)"
+    (closed)="handleClosed(dialog, frame)"
   >
     @if (content(); as current) {
       <header suiDialogHeader class="min-h-14">

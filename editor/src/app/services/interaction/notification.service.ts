@@ -6,11 +6,19 @@ import { type FeedbackSeverity } from '../../models/feedback';
 
 export type NotificationStatus = FeedbackSeverity;
 
+export interface NotificationLink {
+  readonly label: string;
+  readonly href: string;
+  readonly open: () => void | Promise<void>;
+}
+
 export interface NotificationOptions {
   readonly status: NotificationStatus;
   readonly message: string;
   readonly title?: string;
   readonly action?: never;
+  readonly link?: NotificationLink;
+  readonly emphasis?: readonly string[];
 }
 
 export interface StatusNotification extends NotificationOptions {
@@ -55,6 +63,17 @@ export class NotificationService {
 
     this.clearTimer();
     this.state.set(null);
+  }
+
+  public async followLink(notification: StatusNotification): Promise<void> {
+    if (this.current()?.id !== notification.id || !notification.link) return;
+
+    try {
+      await notification.link.open();
+      this.dismiss(notification.id);
+    } catch (error: unknown) {
+      this.show({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+    }
   }
 
   public pause(): void {

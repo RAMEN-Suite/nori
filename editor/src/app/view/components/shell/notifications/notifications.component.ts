@@ -1,11 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   inject,
   input,
   type InputSignal,
+  type Signal,
   signal,
   type WritableSignal,
   untracked,
@@ -17,8 +19,9 @@ import { Button } from '@sushi-kit/angular';
 
 import { FeedbackOverlayDirective } from '../../../../directives/feedback-overlay.directive';
 import { FeedbackComponent } from '../../shared/feedback/feedback.component';
-import { NotificationService } from '../../../../services/interaction/notification.service';
+import { NotificationService, type StatusNotification } from '../../../../services/interaction/notification.service';
 import { ApplicationState } from '../../../../states/application.state';
+import { notificationMessageParts, type NotificationMessagePart } from '../../../../utils/notification-message';
 
 @Component({
   selector: 'nori-notifications',
@@ -32,6 +35,16 @@ export class NotificationsComponent {
   public readonly visible: InputSignal<boolean> = input(true);
   protected readonly appearance: ApplicationState = inject(ApplicationState);
   protected readonly notifications: NotificationService = inject(NotificationService);
+  protected readonly isVisible: Signal<boolean> = computed((): boolean => this.visible() || !!this.notifications.current()?.link);
+  protected readonly messageParts: Signal<readonly NotificationMessagePart[]> = computed(
+    (): readonly NotificationMessagePart[] => {
+      const notification: StatusNotification | null = this.notifications.current();
+
+      return notification
+        ? notificationMessageParts(notification.message, notification.emphasis ?? [], notification.link?.label)
+        : [];
+    },
+  );
   private readonly interactions: WritableSignal<Readonly<Record<'hover' | 'focus', boolean>>> = signal({
     hover: false,
     focus: false,
@@ -73,5 +86,10 @@ export class NotificationsComponent {
       return;
 
     this.setInteraction('focus', false);
+  }
+
+  protected openLink(event: MouseEvent, notification: StatusNotification): void {
+    event.preventDefault();
+    void this.notifications.followLink(notification);
   }
 }

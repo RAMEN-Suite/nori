@@ -142,7 +142,9 @@ export class DialogHostComponent {
     this.dialogs.isDetailsOpen.set(false);
   }
 
-  protected handleClosed(dialog: Dialog): void {
+  protected handleClosed(dialog: Dialog, frame: OpenDialog): void {
+    if (this.dialogs.current() !== frame) return;
+
     if (this.dialogs.isPending()) {
       dialog.show();
 

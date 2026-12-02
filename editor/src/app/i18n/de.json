@@ -682,7 +682,13 @@
     },
     "annotationDictionaries": "Annotationsvokabulare",
     "classifierNameInvalid": "Verwende 1–40 Zeichen. Beginne mit einem Buchstaben; erlaubt sind Buchstaben, Zahlen und Unterstriche.",
-    "classifierNameTaken": "Dieser Name wird hier bereits von einem Knoten oder Datentyp verwendet. Wähle einen anderen Namen."
+    "classifierNameTaken": "Dieser Name wird hier bereits von einem Knoten oder Datentyp verwendet. Wähle einen anderen Namen.",
+    "nameConflict": {
+      "title": "Name bereits vergeben",
+      "node": "{{name}} ist bereits ein Knoten in {{model}}.\nWähle einen anderen Namen.",
+      "dataType": "{{name}} ist bereits ein Datentyp in {{model}}.\nWähle einen anderen Namen.",
+      "unavailable": "Die vorhandene Definition konnte nicht geöffnet werden."
+    }
   },
   "viewport": {
     "title": "Nori am Computer nutzen",

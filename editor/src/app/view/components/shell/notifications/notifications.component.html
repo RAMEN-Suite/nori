@@ -2,11 +2,11 @@
   @if (notifications.current(); as notification) {
     <nori-feedback
       class="notification-window"
-      *noriFeedbackOverlay="visible()"
+      *noriFeedbackOverlay="isVisible()"
       kind="status"
       [severity]="notification.status"
       [title]="notification.title"
-      [description]="notification.message"
+      [description]="notification.link ? '' : notification.message"
       [animate.enter]="appearance.isMotionEnabled() ? 'feedback-enter' : ''"
       [animate.leave]="appearance.isMotionEnabled() ? 'feedback-leave' : ''"
       (pointerenter)="setInteraction('hover', true)"
@@ -14,6 +14,24 @@
       (focusin)="setInteraction('focus', true)"
       (focusout)="handleFocusOut($event)"
     >
+      <span feedbackDescription class="text-xs leading-relaxed font-normal whitespace-pre-line" [class.hidden]="!notification.link">
+        @for (part of messageParts(); track $index) {
+          @if (part.linked && notification.link; as link) {
+            <a
+              class="underline underline-offset-2"
+              [class.font-semibold]="part.emphasis"
+              [href]="link.href"
+              [textContent]="part.text"
+              (pointerdown)="$event.preventDefault()"
+              (click)="openLink($event, notification)"
+            ></a>
+          } @else if (part.emphasis) {
+            <strong class="font-semibold" [textContent]="part.text"></strong>
+          } @else {
+            <span [textContent]="part.text"></span>
+          }
+        }
+      </span>
       <button
         feedbackDismiss
         suiButton

@@ -682,7 +682,13 @@
     },
     "annotationDictionaries": "Vocabularios de anotación",
     "classifierNameInvalid": "De 1 a 40 caracteres: empieza con letra; usa letras, números o guiones bajos.",
-    "classifierNameTaken": "Este nombre ya lo usa aquí un nodo o un tipo de datos. Elige otro nombre."
+    "classifierNameTaken": "Este nombre ya lo usa aquí un nodo o un tipo de datos. Elige otro nombre.",
+    "nameConflict": {
+      "title": "Nombre ya utilizado",
+      "node": "{{name}} ya es un nodo en {{model}}.\nElige otro nombre.",
+      "dataType": "{{name}} ya es un tipo de datos en {{model}}.\nElige otro nombre.",
+      "unavailable": "No se pudo abrir la definición existente."
+    }
   },
   "viewport": {
     "title": "Usa Nori en un ordenador",

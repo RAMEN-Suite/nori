@@ -63,7 +63,7 @@ export class FeedbackOverlayDirective {
 
     if (this.layer.parentElement !== parent) {
       // Preserve popover state and running animations while moving into/out of a modal.
-      if (this.layer.isConnected) parent.moveBefore(this.layer, null);
+      if (this.layer.isConnected && typeof parent.moveBefore === 'function') parent.moveBefore(this.layer, null);
       else parent.append(this.layer);
 
       // A newly opened modal is above existing popovers in the top-layer stack.
