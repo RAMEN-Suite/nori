@@ -59,6 +59,7 @@ import { type AnnotationSourceSelection } from '../../../../models/annotation-so
 import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
 import { PropertyListComponent } from './property-list/property-list.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 
 interface RelationshipRow {
   readonly relation: Relation;
@@ -92,6 +93,7 @@ interface NodeChangeOptions {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(keydown.escape)': 'handleEscape($event)', '(document:keydown)': 'handleShortcut($event)' },
   imports: [
+    EmptyStateComponent,
     LucideX,
     LucideUndo2,
     LucideRedo2,

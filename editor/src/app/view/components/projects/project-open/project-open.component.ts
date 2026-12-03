@@ -27,11 +27,15 @@ import { NavigationService } from '../../../../services/interaction/navigation.s
 import { ProjectService } from '../../../../services/projects/project.service';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-project-open',
   imports: [
+    SettingsHeadingDirective,
+    EmptyStateComponent,
     FormsModule,
     DatePipe,
     TranslocoDirective,

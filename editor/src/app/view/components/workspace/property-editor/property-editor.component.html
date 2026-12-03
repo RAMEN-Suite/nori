@@ -102,7 +102,7 @@
           (inspect)="inspectNode($event)"
         >
           <nori-node-context-panel
-            class="bg-base-100 min-h-[var(--nori-node-context-height)] shrink-0 rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+            class="bg-base-100 min-h-[var(--nori-node-context-height)] shrink-0 rounded-(--nori-radius) border border-[var(--nori-border)]"
             [inert]="!!shapeEditor()?.isPending()"
             [disabled]="areControlsUnavailable()"
             [previousName]="editing.previous()?.name ?? null"
@@ -138,7 +138,7 @@
           }
           @case ('relationships') {
             <section
-              class="property-surface property-list-window nori-scroll-frame bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+              class="property-surface property-list-window nori-scroll-frame bg-base-100 h-full min-h-0 min-w-0 overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
               [attr.aria-label]="t('editor.nodeWorkspace.relationships')"
             >
               <div
@@ -149,7 +149,7 @@
                 @if (workspace.store.currentModel(); as model) {
                   <sui-accordion class="relationship-groups" size="sm" variant="separated" multiple [(value)]="expandedRelationshipGroups">
                     <ng-template suiAccordionHeader let-item>
-                      <span class="text-base-content/60 flex min-w-0 items-center gap-3 text-sm font-medium select-none">
+                      <span class="flex min-w-0 items-center gap-3 text-sm font-medium text-(--sui-color-muted) select-none">
                         <span class="truncate">{{ item.label }}</span>
                         <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
                       </span>
@@ -180,7 +180,7 @@
                             />
                           </li>
                         } @empty {
-                          <li class="text-base-content/60 text-sm">{{ t('editor.nodeWorkspace.noRelationships') }}</li>
+                          <li><nori-empty-state compact [message]="t('editor.nodeWorkspace.noRelationships')" /></li>
                         }
                       </ul>
                     </ng-template>
@@ -192,7 +192,7 @@
           }
           @default {
             <section
-              class="property-surface property-detail property-list-window bg-base-100 flex h-full min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+              class="property-surface property-detail property-list-window bg-base-100 flex h-full min-h-0 min-w-0 flex-col overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
               tabindex="-1"
               [attr.aria-label]="t('editor.editProperties')"
             >
@@ -207,7 +207,7 @@
         }
         @if (editing.section() !== 'relationships') {
           <section
-            class="property-reserved-panel bg-base-100 w-full min-w-0 shrink-0 overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+            class="property-reserved-panel bg-base-100 w-full min-w-0 shrink-0 overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
             data-nori-motion
             [inert]="editing.section() === 'properties' && !propertySuggestions()?.hasSuggestions()"
             [attr.aria-hidden]="editing.section() === 'properties' && !propertySuggestions()?.hasSuggestions() ? true : null"

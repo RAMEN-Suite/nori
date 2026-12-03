@@ -78,7 +78,7 @@
                 <span class="min-w-0 flex-1 text-left">
                   <span class="block truncate text-sm font-medium">{{ row.annotation.type }}</span>
                   @if (row.properties) {
-                    <span class="text-base-content/60 mt-1 block truncate text-xs font-normal">{{ row.properties }}</span>
+                    <span class="mt-1 block truncate text-xs font-normal text-(--sui-color-muted)">{{ row.properties }}</span>
                   }
                   @if (mode() === 'import' && row.missing.length) {
                     <span class="nori-field-error mt-1 block text-xs font-normal">{{
@@ -91,7 +91,7 @@
                     }}</span>
                   }
                   @if (mode() === 'import' && row.inherited) {
-                    <span class="text-base-content/60 mt-1 block text-xs font-normal">{{ t('editor.shapes.transfer.inherited') }}</span>
+                    <span class="mt-1 block text-xs font-normal text-(--sui-color-muted)">{{ t('editor.shapes.transfer.inherited') }}</span>
                   }
                 </span>
                 @if (mode() === 'import' && row.existing) {
@@ -120,36 +120,25 @@
           </ng-template>
         </sui-list>
         @if (!filteredRows().length) {
-          <p class="text-base-content/60 px-3 py-2 text-xs">{{ t('editor.shapes.noMatches') }}</p>
+          <nori-empty-state [message]="t('editor.shapes.noMatches')"
+            ><svg emptyStateIcon lucideSearch aria-hidden="true"></svg
+          ></nori-empty-state>
         }
       </div>
       <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
     </div>
   } @else if (mode() === 'export') {
-    <p class="text-base-content/60 text-sm">{{ t('editor.shapes.transfer.empty') }}</p>
+    <nori-empty-state [message]="t('editor.shapes.transfer.empty')"
+      ><svg emptyStateIcon lucideTags aria-hidden="true"></svg
+    ></nori-empty-state>
   }
   @if (rows().length) {
-    <div class="relative">
-      <input
-        suiInput
-        fluid
-        type="search"
-        size="sm"
-        class="h-10 pe-9"
-        autocomplete="off"
-        spellcheck="false"
-        [attr.aria-label]="t('editor.shapes.find')"
-        [placeholder]="t('editor.shapes.find')"
-        [value]="search()"
-        [disabled]="dialogs.isPending()"
-        (input)="changeSearch($event)"
-      />
-      <svg
-        lucideSearch
-        class="text-base-content/55 pointer-events-none absolute end-3 top-1/2 z-1 size-4 -translate-y-1/2"
-        aria-hidden="true"
-      ></svg>
-    </div>
+    <nori-search-field
+      [label]="t('editor.shapes.find')"
+      [value]="search()"
+      [disabled]="dialogs.isPending()"
+      (valueChange)="search.set($event)"
+    />
   }
   <footer class="nori-dialog-actions">
     <button

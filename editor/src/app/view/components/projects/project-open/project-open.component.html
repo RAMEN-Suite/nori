@@ -11,11 +11,11 @@
           />
         </span>
       </div>
-      <p class="text-base-content/65 leading-relaxed">{{ t('open.description') }}</p>
+      <p class="leading-relaxed text-(--sui-color-muted)">{{ t('open.description') }}</p>
     </div>
 
     <label class="flex flex-col gap-2">
-      <span class="font-medium">{{ t('open.search') }}</span>
+      <span noriSettingsHeading>{{ t('open.search') }}</span>
       <input
         suiInput
         fluid
@@ -32,7 +32,7 @@
       <p suiMessage severity="error" role="alert">{{ message }}</p>
     }
     @if (isLoading()) {
-      <p class="text-base-content/60 py-8 text-center" role="status">{{ t('open.loading') }}</p>
+      <p class="py-8 text-center text-(--sui-color-muted)" role="status">{{ t('open.loading') }}</p>
     } @else if (projectList().length) {
       <sui-list
         class="project-list min-h-0 flex-1 overflow-y-auto"
@@ -103,11 +103,11 @@
         </ng-template>
       </sui-list>
     } @else {
-      <div class="flex flex-col items-center gap-3 py-8 text-center" role="status">
-        <svg lucideSearch class="text-base-content/35 size-8" aria-hidden="true"></svg>
-        <p class="font-medium">{{ t(hasSavedProjects() ? 'open.noMatches' : 'open.empty') }}</p>
-        <p class="text-base-content/60 text-sm">{{ t(hasSavedProjects() ? 'open.noMatchesHint' : 'open.emptyHint') }}</p>
-      </div>
+      <nori-empty-state
+        [message]="t(hasSavedProjects() ? 'open.noMatches' : 'open.empty')"
+        [hint]="t(hasSavedProjects() ? 'open.noMatchesHint' : 'open.emptyHint')"
+        ><svg emptyStateIcon lucideSearch aria-hidden="true"></svg
+      ></nori-empty-state>
     }
   </div>
 </sui-card>

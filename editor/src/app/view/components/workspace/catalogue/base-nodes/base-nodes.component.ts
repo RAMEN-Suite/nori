@@ -10,10 +10,9 @@ import {
   type WritableSignal,
   DestroyRef,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideBox, LucideChevronRight, LucideGitBranch, LucideTrash, LucidePlus, LucideSearch } from '@lucide/angular';
+import { LucideBox, LucideChevronRight, LucideGitBranch, LucideTrash, LucidePlus } from '@lucide/angular';
 import { type NodeSuggestion, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -21,7 +20,6 @@ import {
   AccordionIndicatorTemplate,
   AccordionItem,
   Button,
-  Input,
   List,
   ListItemTemplate,
   type ListTrackBy,
@@ -36,6 +34,8 @@ import { NodeEditingService } from '../../../../../services/workspace/editing/no
 import { updateSetMembership } from '../../../../../utils/collections';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
+import { SearchFieldComponent } from '../../../shared/search-field/search-field.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 
 interface BaseNodeGroup {
   readonly record: ModelRecord;
@@ -47,16 +47,16 @@ interface BaseNodeGroup {
   selector: 'nori-base-nodes',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyStateComponent,
+    SearchFieldComponent,
     ScrollOverflowDirective,
     ScrollHintsComponent,
-    FormsModule,
     TranslocoDirective,
     Accordion,
     AccordionItem,
     AccordionHeaderTemplate,
     AccordionIndicatorTemplate,
     Button,
-    Input,
     List,
     ListItemTemplate,
     TooltipDirective,
@@ -65,7 +65,6 @@ interface BaseNodeGroup {
     LucideGitBranch,
     LucideTrash,
     LucidePlus,
-    LucideSearch,
   ],
   templateUrl: './base-nodes.component.html',
   styleUrl: './base-nodes.component.scss',

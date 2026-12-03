@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   <section
-    class="property-surface shape-list bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+    class="property-surface shape-list bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
     [attr.aria-label]="t('editor.shapes.title')"
     [inert]="(isPending() && !isSavingSettings()) || switchingNode()"
   >
@@ -19,7 +19,7 @@
               (valueChange)="handleGroupExpansion(group.modelId, $event)"
             >
               <ng-template suiAccordionHeader let-item let-expanded="expanded">
-                <span class="text-base-content/60 flex min-w-0 items-center gap-2 text-sm font-medium select-none">
+                <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-(--sui-color-muted) select-none">
                   <span class="shrink-0 transition-transform" [class.rotate-90]="expanded" aria-hidden="true">
                     <svg lucideChevronRight class="size-3.5"></svg>
                   </span>
@@ -166,38 +166,15 @@
           </section>
         }
         @if (shapes().length && !filteredShapes().length) {
-          <div class="editor-list-empty" role="status">
-            <svg lucideTags class="text-base-content/30 size-6" aria-hidden="true"></svg>
-            <p class="text-base-content/60 max-w-64 text-sm">{{ t('editor.shapes.noMatches') }}</p>
-          </div>
+          <nori-empty-state [message]="t('editor.shapes.noMatches')"
+            ><svg emptyStateIcon lucideTags aria-hidden="true"></svg
+          ></nori-empty-state>
         }
       </div>
       <nori-scroll-hints [up]="shapeScroll.canScrollUp()" [down]="shapeScroll.canScrollDown()" />
     </div>
     <footer class="shrink-0 px-3 pt-1 pb-3">
-      <div class="relative">
-        <input
-          suiInput
-          fluid
-          type="search"
-          size="sm"
-          id="annotation-search"
-          name="annotationSearch"
-          class="pe-9"
-          autocomplete="off"
-          spellcheck="false"
-          [attr.aria-label]="t('editor.shapes.find')"
-          [placeholder]="t('editor.shapes.find')"
-          [ngModel]="search()"
-          (ngModelChange)="changeSearch($event)"
-          (keydown.escape)="clearSearch($event)"
-        />
-        <svg
-          lucideSearch
-          class="text-base-content/55 pointer-events-none absolute end-3 top-1/2 z-1 size-4 -translate-y-1/2"
-          aria-hidden="true"
-        ></svg>
-      </div>
+      <nori-search-field [label]="t('editor.shapes.find')" [value]="search()" (valueChange)="changeSearch($event)" />
     </footer>
   </section>
 
@@ -205,7 +182,7 @@
     <div class="shape-windows" [class.has-detail]="detail() !== 'empty'" [inert]="(isPending() && !isSavingSettings()) || switchingNode()">
       @if (selected() || isCreating()) {
         <section
-          class="property-surface shape-window bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+          class="property-surface shape-window bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
           tabindex="-1"
           [attr.aria-label]="t('editor.shapes.details')"
         >
@@ -257,7 +234,7 @@
                     @if (typeError; as message) {
                       <span id="annotation-name-error" class="nori-field-error" role="alert">{{ message }}</span>
                     } @else {
-                      <span id="annotation-name-hint" class="text-base-content/60 text-xs">{{ t('editor.shapes.nameHint') }}</span>
+                      <span id="annotation-name-hint" class="text-xs text-(--sui-color-muted)">{{ t('editor.shapes.nameHint') }}</span>
                     }
                   </div>
                   <nori-description-field
@@ -381,7 +358,7 @@
         </section>
       } @else {
         <section
-          class="property-surface shape-window bg-base-100 text-base-content/60 flex min-h-0 min-w-0 flex-col items-center justify-center gap-3 rounded-[var(--nori-radius)] border border-[var(--nori-border)] p-8 text-center"
+          class="property-surface shape-window bg-base-100 flex min-h-0 min-w-0 flex-col items-center justify-center gap-3 rounded-(--nori-radius) border border-[var(--nori-border)] p-8 text-center text-(--sui-color-muted)"
         >
           <svg lucideTags class="size-6" aria-hidden="true"></svg>
           <p class="text-sm">{{ t('editor.shapes.selectShape') }}</p>
@@ -390,12 +367,12 @@
 
       @if (detail() !== 'empty' && selected(); as entry) {
         <section
-          class="property-surface shape-detail-window bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+          class="property-surface shape-detail-window bg-base-100 flex min-h-0 min-w-0 flex-col overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
           tabindex="-1"
           [attr.aria-labelledby]="'shape-detail-title'"
         >
           <header class="flex min-h-12 shrink-0 items-center gap-2 pt-2 pr-2 pl-5.5">
-            <p id="shape-detail-title" class="text-base-content/60 min-w-0 flex-1 truncate text-xs">
+            <p id="shape-detail-title" class="min-w-0 flex-1 truncate text-xs text-(--sui-color-muted)">
               @switch (detail()) {
                 @case ('shared') {
                   {{ t('editor.shapes.sharedProperty') }}

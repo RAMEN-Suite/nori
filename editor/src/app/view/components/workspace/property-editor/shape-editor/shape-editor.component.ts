@@ -39,7 +39,6 @@ import {
   LucideInfo,
   LucidePlus,
   LucideSave,
-  LucideSearch,
   LucideTags,
   LucideTrash,
   LucideUndo2,
@@ -109,6 +108,8 @@ import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annot
 import { AnnotationRuleRowComponent } from './annotation-rule-row/annotation-rule-row.component';
 import { availableName, copyName } from '../../../../../utils/model-names';
 import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
+import { SearchFieldComponent } from '../../../shared/search-field/search-field.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 
 interface ShapeEntry {
   readonly shape: AnnotationShape;
@@ -149,6 +150,8 @@ type LeaveScope = 'all' | 'detail';
   selector: 'nori-shape-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyStateComponent,
+    SearchFieldComponent,
     RefinementChipDirective,
     NgTemplateOutlet,
     FormsModule,
@@ -192,7 +195,6 @@ type LeaveScope = 'all' | 'detail';
     LucideInfo,
     LucidePlus,
     LucideSave,
-    LucideSearch,
     LucideTags,
     LucideTrash,
     LucideUndo2,
@@ -660,14 +662,6 @@ export class ShapeEditorComponent {
 
   protected changeSearch(value: string): void {
     this.search.set(value);
-  }
-
-  protected clearSearch(event: Event): void {
-    if (!this.search()) return;
-
-    event.preventDefault();
-    event.stopPropagation();
-    this.changeSearch('');
   }
 
   protected inspectOrigin(): void {

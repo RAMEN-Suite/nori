@@ -29,7 +29,7 @@ import {
   LucideListChecks,
   LucideListX,
 } from '@lucide/angular';
-import { Button, Input, List, ListItemTemplate, Message, Spinner } from '@sushi-kit/angular';
+import { Button, List, ListItemTemplate, Message, Spinner } from '@sushi-kit/angular';
 import { type Attribute, type DataType, type DataTypeSuggestion, type Model } from '@ramen-suite/core/model';
 import { RamenModelFormat, type RamenFile, type AnnotationShape } from '@ramen-suite/core/ramen';
 
@@ -50,6 +50,8 @@ import { WorkspaceService, type WorkspaceContext } from '../../../../services/wo
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
+import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 
 interface TransferRow {
   readonly annotation: TransferAnnotation;
@@ -64,9 +66,11 @@ interface TransferRow {
   selector: 'nori-annotation-transfer-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    LucideSearch,
+    EmptyStateComponent,
+    SearchFieldComponent,
     TranslocoDirective,
     Button,
-    Input,
     TooltipDirective,
     List,
     ListItemTemplate,
@@ -75,7 +79,6 @@ interface TransferRow {
     ScrollOverflowDirective,
     ScrollHintsComponent,
     LucideCheck,
-    LucideSearch,
     LucideFileOutput,
     LucideFileInput,
     LucidePlus,
@@ -275,10 +278,6 @@ export class AnnotationTransferDialog {
           : [];
       }),
     );
-  }
-
-  protected changeSearch(event: Event): void {
-    if (!this.dialogs.isPending() && event.target instanceof HTMLInputElement) this.search.set(event.target.value);
   }
 
   protected toggleAll(): void {

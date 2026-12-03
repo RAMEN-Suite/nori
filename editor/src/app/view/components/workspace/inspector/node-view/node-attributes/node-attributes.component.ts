@@ -12,6 +12,7 @@ import { WorkspaceService } from '../../../../../../services/workspace/workspace
 import { groupBy } from '../../../../../../utils/collections';
 import { ScrollHintsComponent } from '../../../../shared/scroll-hints/scroll-hints.component';
 import { NodeAttributeComponent } from './node-attribute/node-attribute.component';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
 interface InspectorProperty {
   readonly attribute: Attribute;
@@ -29,6 +30,7 @@ interface InspectorPropertyGroup {
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-attributes',
   imports: [
+    EmptyStateComponent,
     ScrollOverflowDirective,
     ScrollHintsComponent,
     TranslocoDirective,

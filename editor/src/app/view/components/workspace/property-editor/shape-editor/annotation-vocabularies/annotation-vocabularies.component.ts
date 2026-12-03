@@ -11,11 +11,10 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucidePlus, LucideCheck, LucideTags, LucideSearch } from '@lucide/angular';
-import { Button, Input, List, ListItemTemplate, Message } from '@sushi-kit/angular';
+import { Button, List, ListItemTemplate, Message } from '@sushi-kit/angular';
 import { RamenModelFormat, type AnnotationShape, type AnnotationShapeSuggestion } from '@ramen-suite/core/ramen';
 import { type Model, type Attribute } from '@ramen-suite/core/model';
 
@@ -36,6 +35,8 @@ import {
 import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 import { type InheritedAttribute } from '../../../../../../models/workspace-details';
+import { SearchFieldComponent } from '../../../../shared/search-field/search-field.component';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
 
 interface AvailableShape {
   readonly shape: AnnotationShape;
@@ -46,9 +47,9 @@ interface AvailableShape {
   selector: 'nori-annotation-vocabularies',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyStateComponent,
+    SearchFieldComponent,
     TranslocoDirective,
-    FormsModule,
-    Input,
     Button,
     List,
     ListItemTemplate,

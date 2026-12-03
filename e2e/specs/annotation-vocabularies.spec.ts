@@ -20,7 +20,7 @@ test('finds and adds an annotation from another vocabulary category', async ({ p
   const { editor, dialog }: { editor: Locator; dialog: Locator } = await openVocabulary(page);
 
   await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toHaveCount(0);
-  await dialog.getByRole('textbox', { name: 'Find an annotation type…', exact: true }).fill('watermark');
+  await dialog.getByRole('searchbox', { name: 'Find an annotation type…', exact: true }).fill('watermark');
   const results: Locator = dialog.getByRole('list', { name: 'Search results', exact: true });
   const watermark: Locator = results.getByRole('button', { name: 'Create: watermark', exact: true });
 
@@ -39,7 +39,7 @@ test('keeps global search across categories and restores category contents when 
   page: Page;
 }): Promise<void> => {
   const { dialog }: { editor: Locator; dialog: Locator } = await openVocabulary(page);
-  const search: Locator = dialog.getByRole('textbox', { name: 'Find an annotation type…', exact: true });
+  const search: Locator = dialog.getByRole('searchbox', { name: 'Find an annotation type…', exact: true });
 
   await expect(dialog.getByRole('button', { name: 'Text structure', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await search.fill('watermark');

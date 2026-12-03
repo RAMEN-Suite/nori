@@ -14,10 +14,9 @@ import {
   DestroyRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideBox, LucideChevronRight, LucideCopy, LucidePlus, LucideTrash, LucideSearch } from '@lucide/angular';
+import { LucideBox, LucideChevronRight, LucideCopy, LucidePlus, LucideTrash } from '@lucide/angular';
 import { ModelNames, ModelRef } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -26,7 +25,6 @@ import {
   AccordionIndicatorTemplate,
   AccordionItem,
   Button,
-  Input,
   List,
   ListItemTemplate,
   type ListTrackBy,
@@ -44,6 +42,8 @@ import { WorkspaceService } from '../../../../../services/workspace/workspace.se
 import { type NodeDefinition } from '../../../../../models/workspace-details';
 import { ApplicationState } from '../../../../../states/application.state';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
+import { SearchFieldComponent } from '../../../shared/search-field/search-field.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
 
 interface NodeItem {
   readonly value: string;
@@ -65,12 +65,12 @@ interface MutableNodeGroup extends Omit<NodeGroup, 'items'> {
   selector: 'nori-refinements',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmptyStateComponent,
+    SearchFieldComponent,
     ScrollOverflowDirective,
     ScrollHintsComponent,
     TranslocoDirective,
-    FormsModule,
     Button,
-    Input,
     List,
     ListItemTemplate,
     IconTooltipDirective,
@@ -85,7 +85,6 @@ interface MutableNodeGroup extends Omit<NodeGroup, 'items'> {
     LucideCopy,
     LucideTrash,
     LucidePlus,
-    LucideSearch,
     InlineNameInputComponent,
   ],
   templateUrl: './refinements.component.html',
