@@ -11,6 +11,8 @@ Test public contracts, not implementation structure. These rules follow [Sushi's
 | User journeys across screens, persistence after reload, native focus and popovers | Playwright E2E            |
 | Geometry, clipping, scrolling, responsive layout, drag and resize                 | Playwright E2E            |
 
+Angular separates [isolated logic and component DOM tests](https://angular.dev/guide/testing/components-basics) from [end-to-end user journeys](https://angular.dev/tools/cli/end-to-end). Choose the least expensive level that can observe the failure; there is no test-count target for Nori. Keep distinct rejection, rollback, persistence and navigation cases. Remove duplicated assertions and implementation checks rather than merging unrelated contracts to reduce a number.
+
 Do not duplicate a contract at both levels unless the browser integration is the risk. Browser persistence checks complement command units: a mocked save cannot prove that IndexedDB survives reload.
 
 ## Where tests live
@@ -37,7 +39,7 @@ Sushi groups component specs in feature-local `testing/` folders. Nori retains i
 - Use `it.each` for input tables. Keep tests independent and restore globals and browser mocks after each case.
 - Prefer type-safe stubs and shared helpers over unchecked casts and repeated fixtures.
 
-Animation mocks such as those in `property-suggestions.component.spec.ts` check that motion never leaves controls inert or recreated; they do not replace browser coverage of the motion itself.
+Animation mocks check that completed or interrupted motion leaves controls usable. Do not duplicate keyframes, pixel offsets or animation counts in unit expectations. The dialog regression waits for removal and settled browser animations, then checks the closed state again.
 
 ## Playwright model workflows
 
@@ -176,7 +178,7 @@ Playwright starts its own server, keeping the regular `4200` development server 
 - **Web build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/nori/` by default). The server models static hosting: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the deployment job in `ci.yml` runs it once more with the deployed base path, after all other checks have passed, before publishing.
 - **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
 
-The web target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate. `tools/static-server.spec.mts` checks malformed paths, base-path redirects and missing files using Node. The browser suite tests the application rather than its test server.
+The web target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. Reports and artifacts are separate for production, development and desktop runs. Local browser failures retain a trace from the first attempt; CI records the first retry. Open a local web report with `npx playwright show-report playwright-report/production` or `playwright-report/development`. The shared Node CI installs all Playwright browsers and runs the configured suite; only the additional deployment check selects Chromium. `tools/static-server.spec.mts` checks malformed paths, base-path redirects and missing files using Node. The browser suite tests the application rather than its test server.
 
 The packaged desktop smoke command is `npm run test:desktop`. It builds and packages for the current host, then runs the app with temporary user storage. `NORI_TEST_EXECUTABLE` may point to an existing package. Only the operating-system link opener is replaced, so the test does not launch a browser outside its control. Run this separately before desktop handoff; web CI and `verify:e2e` intentionally do not package a native application. It does not verify signing or installers. On Windows and Linux the test clicks Nori’s title-bar buttons. On macOS those controls belong to the OS, outside the renderer; the test checks the packaged bridge instead, not native traffic-light clicks.
 
@@ -228,3 +230,5 @@ Known gaps:
 2. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`): extend pure-function coverage for unusual layouts.
 3. **Large UI coordinators**: the shape editor has rendered selection, search and conflict tests; graph and neighbourhood integration mostly rely on browser workflows. Extend behavioural coverage before further decomposition. Dedicated component specs for shape properties, refinements, model levels, confirmation content and the full settings dialog remain planned; browser journeys cover their principal integrations.
 4. **Unmarked browser scenarios**: additional rules, complete keyboard journeys, languages and system themes remain planned.
+
+5. **Native title-bar controls on Windows and Linux**: their packaged smoke case is not executed on macOS or by web CI. Run `test:desktop` on each supported OS before its desktop release. macOS bridge coverage does not replace that check.

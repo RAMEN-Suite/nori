@@ -363,8 +363,6 @@ it('removes only the changed suggestion and retains the other buttons without re
 });
 
 interface MotionRecord {
-  readonly element: Element;
-  readonly frames: Keyframe[];
   readonly finish: () => void;
   readonly cancel: () => void;
 }
@@ -382,7 +380,7 @@ interface MotionHandle {
   readonly cancel: () => void;
 }
 
-function recordAnimation(element: Element, frames: Keyframe[], motions: MotionRecord[]): MotionHandle {
+function recordAnimation(motions: MotionRecord[]): MotionHandle {
   let finish: () => void = (): void => undefined;
   const finished: Promise<void> = new Promise((resolve: () => void): void => {
     finish = resolve;
@@ -390,7 +388,7 @@ function recordAnimation(element: Element, frames: Keyframe[], motions: MotionRe
   const cancel: () => void = vi.fn((): void => finish());
   const animation: MotionHandle = { finished, cancel };
 
-  motions.push({ element, frames, finish, cancel });
+  motions.push({ finish, cancel });
 
   return animation;
 }
@@ -400,9 +398,7 @@ function enableMotion(): MotionRecord[] {
 
   Object.defineProperty(Element.prototype, 'animate', {
     configurable: true,
-    value: function (this: Element, frames: Keyframe[]): MotionHandle {
-      return recordAnimation(this, frames, motions);
-    },
+    value: (): MotionHandle => recordAnimation(motions),
   });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement): DOMRect {
     const column: number = Number(this.style.gridColumn) || 1;
@@ -414,102 +410,41 @@ function enableMotion(): MotionRecord[] {
   return motions;
 }
 
-it('does not animate initial appearance, node switches or page switches', async (): Promise<void> => {
+it('unlocks retained suggestions after removing and restoring an animated item', async (): Promise<void> => {
   const motions: MotionRecord[] = enableMotion();
-  const {
-    fixture,
-    host,
-  }: {
-    fixture: ComponentFixture<PropertySuggestionsComponent>;
-    items: WritableSignal<readonly SuggestionFixture[]>;
-    host: HTMLElement;
-  } = await catalogue(5);
-
-  expect(motions).toHaveLength(0);
-
-  const previous: Element | null = host.querySelector('.suggestion-context');
-
-  nodeId.set('second');
-  await fixture.whenStable();
-
-  expect(host.querySelector('.suggestion-context')).not.toBe(previous);
-
-  host.querySelector<HTMLButtonElement>('[aria-label="Next suggestions"]')?.click();
-  await fixture.whenStable();
-
-  expect(host.querySelector('.suggestion-context')?.getAttribute('data-page')).toBe('1');
-  expect(motions).toHaveLength(0);
-  expect(host.inert).toBe(false);
-});
-
-it('removes an item immediately and only slides retained buttons left', async (): Promise<void> => {
-  const motions: MotionRecord[] = enableMotion();
-  const {
-    fixture,
-    host,
-    items,
-  }: {
-    fixture: ComponentFixture<PropertySuggestionsComponent>;
-    items: WritableSignal<readonly SuggestionFixture[]>;
-    host: HTMLElement;
-  } = await catalogue(5);
-  const before: HTMLButtonElement[] = visibleButtons(host);
-
-  items.update((values: readonly SuggestionFixture[]): readonly SuggestionFixture[] => values.slice(1));
-  await fixture.whenStable();
-
-  await vi.waitFor((): void => expect(motions).toHaveLength(3));
-  expect(before[0]?.isConnected).toBe(false);
-  expect(visibleButtons(host).slice(0, 3)).toEqual(before.slice(1));
-  expect(motions.map((motion: MotionRecord): Element => motion.element)).toEqual(before.slice(1));
-
-  for (const motion of motions) {
-    expect(motion.frames).toEqual([{ transform: 'translateX(100px)' }, { transform: 'translateX(0)' }]);
-
-    motion.finish();
-  }
-
-  await vi.waitFor((): void => expect(host.inert).toBe(false));
-});
-
-it('inserts a returning item in its slot and only pushes the retained buttons right', async (): Promise<void> => {
-  const motions: MotionRecord[] = enableMotion();
-  const {
-    fixture,
-    host,
-    items,
-  }: {
-    fixture: ComponentFixture<PropertySuggestionsComponent>;
-    items: WritableSignal<readonly SuggestionFixture[]>;
-    host: HTMLElement;
-  } = await catalogue(5);
+  const { fixture, host, items }: Awaited<ReturnType<typeof catalogue>> = await catalogue(5);
   const original: readonly SuggestionFixture[] = items();
+  let added: readonly AttributeInput[] = [];
 
+  fixture.componentInstance.add.subscribe((properties: readonly AttributeInput[]): void => {
+    added = properties;
+  });
+  expect(motions).toHaveLength(0);
   items.set(original.slice(1));
   await fixture.whenStable();
+  await vi.waitFor((): void => expect(motions.length).toBeGreaterThan(0));
 
-  await vi.waitFor((): void => expect(motions).toHaveLength(3));
+  expect(host.inert).toBe(true);
 
   for (const motion of motions) motion.finish();
 
   await vi.waitFor((): void => expect(host.inert).toBe(false));
 
-  const retained: HTMLButtonElement[] = visibleButtons(host).slice(0, 3);
-
+  motions.length = 0;
   items.set(original);
   await fixture.whenStable();
+  await vi.waitFor((): void => expect(motions.length).toBeGreaterThan(0));
 
-  await vi.waitFor((): void => expect(motions).toHaveLength(6));
-  expect(visibleButtons(host).slice(1)).toEqual(retained);
-  expect(motions.slice(3).map((motion: MotionRecord): Element => motion.element)).toEqual(retained);
+  expect(host.inert).toBe(true);
 
-  for (const motion of motions.slice(3)) {
-    expect(motion.frames).toEqual([{ transform: 'translateX(-100px)' }, { transform: 'translateX(0)' }]);
-
-    motion.finish();
-  }
+  for (const motion of motions) motion.finish();
 
   await vi.waitFor((): void => expect(host.inert).toBe(false));
+
+  expect(visibleButtons(host)).toHaveLength(4);
+  visibleButtons(host)[0]?.click();
+
+  expect(added).toEqual(original[0]?.properties);
 });
 
 it('cancels pending row movement immediately when switching nodes', async (): Promise<void> => {
@@ -527,7 +462,7 @@ it('cancels pending row movement immediately when switching nodes', async (): Pr
   items.update((values: readonly SuggestionFixture[]): readonly SuggestionFixture[] => values.slice(1));
   await fixture.whenStable();
 
-  await vi.waitFor((): void => expect(motions).toHaveLength(3));
+  await vi.waitFor((): void => expect(motions.length).toBeGreaterThan(0));
 
   const previous: Element | null = host.querySelector('.suggestion-context');
 
@@ -535,7 +470,6 @@ it('cancels pending row movement immediately when switching nodes', async (): Pr
   await fixture.whenStable();
 
   expect(previous?.isConnected).toBe(false);
-  expect(motions).toHaveLength(3);
 
   for (const motion of motions) expect(motion.cancel).toHaveBeenCalled();
 

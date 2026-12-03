@@ -119,10 +119,10 @@ function vocabulary(): RamenFile {
   return draft.export();
 }
 
-async function create(mode: 'import' | 'export'): Promise<ComponentFixture<TransferHost>> {
+async function create(mode: 'import' | 'export', nodeId: string = owner.id): Promise<ComponentFixture<TransferHost>> {
   const fixture: ComponentFixture<TransferHost> = TestBed.createComponent(TransferHost);
 
-  fixture.componentInstance.nodeId.set(owner.id);
+  fixture.componentInstance.nodeId.set(nodeId);
   fixture.componentInstance.mode.set(mode);
   await fixture.whenStable();
 
@@ -333,4 +333,29 @@ it('keeps failed imports selected and allows retry without closing the dialog', 
   await vi.waitFor((): void => expect(dialogs.closeAndWait).toHaveBeenCalledOnce());
 
   expect(host.querySelector('[role=alert]')).toBeNull();
+});
+
+it('includes inherited and local definitions in the selected export', async (): Promise<void> => {
+  const draft: ReturnType<typeof workspace.store.getDraft> = workspace.store.getDraft();
+  const child: Node = draft.createNode({ name: 'SpecificNote', refines: owner }).element;
+
+  draft.createAnnotationShape({ node: child, type: 'local', relations: [] });
+  workspace.store.notifyChange();
+  workspace.store.setCurrentNodeId(child.id);
+  const save: MockInstance<ExportService['exportJSON']> = vi
+    .spyOn(TestBed.inject(ExportService), 'exportJSON')
+    .mockResolvedValue(true);
+  const fixture: ComponentFixture<TransferHost> = await create('export', child.id);
+  const host: HTMLElement = fixtureHost(fixture);
+
+  expect(host.querySelectorAll('[aria-pressed=true]')).toHaveLength(3);
+  button(host, 'Export annotations').click();
+  await fixture.whenStable();
+
+  expect(save).toHaveBeenCalledOnce();
+  expect(
+    readAnnotationFile(save.mock.calls[0]?.[0])
+      .annotations.map((item: AnnotationDefinitions['annotations'][number]): string => item.type)
+      .sort(),
+  ).toEqual(['local', 'paragraph', 'sent']);
 });
