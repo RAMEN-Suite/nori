@@ -67,6 +67,8 @@ When you copy markup or logic a second time, extract it. If the pattern would he
 
 ## UI and styles
 
+- Neutral soft and text buttons use the shared Sushi hover surface in `styles/customs.css`. Keep secondary text and icons on the surface tokens; do not invert individual card colours on hover. Explicit selection and disabled states remain owned by their components.
+
 - Use Sushi tokens and the type scale in `styles/tailwind.css`. Prefer Tailwind utilities in templates; put repeated or stateful styling in the component stylesheet or a shared partial.
 - Use semantic controls with translated labels. Icon-only buttons need an accessible name. Preserve keyboard focus, reduced motion and overflow behaviour. Submit a form through the same guarded action for Enter and the primary button.
 - Keep statuses transient, actions visible until resolved and hints contextual.

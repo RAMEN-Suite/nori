@@ -21,6 +21,7 @@
       <svg lucideChevronLeft class="size-4" aria-hidden="true"></svg>
     </button>
     <div
+      #suggestionViewport
       class="suggestion-viewport relative h-14 min-w-0 flex-1 overflow-hidden"
       tabindex="0"
       (keydown.arrowleft)="onArrow($event, -1)"
@@ -30,7 +31,12 @@
       (pointercancel)="swipeStart.set(null)"
     >
       @for (view of renderedView() ? [renderedView()!] : []; track view.key) {
-        <div class="suggestion-context grid h-14 w-full grid-cols-4 items-center gap-2" #suggestionGroup [attr.data-page]="view.page">
+        <div
+          class="suggestion-context grid h-14 w-full items-center gap-2"
+          #suggestionGroup
+          [attr.data-page]="view.page"
+          [style.grid-template-columns]="'repeat(' + view.items.length + ', minmax(0, 1fr))'"
+        >
           @for (suggestion of view.items; track suggestion.id; let index = $index) {
             <button
               suiButton

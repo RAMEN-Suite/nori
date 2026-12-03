@@ -41,6 +41,10 @@ import { ApplicationState } from '../../../../../states/application.state';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { type InheritedAttribute, type NodeDefinition } from '../../../../../models/workspace-details';
 
+const SUGGESTION_MIN_WIDTH: number = 240;
+const SUGGESTION_GAP: number = 8;
+const MAX_SUGGESTIONS_PER_PAGE: number = 4;
+
 interface SuggestionView {
   readonly key: string;
   readonly page: number;
@@ -84,6 +88,9 @@ export class PropertySuggestionsComponent {
   public readonly add: OutputEmitterRef<readonly AttributeInput[]> = output<readonly AttributeInput[]>();
   private readonly appearance: ApplicationState = inject(ApplicationState);
   private readonly injector: Injector = inject(Injector);
+  private readonly viewport: Signal<ElementRef<HTMLElement> | undefined> =
+    viewChild<ElementRef<HTMLElement>>('suggestionViewport');
+  protected readonly pageSize: WritableSignal<number> = signal(MAX_SUGGESTIONS_PER_PAGE);
   private readonly group: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('suggestionGroup');
   protected readonly renderedView: WritableSignal<SuggestionView | null> = signal(null);
   protected readonly isTransitioning: WritableSignal<boolean> = signal(false);
@@ -183,10 +190,11 @@ export class PropertySuggestionsComponent {
   protected readonly pages: Signal<readonly (readonly PropertySuggestion[])[]> = computed(
     (): (readonly PropertySuggestion[])[] => {
       const items: readonly PropertySuggestion[] = this.suggestions();
+      const pageSize: number = this.pageSize();
 
       return Array.from(
-        { length: Math.max(1, Math.ceil(items.length / 4)) },
-        (_: unknown, index: number): readonly PropertySuggestion[] => items.slice(index * 4, index * 4 + 4),
+        { length: Math.max(1, Math.ceil(items.length / pageSize)) },
+        (_: unknown, index: number): readonly PropertySuggestion[] => items.slice(index * pageSize, (index + 1) * pageSize),
       );
     },
   );
@@ -215,6 +223,7 @@ export class PropertySuggestionsComponent {
 
       untracked((): void => this.requestView(desired, motion));
     });
+    afterNextRender((): void => this.observeWidth());
     inject(DestroyRef).onDestroy((): void => {
       this.destroyed = true;
 
@@ -222,6 +231,22 @@ export class PropertySuggestionsComponent {
 
       this.animations.clear();
     });
+  }
+
+  private observeWidth(): void {
+    const viewport: HTMLElement | undefined = this.viewport()?.nativeElement;
+
+    if (!viewport || typeof ResizeObserver === 'undefined') return;
+
+    const observer: ResizeObserver = new ResizeObserver((entries: ResizeObserverEntry[]): void => {
+      const width: number = entries[0]?.contentRect.width ?? 0;
+      const count: number = Math.floor((width + SUGGESTION_GAP) / (SUGGESTION_MIN_WIDTH + SUGGESTION_GAP));
+
+      this.pageSize.set(Math.max(1, Math.min(MAX_SUGGESTIONS_PER_PAGE, count)));
+    });
+
+    observer.observe(viewport);
+    this.injector.get(DestroyRef).onDestroy((): void => observer.disconnect());
   }
 
   private requestView(view: SuggestionView, motion: boolean): void {

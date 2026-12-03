@@ -283,8 +283,27 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
   background: color-mix(in oklab, var(--color-neutral), #000 5%);
   color: var(--color-neutral-content);
 }
+/* Neutral actions share the list hover surface, so secondary text keeps its contrast. */
+:where(.sui-button.btn-neutral.btn-soft, .sui-button.btn-neutral.btn-ghost):not(:where(.sui-button--disabled)) {
+  --btn-fg: var(--color-base-content);
+  --btn-rest-fg: var(--color-base-content);
+}
+:where(.sui-button.btn-neutral.btn-soft):not(:where(.sui-button--disabled)) {
+  --nori-action-background: color-mix(in oklab, var(--color-base-content) 8%, var(--color-base-100));
+  --nori-action-hover-background: color-mix(in oklab, var(--color-base-content) 12%, var(--nori-action-background));
+  background-color: var(--nori-action-background);
+}
+:where(.sui-button.btn-neutral.btn-soft, .sui-button.btn-neutral.btn-ghost):not(:where(.sui-button--disabled)):is(
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  color: var(--color-base-content);
+  background-color: var(--nori-action-hover-background, var(--sui-color-hover));
+  border-color: transparent;
+}
 .nori-soft-hover:is(:hover, :active) {
-  color: var(--color-neutral);
+  color: var(--color-base-content);
   background-color: var(--sui-color-hover);
   border-color: transparent;
 }
