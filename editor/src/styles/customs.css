@@ -99,9 +99,10 @@ body {
 [suiTextarea] {
   --radius-field: var(--nori-radius-input);
 }
-.nori-dialog-content :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *),
-.project-form :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *),
-.property-detail:not(.property-list-window) :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *) {
+.nori-dialog-content :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *, input[type="search"]),
+.project-form :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *, input[type="search"]),
+.property-detail:not(.property-list-window)
+  :is([suiInput], [suiTextarea], input[role="combobox"]):not(sui-color-picker *, input[type="search"]) {
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
   font-weight: var(--font-weight-normal);

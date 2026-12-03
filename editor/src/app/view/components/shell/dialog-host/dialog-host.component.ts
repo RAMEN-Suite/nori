@@ -8,6 +8,7 @@ import {
   viewChild,
   computed,
   afterNextRender,
+  afterRenderEffect,
   Injector,
   effect,
   inject,
@@ -69,6 +70,7 @@ export class DialogHostComponent {
   protected readonly isPositionReady: WritableSignal<boolean> = signal(false);
 
   public constructor() {
+    this.trackPendingClose();
     inject(DestroyRef).onDestroy((): void => this.sizeObserver?.disconnect());
     effect((): void => {
       const current: OpenDialog | null = this.dialogs.current();
@@ -97,6 +99,17 @@ export class DialogHostComponent {
         },
         { injector: this.injector },
       );
+    });
+  }
+
+  private trackPendingClose(): void {
+    afterRenderEffect((): void => {
+      const pending: boolean = this.dialogs.isPending();
+      const close: HTMLButtonElement | null | undefined = this.dialogBody()
+        ?.nativeElement.closest('dialog')
+        ?.querySelector<HTMLButtonElement>('.sui-dialog-header__action');
+
+      if (close) close.disabled = pending;
     });
   }
 
@@ -150,7 +163,11 @@ export class DialogHostComponent {
 
     this.dialogs.reportClosed(frame);
 
-    if (this.dialogs.current() !== frame) return;
+    if (this.dialogs.current() !== frame) {
+      if (!this.dialogs.current() && this.content() === frame) this.content.set(null);
+
+      return;
+    }
 
     this.dialogs.close();
     this.content.set(null);

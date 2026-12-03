@@ -7,24 +7,27 @@ const FILE_EXTENSION_PATTERN: RegExp = /\.[^.]+$/;
   providedIn: 'root',
 })
 export class ExportService {
-  public async exportJSON(data: unknown, fileName: string): Promise<void> {
-    await this.exportBlob(new Blob([JSON.stringify(data, null, 4)], { type: 'application/json' }), fileName, 'JSON');
+  public async exportJSON(data: unknown, fileName: string): Promise<boolean> {
+    return this.exportBlob(new Blob([JSON.stringify(data, null, 4)], { type: 'application/json' }), fileName, 'JSON');
   }
 
-  public async exportBlob(blob: Blob, fileName: string, description: string): Promise<void> {
+  /** Returns false when saving is cancelled; other failures propagate to the caller. */
+  public async exportBlob(blob: Blob, fileName: string, description: string): Promise<boolean> {
     if (this.isFileSystemAccessSupported()) {
       try {
         await this.exportWithFilePicker(blob, fileName, description);
 
-        return;
+        return true;
       } catch (error: unknown) {
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (error instanceof DOMException && error.name === 'AbortError') return false;
 
         throw error;
       }
     }
 
     this.exportWithBlob(blob, fileName);
+
+    return true;
   }
 
   private async exportWithFilePicker(blob: Blob, fileName: string, description: string): Promise<void> {
