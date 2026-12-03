@@ -5,6 +5,7 @@ import type { Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { provideTestConfirmation } from '../../../../../testing/dialogs';
 import type { ModelRecord } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
@@ -47,6 +48,7 @@ beforeEach((): void => {
   navigate.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
+      provideTestConfirmation(),
       provideEnglishTranslations(),
       {
         provide: ProjectService,

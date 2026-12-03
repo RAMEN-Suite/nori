@@ -13,6 +13,7 @@ import { RamenModel, RAMEN_MODEL, RAMEN_ELEMENT } from '@ramen-suite/core/ramen'
 import { Autocomplete } from '@sushi-kit/angular';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { provideTestConfirmation } from '../../../../../testing/dialogs';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
@@ -63,6 +64,7 @@ beforeEach((): void => {
   updateType.mockReset().mockImplementation(applyUpdate);
   TestBed.configureTestingModule({
     providers: [
+      provideTestConfirmation(),
       provideEnglishTranslations(),
       { provide: ProjectService, useValue: { reportError: vi.fn() } },
       { provide: RemovalReviewService, useValue: { inspect: vi.fn() } },

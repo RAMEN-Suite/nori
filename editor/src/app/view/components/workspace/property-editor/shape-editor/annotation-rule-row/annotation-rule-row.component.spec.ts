@@ -4,6 +4,7 @@ import { ModelRef, type Relation } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest';
 
+import { provideTestConfirmation } from '../../../../../../../testing/dialogs';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 import { DialogService } from '../../../../../../services/interaction/dialog.service';
 import { AnnotationRuleRowComponent } from './annotation-rule-row.component';
@@ -64,6 +65,7 @@ beforeEach((): void => {
   update.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
+      provideTestConfirmation(),
       provideEnglishTranslations(),
       {
         provide: WorkspaceService,

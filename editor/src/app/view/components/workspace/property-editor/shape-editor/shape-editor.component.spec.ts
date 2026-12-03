@@ -87,8 +87,9 @@ it('shows the shared empty-search state and restores annotations when the query 
   typeInto(host, 'input[type=search]', '');
   await fixture.whenStable();
 
-  expect(annotationButton(host, 'paragraph')).not.toBeNull();
-  expect(annotationButton(host, 'comment')).not.toBeNull();
+  expect(annotationButton(host, 'paragraph').disabled).toBe(false);
+  expect(annotationButton(host, 'comment').disabled).toBe(false);
+  expect(host.querySelector('[role=status]')).toBeNull();
 });
 
 it('rejects a conflicting type name without changing the saved annotations', async (): Promise<void> => {

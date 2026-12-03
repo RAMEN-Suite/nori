@@ -28,6 +28,7 @@ let pending: Promise<void> = Promise.resolve();
 
 beforeEach((): void => {
   vi.resetAllMocks();
+  pending = Promise.resolve();
   current.set(origin);
   busy.set(false);
   inspect.mockImplementation((): Promise<boolean> => {
@@ -48,10 +49,13 @@ beforeEach((): void => {
           current,
           inspect,
           rememberAnnotation: remember,
-          setSection: vi.fn(),
+          setSection: vi.fn<PropertyEditingService['setSection']>(),
           back,
-          previous: (): object => ({ selection: origin }),
-        },
+          previous: signal({ selection: origin, url: '/origin', name: 'Annotation', section: 'shapes' as const }),
+        } satisfies Pick<
+          PropertyEditingService,
+          'current' | 'inspect' | 'rememberAnnotation' | 'setSection' | 'back' | 'previous'
+        >,
       },
       { provide: ProjectService, useValue: { reportError: report } },
     ],

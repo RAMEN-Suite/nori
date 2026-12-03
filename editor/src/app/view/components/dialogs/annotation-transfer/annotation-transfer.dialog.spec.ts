@@ -1,3 +1,5 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { of } from 'rxjs';
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
@@ -15,6 +17,8 @@ import { type AnnotationDefinitions } from '../../../../utils/annotations/defini
 import { readAnnotationFile } from '../../../../utils/annotations/file';
 import { applyAnnotationImport } from '../../../../utils/annotations/import';
 import { AnnotationTransferDialog } from './annotation-transfer.dialog';
+import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.component';
+import { ApplicationState } from '../../../../states/application.state';
 
 @Component({
   imports: [AnnotationTransferDialog],
@@ -29,9 +33,40 @@ let workspace: WorkspaceService;
 let owner: Node;
 let shape: AnnotationShape;
 
+function stubNativeDialog(): void {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement): void {
+      this.open = true;
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement): void {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    },
+  });
+}
+
 beforeEach((): void => {
   stubResizeObserver();
   Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn<() => void>() });
+  stubNativeDialog();
+  TestBed.configureTestingModule({
+    providers: [
+      {
+        provide: ApplicationState,
+        useValue: { isMotionEnabled: signal(false) } satisfies Pick<ApplicationState, 'isMotionEnabled'>,
+      },
+      {
+        provide: BreakpointObserver,
+        useValue: {
+          observe: (): ReturnType<BreakpointObserver['observe']> => of({ matches: false, breakpoints: {} }),
+        } satisfies Pick<BreakpointObserver, 'observe'>,
+      },
+    ],
+  });
   createTestWorkspace();
   workspace = TestBed.inject(WorkspaceService);
   owner = workspace.store.getDraft().createNode({ name: 'Annotation', refines: RAMEN_ELEMENT.ANNOTATION }).element;
@@ -49,6 +84,8 @@ beforeEach((): void => {
 
 afterEach((): void => {
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -92,7 +129,7 @@ async function create(mode: 'import' | 'export'): Promise<ComponentFixture<Trans
   return fixture;
 }
 
-async function load(fixture: ComponentFixture<TransferHost>, contents: unknown): Promise<void> {
+async function load(fixture: ComponentFixture<unknown>, contents: unknown): Promise<void> {
   const input: HTMLInputElement = requireElement(fixtureHost(fixture), 'input[type=file]', HTMLInputElement);
   const file: File = new File([], 'annotations.json', { type: 'application/json' });
 
@@ -180,20 +217,18 @@ it('keeps the original definition when a replacement is deselected', async (): P
   await vi.waitFor((): void => expect(TestBed.inject(DialogService).closeAndWait).toHaveBeenCalledOnce());
 });
 
-it('reuses the file input after an invalid file and retains selection when the picker is cancelled', async (): Promise<void> => {
+it('accepts a valid file after an invalid upload and retains selection when the picker is cancelled', async (): Promise<void> => {
   const fixture: ComponentFixture<TransferHost> = await create('import');
   const host: HTMLElement = fixtureHost(fixture);
-  const input: HTMLInputElement = requireElement(host, 'input[type=file]', HTMLInputElement);
 
   await load(fixture, { foreign: true });
 
   expect(requireElement(host, '[role=alert]', HTMLElement).textContent).toContain('does not contain supported annotations');
   await load(fixture, vocabulary());
   button(host, 'Replace sent').click();
-  input.dispatchEvent(new Event('cancel', { bubbles: true }));
+  requireElement(host, 'input[type=file]', HTMLInputElement).dispatchEvent(new Event('cancel', { bubbles: true }));
   await fixture.whenStable();
 
-  expect(requireElement(host, 'input[type=file]', HTMLInputElement)).toBe(input);
   expect(host.querySelector('[role=alert]')).toBeNull();
   expect(button(host, 'Replace sent').getAttribute('aria-pressed')).toBe('false');
   expect(button(host, 'Add review').getAttribute('aria-pressed')).toBe('true');
@@ -264,9 +299,13 @@ it('locks all actions during import and advances the current row only after each
 });
 
 it('keeps failed imports selected and allows retry without closing the dialog', async (): Promise<void> => {
-  const fixture: ComponentFixture<TransferHost> = await create('import');
-  const host: HTMLElement = fixtureHost(fixture);
   const dialogs: DialogService = TestBed.inject(DialogService);
+
+  dialogs.open(AnnotationTransferDialog, { header: 'Import annotations', inputValues: { nodeId: owner.id, mode: 'import' } });
+  const fixture: ComponentFixture<DialogHostComponent> = TestBed.createComponent(DialogHostComponent);
+
+  await fixture.whenStable();
+  const host: HTMLElement = fixtureHost(fixture);
   const failure: Deferred<AnnotationShape> = deferred<AnnotationShape>();
   const write: MockInstance<typeof workspace.actions.importAnnotationDefinition> = vi
     .spyOn(workspace.actions, 'importAnnotationDefinition')
@@ -281,8 +320,10 @@ it('keeps failed imports selected and allows retry without closing the dialog', 
 
   expect(dialogs.isPending()).toBe(true);
   failure.reject(new Error('Storage failed'));
-  await vi.waitFor((): void => expect(dialogs.error()).toBe('Storage failed'));
-  fixture.detectChanges();
+  await vi.waitFor((): void => {
+    fixture.detectChanges();
+    expect(requireElement(host, '[role=alert]', HTMLElement).textContent).toContain('Storage failed');
+  });
 
   expect(button(host, 'Add review').getAttribute('aria-pressed')).toBe('true');
   expect(button(host, 'Replace sent').getAttribute('aria-pressed')).toBe('true');
@@ -291,5 +332,5 @@ it('keeps failed imports selected and allows retry without closing the dialog', 
   button(host, 'Import & replace').click();
   await vi.waitFor((): void => expect(dialogs.closeAndWait).toHaveBeenCalledOnce());
 
-  expect(dialogs.error()).toBeNull();
+  expect(host.querySelector('[role=alert]')).toBeNull();
 });

@@ -21,7 +21,10 @@ beforeEach((): void => {
   shape = workspace.store.getDraft().createAnnotationShape({
     node: owner,
     type: 'comment',
-    properties: [{ name: 'text', typeId: DataTypes.String }],
+    properties: [
+      { name: 'text', typeId: DataTypes.String },
+      { name: 'source', typeId: DataTypes.String },
+    ],
     relations: [],
   }).element;
   workspace.store.notifyChange();
@@ -40,30 +43,49 @@ async function accept(options: ConfirmationOptions): Promise<boolean> {
   return true;
 }
 
-it('keeps definitions on cancellation and removes only the requested property after confirmation', async (): Promise<void> => {
+it('keeps all definitions when bulk removal is cancelled', async (): Promise<void> => {
+  vi.spyOn(TestBed.inject(DialogService), 'confirmAndWait').mockResolvedValue(false);
+  const before: readonly AnnotationShape[] = workspace.store.getDraft().getAnnotationShapes();
+
+  expect(await TestBed.inject(AnnotationManagementService).removeAll(owner.id, 1)).toBe(false);
+  expect(workspace.store.getDraft().getAnnotationShapes()).toEqual(before);
+});
+
+it('removes only the requested property after confirmation', async (): Promise<void> => {
+  vi.spyOn(TestBed.inject(DialogService), 'confirmAndWait').mockImplementation(accept);
   const service: AnnotationManagementService = TestBed.inject(AnnotationManagementService);
-  const dialogs: DialogService = TestBed.inject(DialogService);
-  const confirm: ReturnType<typeof vi.fn<(options: ConfirmationOptions) => Promise<boolean>>> = vi
-    .fn<(options: ConfirmationOptions) => Promise<boolean>>()
-    .mockResolvedValueOnce(false)
-    .mockImplementationOnce(accept);
+  const retained: AnnotationShape['properties'][number] | undefined = shape.properties[1];
 
-  vi.spyOn(dialogs, 'confirmAndWait').mockImplementation(confirm);
-
-  expect(await service.removeAll(owner.id, 1)).toBe(false);
-  expect(workspace.store.getDraft().getAnnotationShapes()).toHaveLength(1);
+  expect(shape.properties).toHaveLength(2);
   expect(
     await service.confirmRemoval('property', { shape, propertyId: shape.properties[0]?.id ?? null, relationIndex: -1 }),
   ).toBe(true);
-  expect(workspace.store.getDraft().getAnnotationShapes()[0]?.properties).toEqual([]);
+  expect(workspace.store.getDraft().getAnnotationShapes()[0]?.properties).toEqual([retained]);
+});
+
+it('removes every own annotation while preserving annotations of another node', async (): Promise<void> => {
+  const draft: ReturnType<typeof workspace.store.getDraft> = workspace.store.getDraft();
+  const other: Node = draft.createNode({ name: 'OtherNotes', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const retained: AnnotationShape = draft.createAnnotationShape({ node: other, type: 'retained', relations: [] }).element;
+
+  draft.createAnnotationShape({ node: owner, type: 'review', relations: [] });
+  workspace.store.notifyChange();
+  vi.spyOn(TestBed.inject(DialogService), 'confirmAndWait').mockImplementation(accept);
+
+  expect(draft.getAnnotationShapes()).toHaveLength(3);
+  expect(await TestBed.inject(AnnotationManagementService).removeAll(owner.id, 2)).toBe(true);
+  expect(workspace.store.getDraft().getAnnotationShapes()).toEqual([retained]);
 });
 
 it('does not apply an old confirmation to a different selected node', async (): Promise<void> => {
   const service: AnnotationManagementService = TestBed.inject(AnnotationManagementService);
 
+  const other: Node = workspace.store.getDraft().createNode({ name: 'OtherNotes', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
+  workspace.store.notifyChange();
   vi.spyOn(TestBed.inject(DialogService), 'confirmAndWait').mockImplementation(
     async (options: ConfirmationOptions): Promise<boolean> => {
-      workspace.store.setCurrentNodeId(null);
+      workspace.store.setCurrentNodeId(other.id);
 
       return accept(options);
     },
@@ -74,11 +96,23 @@ it('does not apply an old confirmation to a different selected node', async (): 
 });
 
 it('duplicates definitions with a free name and new property identities without changing the original', async (): Promise<void> => {
-  const copy: AnnotationShape = await TestBed.inject(AnnotationManagementService).duplicate(owner.id, shape, ['comment'], 40);
+  workspace.store.getDraft().createAnnotationShape({ node: owner, type: 'commentCopy', relations: [] });
+  workspace.store.notifyChange();
+  const copy: AnnotationShape = await TestBed.inject(AnnotationManagementService).duplicate(
+    owner.id,
+    shape,
+    ['comment', 'commentCopy'],
+    40,
+  );
 
-  expect(copy.type).not.toBe(shape.type);
+  expect(copy.type).toBe('commentCopy2');
   expect(copy.properties[0]?.name).toBe('text');
   expect(copy.properties[0]?.id).not.toBe(shape.properties[0]?.id);
-  expect(shape.type).toBe('comment');
-  expect(workspace.store.getDraft().getAnnotationShapes()).toHaveLength(2);
+  expect(
+    workspace.store
+      .getDraft()
+      .getAnnotationShapes()
+      .find((item: AnnotationShape): boolean => item.id === shape.id),
+  ).toEqual(shape);
+  expect(workspace.store.getDraft().getAnnotationShapes()).toHaveLength(3);
 });

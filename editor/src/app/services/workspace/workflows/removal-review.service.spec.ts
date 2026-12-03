@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
 
+import { provideTestConfirmation } from '../../../../testing/dialogs';
 import { type WorkspaceLocation } from '../../../models/workspace-location';
 import { ActionFeedbackService } from '../../interaction/action-feedback.service';
 import { DialogService } from '../../interaction/dialog.service';
@@ -35,6 +36,7 @@ beforeEach((): void => {
   focusRequest.set(null);
   TestBed.configureTestingModule({
     providers: [
+      provideTestConfirmation(),
       { provide: TranslocoService, useValue: { translate: (key: string): string => key } },
       { provide: NavigationService, useValue: { navigateToLocation: navigate } },
       { provide: ProjectService, useValue: { reportError } },
