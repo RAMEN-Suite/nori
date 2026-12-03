@@ -416,9 +416,12 @@ async function expectClosedAfterMotion(page: Page): Promise<void> {
     .poll((): Promise<number> =>
       page.evaluate(
         (): number =>
-          document
-            .getAnimations()
-            .filter((animation: Animation): boolean => animation.pending || animation.playState === 'running').length,
+          document.getAnimations().filter(
+            (animation: Animation): boolean =>
+              // Infinite decorative motion, such as scroll hints, never settles and cannot reopen a dialog.
+              animation.effect?.getComputedTiming().endTime !== Infinity &&
+              (animation.pending || animation.playState === 'running'),
+          ).length,
       ),
     )
     .toBe(0);
