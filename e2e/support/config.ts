@@ -32,18 +32,19 @@ export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarge
   return defineConfig<{ appTarget: AppTarget }>({
     // Relative paths resolve from the loaded config file in e2e/, not from this module.
     testDir: './specs',
+    outputDir: `../test-results/${target}`,
     failOnFlakyTests: isCi,
     forbidOnly: isCi,
     retries: isCi ? 2 : 0,
     workers: 1,
-    reporter: [['list'], ['html', { outputFolder: '../playwright-report', open: 'never' }]],
+    reporter: [['list'], ['html', { outputFolder: `../playwright-report/${target}`, open: 'never' }]],
     use: {
       appTarget: target,
       baseURL,
       viewport,
       reducedMotion: 'reduce',
       screenshot: 'only-on-failure',
-      trace: 'on-first-retry',
+      trace: isCi ? 'on-first-retry' : 'retain-on-failure',
     },
     projects: [
       { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
