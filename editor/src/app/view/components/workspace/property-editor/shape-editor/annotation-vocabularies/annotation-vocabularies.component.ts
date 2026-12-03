@@ -25,7 +25,6 @@ import { SettingsHeadingDirective } from '../../../../shared/settings-layout/set
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 import {
   localizedText,
-  VOCABULARY_REFERENCES,
   type LocalizedText,
   type VocabularyCategory,
   type VocabularyProperty,
@@ -122,12 +121,6 @@ export class AnnotationVocabulariesComponent {
 
   protected describe(text: LocalizedText | undefined): string {
     return localizedText(text, this.language());
-  }
-
-  protected sourceNames(annotation: VocabularyTerm): string {
-    return annotation.sources
-      .map((source: VocabularySource): string => VOCABULARY_REFERENCES[source.vocabulary].name + ' ' + source.term)
-      .join(' · ');
   }
 
   protected propertyNames(annotation: VocabularyTerm): string {

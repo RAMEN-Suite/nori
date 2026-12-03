@@ -80,9 +80,6 @@
                           t('editor.shapes.vocabularies.categories.' + annotation.category)
                         }}</span>
                       }
-                      @if (annotation.sources.length) {
-                        <span class="text-xs font-normal text-(--sui-color-muted)">{{ sourceNames(annotation) }}</span>
-                      }
                     </span>
                     <span class="text-xs font-normal text-(--sui-color-muted)">
                       {{ describe(annotation.descriptions) }}
