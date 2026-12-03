@@ -166,9 +166,10 @@
           </section>
         }
         @if (shapes().length && !filteredShapes().length) {
-          <p class="text-base-content/60 px-3 py-2 text-xs">
-            {{ t('editor.shapes.noMatches') }}
-          </p>
+          <div class="editor-list-empty" role="status">
+            <svg lucideTags class="text-base-content/30 size-6" aria-hidden="true"></svg>
+            <p class="text-base-content/60 max-w-64 text-sm">{{ t('editor.shapes.noMatches') }}</p>
+          </div>
         }
       </div>
       <nori-scroll-hints [up]="shapeScroll.canScrollUp()" [down]="shapeScroll.canScrollDown()" />
