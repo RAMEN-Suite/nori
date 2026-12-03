@@ -150,25 +150,25 @@ The suite also checks the ELK worker loading under the configured web base path 
 
 ## Commands
 
-| Command                                                      | Scope                                          |
-| ------------------------------------------------------------ | ---------------------------------------------- |
-| `npm test`                                                   | All unit tests, single run                     |
-| `npm run test:watch`                                         | Units in watch mode                            |
-| `npx ng test editor --include="**/node-edit.dialog.spec.ts"` | One unit suite                                 |
-| `npx playwright install chromium firefox webkit`             | Install the browser binaries                   |
-| `npm run test:e2e`                                           | Browser workflows against the production build |
-| `npm run test:e2e:dev`                                       | Same workflows against the development server  |
-| `npm run test:e2e -- --project=chromium`                     | One browser                                    |
-| `npm run test:e2e:ui`                                        | Interactive browser runner                     |
-| `npm run verify`                                             | Lint, formatting, types, units and both builds |
-| `npm run verify:e2e`                                         | Complete handoff gate including browsers       |
+| Command                                                      | Scope                                            |
+| ------------------------------------------------------------ | ------------------------------------------------ |
+| `npm test`                                                   | All unit tests, single run                       |
+| `npm run test:watch`                                         | Units in watch mode                              |
+| `npx ng test editor --include="**/node-edit.dialog.spec.ts"` | One unit suite                                   |
+| `npx playwright install chromium firefox webkit`             | Install the browser binaries                     |
+| `npm run test:e2e`                                           | Browser workflows against the production build   |
+| `npm run test:e2e:dev`                                       | Same workflows against the development server    |
+| `npm run test:e2e -- --project=chromium`                     | One browser                                      |
+| `npm run test:e2e:ui`                                        | Interactive browser runner                       |
+| `npm run verify`                                             | Lint, formatting, types, units and desktop build |
+| `npm run verify:e2e`                                         | Complete handoff gate including browsers         |
 
 Playwright starts its own server, keeping the regular `4200` development server separate:
 
-- **Pages build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/nori/` by default). The server behaves like GitHub Pages: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the `Main` workflow runs it once more with the deployed base path, after all other checks have passed, before publishing.
+- **Web build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/nori/` by default). The server models static hosting: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the deployment job in `ci.yml` runs it once more with the deployed base path, after all other checks have passed, before publishing.
 - **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
 
-The Pages target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate.
+The web target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate. `web-hosting.spec.ts` checks that malformed URL encoding returns 400 and leaves the static server available; it is skipped on the development target.
 
 ## Browser console
 
@@ -212,7 +212,7 @@ The source-key check runs with `npm run lint:i18n` as part of linting. It checks
 
 Known gaps, in order of value:
 
-1. **Project persistence** (`ProjectService`, `ProjectRepositoryService`, Dexie migrations). Needs `fake-indexeddb` as a dev dependency.
+1. **Database persistence** (transactions in `ProjectRepositoryService` and Dexie migrations in `AppDatabase`). Needs `fake-indexeddb` as a dev dependency.
 2. **Desktop IPC** (`electron/src/core/listener/`). Needs a small Vitest setup for `electron/` with a mocked `electron` module.
 3. **Shape editor and neighbourhood flows** (`shape-editor.component.ts`, `node-neighbourhood.component.ts`). Cover selection, cancellation and navigation before extracting smaller components. File length alone is not a prerequisite for testing.
 4. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`). Pure functions, cheap to cover once layout behaviour settles.

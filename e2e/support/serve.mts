@@ -43,8 +43,22 @@ function resolveFile(pathname: string): string | null {
   return (file === root || file.startsWith(root + sep)) && isFile(file) ? file : null;
 }
 
+function decodeRequestPath(url: string): string | null {
+  try {
+    return decodeURIComponent(new URL(url, 'http://localhost').pathname);
+  } catch {
+    return null;
+  }
+}
+
 function handle(request: IncomingMessage, response: ServerResponse): void {
-  const pathname: string = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+  const pathname: string | null = decodeRequestPath(request.url ?? '/');
+
+  if (pathname === null) {
+    response.writeHead(400).end();
+
+    return;
+  }
 
   if (`${pathname}/` === base) {
     response.writeHead(301, { location: base }).end();
