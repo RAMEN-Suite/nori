@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
-import { type AttributeInput, type Node } from '@ramen-suite/core/model';
+import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 
+import { annotationPresetInput } from './annotation-preset-input';
 import { localizedText, type VocabularyProperty, type VocabularySource, type VocabularyTerm } from './annotation-vocabularies';
 import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
 import { Languages } from '../../../../../../i18n/languages';
@@ -46,6 +47,8 @@ it('maps every source term to exactly one type and keeps earlier names recognisa
     commentary: 'editorialComment',
     line: 'manuscriptLine',
     group: 'organisation',
+    fw: 'formeWork',
+    headerFooter: 'formeWork',
   })) {
     expect(canonicalAnnotationType(legacy), legacy).toBe(type);
   }
@@ -58,16 +61,7 @@ it('creates a valid RAMEN model from every vocabulary term', (): void => {
   const node: Node = model.createNode({ name: 'Annotation', refines: RAMEN_ELEMENT.ANNOTATION }).element;
 
   for (const entry of VOCABULARY_TERMS) {
-    model.createAnnotationShape({
-      node,
-      type: entry.type,
-      properties: entry.properties.map(({ name, typeId, bounds, constraints }: VocabularyProperty): AttributeInput => ({
-        name,
-        typeId,
-        bounds,
-        constraints,
-      })),
-    });
+    model.createAnnotationShape(annotationPresetInput(node.id, entry, 'en', (): boolean => false));
   }
 
   const result: ReturnType<RamenModel['validate']> = model.validate();

@@ -39,9 +39,9 @@ export function annotationPresetInput(
     .map((property: VocabularyProperty): AttributeInput => ({
       name: property.name,
       typeId: property.typeId,
-      bounds: property.bounds,
+      bounds: structuredClone(property.bounds),
       constraints: property.constraints?.map((rule: Constraint): Constraint => ({
-        ...rule,
+        ...structuredClone(rule),
         id: ModelFactory.createIdentifier(),
       })),
       description: localizedText(property.descriptions, language),

@@ -949,15 +949,15 @@ const LAYOUT: readonly VocabularyTerm[] = [
     [PAGE, FACSIMILE],
   ),
   term(
-    'headerFooter',
+    'formeWork',
     'layout',
     ['tei:fw'],
     text(
-      'Header or footer, e.g. page number or catchword.',
-      'Kopf- oder Fußzeile, z. B. Seitenzahl oder Kustode.',
-      'Intestazione o piè di pagina, ad es. numero o richiamo.',
-      'En-tête ou pied de page, p. ex. numéro ou réclame.',
-      'Encabezado o pie, p. ej. número de página o reclamo.',
+      'Running heads, page numbers, catchwords or signatures.',
+      'Kolumnentitel, Seitenzahlen, Kustoden oder Bogensignaturen.',
+      'Titoli correnti, numeri di pagina, richiami o segnature.',
+      'Titres courants, numéros de page, réclames ou signatures.',
+      'Títulos corrientes, números de página, reclamos o signaturas.',
     ),
     [FURNITURE_KIND],
   ),
@@ -1386,7 +1386,7 @@ export const VOCABULARY_TERMS: readonly VocabularyTerm[] = [
 ];
 
 /** Names used by earlier Nori versions that no source term covers. */
-const LEGACY_TYPES: Readonly<Record<string, string>> = { group: 'organisation' };
+const LEGACY_TYPES: Readonly<Record<string, string>> = { group: 'organisation', headerFooter: 'formeWork' };
 
 const ALIASES: ReadonlyMap<string, string> = new Map([
   ...Object.entries(LEGACY_TYPES),

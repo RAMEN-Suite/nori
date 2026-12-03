@@ -70,16 +70,16 @@ The source of truth is `editor/src/app/view/components/workspace/property-editor
 
 ## Writing & layout
 
-| Type             | Description                                      | Properties                        | TEI          | ATAG         | CIDOC CRM |
-| ---------------- | ------------------------------------------------ | --------------------------------- | ------------ | ------------ | --------- |
-| `highlighted`    | Highlighted or emphasised text, e.g. underlined. | `rendition`                       | `hi`, `emph` | `emphasised` |           |
-| `glyph`          | A special character or glyph.                    | `reference`                       | `g`          |              |           |
-| `lineBreak`      | Position where a new line starts.                | `breaksWord`                      | `lb`         | `lineBreak`  |           |
-| `pageBreak`      | Position where a new page starts.                | `page`, `facsimile`, `breaksWord` | `pb`         |              |           |
-| `columnBreak`    | Position where a new column starts.              | `number`                          | `cb`         |              |           |
-| `manuscriptLine` | A whole line of the manuscript as a span.        | `page`, `facsimile`               |              | `line`       |           |
-| `headerFooter`   | Header or footer, e.g. page number or catchword. | `kind`                            | `fw`         |              |           |
-| `blankSpace`     | Space deliberately left empty.                   | `extent`, `unit`                  | `space`      |              |           |
+| Type             | Description                                            | Properties                        | TEI          | ATAG         | CIDOC CRM |
+| ---------------- | ------------------------------------------------------ | --------------------------------- | ------------ | ------------ | --------- |
+| `highlighted`    | Highlighted or emphasised text, e.g. underlined.       | `rendition`                       | `hi`, `emph` | `emphasised` |           |
+| `glyph`          | A special character or glyph.                          | `reference`                       | `g`          |              |           |
+| `lineBreak`      | Position where a new line starts.                      | `breaksWord`                      | `lb`         | `lineBreak`  |           |
+| `pageBreak`      | Position where a new page starts.                      | `page`, `facsimile`, `breaksWord` | `pb`         |              |           |
+| `columnBreak`    | Position where a new column starts.                    | `number`                          | `cb`         |              |           |
+| `manuscriptLine` | A whole line of the manuscript as a span.              | `page`, `facsimile`               |              | `line`       |           |
+| `formeWork`      | Running heads, page numbers, catchwords or signatures. | `kind`                            | `fw`         |              |           |
+| `blankSpace`     | Space deliberately left empty.                         | `extent`, `unit`                  | `space`      |              |           |
 
 ## Names & entities
 
@@ -153,3 +153,5 @@ These source terms have no type of their own, because stand-off annotation or ot
 - [CIDOC CRM 7.1.3](https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html) class identifiers
 
 Only names and identifiers are referenced; Nori bundles no data from these sources.
+
+`formeWork` corresponds to TEI `fw`. Earlier `headerFooter` and `fw` names are recognised as aliases; stored project definitions are not renamed automatically.
