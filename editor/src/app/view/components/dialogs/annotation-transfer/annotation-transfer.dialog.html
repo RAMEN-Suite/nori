@@ -1,0 +1,188 @@
+<section *transloco="let t" class="nori-dialog-content" [attr.aria-busy]="dialogs.isPending()">
+  <p class="text-sm">
+    @if (mode() === 'export') {
+      <strong>{{ t('editor.shapes.transfer.exportContents') }}</strong> {{ t('editor.shapes.transfer.exportHint') }}
+    } @else {
+      <strong>{{ t('editor.shapes.transfer.importContents') }}</strong> {{ t('editor.shapes.transfer.importHint') }}
+    }
+  </p>
+  @if (mode() === 'import') {
+    <input
+      #filePicker
+      type="file"
+      accept=".json,application/json"
+      class="sr-only"
+      tabindex="-1"
+      aria-hidden="true"
+      [disabled]="dialogs.isPending()"
+      (change)="read($event)"
+      (cancel)="$event.stopPropagation()"
+    />
+    @if (!rows().length) {
+      <button
+        type="button"
+        class="transfer-file"
+        [class.is-dragging]="dragging()"
+        [disabled]="dialogs.isPending()"
+        (click)="filePicker.click()"
+        (dragenter)="drag($event, true)"
+        (dragover)="drag($event, true)"
+        (dragleave)="drag($event, false)"
+        (drop)="drop($event)"
+      >
+        @if (error(); as errorKey) {
+          <span suiMessage severity="error" variant="soft" class="transfer-file-error" role="alert">{{ t(errorKey) }}</span>
+        }
+        <svg lucideFileInput class="size-6 opacity-60" aria-hidden="true"></svg>
+        <span>{{ t('editor.shapes.transfer.fileDescription') }}</span>
+      </button>
+    }
+  }
+  @if (rows().length) {
+    <div class="nori-scroll-frame transfer-frame">
+      <div
+        noriScrollOverflow
+        #scroll="scrollOverflow"
+        class="nori-scroll-container transfer-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="t('editor.shapes.title')"
+      >
+        <sui-list [items]="filteredRows()" [rowHover]="false" [dividers]="false" size="xs" [ariaLabel]="t('editor.shapes.title')">
+          <ng-template [suiListItem]="filteredRows()" let-row>
+            @let done = completed().has(row.annotation.type);
+            <div class="transfer-entry col-span-full" [attr.data-annotation-source]="row.annotation.type">
+              <button
+                suiButton
+                type="button"
+                size="sm"
+                severity="neutral"
+                variant="text"
+                class="transfer-row"
+                [class.opacity-50]="done"
+                [attr.aria-current]="activeType() === row.annotation.type ? 'step' : null"
+                [disabled]="
+                  dialogs.isPending() || (mode() === 'import' && (done || row.inherited || !!row.missing.length || !!row.conflicts.length))
+                "
+                [attr.aria-label]="
+                  mode() === 'export'
+                    ? t('editor.shapes.transfer.select', { name: row.annotation.type })
+                    : t('editor.shapes.transfer.' + (done ? 'imported' : row.existing ? 'replace' : 'add'), {
+                        name: row.annotation.type,
+                      })
+                "
+                [attr.aria-pressed]="selected().has(row.annotation.type)"
+                (click)="toggle(row.annotation.type)"
+              >
+                <span class="transfer-icon opacity-60" aria-hidden="true"><svg lucideTags class="size-4"></svg></span>
+                <span class="min-w-0 flex-1 text-left">
+                  <span class="block truncate text-sm font-medium">{{ row.annotation.type }}</span>
+                  @if (row.properties) {
+                    <span class="text-base-content/60 mt-1 block truncate text-xs font-normal">{{ row.properties }}</span>
+                  }
+                  @if (mode() === 'import' && row.missing.length) {
+                    <span class="nori-field-error mt-1 block text-xs font-normal">{{
+                      t('editor.shapes.transfer.missingTypes', { names: row.missing.join(', ') })
+                    }}</span>
+                  }
+                  @if (mode() === 'import' && row.conflicts.length) {
+                    <span class="nori-field-error mt-1 block text-xs font-normal">{{
+                      t('editor.shapes.transfer.conflictingTypes', { names: row.conflicts.join(', ') })
+                    }}</span>
+                  }
+                  @if (mode() === 'import' && row.inherited) {
+                    <span class="text-base-content/60 mt-1 block text-xs font-normal">{{ t('editor.shapes.transfer.inherited') }}</span>
+                  }
+                </span>
+                @if (mode() === 'import' && row.existing) {
+                  <span class="sr-only">{{ t('editor.shapes.transfer.replaceHint') }}</span>
+                }
+                <span
+                  class="transfer-status"
+                  [class.is-success]="done || mode() === 'export' || !row.existing || !selected().has(row.annotation.type)"
+                  [class.is-warning]="!done && mode() === 'import' && !!row.existing && selected().has(row.annotation.type)"
+                  [noriTooltip]="t('editor.shapes.transfer.replaceHint')"
+                  [noriTooltipSuspended]="mode() !== 'import' || !row.existing"
+                  aria-hidden="true"
+                >
+                  @if (activeType() === row.annotation.type) {
+                    <span suiSpinner size="xs"></span>
+                  } @else if (!done && mode() === 'import' && row.existing && selected().has(row.annotation.type)) {
+                    <svg lucideTriangleExclamationPoint class="size-4"></svg>
+                  } @else if (done || selected().has(row.annotation.type)) {
+                    <svg lucideCheck class="size-4"></svg>
+                  } @else {
+                    <svg lucidePlus class="size-4"></svg>
+                  }
+                </span>
+              </button>
+            </div>
+          </ng-template>
+        </sui-list>
+        @if (!filteredRows().length) {
+          <p class="text-base-content/60 px-3 py-2 text-xs">{{ t('editor.shapes.noMatches') }}</p>
+        }
+      </div>
+      <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
+    </div>
+  } @else if (mode() === 'export') {
+    <p class="text-base-content/60 text-sm">{{ t('editor.shapes.transfer.empty') }}</p>
+  }
+  @if (rows().length) {
+    <div class="relative">
+      <input
+        suiInput
+        fluid
+        type="search"
+        size="sm"
+        class="h-10 pe-9"
+        autocomplete="off"
+        spellcheck="false"
+        [attr.aria-label]="t('editor.shapes.find')"
+        [placeholder]="t('editor.shapes.find')"
+        [value]="search()"
+        [disabled]="dialogs.isPending()"
+        (input)="changeSearch($event)"
+      />
+      <svg
+        lucideSearch
+        class="text-base-content/55 pointer-events-none absolute end-3 top-1/2 z-1 size-4 -translate-y-1/2"
+        aria-hidden="true"
+      ></svg>
+    </div>
+  }
+  <footer class="nori-dialog-actions">
+    <button
+      suiButton
+      type="button"
+      size="sm"
+      severity="neutral"
+      variant="soft"
+      [disabled]="dialogs.isPending() || !rows().length"
+      (click)="toggleAll()"
+    >
+      @if (bulkClears()) {
+        <svg lucideListX class="size-4 shrink-0" aria-hidden="true"></svg>
+      } @else {
+        <svg lucideListChecks class="size-4 shrink-0" aria-hidden="true"></svg>
+      }
+      {{ t('editor.shapes.transfer.' + (bulkClears() ? 'deselectAll' : 'selectAll')) }}
+    </button>
+
+    <button
+      suiButton
+      type="button"
+      size="sm"
+      [loading]="dialogs.isPending()"
+      [disabled]="!selected().size || dialogs.isPending()"
+      (click)="mode() === 'export' ? exportSelected() : importSelected()"
+    >
+      @if (mode() === 'export') {
+        <svg lucideFileOutput class="size-4" aria-hidden="true"></svg>
+      } @else {
+        <svg lucideRefreshCw class="size-4" aria-hidden="true"></svg>
+      }
+      {{ t('editor.shapes.transfer.' + (mode() === 'export' ? 'export' : hasReplacements() ? 'importReplace' : 'import')) }}
+    </button>
+  </footer>
+</section>

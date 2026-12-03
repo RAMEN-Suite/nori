@@ -40,6 +40,9 @@ import {
 } from '@ramen-suite/core/ramen';
 import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
+import { applyAnnotationImport, annotationTypeConflicts } from '../../../utils/annotation-import';
+import { type TransferAnnotation } from '../../../utils/annotation-definitions';
+import { type TransferDataType } from '../../../utils/annotation-data-types';
 import { FieldValidationError } from '../../../models/field-validation-error';
 import { NameConflictError } from '../../../models/name-conflict-error';
 import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/model-record';
@@ -348,6 +351,28 @@ export class WorkspaceActionsService {
       element: inputs.map((input: AnnotationShapeInput): AnnotationShape => draft.createAnnotationShape(input).element),
       validation: draft.validate(),
     }));
+  }
+
+  public async importAnnotationDefinition(
+    nodeId: string,
+    annotation: TransferAnnotation,
+    types: readonly TransferDataType[],
+  ): Promise<AnnotationShape> {
+    this.interactions.assertCanMutate();
+
+    return this.persistValidatedChange((draft: RamenModel): ModelChange<AnnotationShape> => {
+      const conflicts: readonly string[] = annotationTypeConflicts(
+        annotation,
+        types,
+        draft.getModels(),
+        draft.suggestDataTypes(),
+      );
+
+      if (conflicts.length)
+        throw new Error(this.translations.translate('editor.shapes.transfer.conflictingTypes', { names: conflicts.join(', ') }));
+
+      return applyAnnotationImport(draft, nodeId, annotation, types);
+    });
   }
 
   public async updateAnnotationShape(shapeId: string, input: AnnotationShapeUpdate): Promise<AnnotationShape> {

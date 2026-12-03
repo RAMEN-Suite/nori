@@ -840,3 +840,44 @@ it('repairs invalid relationship limits even when Core then reveals an existing 
 
   expect(store.getDraft().getRelation(relation.id)?.to.bounds).toEqual({ lowerBound: 3, upperBound: 1 });
 });
+
+it('imports a required data type and its annotation in one undo step and rolls both back on failure', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = store.getDraft().createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
+  store.notifyChange();
+  store.setCurrentNodeId(node.id);
+  const before: readonly Model[] = store.getModels();
+
+  await expect(
+    actions.importAnnotationDefinition(
+      node.id,
+      { type: 'review', properties: [{ name: 'status', type: 'EditorialStatus', bounds: { lowerBound: 2, upperBound: 1 } }] },
+      [{ name: 'EditorialStatus', baseType: 'String' }],
+    ),
+  ).rejects.toThrow();
+  expect(store.getModels()).toEqual(before);
+  expect(saveModels).not.toHaveBeenCalled();
+
+  await actions.importAnnotationDefinition(
+    node.id,
+    { type: 'review', properties: [{ name: 'status', type: 'EditorialStatus', bounds: { lowerBound: 0, upperBound: 1 } }] },
+    [{ name: 'EditorialStatus', baseType: 'String' }],
+  );
+  const after: readonly Model[] = store.getModels();
+
+  expect(store.getDraft().getAnnotationShapes()).toHaveLength(1);
+  expect(
+    store
+      .getDraft()
+      .getModel()
+      .classifiers.some((item: Classifier): boolean => item.name === 'EditorialStatus'),
+  ).toBe(true);
+  await actions.undo();
+
+  expect(store.getModels()).toEqual(before);
+  await actions.redo();
+
+  expect(store.getModels()).toEqual(after);
+});

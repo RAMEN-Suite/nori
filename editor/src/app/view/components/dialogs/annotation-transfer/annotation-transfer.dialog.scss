@@ -1,0 +1,97 @@
+@use "../../../../../styles/surface-list";
+@use "../../../../../styles/interaction";
+
+.nori-dialog-content {
+  height: min(32rem, calc(100dvh - 12rem));
+  gap: 0.75rem;
+}
+.nori-dialog-content > :not(.transfer-frame, .transfer-file) {
+  flex-shrink: 0;
+}
+.transfer-frame {
+  @include surface-list.frame;
+  display: grid;
+  position: relative;
+  flex: 1;
+  padding-inline: 0;
+  --nori-dialog-scroll-gap: 0.5rem;
+}
+.transfer-scroll {
+  overflow: auto;
+  min-height: 0;
+  padding: 0.25rem 0.5rem;
+  &:focus-visible {
+    @include interaction.focus-ring($inset: true);
+  }
+}
+.transfer-row {
+  @include surface-list.action;
+  padding: 0.75rem;
+  align-items: center;
+  white-space: normal;
+}
+
+.transfer-icon,
+.transfer-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+}
+
+.transfer-status.is-warning {
+  color: var(--color-warning);
+}
+
+.transfer-status.is-success {
+  color: var(--color-success);
+}
+
+.transfer-row[aria-pressed="true"] {
+  background-color: var(--nori-selection-background);
+  color: var(--nori-selection-color);
+  &:not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--nori-selection-background);
+    color: var(--nori-selection-color);
+  }
+}
+
+.transfer-file {
+  display: flex;
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px dashed var(--nori-border);
+  border-radius: var(--nori-radius-input);
+  background: transparent;
+  color: var(--color-base-content);
+  font: inherit;
+  cursor: pointer;
+  &:not(:disabled):hover,
+  &.is-dragging {
+    background: var(--sui-color-hover);
+  }
+  &:focus-visible {
+    @include interaction.focus-ring;
+  }
+  &:disabled {
+    cursor: default;
+  }
+}
+.transfer-file-error {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline: 1rem;
+}
+
+.transfer-entry {
+  margin-block: -0.125rem;
+}

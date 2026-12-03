@@ -30,6 +30,12 @@
               <ng-template suiAccordionActions>
                 @if (group.modelId === workspace.store.currentModel()?.id && workspace.queries.isEditable()) {
                   <div class="flex gap-0.5">
+                    @let transferItems =
+                      [
+                        { label: t('editor.shapes.transfer.import'), value: 'import' },
+                        { label: t('editor.shapes.transfer.export'), value: 'export' },
+                      ];
+
                     <button
                       suiButton
                       type="button"
@@ -42,6 +48,40 @@
                     >
                       <svg lucidePlus class="size-3.5" aria-hidden="true"></svg>
                     </button>
+                    <button
+                      suiButton
+                      type="button"
+                      severity="neutral"
+                      variant="text"
+                      size="xs"
+                      shape="circle"
+                      [attr.aria-label]="t('editor.shapes.transfer.menu')"
+                      [suiMenuTrigger]="transferMenu"
+                    >
+                      <svg lucideEllipsisVertical class="size-3.5" aria-hidden="true"></svg>
+                    </button>
+                    <sui-menu
+                      #transferMenu
+                      popup
+                      fluid
+                      class="contents"
+                      size="sm"
+                      severity="neutral"
+                      [ariaLabel]="t('editor.shapes.transfer.menu')"
+                      [items]="transferItems"
+                      (itemSelected)="transferMenu.close(); openTransfer($event)"
+                    >
+                      <ng-template [suiMenuItem]="transferItems" let-item>
+                        <span class="flex items-center gap-2">
+                          @if (item.value === 'import') {
+                            <svg lucideFileInput class="size-4 shrink-0" aria-hidden="true"></svg>
+                          } @else {
+                            <svg lucideFileOutput class="size-4 shrink-0" aria-hidden="true"></svg>
+                          }
+                          <span>{{ t('editor.shapes.transfer.' + item.value) }}</span>
+                        </span>
+                      </ng-template>
+                    </sui-menu>
                   </div>
                 }
               </ng-template>
@@ -122,9 +162,9 @@
             </sui-accordion>
           </section>
         }
-        @if (!filteredShapes().length) {
+        @if (shapes().length && !filteredShapes().length) {
           <p class="text-base-content/60 px-3 py-2 text-xs">
-            {{ t(shapes().length ? 'editor.shapes.noMatches' : 'editor.shapes.empty') }}
+            {{ t('editor.shapes.noMatches') }}
           </p>
         }
       </div>

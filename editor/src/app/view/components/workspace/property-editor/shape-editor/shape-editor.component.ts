@@ -25,6 +25,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,
+  LucideEllipsisVertical,
+  LucideFileInput,
+  LucideFileOutput,
   LucideChevronRight,
   LucideLayers,
   LucideSlidersHorizontal,
@@ -69,11 +72,15 @@ import {
   List,
   ListItemTemplate,
   Message,
+  Menu,
+  MenuTrigger,
+  MenuItemTemplate,
   Popover,
   PopoverTrigger,
   type ListTrackBy,
 } from '@sushi-kit/angular';
 
+import { AnnotationTransferDialog } from '../../../dialogs/annotation-transfer/annotation-transfer.dialog';
 import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
 import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
@@ -168,6 +175,12 @@ type LeaveScope = 'all' | 'detail';
     PropertyFormComponent,
     DescriptionFieldComponent,
     LucideArrowLeft,
+    LucideEllipsisVertical,
+    LucideFileInput,
+    LucideFileOutput,
+    Menu,
+    MenuTrigger,
+    MenuItemTemplate,
     LucideChevronRight,
     LucideLayers,
     LucideSlidersHorizontal,
@@ -535,6 +548,21 @@ export class ShapeEditorComponent {
 
   protected detailChanged(): boolean {
     return this.detail() === 'property' && (this.form()?.hasChanges() ?? false);
+  }
+
+  protected openTransfer(mode: unknown): void {
+    if ((mode !== 'import' && mode !== 'export') || this.dialogs.current() || this.dialogs.isPending() || !this.canLeave())
+      return;
+
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+
+    if (!nodeId) return;
+
+    this.dialogs.open(AnnotationTransferDialog, {
+      width: '30rem',
+      headerKey: `editor.shapes.transfer.${mode}`,
+      inputValues: { nodeId, mode },
+    });
   }
 
   protected hasIssues(entry: ShapeEntry): boolean {
