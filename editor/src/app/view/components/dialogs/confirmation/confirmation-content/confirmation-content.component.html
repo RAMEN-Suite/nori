@@ -1,5 +1,5 @@
 <div *transloco="let t" class="flex min-w-0 flex-col gap-4">
-  <p class="text-base-content/75 text-sm leading-relaxed break-words">
+  <p class="text-sm leading-relaxed break-words text-(--sui-color-muted)">
     @for (part of messageParts(); track $index) {
       @if (part.emphasised) {
         <strong class="text-base-content font-semibold" [textContent]="part.text"></strong>
@@ -140,7 +140,7 @@
                       } @else if (isAffectedRelation(item)) {
                         <span class="flex flex-wrap items-center gap-1.5 text-sm font-medium break-words">
                           <span>{{ item.from }}</span>
-                          <svg lucideArrowRight class="text-base-content/45 size-3.5 shrink-0" aria-hidden="true"></svg>
+                          <svg lucideArrowRight class="size-3.5 shrink-0 text-(--sui-color-subtle)" aria-hidden="true"></svg>
                           <span class="sr-only">{{ t('editor.relationTarget') }}</span>
                           <span>{{ item.to }}</span>
                         </span>
@@ -160,7 +160,7 @@
   @if (details().length) {
     <section class="impact-box">
       <h3 class="impact-heading">{{ t('common.removalImpact') }}</h3>
-      <ul class="impact-detail-list text-base-content/65 text-xs leading-relaxed break-words">
+      <ul class="impact-detail-list text-xs leading-relaxed break-words text-(--sui-color-muted)">
         @for (detail of details(); track $index) {
           <li>{{ detail }}</li>
         }

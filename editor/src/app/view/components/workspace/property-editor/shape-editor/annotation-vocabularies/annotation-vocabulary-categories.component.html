@@ -1,5 +1,5 @@
 <section *transloco="let t" class="flex h-full min-w-0 flex-col gap-2" [attr.aria-label]="t('editor.annotationDictionaries')">
-  <h2 class="text-base-content/60 flex items-center gap-2 text-sm font-medium">
+  <h2 class="flex items-center gap-2 text-sm font-medium text-(--sui-color-muted)">
     <svg lucideBookOpen class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.annotationDictionaries') }}
   </h2>
   <div class="flex min-h-0 min-w-0 flex-1 items-center gap-2">
@@ -29,13 +29,13 @@
           (click)="open.emit(category.id)"
         >
           <span
-            class="text-base-content/60 size-4 shrink-0 bg-current"
+            class="size-4 shrink-0 bg-current text-(--sui-color-muted)"
             aria-hidden="true"
             [style.mask]="category.mask + ' center / contain no-repeat'"
           ></span>
           <span class="flex min-w-0 flex-col gap-0.5">
             <span class="truncate text-xs font-medium">{{ t('editor.shapes.vocabularies.categories.' + category.id) }}</span>
-            <span class="text-base-content/60 truncate text-[0.625rem] font-normal">{{
+            <span class="text-2xs truncate font-normal text-(--sui-color-muted)">{{
               t('editor.shapes.vocabularies.categoryHints.' + category.id)
             }}</span>
           </span>

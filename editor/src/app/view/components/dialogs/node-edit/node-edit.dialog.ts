@@ -26,11 +26,12 @@ import { ProjectService } from '../../../../services/projects/project.service';
 import { nameLength } from '../../../../utils/model-names';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 
 @Component({
   selector: 'nori-node-edit-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
+  imports: [SettingsHeadingDirective, FormsModule, TranslocoDirective, Input, DescriptionFieldComponent],
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {

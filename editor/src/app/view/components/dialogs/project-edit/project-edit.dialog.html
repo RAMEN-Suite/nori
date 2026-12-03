@@ -24,7 +24,7 @@
           @if (nameField.touched && name().trim().length < 3) {
             <span class="nori-field-error" role="alert">{{ t('editor.projectNameTooShort') }}</span>
           } @else {
-            <span class="text-base-content/50">{{ t('editor.projectNameLength') }}</span>
+            <span class="text-(--sui-color-subtle)">{{ t('editor.projectNameLength') }}</span>
           }
         </span>
       </label>

@@ -15,7 +15,7 @@
   justify-content: center;
   opacity: 0;
   transition: opacity var(--nori-motion-quick) ease;
-  color: color-mix(in oklab, var(--color-base-content) 55%, transparent);
+  color: var(--sui-color-muted);
   svg {
     border-radius: var(--nori-radius-input);
     background: var(--color-base-100);

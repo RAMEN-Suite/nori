@@ -23,15 +23,7 @@ import {
   type Signal,
 } from '@angular/core';
 
-import {
-  LucidePalette,
-  LucideKeyboard,
-  LucideLifeBuoy,
-  LucideSlidersHorizontal,
-  LucideListOrdered,
-  LucideShieldCheck,
-  type LucideIconData,
-} from '@lucide/angular';
+import { type LucideIconData } from '@lucide/angular';
 import { Tab, Tabs } from '@sushi-kit/angular';
 
 import { lucideMask } from '../../../../utils/lucide-mask';
@@ -66,21 +58,11 @@ export class SettingsSidebarDirective {
   styleUrl: './settings-layout.component.scss',
 })
 export class SettingsLayoutComponent {
-  protected readonly tabIcons: Readonly<Record<'palette' | 'keyboard' | 'help' | 'general' | 'list' | 'validation', string>> = {
-    palette: lucideMask(LucidePalette.icon),
-    keyboard: lucideMask(LucideKeyboard.icon),
-    help: lucideMask(LucideLifeBuoy.icon),
-    general: lucideMask(LucideSlidersHorizontal.icon),
-    list: lucideMask(LucideListOrdered.icon),
-    validation: lucideMask(LucideShieldCheck.icon),
-  };
   public readonly menu: InputSignal<'application' | 'property' | 'custom'> = input<'application' | 'property' | 'custom'>(
     'application',
   );
   public readonly ariaLabel: InputSignal<string> = input.required<string>();
   public readonly value: ModelSignal<string> = model('');
-  public readonly listSettings: InputSignal<boolean> = input(false);
-  public readonly validationRules: InputSignal<boolean> = input(false);
   private readonly tabDefinitions: Signal<readonly SettingsTabDirective[]> = contentChildren(SettingsTabDirective);
   protected readonly tabs: Signal<readonly SettingsTabDirective[]> = computed((): SettingsTabDirective[] =>
     this.tabDefinitions().filter((tab: SettingsTabDirective): boolean => tab.ready()),

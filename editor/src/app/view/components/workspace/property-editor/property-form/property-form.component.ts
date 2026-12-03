@@ -22,7 +22,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { LucideSlidersHorizontal, LucideListOrdered } from '@lucide/angular';
+import { LucideListOrdered, LucideShieldCheck, LucideSlidersHorizontal, type LucideIconData } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   type Attribute,
@@ -109,6 +109,11 @@ interface PropertyDraft {
   styleUrl: './property-form.component.scss',
 })
 export class PropertyFormComponent {
+  protected readonly tabIcons: Readonly<Record<'general' | 'list' | 'validation', LucideIconData>> = {
+    general: LucideSlidersHorizontal.icon,
+    list: LucideListOrdered.icon,
+    validation: LucideShieldCheck.icon,
+  };
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly injector: Injector = inject(Injector);

@@ -14,6 +14,9 @@ import {
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideCheck,
+  LucideKeyboard,
+  LucideLifeBuoy,
+  type LucideIconData,
   LucideX,
   LucideExternalLink,
   LucideMail,
@@ -120,6 +123,11 @@ interface ShortcutConflict {
   styleUrl: './settings.dialog.scss',
 })
 export class SettingsDialog {
+  protected readonly tabIcons: Readonly<Record<'appearance' | 'shortcuts' | 'help', LucideIconData>> = {
+    appearance: LucidePalette.icon,
+    shortcuts: LucideKeyboard.icon,
+    help: LucideLifeBuoy.icon,
+  };
   protected readonly appState: ApplicationState = inject(ApplicationState);
   protected readonly shortcutService: ShortcutService = inject(ShortcutService);
   private readonly translations: TranslocoService = inject(TranslocoService);

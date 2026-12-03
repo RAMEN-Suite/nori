@@ -235,7 +235,7 @@ html:active-view-transition-type(open-workspace)::view-transition-old(project-li
   display: none;
 }
 .nori-field-optional {
-  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  color: var(--sui-color-muted);
   font-size: inherit;
   font-weight: var(--font-weight-normal);
 }

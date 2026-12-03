@@ -39,7 +39,7 @@
           </legend>
           @for (option of options(); track option.ref) {
             <label
-              class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-[var(--nori-radius-input)] px-3 py-2 text-xs"
+              class="shape-relation-choice flex min-w-0 items-center gap-3 rounded-(--nori-radius-input) px-3 py-2 text-xs"
               [class.is-selected]="refs().includes(reference(option))"
               [attr.aria-disabled]="!editable()"
             >

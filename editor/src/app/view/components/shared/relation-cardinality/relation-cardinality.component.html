@@ -7,7 +7,7 @@
   @let accessibleRange = t('editor.relationCardinality', { value: range });
   @if (isReadOnly()) {
     <span
-      class="cardinality-chip text-base-content/75 inline-flex w-14 shrink-0 items-center justify-center truncate text-xs tabular-nums"
+      class="cardinality-chip inline-flex w-14 shrink-0 items-center justify-center truncate text-xs text-(--sui-color-muted) tabular-nums"
       [attr.aria-label]="endLabel + ' · ' + accessibleRange"
       role="img"
       >{{ range }}</span

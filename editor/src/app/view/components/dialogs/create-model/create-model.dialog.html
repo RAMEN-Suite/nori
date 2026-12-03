@@ -1,7 +1,7 @@
 <form *transloco="let t" class="nori-dialog-content" (ngSubmit)="handleSave()">
   <div class="nori-dialog-scroll flex min-w-0 flex-col gap-6">
     @if (currentLevelIndex() === undefined) {
-      <p class="text-base-content/65 text-sm">{{ t('editor.levelParent', { name: parentName() }) }}</p>
+      <p class="text-sm text-(--sui-color-muted)">{{ t('editor.levelParent', { name: parentName() }) }}</p>
     }
     <div class="nori-field-region nori-field-block flex flex-col gap-2">
       <label for="level-name" class="nori-field-label">{{ t('editor.levelName') }}</label>
@@ -27,7 +27,7 @@
         @if ((nameModel.touched || isSubmitted()) && !isModelNameValid()) {
           <span class="nori-field-error" role="alert">{{ t('editor.invalidLevelName') }}</span>
         } @else {
-          <span class="text-base-content/50">{{ t('editor.levelNameHint') }}</span>
+          <span class="text-(--sui-color-subtle)">{{ t('editor.levelNameHint') }}</span>
         }
       </p>
     </div>
@@ -63,7 +63,7 @@
         @if ((versionModel.touched || isSubmitted()) && !isVersionValid()) {
           <span class="nori-field-error" role="alert">{{ t('editor.invalidModelVersion') }}</span>
         } @else {
-          <span class="text-base-content/50">{{ t('editor.modelVersionHint') }}</span>
+          <span class="text-(--sui-color-subtle)">{{ t('editor.modelVersionHint') }}</span>
         }
       </p>
     </div>
@@ -91,7 +91,7 @@
         @if ((uriModel.touched || isSubmitted()) && !isUriValid()) {
           <span class="nori-field-error" role="alert">{{ t('editor.invalidModelUri') }}</span>
         } @else {
-          <span class="text-base-content/50">{{ t('editor.modelUriHint') }}</span>
+          <span class="text-(--sui-color-subtle)">{{ t('editor.modelUriHint') }}</span>
         }
       </p>
     </div>

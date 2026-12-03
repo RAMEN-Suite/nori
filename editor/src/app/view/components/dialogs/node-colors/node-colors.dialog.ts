@@ -7,7 +7,7 @@ import { type Node } from '@ramen-suite/core/model';
 import { Button, ColorPicker, List, ListItemTemplate, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import type * as IwanthueModule from 'iwanthue';
 
-import { getDefaultNodeColours } from '../../../../utils/node-colours';
+import { getDefaultNodeColours, FALLBACK_NODE_COLOUR } from '../../../../utils/node-colours';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { type NodeColours } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
@@ -36,6 +36,7 @@ import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.com
   styleUrl: './node-colors.dialog.scss',
 })
 export class NodeColoursDialog {
+  protected readonly fallbackColour: string = FALLBACK_NODE_COLOUR;
   protected readonly dialogs: DialogService = inject(DialogService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
 

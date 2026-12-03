@@ -3,6 +3,9 @@ import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 
 import { type NodeColours } from '../models/model-record';
 
+/** Colour for nodes without a palette or base-type colour. */
+export const FALLBACK_NODE_COLOUR: string = '#789cc2';
+
 const PASTEL_PALETTE: readonly string[] = [
   '#d6ecd4',
   '#dcb7ce',
@@ -51,5 +54,5 @@ function getNodeColour(node: Node, nodes: ReadonlyMap<string, Node>): string {
 
   const index: number = ((hash ^ (hash >>> 16)) >>> 0) % PASTEL_PALETTE.length;
 
-  return PASTEL_PALETTE[index] ?? '#789cc2';
+  return PASTEL_PALETTE[index] ?? FALLBACK_NODE_COLOUR;
 }

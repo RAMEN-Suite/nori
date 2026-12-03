@@ -30,7 +30,7 @@
         <svg lucideInfo class="size-3.5" aria-hidden="true"></svg>
       </button>
     </nori-node-basics>
-    <div class="text-base-content/55 mt-1 flex h-6 min-w-0 items-center gap-2 text-xs">
+    <div class="mt-1 flex h-6 min-w-0 items-center gap-2 text-xs text-(--sui-color-muted)">
       @if (refinement(); as base) {
         <span class="shrink-0">{{ t('editor.refinesLabel') }}</span>
         <button [noriRefinementChip]="colour()" (click)="inspect.emit(base)">

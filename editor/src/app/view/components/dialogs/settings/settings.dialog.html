@@ -1,6 +1,6 @@
 <div *transloco="let t">
   <nori-settings-layout menu="application" value="appearance" [ariaLabel]="t('common.settings')">
-    <ng-template noriSettingsTab value="appearance" [label]="t('settings.appearance')">
+    <ng-template noriSettingsTab value="appearance" [label]="t('settings.appearance')" [icon]="tabIcons.appearance">
       <nori-settings-page>
         <section class="flex min-w-0 flex-col gap-3" aria-labelledby="settings-language">
           <h3 id="settings-language" noriSettingsHeading>
@@ -113,7 +113,7 @@
         </section>
       </nori-settings-page>
     </ng-template>
-    <ng-template noriSettingsTab value="shortcuts" [label]="t('settings.shortcuts')">
+    <ng-template noriSettingsTab value="shortcuts" [label]="t('settings.shortcuts')" [icon]="tabIcons.shortcuts">
       <nori-settings-page>
         @for (group of shortcutGroups; track group.category) {
           <section class="flex flex-col gap-3" [attr.aria-labelledby]="'shortcuts-' + group.category">
@@ -187,7 +187,7 @@
         </footer>
       </nori-settings-page>
     </ng-template>
-    <ng-template noriSettingsTab value="help" [label]="t('settings.help')">
+    <ng-template noriSettingsTab value="help" [label]="t('settings.help')" [icon]="tabIcons.help">
       <nori-settings-page>
         <section class="settings-help-section" aria-labelledby="settings-support">
           <h3 id="settings-support" noriSettingsHeading>

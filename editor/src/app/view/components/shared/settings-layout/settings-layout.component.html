@@ -8,15 +8,7 @@
 } @else {
   <sui-tabs
     class="settings-tabs"
-    [style.--nori-settings-palette]="tabIcons.palette"
-    [style.--nori-settings-keyboard]="tabIcons.keyboard"
-    [style.--nori-settings-help]="tabIcons.help"
-    [style.--nori-settings-general]="tabIcons.general"
-    [style.--nori-settings-list]="tabIcons.list"
-    [style.--nori-settings-validation]="tabIcons.validation"
     [attr.data-settings-menu]="menu()"
-    [attr.data-list-settings]="listSettings()"
-    [attr.data-validation-rules]="validationRules()"
     style="--sui-tabs-panel-padding: 0"
     [(value)]="value"
     orientation="vertical"

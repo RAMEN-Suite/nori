@@ -26,10 +26,10 @@
           [disabled]="dialogs.isPending()"
           (click)="handleChoose(choice.ref)"
         >
-          <svg lucideLink2 class="text-base-content/50 size-4 shrink-0" aria-hidden="true"></svg>
+          <svg lucideLink2 class="size-4 shrink-0 text-(--sui-color-subtle)" aria-hidden="true"></svg>
           <span class="flex min-w-0 flex-col">
             <span class="wrap-break-word whitespace-normal">{{ choice.name }}</span>
-            <span class="text-base-content/55 text-xs font-normal">{{ projects.modelsById().get(choice.modelId)?.name }}</span>
+            <span class="text-xs font-normal text-(--sui-color-muted)">{{ projects.modelsById().get(choice.modelId)?.name }}</span>
           </span>
         </button>
       </ng-template>

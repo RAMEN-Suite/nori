@@ -1,7 +1,7 @@
 <ng-container *transloco="let t">
   <ng-content select="nori-node-context-panel" />
   <section
-    class="property-surface bg-base-100 flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-[var(--nori-radius)] border border-[var(--nori-border)]"
+    class="property-surface bg-base-100 flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-(--nori-radius) border border-[var(--nori-border)]"
     [attr.aria-label]="t(isFullGraphVisible() ? 'editor.neighbourhood.fullGraph' : 'editor.neighbourhood.title')"
   >
     <div #graphHost class="neighbourhood-host relative min-h-0 flex-1 overflow-hidden">
@@ -15,7 +15,7 @@
       ></svg>
       <div class="pointer-events-none absolute inset-x-3 bottom-3 flex gap-2">
         <div
-          class="bg-base-100 pointer-events-auto flex shrink-0 items-center gap-1 rounded-[var(--nori-radius)] border border-[var(--nori-border)] px-2 py-1"
+          class="bg-base-100 pointer-events-auto flex shrink-0 items-center gap-1 rounded-(--nori-radius) border border-[var(--nori-border)] px-2 py-1"
           role="group"
           [attr.aria-label]="t('editor.neighbourhood.viewOptions')"
         >

@@ -3,23 +3,29 @@
   <fieldset class="property-fields" [disabled]="!editable() && !tabbed()">
     <legend class="sr-only">{{ t('editor.properties') }}</legend>
     @if (tabbed()) {
-      <nori-settings-layout
-        menu="property"
-        [listSettings]="hasListSettings()"
-        [validationRules]="hasValidation()"
-        value="general"
-        [ariaLabel]="t('editor.properties')"
-      >
-        <ng-template noriSettingsTab value="general" [label]="t('editor.propertySettings.general')" preserveContent>
+      <nori-settings-layout menu="property" value="general" [ariaLabel]="t('editor.properties')">
+        <ng-template
+          noriSettingsTab
+          value="general"
+          [label]="t('editor.propertySettings.general')"
+          [icon]="tabIcons.general"
+          preserveContent
+        >
           <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: generalFields }" />
         </ng-template>
         @if (hasListSettings()) {
-          <ng-template noriSettingsTab value="values" [label]="t('editor.propertySettings.list')" preserveContent>
+          <ng-template noriSettingsTab value="values" [label]="t('editor.propertySettings.list')" [icon]="tabIcons.list" preserveContent>
             <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: valuesFields }" />
           </ng-template>
         }
         @if (hasValidation()) {
-          <ng-template noriSettingsTab value="validation" [label]="t('editor.propertySettings.validation')" preserveContent>
+          <ng-template
+            noriSettingsTab
+            value="validation"
+            [label]="t('editor.propertySettings.validation')"
+            [icon]="tabIcons.validation"
+            preserveContent
+          >
             <ng-container [ngTemplateOutlet]="settingsPage" [ngTemplateOutletContext]="{ $implicit: validationFields }" />
           </ng-template>
         }
@@ -87,7 +93,7 @@
               <span class="flex min-w-0 flex-col"
                 ><span class="text-sm">{{ option.label }}</span>
                 @if (option.origin) {
-                  <small class="text-base-content/60 text-[0.625rem] leading-tight font-normal">({{ option.origin }})</small>
+                  <small class="text-2xs leading-tight font-normal text-(--sui-color-muted)">({{ option.origin }})</small>
                 }
               </span>
             </ng-template>

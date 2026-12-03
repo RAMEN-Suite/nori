@@ -8,7 +8,7 @@
         <div
           suiDivider
           placement="start"
-          class="text-base-content/60 text-xs"
+          class="text-xs text-(--sui-color-muted)"
           style="--sui-divider-margin: 0.75rem 0.5rem; margin-bottom: 0.25rem"
         >
           {{ t('editor.propertySource', { name: workspace.store.currentModel()?.name }) }}
@@ -69,6 +69,6 @@
       <nori-scroll-hints [up]="scroll.canScrollUp()" [down]="scroll.canScrollDown()" />
     </div>
   } @else {
-    <p class="text-base-content/60 text-sm">{{ t('editor.relationUnavailable') }}</p>
+    <p class="text-sm text-(--sui-color-muted)">{{ t('editor.relationUnavailable') }}</p>
   }
 </section>

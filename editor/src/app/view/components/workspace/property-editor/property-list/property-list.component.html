@@ -7,7 +7,7 @@
     >
       <sui-accordion class="property-groups" size="sm" variant="separated" multiple [(value)]="expandedGroups">
         <ng-template suiAccordionHeader let-item>
-          <span class="text-base-content/60 flex min-w-0 items-center gap-3 text-sm font-medium select-none">
+          <span class="flex min-w-0 items-center gap-3 text-sm font-medium text-(--sui-color-muted) select-none">
             <span class="truncate">{{ item.label }}</span>
             <span class="min-w-4 flex-1 border-t border-[var(--nori-border)]" aria-hidden="true"></span>
           </span>
@@ -313,12 +313,12 @@
         >
       }
       @if (property.isKey) {
-        <span class="text-base-content/60 shrink-0 cursor-help" role="img" [noriIconTooltip]="t('editor.keyProperty')">
+        <span class="shrink-0 cursor-help text-(--sui-color-muted)" role="img" [noriIconTooltip]="t('editor.keyProperty')">
           <svg lucideKeyRound class="size-3.5" aria-hidden="true"></svg>
         </span>
       }
       @if (property.isReadOnly) {
-        <span class="text-base-content/60 cursor-help" role="img" [noriIconTooltip]="t('editor.readOnlyProperty')">
+        <span class="cursor-help text-(--sui-color-muted)" role="img" [noriIconTooltip]="t('editor.readOnlyProperty')">
           <svg lucideLockKeyhole class="size-3.5" aria-hidden="true"></svg>
         </span>
       }

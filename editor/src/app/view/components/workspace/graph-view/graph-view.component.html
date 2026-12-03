@@ -3,9 +3,9 @@
     <nori-graph (nodeSelected)="nodeSelected.emit()" [graphData]="graphData()" [settings]="settings()" />
     @if (!graphData().nodes.length) {
       <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center">
-        <svg lucideMousePointer2 class="text-base-content/30 size-8" aria-hidden="true"></svg>
+        <svg lucideMousePointer2 class="size-8 text-(--sui-color-subtle)" aria-hidden="true"></svg>
         <h2 class="text-lg font-medium">{{ t('editor.emptyTitle') }}</h2>
-        <p class="text-base-content/60 max-w-[calc(16rem+20px)] text-sm">{{ t('editor.emptyDescription') }}</p>
+        <p class="max-w-69 text-sm text-(--sui-color-muted)">{{ t('editor.emptyDescription') }}</p>
         @if (workspace.queries.isEditable()) {
           <div class="mt-1 flex max-w-lg flex-wrap justify-center gap-2 px-6">
             @for (node of startingNodes(); track node.ref) {

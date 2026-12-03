@@ -3,7 +3,7 @@
     @if (editable()) {
       <div class="flex min-w-0 flex-col gap-5">
         <label class="nori-field-region nori-field-block flex flex-col gap-2">
-          <span class="nori-field-label">{{ t('editor.nodeName') }}</span>
+          <span noriSettingsHeading>{{ t('editor.nodeName') }}</span>
           <input
             suiInput
             fluid
@@ -33,7 +33,7 @@
     } @else {
       <h2 class="text-lg font-medium break-words">{{ node().name }}</h2>
       @if (node().description) {
-        <p class="text-base-content/70 mt-3 text-sm leading-relaxed break-words whitespace-pre-wrap">{{ node().description }}</p>
+        <p class="mt-3 text-sm leading-relaxed break-words whitespace-pre-wrap text-(--sui-color-muted)">{{ node().description }}</p>
       }
     }
   </div>

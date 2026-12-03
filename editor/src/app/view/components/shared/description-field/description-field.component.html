@@ -32,7 +32,7 @@
     <span [id]="inputId() + '-error'" class="nori-field-error" role="alert">{{ t('editor.description.tooLong', { maximum: limit }) }}</span>
   }
   <div class="flex items-start justify-between gap-3 font-normal" [class.opacity-50]="disabled()">
-    <span [id]="inputId() + '-count'" class="text-base-content/50 ml-auto shrink-0 tabular-nums" [class.text-error]="isTooLong()"
+    <span [id]="inputId() + '-count'" class="ml-auto shrink-0 text-(--sui-color-subtle) tabular-nums" [class.text-error]="isTooLong()"
       >{{ length() }} / {{ limit }}</span
     >
   </div>

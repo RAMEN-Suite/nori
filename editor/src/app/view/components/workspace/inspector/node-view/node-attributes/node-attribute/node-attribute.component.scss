@@ -35,6 +35,6 @@
 }
 .property-status-icon {
   display: inline-flex;
-  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  color: var(--sui-color-muted);
   cursor: help;
 }

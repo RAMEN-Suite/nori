@@ -1,6 +1,6 @@
 <section *transloco="let t" class="flex h-full min-w-0 flex-col gap-2" [attr.aria-label]="t('editor.propertySuggestions.title')">
   <header class="flex min-w-0 shrink-0 flex-col gap-0.5">
-    <h2 class="text-base-content/60 flex items-center gap-2 text-sm font-medium">
+    <h2 class="flex items-center gap-2 text-sm font-medium text-(--sui-color-muted)">
       <svg lucideLightbulb class="size-4 shrink-0" aria-hidden="true"></svg>
       {{ t('editor.propertySuggestions.title') }}
     </h2>
@@ -52,24 +52,24 @@
             >
               @switch (suggestion.id) {
                 @case ('provenance') {
-                  <svg lucideFingerprintPattern class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                  <svg lucideFingerprintPattern class="size-4 shrink-0 text-(--sui-color-muted)" aria-hidden="true"></svg>
                 }
                 @case ('text') {
-                  <svg lucideType class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                  <svg lucideType class="size-4 shrink-0 text-(--sui-color-muted)" aria-hidden="true"></svg>
                 }
                 @case ('language') {
-                  <svg lucideLanguages class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                  <svg lucideLanguages class="size-4 shrink-0 text-(--sui-color-muted)" aria-hidden="true"></svg>
                 }
                 @case ('format') {
-                  <svg lucideFileCode class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                  <svg lucideFileCode class="size-4 shrink-0 text-(--sui-color-muted)" aria-hidden="true"></svg>
                 }
                 @case ('image') {
-                  <svg lucideImage class="text-base-content/60 size-4 shrink-0" aria-hidden="true"></svg>
+                  <svg lucideImage class="size-4 shrink-0 text-(--sui-color-muted)" aria-hidden="true"></svg>
                 }
               }
               <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span class="truncate text-xs font-medium">{{ t('editor.propertySuggestions.' + suggestion.id) }}</span>
-                <span class="text-base-content/65 truncate text-[0.625rem] leading-3.5 font-normal">{{
+                <span class="text-2xs truncate leading-3.5 font-normal text-(--sui-color-muted)">{{
                   t('editor.propertySuggestions.' + suggestion.id + 'Hint')
                 }}</span>
               </span>
