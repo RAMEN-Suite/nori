@@ -63,6 +63,9 @@ import {
   type ViewportSize,
 } from './graph.types';
 
+/** Wait before a single click connects nodes, so a double click can cancel it. */
+const DOUBLE_CLICK_WINDOW_MS: number = 350;
+
 /** Coordinates graph rendering, editing gestures and saved model views. */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -841,7 +844,7 @@ export class GraphComponent implements AfterViewInit {
       this.connectionTimer = null;
       this.graphTools.cancel();
       void this.graphTools.connect(source, target);
-    }, 350);
+    }, DOUBLE_CLICK_WINDOW_MS);
   }
 
   private cancelScheduledConnection(): void {

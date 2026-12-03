@@ -83,6 +83,9 @@ import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-ico
 import { availableName } from '../../../../utils/model-names';
 import { type AffectedProperty } from '../../../../utils/removal-summary';
 
+/** Pause after the last edit before data type changes are saved. */
+const AUTOSAVE_DELAY_MS: number = 300;
+
 interface DataTypeGroup {
   readonly id: string;
   readonly label: string;
@@ -502,7 +505,7 @@ export class DataTypesDialog implements OnDestroy {
 
   protected scheduleSave(): void {
     clearTimeout(this.timer);
-    this.timer = setTimeout((): void => this.flushChanges(), 300);
+    this.timer = setTimeout((): void => this.flushChanges(), AUTOSAVE_DELAY_MS);
   }
 
   protected flushChanges(): void {

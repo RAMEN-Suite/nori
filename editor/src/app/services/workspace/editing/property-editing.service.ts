@@ -15,7 +15,6 @@ import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 
 import { ApplicationState } from '../../../states/application.state';
-import { features } from '../../../../environments/features';
 import type { WorkspaceLocation } from '../../../models/workspace-location';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
@@ -23,6 +22,9 @@ import { DialogService } from '../../interaction/dialog.service';
 import { WorkspaceService } from '../workspace.service';
 import { type AnnotationSourceSelection } from '../../../models/annotation-source-selection';
 import { type NodeDefinition } from '../../../models/workspace-details';
+
+/** Length of the property editor exit animation. */
+const EXIT_ANIMATION_MS: number = 100;
 
 type PropertySection = 'properties' | 'shapes' | 'relationships';
 
@@ -66,14 +68,12 @@ export class PropertyEditingService {
   private readonly selection: WritableSignal<PropertySelection | null> = signal<PropertySelection | null>(null);
 
   public readonly isClosing: Signal<boolean> = this.isLeaving.asReadonly();
-  public readonly annotationEditingEnabled: boolean = features.annotationEditing;
   public readonly canEditAnnotations: Signal<boolean> = computed(
     (): boolean =>
-      this.annotationEditingEnabled &&
-      (this.workspace.queries.currentNode()?.id === RAMEN_ELEMENT.ANNOTATION ||
-        this.workspace.queries
-          .currentNodeChain()
-          .some((base: NodeDefinition): boolean => base.node.id === RAMEN_ELEMENT.ANNOTATION)),
+      this.workspace.queries.currentNode()?.id === RAMEN_ELEMENT.ANNOTATION ||
+      this.workspace.queries
+        .currentNodeChain()
+        .some((base: NodeDefinition): boolean => base.node.id === RAMEN_ELEMENT.ANNOTATION),
   );
 
   private readonly activeSection: WritableSignal<PropertySection> = linkedSignal({
@@ -185,7 +185,7 @@ export class PropertyEditingService {
     }
 
     this.isLeaving.set(true);
-    this.exitTimer = window.setTimeout((): void => this.finishClose(), 100);
+    this.exitTimer = window.setTimeout((): void => this.finishClose(), EXIT_ANIMATION_MS);
   }
 
   private finishClose(): void {

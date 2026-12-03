@@ -1,5 +1,8 @@
 import { Injectable } from '@angular/core';
 
+/** Keeps the object URL alive long enough for the browser to start the download. */
+const DOWNLOAD_URL_LIFETIME_MS: number = 1000;
+
 const FILE_EXTENSION_PATTERN: RegExp = /\.[^.]+$/;
 
 /** Saves exported files through the browser’s file picker or a download fallback. */
@@ -54,7 +57,7 @@ export class ExportService {
 
       anchor.click();
     } finally {
-      window.setTimeout((): void => URL.revokeObjectURL(url), 1000);
+      window.setTimeout((): void => URL.revokeObjectURL(url), DOWNLOAD_URL_LIFETIME_MS);
     }
   }
 

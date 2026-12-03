@@ -10,6 +10,9 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
+/** Reveals the home screen even if the intro video never ends. */
+const INTRO_FALLBACK_MS: number = 6000;
+
 @Component({
   selector: 'nori-logo-intro',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,7 +31,7 @@ export class LogoIntroComponent implements OnInit {
   public readonly completed: OutputEmitterRef<void> = output();
 
   public ngOnInit(): void {
-    const timeout: ReturnType<typeof setTimeout> = setTimeout((): void => this.reveal(), 6000);
+    const timeout: ReturnType<typeof setTimeout> = setTimeout((): void => this.reveal(), INTRO_FALLBACK_MS);
 
     this.destroyRef.onDestroy((): void => clearTimeout(timeout));
   }
