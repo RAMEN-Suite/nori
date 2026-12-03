@@ -568,3 +568,20 @@ html[data-motion="off"] .nori-confirmation-host.nori-dialog-motion dialog[open] 
   --sui-divider-margin: 0.75rem 0.5rem;
   margin-bottom: 0.25rem;
 }
+
+.nori-dialog-surface {
+  --sui-dialog-radius: var(--nori-radius);
+  --sui-dialog-border-color: var(--nori-border);
+  --sui-dialog-shadow: none;
+  --sui-dialog-enter-duration: var(--nori-dialog-enter-duration);
+  --sui-dialog-exit-duration: var(--nori-dialog-exit-duration);
+  --sui-dialog-motion-easing: var(--nori-dialog-ease);
+}
+
+.nori-dialog-compact {
+  --sui-dialog-width: var(--nori-dialog-width-compact);
+}
+
+.nori-dialog-split {
+  --sui-dialog-width: 24rem;
+}

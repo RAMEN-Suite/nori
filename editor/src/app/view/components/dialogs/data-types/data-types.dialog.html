@@ -229,7 +229,7 @@
     </nori-settings-page>
   </nori-settings-layout>
   <sui-dialog
-    class="nori-confirmation-host"
+    class="nori-confirmation-host nori-dialog-surface nori-dialog-split"
     [class.nori-dialog-motion]="appearance.isMotionEnabled()"
     [class.nori-confirmation-expanded]="removalPositionReady() && dialogs.isDetailsOpen()"
     [open]="!!removalTarget()"
@@ -238,12 +238,6 @@
     [ariaLabel]="t('editor.dataTypes.remove')"
     [closeLabel]="t('common.close')"
     motion="none"
-    style="
-      --sui-dialog-width: 24rem;
-      --sui-dialog-radius: var(--nori-radius);
-      --sui-dialog-border-color: var(--nori-border);
-      --sui-dialog-shadow: none;
-    "
     (keydown.escape)="$event.stopPropagation()"
     (closed)="removalTarget.set(null)"
   >
