@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   inject,
   input,
   signal,
@@ -25,14 +24,16 @@ import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../../../s
 import { SettingsPageComponent } from '../../../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
-import { localizedText, type LocalizedText, type VocabularyProperty } from './annotation-vocabularies';
 import {
-  canonicalAnnotationType,
-  loadCategorizedVocabularies,
-  type CategorizedAnnotation,
+  localizedText,
+  VOCABULARY_REFERENCES,
+  type LocalizedText,
   type VocabularyCategory,
+  type VocabularyProperty,
   type VocabularySource,
-} from './vocabulary-categories';
+  type VocabularyTerm,
+} from './annotation-vocabularies';
+import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 import { type InheritedAttribute } from '../../../../../../models/workspace-details';
 
@@ -71,7 +72,6 @@ export class AnnotationVocabulariesComponent {
   private readonly language: Signal<string> = toSignal(this.translations.langChanges$, {
     initialValue: this.translations.getActiveLang(),
   });
-  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   protected readonly categories: typeof VOCABULARY_CATEGORIES = VOCABULARY_CATEGORIES;
   public readonly initialCategory: InputSignal<VocabularyCategory> = input<VocabularyCategory>('structure');
   protected readonly selectedCategory: WritableSignal<string> = linkedSignal((): VocabularyCategory => this.initialCategory());
@@ -79,21 +79,19 @@ export class AnnotationVocabulariesComponent {
     (): VocabularyCategoryDefinition | undefined =>
       this.categories.find((category: VocabularyCategoryDefinition): boolean => category.id === this.selectedCategory()),
   );
-  protected readonly annotations: WritableSignal<readonly CategorizedAnnotation[]> = signal([]);
+  protected readonly annotations: readonly VocabularyTerm[] = VOCABULARY_TERMS;
   protected readonly search: WritableSignal<string> = signal('');
   protected readonly error: WritableSignal<string | null> = signal(null);
   protected readonly pending: WritableSignal<boolean> = signal(false);
-  protected readonly loading: WritableSignal<boolean> = signal(true);
-  protected readonly filtered: Signal<readonly CategorizedAnnotation[]> = computed((): CategorizedAnnotation[] => {
+  protected readonly filtered: Signal<readonly VocabularyTerm[]> = computed((): VocabularyTerm[] => {
     const query: string = this.search().trim().toLocaleLowerCase();
 
-    return this.annotations().filter(
-      (entry: CategorizedAnnotation): boolean =>
+    return this.annotations.filter(
+      (entry: VocabularyTerm): boolean =>
         (!query && entry.category === this.selectedCategory()) ||
         (!!query &&
           [
             entry.type,
-            entry.sourceType,
             ...entry.sources.map((source: VocabularySource): string => source.term),
             this.describe(entry.descriptions),
             ...entry.properties.map((property: VocabularyProperty): string => property.name),
@@ -121,27 +119,17 @@ export class AnnotationVocabulariesComponent {
     },
   );
 
-  public constructor() {
-    void this.load();
-  }
-
-  private async load(): Promise<void> {
-    try {
-      const annotations: readonly CategorizedAnnotation[] = await loadCategorizedVocabularies();
-
-      if (!this.destroyRef.destroyed) this.annotations.set(annotations);
-    } catch {
-      if (!this.destroyRef.destroyed) this.error.set(this.translations.translate('editor.shapes.vocabularies.loadError'));
-    } finally {
-      if (!this.destroyRef.destroyed) this.loading.set(false);
-    }
-  }
-
   protected describe(text: LocalizedText | undefined): string {
     return localizedText(text, this.language());
   }
 
-  protected propertyNames(annotation: CategorizedAnnotation): string {
+  protected sourceNames(annotation: VocabularyTerm): string {
+    return annotation.sources
+      .map((source: VocabularySource): string => VOCABULARY_REFERENCES[source.vocabulary].name + ' ' + source.term)
+      .join(' · ');
+  }
+
+  protected propertyNames(annotation: VocabularyTerm): string {
     return annotation.properties.map((property: VocabularyProperty): string => property.name).join(', ');
   }
 
@@ -168,7 +156,7 @@ export class AnnotationVocabulariesComponent {
     );
   }
 
-  protected async add(annotation: CategorizedAnnotation): Promise<void> {
+  protected async add(annotation: VocabularyTerm): Promise<void> {
     if (this.pending() || this.hasType(annotation.type) || this.workspace.store.currentNodeId() !== this.nodeId()) return;
 
     this.error.set(null);

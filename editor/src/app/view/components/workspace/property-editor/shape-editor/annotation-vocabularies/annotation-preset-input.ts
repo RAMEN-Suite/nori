@@ -1,23 +1,38 @@
 import { ModelFactory, type AttributeInput, type Constraint } from '@ramen-suite/core/model';
 import { type AnnotationShapeInput } from '@ramen-suite/core/ramen';
 
-import { localizedText, type VocabularyProperty, type VocabularyId } from './annotation-vocabularies';
-import { type CategorizedAnnotation, type VocabularySource } from './vocabulary-categories';
+import {
+  localizedText,
+  VOCABULARY_REFERENCES,
+  type VocabularyId,
+  type VocabularyProperty,
+  type VocabularySource,
+  type VocabularyTerm,
+} from './annotation-vocabularies';
 
-/** Use the same field and source definitions for vocabulary imports. */
+interface SourceMetadata {
+  readonly id: VocabularyId;
+  readonly version: string;
+  readonly term: string;
+  readonly source: string;
+}
+
+function sourceMetadata(id: VocabularyId, term: string): SourceMetadata {
+  const reference: (typeof VOCABULARY_REFERENCES)[VocabularyId] = VOCABULARY_REFERENCES[id];
+
+  return { id, version: reference.version, term, source: reference.sourceUrl };
+}
+
+/** Creates an annotation type from the vocabulary and records its equivalents in other vocabularies. */
 export function annotationPresetInput(
   nodeId: string,
-  annotation: CategorizedAnnotation,
+  annotation: VocabularyTerm,
   language: string,
   isShared: (name: string) => boolean,
 ): AnnotationShapeInput {
-  const sources: readonly Record<string, string>[] = annotation.sources.map(
-    ({ vocabulary, term }: VocabularySource): { id: VocabularyId; version: string; term: string; source: string } => ({
-      id: vocabulary.id,
-      version: vocabulary.version,
-      term,
-      source: vocabulary.sourceUrl,
-    }),
+  const own: SourceMetadata = sourceMetadata('nori', annotation.type);
+  const sources: readonly SourceMetadata[] = annotation.sources.map(({ vocabulary, term }: VocabularySource): SourceMetadata =>
+    sourceMetadata(vocabulary, term),
   );
   const properties: AttributeInput[] = annotation.properties
     .filter((property: VocabularyProperty): boolean => !isShared(property.name))
@@ -37,6 +52,6 @@ export function annotationPresetInput(
     type: annotation.type,
     description: localizedText(annotation.descriptions, language),
     properties,
-    ext: { vocabulary: sources[0], vocabularies: sources },
+    ext: { vocabulary: own, vocabularies: [own, ...sources] },
   };
 }

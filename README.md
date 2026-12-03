@@ -11,7 +11,7 @@ _The model for the correspondence of Antje Brons._
 With Nori you can:
 
 - **Describe your project:** define types for your sources, collections, people, places and other objects of interest, with their properties and relationships.
-- **Plan your annotations:** define annotation types, the information they hold and what they can refer to. Reuse terms from TEI, CIDOC CRM and other vocabularies.
+- **Plan your annotations:** define annotation types, the information they hold and what they can refer to. Start from Nori’s annotation vocabulary, which maps to TEI, CIDOC CRM & ATAG.
 - **Refine and share your model:** build on RAMEN in model levels, make general types more specific, check the model as you go and exchange it as a RAMEN file.
 
 The interface is available in English, German, French, Italian and Spanish.
@@ -33,18 +33,18 @@ Run `npm run verify:e2e` before review. It runs lint, formatting, type checks, u
 
 ## Repository layout
 
-| Path                  | Contents                                                                     |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md)      |
-| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage                 |
-| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share            |
-| `editor/public/`      | Static assets: images, the intro video, font licences and vocabulary notices |
-| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge                  |
-| `tools/`              | Build and packaging scripts and the local ESLint rule                        |
-| `e2e/`                | Playwright model workflows and their browser configuration                   |
-| `shared/`             | Type-only contracts used by the editor and desktop host                      |
-| `docs/`               | Architecture, coding conventions and testing guide                           |
-| `icons/`              | Desktop application icons                                                    |
+| Path                  | Contents                                                                |
+| --------------------- | ----------------------------------------------------------------------- |
+| `editor/src/app/`     | Angular application; see the [architecture guide](docs/architecture.md) |
+| `editor/src/testing/` | Shared test helpers for translations, DOM access and storage            |
+| `editor/src/styles/`  | Global styles, themes and the SCSS partials that components share       |
+| `editor/public/`      | Static assets: images, the intro video and font licences                |
+| `electron/`           | Desktop host: window lifecycle and the validated IPC bridge             |
+| `tools/`              | Build and packaging scripts and the local ESLint rule                   |
+| `e2e/`                | Playwright model workflows and their browser configuration              |
+| `shared/`             | Type-only contracts used by the editor and desktop host                 |
+| `docs/`               | Architecture, coding conventions and testing guide                      |
+| `icons/`              | Desktop application icons                                               |
 
 ## Documentation
 
@@ -52,6 +52,7 @@ Run `npm run verify:e2e` before review. It runs lint, formatting, type checks, u
 - [Architecture](docs/architecture.md): where code lives and which layer owns a change
 - [Coding conventions](docs/coding-conventions.md): TypeScript, Angular, UI and styling rules
 - [Testing conventions](docs/testing-conventions.md): unit and browser contracts, locations and commands
+- [Annotation vocabulary](docs/annotation-vocabulary.md): Nori’s annotation types and their TEI, ATAG & CIDOC CRM equivalents
 - [AI conventions](docs/ai-conventions.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security policy](SECURITY.md)
 
 ## License

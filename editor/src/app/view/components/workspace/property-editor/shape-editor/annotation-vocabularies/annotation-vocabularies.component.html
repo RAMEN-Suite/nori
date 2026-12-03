@@ -44,73 +44,72 @@
             <div suiMessage severity="error" variant="soft" role="alert">{{ message }}</div>
           }
         </div>
-        @if (loading()) {
-          <p class="text-base-content/60 text-xs" role="status">{{ t('editor.shapes.vocabularies.loading') }}</p>
-        } @else {
-          @if (filtered().length) {
-            <sui-list
-              size="xs"
-              [items]="filtered()"
-              [rowHover]="false"
-              [dividers]="false"
-              [ariaLabel]="
-                search().trim() ? t('editor.shapes.vocabularies.searchResults') : t('editor.shapes.vocabularies.categories.' + category.id)
-              "
-            >
-              <ng-template [suiListItem]="filtered()" let-annotation>
-                <div class="col-span-full min-w-0">
-                  <button
-                    suiButton
-                    type="button"
-                    variant="text"
-                    severity="neutral"
-                    fluid
-                    class="vocabulary-choice"
-                    [disabled]="pending() || hasType(annotation.type)"
-                    [attr.aria-label]="
-                      hasType(annotation.type)
-                        ? t('editor.shapes.vocabularies.added') + ': ' + annotation.type
-                        : t('editor.shapes.createNamed', { name: annotation.type })
-                    "
-                    (click)="add(annotation)"
-                  >
-                    <svg lucideTags class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
-                    <span class="flex min-w-0 flex-1 flex-col gap-1 text-start">
-                      <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span class="text-sm font-medium">{{ annotation.type }}</span>
-                        @if (search().trim()) {
-                          <span class="text-base-content/60 text-xs font-normal">{{
-                            t('editor.shapes.vocabularies.categories.' + annotation.category)
-                          }}</span>
-                        }
-                      </span>
-                      <span class="text-base-content/60 text-xs font-normal">
-                        {{ describe(annotation.descriptions) }}
-                        @if (annotation.properties.length) {
-                          {{ t('editor.properties') }}: {{ propertyNames(annotation) }}.
-                        }
-                      </span>
-                      @if (isInherited(annotation.type)) {
-                        <span class="text-base-content/60 text-xs font-normal">{{ t('editor.shapes.vocabularies.inherited') }}</span>
+        @if (filtered().length) {
+          <sui-list
+            size="xs"
+            [items]="filtered()"
+            [rowHover]="false"
+            [dividers]="false"
+            [ariaLabel]="
+              search().trim() ? t('editor.shapes.vocabularies.searchResults') : t('editor.shapes.vocabularies.categories.' + category.id)
+            "
+          >
+            <ng-template [suiListItem]="filtered()" let-annotation>
+              <div class="col-span-full min-w-0">
+                <button
+                  suiButton
+                  type="button"
+                  variant="text"
+                  severity="neutral"
+                  fluid
+                  class="vocabulary-choice"
+                  [disabled]="pending() || hasType(annotation.type)"
+                  [attr.aria-label]="
+                    hasType(annotation.type)
+                      ? t('editor.shapes.vocabularies.added') + ': ' + annotation.type
+                      : t('editor.shapes.createNamed', { name: annotation.type })
+                  "
+                  (click)="add(annotation)"
+                >
+                  <svg lucideTags class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
+                  <span class="flex min-w-0 flex-1 flex-col gap-1 text-start">
+                    <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span class="text-sm font-medium">{{ annotation.type }}</span>
+                      @if (search().trim()) {
+                        <span class="text-base-content/60 text-xs font-normal">{{
+                          t('editor.shapes.vocabularies.categories.' + annotation.category)
+                        }}</span>
+                      }
+                      @if (annotation.sources.length) {
+                        <span class="text-base-content/60 text-xs font-normal">{{ sourceNames(annotation) }}</span>
                       }
                     </span>
-                    @if (hasType(annotation.type)) {
-                      <span class="vocabulary-status" role="status" [attr.aria-label]="t('editor.shapes.vocabularies.added')">
-                        <svg lucideCheck class="size-4" aria-hidden="true"></svg>
-                      </span>
-                    } @else {
-                      <span class="vocabulary-status" aria-hidden="true"><svg lucidePlus class="size-4"></svg></span>
+                    <span class="text-base-content/60 text-xs font-normal">
+                      {{ describe(annotation.descriptions) }}
+                      @if (annotation.properties.length) {
+                        {{ t('editor.properties') }}: {{ propertyNames(annotation) }}.
+                      }
+                    </span>
+                    @if (isInherited(annotation.type)) {
+                      <span class="text-base-content/60 text-xs font-normal">{{ t('editor.shapes.vocabularies.inherited') }}</span>
                     }
-                  </button>
-                </div>
-              </ng-template>
-            </sui-list>
-          } @else {
-            <div class="editor-list-empty" role="status">
-              <svg lucideTags class="text-base-content/30 size-6" aria-hidden="true"></svg>
-              <p class="text-base-content/60 max-w-64 text-sm">{{ t('editor.shapes.vocabularies.noMatches') }}</p>
-            </div>
-          }
+                  </span>
+                  @if (hasType(annotation.type)) {
+                    <span class="vocabulary-status" role="status" [attr.aria-label]="t('editor.shapes.vocabularies.added')">
+                      <svg lucideCheck class="size-4" aria-hidden="true"></svg>
+                    </span>
+                  } @else {
+                    <span class="vocabulary-status" aria-hidden="true"><svg lucidePlus class="size-4"></svg></span>
+                  }
+                </button>
+              </div>
+            </ng-template>
+          </sui-list>
+        } @else {
+          <div class="editor-list-empty" role="status">
+            <svg lucideTags class="text-base-content/30 size-6" aria-hidden="true"></svg>
+            <p class="text-base-content/60 max-w-64 text-sm">{{ t('editor.shapes.vocabularies.noMatches') }}</p>
+          </div>
         }
         <div noriSettingsActions class="vocabulary-search">
           <div class="relative">

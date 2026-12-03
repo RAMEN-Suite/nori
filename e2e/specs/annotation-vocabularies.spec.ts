@@ -9,7 +9,7 @@ async function openVocabulary(page: Page): Promise<{ editor: Locator; dialog: Lo
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
   await editor.getByRole('button', { name: 'Text structure Paragraphs & sections', exact: true }).click();
-  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabularies', exact: true });
+  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
 
   await expect(dialog.getByRole('list', { name: 'Text structure', exact: true })).toBeVisible();
 

@@ -95,10 +95,10 @@ test('opens an annotation vocabulary category without stale dialog inputs', asyn
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
   await editor
-    .getByRole('region', { name: 'Annotation vocabularies', exact: true })
+    .getByRole('region', { name: 'Annotation vocabulary', exact: true })
     .getByRole('button', { name: /Text structure/ })
     .click();
-  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabularies', exact: true });
+  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
   const choices: Locator = dialog.getByRole('list', { name: 'Text structure', exact: true });
 
   await expect(choices).toBeVisible();
@@ -146,31 +146,31 @@ test('adds a vocabulary annotation with its properties and keeps it after reload
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
   await editor
-    .getByRole('region', { name: 'Annotation vocabularies', exact: true })
+    .getByRole('region', { name: 'Annotation vocabulary', exact: true })
     .getByRole('button', { name: /Textual changes/ })
     .click();
-  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabularies', exact: true });
+  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
 
-  await dialog.getByRole('button', { name: 'Create: unclear', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Create: unclearReading', exact: true }).click();
 
-  await expect(dialog.getByRole('button', { name: 'Added: unclear', exact: true })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Added: unclearReading', exact: true })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  await editor.getByRole('button', { name: 'unclear', exact: true }).click();
+  await editor.getByRole('button', { name: 'unclearReading', exact: true }).click();
 
-  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('unclear');
+  await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('unclearReading');
   await expect(editor.getByRole('textbox', { name: 'Property name', exact: true })).toHaveCount(2);
   await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
-  await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('cert');
+  await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('certainty');
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
   await page.reload();
   const reopened: Locator = await openNode(page, 'Annotation');
 
   await reopened.getByRole('button', { name: 'Annotations', exact: true }).click();
-  await reopened.getByRole('button', { name: 'unclear', exact: true }).click();
+  await reopened.getByRole('button', { name: 'unclearReading', exact: true }).click();
 
   await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true })).toHaveCount(2);
   await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
-  await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('cert');
+  await expect(reopened.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('certainty');
 });
 
 test('keeps the selected annotation when switching editor tabs', async ({ page }: { page: Page }): Promise<void> => {

@@ -82,7 +82,7 @@ import {
 
 import { AnnotationTransferDialog } from '../../../dialogs/annotation-transfer/annotation-transfer.dialog';
 import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
-import { type VocabularyCategory } from './annotation-vocabularies/vocabulary-categories';
+import { type VocabularyCategory } from './annotation-vocabularies/annotation-vocabularies';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
 import { FieldValidationError } from '../../../../../models/field-validation-error';

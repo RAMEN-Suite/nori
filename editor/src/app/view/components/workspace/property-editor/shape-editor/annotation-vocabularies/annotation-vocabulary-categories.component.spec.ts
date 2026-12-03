@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 import { expect, it } from 'vitest';
 
 import { AnnotationVocabularyCategoriesComponent } from './annotation-vocabulary-categories.component';
-import { type VocabularyCategory } from './vocabulary-categories';
+import { type VocabularyCategory } from './annotation-vocabularies';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 import { provideEnglishTranslations } from '../../../../../../../testing/translations';
 

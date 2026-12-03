@@ -10,7 +10,7 @@ import {
   type LucideIconData,
 } from '@lucide/angular';
 
-import { type VocabularyCategory } from './vocabulary-categories';
+import { type VocabularyCategory } from './annotation-vocabularies';
 import { lucideMask } from '../../../../../../utils/lucide-mask';
 
 export interface VocabularyCategoryDefinition {

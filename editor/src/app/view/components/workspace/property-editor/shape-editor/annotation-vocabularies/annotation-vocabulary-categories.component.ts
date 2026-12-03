@@ -15,7 +15,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideBookOpen, LucideChevronLeft, LucideChevronRight } from '@lucide/angular';
 import { Button } from '@sushi-kit/angular';
 
-import { type VocabularyCategory } from './vocabulary-categories';
+import { type VocabularyCategory } from './annotation-vocabularies';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 
 @Component({

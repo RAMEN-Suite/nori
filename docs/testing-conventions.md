@@ -106,7 +106,7 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | Prio | Scenario                                                                                                                 |
 | ---- | ------------------------------------------------------------------------------------------------------------------------ |
 | P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                                  |
-| P1   | ✅ Add an annotation from the TEI vocabulary; it arrives with its curated properties and survives reload                 |
+| P1   | ✅ Add an annotation from the Nori vocabulary; it arrives with its properties and survives reload                        |
 | P1   | ✅ Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing |
 | P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                       |
 | P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                     |
@@ -196,7 +196,7 @@ Add a helper here once a second spec needs the same setup.
 | Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `removal-review.service.spec.ts`, `data-type-*.spec.ts`                                          |
 | Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                 |
 | Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                             |
-| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies`, `vocabulary-categories`                                      |
+| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies`, `vocabulary-terms`                                           |
 | Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`   |
 | Graph                                        | `model-graph` (canvas and neighbourhood projection)                                                                                   |
 | Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar` |
