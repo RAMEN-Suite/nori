@@ -464,36 +464,37 @@ async function expectClosedAfterMotion(page: Page): Promise<void> {
   await expect(dialogs).toHaveCount(0);
 }
 
-test(
-  'keeps the import dialog closed after importing and after reopening with animations',
-  { tag: '@smoke' },
-  async ({ page }: { page: Page }): Promise<void> => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await configureApp(page, { animations: true });
-    await page.reload();
-    const editor: Locator = await openNode(page, 'Annotation');
-    const dialog: Locator = await openTransfer(page, editor, 'Import');
+// Chromium only: whether decorative scroll motion runs depends on each engine's layout, the closing logic does not.
+test('keeps the import dialog closed after importing and after reopening with animations', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await configureApp(page, { animations: true });
+  await page.reload();
+  const editor: Locator = await openNode(page, 'Annotation');
+  const dialog: Locator = await openTransfer(page, editor, 'Import');
 
-    await loadFile(dialog, scrollingImports());
-    await dialog.locator('footer').getByRole('button', { name: 'Import & replace', exact: true }).click();
+  await loadFile(dialog, scrollingImports());
+  await dialog.locator('footer').getByRole('button', { name: 'Import & replace', exact: true }).click();
 
-    await expectInfiniteMotion(page);
-    await expectClosedAfterMotion(page);
-    await expect(editor.getByRole('button', { name: 'review', exact: true })).toBeVisible();
-    const reopened: Locator = await openTransfer(page, editor, 'Import');
+  await expectInfiniteMotion(page);
+  await expectClosedAfterMotion(page);
+  await expect(editor.getByRole('button', { name: 'review', exact: true })).toBeVisible();
+  const reopened: Locator = await openTransfer(page, editor, 'Import');
 
-    await expect(reopened.getByRole('button', { name: 'Drop a RAMEN file here or click to choose', exact: true })).toBeVisible();
-    await expect(reopened.getByRole('button', { pressed: true })).toHaveCount(0);
-    await reopened.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(reopened.getByRole('button', { name: 'Drop a RAMEN file here or click to choose', exact: true })).toBeVisible();
+  await expect(reopened.getByRole('button', { pressed: true })).toHaveCount(0);
+  await reopened.getByRole('button', { name: 'Close', exact: true }).click();
 
-    await expectInfiniteMotion(page);
-    await expectClosedAfterMotion(page);
-    await expect(editor.getByRole('button', { name: 'Transfer annotations', exact: true })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
-  },
-);
+  await expectInfiniteMotion(page);
+  await expectClosedAfterMotion(page);
+  await expect(editor.getByRole('button', { name: 'Transfer annotations', exact: true })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+});
 
 test('blocks conflicting bundled data types without adding extra type rows', async ({ page }: { page: Page }): Promise<void> => {
   await chooseProjectFile(page, {
@@ -635,6 +636,8 @@ test('confirms deleting all local annotations, supports cancellation and restore
   await expect(rows).toHaveCount(count);
   await editor.getByRole('button', { name: 'Redo change', exact: true }).click();
   await expect(rows).toHaveCount(0);
+  // History moves the step back to Undo only after the redone model is saved.
+  await expect(editor.getByRole('button', { name: 'Undo change', exact: true })).toBeEnabled();
   await page.reload();
   const reopened: Locator = await openNode(page, 'Annotation');
 
