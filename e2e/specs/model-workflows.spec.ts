@@ -53,6 +53,8 @@ test('can undo and redo a property edit inside the editor without losing it afte
 
   await expect(editor.getByRole('textbox', { name: 'Property name: occupation', exact: true })).toHaveValue('occupation');
   await expect(redo).toBeDisabled();
+  // Pending edits also disable Redo; Undo returns only once the redone step is saved.
+  await expect(undo).toBeEnabled();
   await page.reload();
   const reopened: Locator = await openNode(page, 'Person');
 
