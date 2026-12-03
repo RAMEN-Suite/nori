@@ -18,7 +18,9 @@ Do not duplicate a contract at both levels unless the browser integration is the
 - Unit specs remain beside their subject: `editor/src/app/**/*.spec.ts`.
 - Shared unit helpers live in `editor/src/testing/`. They provide synchronous catalogues for component tests; the production translation loader remains asynchronous and has its own tests.
 - Browser contracts live in `e2e/specs/`, with reusable user actions in `e2e/support/`.
-- Playwright configuration is `e2e/playwright.config.ts`.
+- Shared model fixtures live in `testing/fixtures/`; both unit and browser tests use them.
+- Desktop IPC specs live in `electron/src/`; `tools/vitest-electron.config.mts` runs them without a native window.
+- Web browser configuration is `e2e/playwright.config.ts`; packaged desktop smoke tests use `e2e/playwright.desktop.config.ts`.
 
 Sushi groups component specs in feature-local `testing/` folders. Nori retains its existing adjacent specs; the same behavioural rules apply without moving files merely to change their location.
 
@@ -64,8 +66,8 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ Export the model as JSON, import that file from Home and get an equal project (same nodes, properties and annotation rules) |
 | P1   | ✅ Import an invalid or foreign file and see the import error without a new project in the list                                |
 | P2   | Search the open list by name, open a match, and see the empty-search hint for a non-match                                      |
-| P2   | Duplicate a project from the open list; editing the copy leaves the original unchanged                                         |
-| P2   | Remove a project after confirmation; cancelling keeps it; reload confirms both outcomes                                        |
+| P2   | ✅ Duplicate a project from the open list; editing the copy leaves the original unchanged                                      |
+| P2   | ✅ Remove a project after confirmation; cancelling keeps it; reload confirms both outcomes                                     |
 | P2   | Edit project name and description in the project dialog; the title bar and open list show the new name after reload            |
 | P3   | A deep link `/ws/:project/:level/:node` opens that node; an unknown project redirects to Home                                  |
 
@@ -82,6 +84,7 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P2   | Duplicate a node; the copy gets a free `…Copy` name and the original's properties                                         |
 | P2   | Remove a level that other levels import; the review lists the affected levels before anything is deleted                  |
 | P2   | Rename a node inline in Refinements: Enter saves, Escape restores, a duplicate name shows an error at the field           |
+| P2   | ✅ Rename on the canvas: the input stays centred, Escape preserves the name and Enter saves it across reload              |
 | P2   | Fit view and reset layout keep every node inside the canvas (layout invariant, not pixel positions)                       |
 | P3   | Export the canvas and the neighbourhood as SVG and PNG; the downloads are non-empty and correctly named                   |
 | P3   | Change node colours manually and with the generated palette; colours persist after reload                                 |
@@ -123,54 +126,59 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ Open a finding from model validation at the affected property, data type, relationship or annotation; the selection is kept on return |
 | P2   | ✅ A name conflict names the existing node or data type and opens it without changing either                                             |
 | P1   | ✅ Undo and redo a cascaded deletion as one step (node with relations and properties)                                                    |
-| P2   | Node-local undo in the node editor only affects that node; the global undo still sees the other change                                   |
-| P2   | Every tool bar command works through its default shortcut; a reassigned shortcut works after reload and the old key does not             |
-| P2   | Dialogs trap focus, close with Escape and return focus to the control that opened them                                                   |
+| P2   | ✅ Node-local undo is disabled when the latest command belongs to another node; global undo restores that command                        |
+| P2   | ✅ Reassign a panel shortcut; the new key works after reload and the former key no longer toggles that panel                             |
+| P2   | ✅ Settings traps focus, closes with Escape and returns focus to its opener                                                              |
 | P3   | Workspace flows are usable with keyboard only (Tab order through panels, Enter and Escape in inline editors)                             |
 
-The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. Broader theme combinations below remain planned.
+The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. System-theme behaviour and additional language combinations remain planned.
 
 ### Settings and shell
 
-| Prio | Scenario                                                                                                           |
-| ---- | ------------------------------------------------------------------------------------------------------------------ |
-| P2   | Switch language to German and Italian; visible labels change and the choice survives reload                        |
-| P2   | Light, dark and system themes: the system mode follows `prefers-color-scheme` (emulated) and persists              |
-| P2   | Turning animations off removes motion even when the OS allows it                                                   |
-| P3   | Help links open external pages in a new context, not inside the editor                                             |
-| P3   | Desktop smoke test with Playwright's Electron support: window opens, minimise/maximise work, links open externally |
+| Prio | Scenario                                                                                                                          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------- |
+| P2   | ✅ German and Catppuccin Mocha remain selected after reload                                                                       |
+| P2   | Light, dark and system themes: the system mode follows `prefers-color-scheme` (emulated) and persists                             |
+| P2   | Turning animations off removes motion even when the OS allows it                                                                  |
+| P3   | Help links open external pages in a new context, not inside the editor                                                            |
+| P3   | ✅ Packaged desktop smoke test: file build opens, minimise/maximise work, help links reach the OS instead of replacing the editor |
 
-### Support to add
+### Shared browser setup
 
-- `e2e/support/`: `openLevel`, ambiguous relation selection and reusable import fixtures as further scenarios need them.
-- `e2e/fixtures/`: a valid exported project, a structurally invalid file, a file from another format and a semantically invalid model.
+- Reuse `configureApp` for initial preferences and `chooseProjectFile` for choosing an import through Home.
+- Keep shared model fixtures under `testing/fixtures/`; create valid synthetic models with Core’s public API.
+- Use deferred operation promises in component tests to check pending, failure and cancellation states. Do not patch database prototypes or delay writes in Playwright.
 - The JSON round-trip disables the native save picker for that test only: Playwright cannot operate operating-system save dialogs. It exercises the real download and import path in all browsers. The native picker remains outside E2E coverage.
 - Editor interactions wait for `aria-busy="false"` after saved mutations rather than fixed delays.
 - Downloads through `page.waitForEvent('download')`; read the file and assert its content, not only its name.
 
-The P1 scenarios now include cross-level refinement, inherited read-only properties with source navigation, persisted property renaming/type/order changes and ambiguous relationship selection. `modelling-perspectives.spec.ts` uses the real editor and file import for these paths. This is coverage of the documented release baseline, not a claim that every possible model combination is tested; the unmarked P2/P3 scenarios remain open.
+Annotation-transfer component tests cover selection, filtering, sorting, replacement choices, cancelled saves and sequential pending writes. Browser tests retain the contracts that need a real browser: downloads, file pickers, drag-and-drop, persistence, undo and scroll geometry. Hover colour and contrast belong in visual review; these tests do not compare rendered RGB values.
+
+The P1 scenarios include cross-level refinement, inherited read-only properties with source navigation, persisted property renaming/type/order changes and ambiguous relationship selection. `modelling-perspectives.spec.ts` uses the real editor and file import for these paths. This is coverage of the documented release baseline, not a claim that every possible model combination is tested; the unmarked P2/P3 scenarios remain open.
 
 ## Commands
 
-| Command                                                      | Scope                                            |
-| ------------------------------------------------------------ | ------------------------------------------------ |
-| `npm test`                                                   | All unit tests, single run                       |
-| `npm run test:watch`                                         | Units in watch mode                              |
-| `npx ng test editor --include="**/node-edit.dialog.spec.ts"` | One unit suite                                   |
-| `npx playwright install chromium firefox webkit`             | Install the browser binaries                     |
-| `npm run test:e2e`                                           | Browser workflows against the production build   |
-| `npm run test:e2e:dev`                                       | Same workflows against the development server    |
-| `npm run test:e2e -- --project=chromium`                     | One browser                                      |
-| `npm run test:e2e:ui`                                        | Interactive browser runner                       |
-| `npm run verify`                                             | Lint, formatting, types, units and desktop build |
-| `npm run verify:e2e`                                         | Complete handoff gate including browsers         |
+| Command                                                      | Scope                                                 |
+| ------------------------------------------------------------ | ----------------------------------------------------- |
+| `npm test`                                                   | Tools, desktop IPC and Angular unit tests, single run |
+| `npm run test:watch`                                         | Units in watch mode                                   |
+| `npx ng test editor --include="**/node-edit.dialog.spec.ts"` | One unit suite                                        |
+| `npx playwright install chromium firefox webkit`             | Install the browser binaries                          |
+| `npm run test:e2e`                                           | Browser workflows against the production build        |
+| `npm run test:e2e:dev`                                       | Same workflows against the development server         |
+| `npm run test:e2e -- --project=chromium`                     | One browser                                           |
+| `npm run test:e2e:ui`                                        | Interactive browser runner                            |
+| `npm run verify`                                             | Lint, formatting, types, units and desktop build      |
+| `npm run verify:e2e`                                         | Complete handoff gate including browsers              |
 
 Playwright starts its own server, keeping the regular `4200` development server separate:
 
 - **Web build (`test:e2e`, CI):** `npm run serve:e2e` runs `build:web` and serves `dist/web/browser` on `127.0.0.1:4201` under the same base path as the site (`/nori/` by default). The server models static hosting: no `index.html` fallback, real 404s for everything outside the build. This is the regular target because it checks exactly what we deploy; the deployment job in `ci.yml` runs it once more with the deployed base path, after all other checks have passed, before publishing.
 - **Development (`test:e2e:dev`):** the Angular dev server on `127.0.0.1:4202`. Run it before handing over changes to components; Angular's dev-mode diagnostics, such as emits on destroyed outputs, only appear here.
 
-The web target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate. `web-hosting.spec.ts` checks that malformed URL encoding returns 400 and leaves the static server available; it is skipped on the development target.
+The web target always builds and starts a fresh server; a server still running on port 4201 makes the run fail instead of testing an old build. The development target reuses a running dev server locally. CI installs browser system dependencies before running the browser gate. `tools/static-server.spec.mts` checks malformed paths, base-path redirects and missing files using Node. The browser suite tests the application rather than its test server.
+
+The packaged desktop smoke command is `npm run test:desktop`. It builds and packages for the current host, then runs the app with temporary user storage. `NORI_TEST_EXECUTABLE` may point to an existing package. Only the operating-system link opener is replaced, so the test does not launch a browser outside its control. This smoke check is separate from the existing web CI; it does not verify signing or installers.
 
 ## Browser console
 
@@ -186,35 +194,37 @@ A useful test explains which regression it catches, why it needs this level, whe
 
 Import these from `editor/src/testing/` instead of writing local copies:
 
-| Helper                          | Use it for                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------ |
-| `createTestWorkspace()`         | Real Core/store state with stubbed project persistence and routing             |
-| `provideEnglishTranslations()`  | Real English labels in rendered components; add it to `providers`              |
-| `requireElement(host, sel, T)`  | Querying the DOM with a type check and a readable failure                      |
-| `typeInto(host, sel, value)`    | Changing a text control the way a user would                                   |
-| `stubResizeObserver(onCreate?)` | Components that observe size; pair with `vi.unstubAllGlobals()` in `afterEach` |
-| `memoryStorage(initial?)`       | Services that read or write `LocalStorageService`                              |
+| Helper                                   | Use it for                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| `fixtureHost(fixture)`                   | Narrow Angular’s native element to an HTML host with a runtime check           |
+| `deferred<T>()`                          | Hold an external operation until the test completes or rejects it              |
+| `createTestWorkspace()`                  | Real Core/store state with stubbed project persistence and routing             |
+| `provideEnglishTranslations(overrides?)` | Real English labels in rendered components; add it to `providers`              |
+| `requireElement(host, sel, T)`           | Querying the DOM with a type check and a readable failure                      |
+| `typeInto(host, sel, value)`             | Changing a text control the way a user would                                   |
+| `stubResizeObserver(onCreate?)`          | Components that observe size; pair with `vi.unstubAllGlobals()` in `afterEach` |
+| `memoryStorage(initial?)`                | Services that read or write `LocalStorageService`                              |
 
 Add a helper here once a second spec needs the same setup.
 
 ## Coverage map
 
-| Area                                         | Covered by                                                                                                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `model-history.service.spec.ts`, `workspace.store.spec.ts`, `removal-review.service.spec.ts`, `data-type-*.spec.ts`                    |
-| Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                                                       |
-| Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                                                                   |
-| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies.component`, `annotation-vocabulary-categories`, `vocabulary-terms`, `annotation-preset-input`        |
-| Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`                                         |
-| Graph                                        | `model-graph` (canvas and neighbourhood projection), `graph.connection-gesture` (delayed click, double click and cancellation)                                              |
-| Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar`, `empty-state`                        |
-| Translations                                 | `translations.spec.ts` (catalogue parity), `tools/check-translations` (source key references), translated workspace-error tests, `error-message`, lazy `translation-loader` |
+| Area                                         | Covered by                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `model-history.service.spec.ts`, `workspace.store.spec.ts`, `workspace-validation`, `classifier-names`, `annotation-management`, `annotation-catalogue`, `node-editor-navigation`, `removal-review.service.spec.ts`, `data-type-*.spec.ts` |
+| Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                                                                                                                                                           |
+| Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                                                                                                                                                                       |
+| Annotation shapes and vocabularies           | `shape-editor.component`, `annotation-transfer.dialog`, `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies.dialog`, `annotation-vocabulary-categories`, `vocabulary-terms`, `annotation-preset-input`                                                       |
+| Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`                                                                                                                                             |
+| Graph                                        | `model-graph` (canvas and neighbourhood projection), `graph.connection-gesture` (delayed click, double click and cancellation)                                                                                                                                                  |
+| Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `confirmation.dialog`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar`, `empty-state`                                                                                                     |
+| Translations                                 | `translations.spec.ts` (catalogue parity), `tools/check-translations` (source key references), translated workspace-error tests, `error-message`, lazy `translation-loader`                                                                                                     |
 
 The source-key check runs with `npm run lint:i18n` as part of linting. It checks full literal keys and the namespace of composed keys. Use explicit key maps for finite choices (for example property-count labels); runtime suffixes still need targeted tests. Catalogue parity also checks placeholders in every language.
 
-Known gaps, in order of value:
+Known gaps:
 
-1. **Database persistence** (transactions in `ProjectRepositoryService` and Dexie migrations in `AppDatabase`). Needs `fake-indexeddb` as a dev dependency.
-2. **Desktop IPC** (`electron/src/core/listener/`). Needs a small Vitest setup for `electron/` with a mocked `electron` module.
-3. **Shape editor and neighbourhood flows** (`shape-editor.component.ts`, `node-neighbourhood.component.ts`). Cover selection, cancellation and navigation before extracting smaller components. File length alone is not a prerequisite for testing.
-4. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`). Pure functions, cheap to cover once layout behaviour settles.
+1. **Database transactions and migrations** in `ProjectRepositoryService` and `AppDatabase`: browser reloads cover persistence outcomes, not every failure or migration path.
+2. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`): extend pure-function coverage for unusual layouts.
+3. **Large UI coordinators**: the shape editor has rendered selection, search and conflict tests; graph and neighbourhood integration mostly rely on browser workflows. Extend behavioural coverage before further decomposition.
+4. **Unmarked browser scenarios**: additional rules, complete keyboard journeys, languages and system themes remain planned.

@@ -102,16 +102,24 @@ The editor is built twice from one configuration set in `angular.json`: `product
 
 ## Test boundaries
 
-Unit contracts are in adjacent `editor/src/app/**/*.spec.ts` files, with shared setup in `editor/src/testing/`. Browser modelling journeys are in `e2e/specs/` and run against the full application with fresh browser storage. The browser suite verifies user actions and reload persistence; it does not use Angular debug APIs or replace the separate Electron IPC boundary.
+Angular unit contracts are in adjacent `editor/src/app/**/*.spec.ts` files, with shared setup in `editor/src/testing/`. Shared models live in `testing/fixtures/`; desktop IPC specs live beside their handlers. Browser modelling journeys are in `e2e/specs/` and run against the full application with fresh browser storage. The browser suite verifies user actions and reload persistence; it does not use Angular debug APIs or replace the separate Electron IPC boundary.
 
 ## Editing responsibilities
 
 The editor components retain their view state and template bindings. Smaller owners handle the independent workflows:
 
-- `WorkspaceValidationService` formats Core diagnostics and checks classifier-name conflicts; `WorkspaceActionsService` retains mutation, persistence and history.
-- `AnnotationCatalogueService` resolves inherited and invalid annotation definitions; `AnnotationManagementService` handles exchange, duplication and confirmed removals.
-- `NodeEditorNavigation` owns source bookmarks and focus restoration for one property-editor lifetime.
+- `ClassifierNamesService` checks classifier-name conflicts; `WorkspaceValidationService` formats Core diagnostics; `WorkspaceActionsService` retains mutation, persistence and history.
+- `AnnotationCatalogueService` in `queries/` resolves inherited and invalid annotation definitions; `AnnotationManagementService` handles exchange, duplication and confirmed removals.
+- `NodeEditorNavigation` owns source bookmarks for one property-editor lifetime. Its host adapter requests view focus; it is not a root service. `PropertyEditingService.focusRequest` holds the single pending focus target.
 - `GraphConnectionGesture` owns connection gestures and pending click timers; the graph component retains DOM geometry and rendering.
 - `property-issues` groups diagnostic paths by property without depending on Angular.
 
 Application-owned failures use `OperationError` with a translation key. Feedback boundaries resolve it through `errorMessage` in the active language, without parsing English error text. Unexpected error details are retained. Language catalogues load on demand and remain separate build chunks.
+
+## Dialog integration
+
+`DialogService.confirm()` applies the shared confirmation defaults; `confirmAndWait()` also waits for the native close event and returns whether an action completed. The application registers `CONFIRMATION_DIALOG`, keeping dialog state independent of component imports. Use the named size presets for edit, compact and settings windows.
+
+Validation navigation and feedback live in `services/workspace/workflows/`; model commands and diagnostic presentation remain in `model/`.
+
+Sushi tabs currently accept text labels, without a header-icon input. Settings uses a small render-effect adapter for icon masks. Remove that adapter when Sushi offers an icon or header-template API.
