@@ -55,7 +55,9 @@ test('creates a higher model level and persists a refinement of the level below'
 });
 
 async function expectPropertyOrder(editor: Locator, names: readonly string[]): Promise<void> {
-  const fields: Locator = editor.locator('[data-property-id]').getByRole('textbox');
+  const fields: Locator = editor
+    .getByRole('list', { name: 'Properties', exact: true })
+    .getByRole('textbox', { name: /^Property name:/ });
 
   await expect(fields).toHaveCount(names.length);
 
@@ -68,7 +70,10 @@ test('keeps renamed, retyped and reordered properties after reload', async ({ pa
 
   await addProperty(editor, 'nickname');
   await addProperty(editor, 'sequence');
-  const name: Locator = editor.locator('[data-property-id]').getByRole('textbox').first();
+  const name: Locator = editor
+    .getByRole('list', { name: 'Properties', exact: true })
+    .getByRole('textbox', { name: /^Property name:/ })
+    .first();
 
   await expect(name).toHaveValue('nickname');
   await name.fill('displayName');

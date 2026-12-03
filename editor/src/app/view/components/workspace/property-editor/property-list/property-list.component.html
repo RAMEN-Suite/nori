@@ -222,7 +222,12 @@
             </sui-order-list>
           }
           @if (workspace.queries.isNodeEditable()) {
-            <div class="new-property-row" [class.has-property-issues]="!!creationError()">
+            <div
+              class="new-property-row"
+              role="group"
+              [attr.aria-label]="t('editor.propertyList.newName')"
+              [class.has-property-issues]="!!creationError()"
+            >
               <span class="disabled-property-grip" aria-hidden="true">
                 <svg lucideGripVertical class="size-4"></svg>
               </span>

@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
 
 test('creates a property with the selected data type and closes the editor', async ({ page }: { page: Page }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Person');
-  const draft: Locator = editor.locator('.new-property-row');
+  const draft: Locator = editor.getByRole('group', { name: 'New property…', exact: true });
 
   await draft.getByRole('textbox', { name: 'New property…', exact: true }).fill('age');
   await draft.getByRole('combobox', { name: 'Data type', exact: true }).click();
@@ -43,16 +43,16 @@ test('creates an annotation property after selecting its data type', async ({ pa
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
   await editor.getByRole('button', { name: 'paragraph', exact: true }).click();
-  const draft: Locator = editor.locator('.new-shape-property');
+  const draft: Locator = editor.getByRole('group', { name: 'New property…', exact: true });
 
   await draft.getByRole('textbox').fill('sequence');
   await draft.getByRole('combobox', { name: 'Data type', exact: true }).click();
   await page.getByRole('option', { name: 'Integer', exact: true }).click();
 
-  await expect(editor.locator('[data-shape-property]').getByRole('textbox', { name: 'Property name', exact: true })).toHaveValue(
-    'sequence',
-  );
-  await expect(editor.locator('[data-shape-property]').getByRole('combobox')).toHaveValue('Integer');
+  await expect(
+    editor.getByRole('list', { name: 'Properties', exact: true }).getByRole('textbox', { name: 'Property name', exact: true }),
+  ).toHaveValue('sequence');
+  await expect(editor.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox')).toHaveValue('Integer');
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
 
   await expect(editor).toHaveCount(0);
@@ -60,7 +60,7 @@ test('creates an annotation property after selecting its data type', async ({ pa
 
 test('creates a property with multiple values after toggling the new row', async ({ page }: { page: Page }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Person');
-  const draft: Locator = editor.locator('.new-property-row');
+  const draft: Locator = editor.getByRole('group', { name: 'New property…', exact: true });
 
   await draft.getByRole('textbox').fill('aliases');
   await draft.getByRole('button', { name: 'Allow multiple values: Data type', exact: true }).click();
@@ -77,12 +77,14 @@ test('creates a property with multiple values after toggling the new row', async
 
 test('keeps new-row options chosen before entering a name', async ({ page }: { page: Page }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Person');
-  const draft: Locator = editor.locator('.new-property-row');
+  const draft: Locator = editor.getByRole('group', { name: 'New property…', exact: true });
 
   await draft.getByRole('combobox', { name: 'Data type', exact: true }).click();
   await page.getByRole('option', { name: 'Integer', exact: true }).click();
   await draft.getByRole('button', { name: 'Allow multiple values: Data type', exact: true }).click();
-  await expect(editor.locator('[data-property-id]')).toHaveCount(0);
+  await expect(
+    editor.getByRole('list', { name: 'Properties', exact: true }).getByRole('textbox', { name: /^Property name:/ }),
+  ).toHaveCount(0);
   await draft.getByRole('textbox').fill('years');
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
 

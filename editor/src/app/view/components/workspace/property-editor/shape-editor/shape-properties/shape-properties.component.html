@@ -89,7 +89,12 @@
   }
   @if (editable()) {
     @let newIssue = error()?.id === 'new' ? error() : null;
-    <div class="new-shape-property nori-field-region" [class.has-field-error]="!!newIssue">
+    <div
+      class="new-shape-property nori-field-region"
+      role="group"
+      [attr.aria-label]="t('editor.propertyList.newName')"
+      [class.has-field-error]="!!newIssue"
+    >
       <span class="disabled-property-grip" aria-hidden="true"><svg lucideGripVertical class="size-4"></svg></span>
       <div class="shape-property-row">
         <input

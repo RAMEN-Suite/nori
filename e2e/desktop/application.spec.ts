@@ -6,7 +6,7 @@ import type {} from '../../editor/src/types/electron';
 import { configureApp } from '../support/workspace';
 import { expect, test } from './fixtures';
 
-test('loads the packaged file build with an isolated renderer and working window controls', async ({
+test('loads the packaged file build with an isolated renderer', async ({
   desktop,
   page,
 }: {
@@ -26,6 +26,19 @@ test('loads the packaged file build with an isolated renderer and working window
       process: typeof Reflect.get(window, 'process'),
     })),
   ).toEqual({ require: 'undefined', process: 'undefined' });
+});
+
+test('delivers the macOS renderer bridge to the native window', async ({
+  desktop,
+  page,
+}: {
+  desktop: ElectronApplication;
+  page: Page;
+}): Promise<void> => {
+  test.skip(process.platform !== 'darwin', 'Other platforms use the rendered title-bar controls below.');
+  await configureApp(page);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
   await page.evaluate((): void => {
     if (!window.electron) throw new Error('Missing desktop bridge.');
 
@@ -33,17 +46,31 @@ test('loads the packaged file build with an isolated renderer and working window
   });
 
   await expect.poll((): Promise<boolean> => windowState(desktop, 'minimised')).toBe(true);
-  await desktop.evaluate(({ BrowserWindow }: { BrowserWindow: typeof ElectronWindow }): void => {
-    const window: Pick<ElectronWindow, 'restore' | 'show'> | undefined = BrowserWindow.getAllWindows()[0];
-
-    window?.restore();
-    window?.show();
-  });
+  await restore(desktop);
   await page.evaluate((): void => window.electron?.maximise());
 
   await expect.poll((): Promise<boolean> => windowState(desktop, 'maximised')).toBe(true);
   await page.evaluate((): void => window.electron?.maximise());
 
+  await expect.poll((): Promise<boolean> => windowState(desktop, 'maximised')).toBe(false);
+});
+
+test('operates the rendered title-bar minimise and maximise controls', async ({
+  desktop,
+  page,
+}: {
+  desktop: ElectronApplication;
+  page: Page;
+}): Promise<void> => {
+  test.skip(process.platform === 'darwin', 'macOS uses OS title-bar controls outside the renderer.');
+  await configureApp(page);
+  await page.reload();
+  await page.getByRole('button', { name: 'Minimise', exact: true }).click();
+  await expect.poll((): Promise<boolean> => windowState(desktop, 'minimised')).toBe(true);
+  await restore(desktop);
+  await page.getByRole('button', { name: 'Maximise', exact: true }).click();
+  await expect.poll((): Promise<boolean> => windowState(desktop, 'maximised')).toBe(true);
+  await page.getByRole('button', { name: 'Maximise', exact: true }).click();
   await expect.poll((): Promise<boolean> => windowState(desktop, 'maximised')).toBe(false);
 });
 
@@ -89,4 +116,13 @@ async function windowState(desktop: ElectronApplication, state: 'minimised' | 'm
     },
     state,
   );
+}
+
+async function restore(desktop: ElectronApplication): Promise<void> {
+  await desktop.evaluate(({ BrowserWindow }: { BrowserWindow: typeof ElectronWindow }): void => {
+    const window: Pick<ElectronWindow, 'restore' | 'show'> | undefined = BrowserWindow.getAllWindows()[0];
+
+    window?.restore();
+    window?.show();
+  });
 }

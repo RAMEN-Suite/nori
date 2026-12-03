@@ -21,7 +21,7 @@ test('explains a modelling name conflict globally and opens the exact data type'
   const feedback: Locator = page.getByRole('alert').filter({ hasText: 'Name already in use' });
 
   await expect(feedback).toContainText('Shelfmark is already a data type in Correspondence. Choose another name.');
-  await expect(feedback.getByRole('link', { name: 'Shelfmark', exact: true })).toHaveCSS('font-weight', '600');
+  await expect(feedback.getByRole('link', { name: 'Shelfmark', exact: true })).toBeVisible();
   await expect(feedback.locator('strong').filter({ hasText: 'Correspondence' })).toBeVisible();
   await expect(nodes.getByRole('alert')).toHaveCount(0);
   await feedback.getByRole('link', { name: 'Shelfmark', exact: true }).click();

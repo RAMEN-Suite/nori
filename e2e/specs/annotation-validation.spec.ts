@@ -41,7 +41,7 @@ async function openInvalidAnnotation(page: Page, duplicate: boolean): Promise<Lo
   await page.getByRole('button', { name: 'Model validation', exact: true }).click();
   const dialog: Locator = page.getByRole('dialog', { name: 'Model validation', exact: true });
 
-  await dialog.locator('.issue-row').first().click();
+  await dialog.getByRole('region', { name: 'Issues', exact: true }).getByRole('button').first().click();
   await dialog.getByRole('complementary', { name: 'Issue details' }).getByRole('button', { name: 'sent', exact: true }).click();
 
   return page.getByRole('region', { name: 'Node details', exact: true });
@@ -57,14 +57,12 @@ test('marks an imported duplicate annotation at its name and clears the error af
 
   await expect(name).toHaveValue('sent');
   await expect(name).toHaveAttribute('aria-invalid', 'true');
-  await expect(editor.locator('#annotation-name-error')).toContainText('already used');
-  await expect(editor.locator('.has-annotation-error')).toHaveCount(1);
+  await expect(editor.getByRole('alert')).toContainText('already used');
   await name.fill('received');
   await name.press('Tab');
 
   await expect(name).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(editor.locator('#annotation-name-error')).toHaveCount(0);
-  await expect(editor.locator('.has-annotation-error')).toHaveCount(0);
+  await expect(editor.getByRole('alert')).toHaveCount(0);
 });
 
 test('shows imported property and rule errors in their sections without blaming the type name', async ({
@@ -75,8 +73,7 @@ test('shows imported property and rule errors in their sections without blaming 
   const editor: Locator = await openInvalidAnnotation(page, false);
 
   await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(editor.locator('.annotation-section-error')).toHaveCount(2);
-  await expect(editor.locator('.annotation-section-error').first()).not.toBeEmpty();
-  await expect(editor.locator('.annotation-section-error').last()).not.toBeEmpty();
-  await expect(editor.locator('.has-annotation-error')).toHaveCount(1);
+  await expect(editor.getByRole('alert')).toHaveCount(2);
+  await expect(editor.getByRole('alert').first()).not.toBeEmpty();
+  await expect(editor.getByRole('alert').last()).not.toBeEmpty();
 });

@@ -23,8 +23,10 @@ test('keeps the selected language and theme after reload', async ({ page }: { pa
 
 test('traps keyboard focus in settings and returns it to the opener after Escape', async ({
   page,
+  browserName,
 }: {
   page: Page;
+  browserName: string;
 }): Promise<void> => {
   await createProject(page, 'Keyboard settings');
   const opener: Locator = page.getByRole('button', { name: 'Settings', exact: true });
@@ -34,12 +36,20 @@ test('traps keyboard focus in settings and returns it to the opener after Escape
   await opener.press('Enter');
   const dialog: Locator = page.getByRole('dialog', { name: 'Settings', exact: true });
 
+  await dialog.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
+  // WebKit's default keyboard navigation skips buttons; its final tab stop is the last shortcut input.
+  const lastControl: Locator =
+    browserName === 'webkit'
+      ? dialog.getByRole('textbox', { name: 'Settings', exact: true })
+      : dialog.getByRole('button', { name: 'Restore default shortcuts', exact: true });
+
+  await expect(lastControl).toBeVisible();
   await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
   await page.keyboard.press('Shift+Tab');
 
-  await expect
-    .poll((): Promise<boolean> => dialog.evaluate((element: HTMLElement): boolean => element.contains(document.activeElement)))
-    .toBe(true);
+  await expect(lastControl).toBeFocused();
+  // Leave shortcut recording before testing dialog dismissal.
+  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
   await page.keyboard.press('Escape');
 
   await expect(dialog).toHaveCount(0);
@@ -59,13 +69,22 @@ test('persists a reassigned shortcut and releases its former key', async ({ page
   await dialog.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
   await dialog.getByRole('textbox', { name: 'Base nodes', exact: true }).press('Shift+Q');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.getByRole('dialog', { includeHidden: true })).toHaveCount(0);
+  await expect(region).toBeHidden();
+  await page.keyboard.press('b');
+
+  await expect(region).toBeHidden();
+  await page.keyboard.press('Shift+Q');
+
+  await expect(region).toBeVisible();
   await page.reload();
-  const initiallyVisible: boolean = await region.isVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(region).toBeVisible();
 
   await page.keyboard.press('b');
 
-  await expect(region).toBeVisible({ visible: initiallyVisible });
+  await expect(region).toBeVisible();
   await page.keyboard.press('Shift+Q');
 
-  await expect(region).toBeVisible({ visible: !initiallyVisible });
+  await expect(region).toBeHidden();
 });

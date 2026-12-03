@@ -32,7 +32,7 @@ test('can undo and redo a property edit inside the editor without losing it afte
   page: Page;
 }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Person');
-  const toolbar: Locator = editor.locator('.property-toolbar');
+  const toolbar: Locator = editor;
   const undo: Locator = toolbar.getByRole('button', { name: 'Undo change', exact: true });
   const redo: Locator = toolbar.getByRole('button', { name: 'Redo change', exact: true });
 

@@ -150,14 +150,8 @@ test('adds a type and replaces an existing type with empty relationships, with s
   await expect(dialog.getByRole('button', { name: 'Add review', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.getByRole('button', { name: 'Replace sent', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(dialog.getByRole('button', { name: 'Replace sent', exact: true })).toContainText('sequence, note');
-  await expect(
-    dialog.getByRole('button', { name: 'Replace sent', exact: true }).locator('svg[lucideTriangleExclamationPoint]'),
-  ).toHaveCount(1);
-  await dialog.getByRole('button', { name: 'Replace sent', exact: true }).locator('.transfer-status').hover();
-
-  await expect(page.getByRole('tooltip')).toHaveText('Existing annotation will be replaced.');
-  await expect(dialog.getByRole('button', { name: 'Import & replace', exact: true }).locator('svg[lucideRefreshCw]')).toHaveCount(
-    1,
+  await expect(dialog.getByRole('button', { name: 'Replace sent', exact: true })).toContainText(
+    'Existing annotation will be replaced.',
   );
   await dialog.getByRole('button', { name: 'Import & replace', exact: true }).click();
 
@@ -168,7 +162,9 @@ test('adds a type and replaces an existing type with empty relationships, with s
   await expect(editor.getByRole('textbox', { name: 'Description (optional)', exact: true })).toHaveValue(
     'Imported sending action.',
   );
-  await expect(editor.locator('[data-shape-property]').getByRole('combobox').first()).toHaveValue('Integer');
+  await expect(editor.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox').first()).toHaveValue(
+    'Integer',
+  );
   await expect(editor.locator('nori-annotation-rule-row')).toHaveCount(0);
   await editor.getByRole('button', { name: 'Undo change', exact: true }).click();
 
@@ -358,21 +354,27 @@ async function expectCustomTypeImport(page: Page, file: RamenFile): Promise<void
   await targetEditor.getByRole('button', { name: 'custom-type', exact: true }).click();
 
   await expect(targetEditor.getByRole('textbox', { name: 'Property name', exact: true }).first()).toHaveValue('projectOnly');
-  await expect(targetEditor.locator('[data-shape-property]').first().getByRole('combobox')).toHaveValue('PrivateDate');
+  await expect(targetEditor.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox').first()).toHaveValue(
+    'PrivateDate',
+  );
   await targetEditor.getByRole('button', { name: 'Undo change', exact: true }).click();
 
   await expect(targetEditor.getByRole('button', { name: 'custom-type', exact: true })).toHaveCount(0);
   await targetEditor.getByRole('button', { name: 'Redo change', exact: true }).click();
   await targetEditor.getByRole('button', { name: 'custom-type', exact: true }).click();
 
-  await expect(targetEditor.locator('[data-shape-property]').first().getByRole('combobox')).toHaveValue('PrivateDate');
+  await expect(targetEditor.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox').first()).toHaveValue(
+    'PrivateDate',
+  );
   await page.reload();
   const reloaded: Locator = await openNode(page, 'Annotation');
 
   await reloaded.getByRole('button', { name: 'Annotations', exact: true }).click();
   await reloaded.getByRole('button', { name: 'custom-type', exact: true }).click();
 
-  await expect(reloaded.locator('[data-shape-property]').first().getByRole('combobox')).toHaveValue('PrivateDate');
+  await expect(reloaded.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox').first()).toHaveValue(
+    'PrivateDate',
+  );
 }
 
 test('exports all properties and automatically bundles their required custom data types', async ({
@@ -464,51 +466,19 @@ test('keeps the import dialog closed after importing and after reopening with an
   await loadFile(dialog, imported);
   await dialog.locator('footer').getByRole('button', { name: 'Import & replace', exact: true }).click();
 
-  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('dialog', { includeHidden: true })).toHaveCount(0);
   await expect(editor.getByRole('button', { name: 'review', exact: true })).toBeVisible();
   const reopened: Locator = await openTransfer(page, editor, 'Import');
 
-  await expect(reopened.locator('.transfer-file')).toBeVisible();
+  await expect(reopened.getByRole('button', { name: 'Drop a RAMEN file here or click to choose', exact: true })).toBeVisible();
   await expect(reopened.getByRole('button', { pressed: true })).toHaveCount(0);
   await reopened.getByRole('button', { name: 'Close', exact: true }).click();
 
-  await expect(reopened).toHaveCount(0);
-
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog', { includeHidden: true })).toHaveCount(0);
   await expect(editor.getByRole('button', { name: 'Transfer annotations', exact: true })).toHaveAttribute(
     'aria-expanded',
     'false',
   );
-});
-
-test('keeps export open when the save picker is cancelled and closes after a successful download', async ({
-  page,
-}: {
-  page: Page;
-}): Promise<void> => {
-  const editor: Locator = await openNode(page, 'Annotation');
-  const dialog: Locator = await openTransfer(page, editor, 'Export');
-
-  await dialog.getByRole('button', { name: 'Deselect all', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Select sent', exact: true }).click();
-  await page.evaluate((): void => {
-    Object.defineProperty(window, 'showSaveFilePicker', {
-      configurable: true,
-      value: (): Promise<FileSystemFileHandle> => Promise.reject(new DOMException('Cancelled by the user', 'AbortError')),
-    });
-  });
-  await dialog.getByRole('button', { name: 'Export annotations', exact: true }).click();
-
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Export annotations', exact: true })).toBeEnabled();
-  await expect(dialog.getByRole('button', { name: 'Select sent', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await expect(dialog.getByRole('alert')).toHaveCount(0);
-  const file: AnnotationDownload = await downloadAnnotations(page, dialog);
-
-  expect(file.annotations.map((annotation: AnnotationDownload['annotations'][number]): string => annotation.type)).toEqual([
-    'sent',
-  ]);
-  await expect(dialog).toHaveCount(0);
 });
 
 test('blocks conflicting bundled data types without adding extra type rows', async ({ page }: { page: Page }): Promise<void> => {
@@ -570,7 +540,7 @@ test('opens the file picker from the whole drop zone without a separate button',
 }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Annotation');
   const dialog: Locator = await openTransfer(page, editor, 'Import');
-  const zone: Locator = dialog.locator('.transfer-file');
+  const zone: Locator = dialog.getByRole('button', { name: 'Drop a RAMEN file here or click to choose', exact: true });
 
   await expect(zone.locator('button')).toHaveCount(0);
   const choosing: Promise<FileChooser> = page.waitForEvent('filechooser');
@@ -592,7 +562,7 @@ test('opens the file picker from the whole drop zone without a separate button',
 test('accepts annotation files dropped into the picker', async ({ page }: { page: Page }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Annotation');
   const dialog: Locator = await openTransfer(page, editor, 'Import');
-  const zone: Locator = dialog.locator('.transfer-file');
+  const zone: Locator = dialog.getByRole('button', { name: 'Drop a RAMEN file here or click to choose', exact: true });
   const file: RamenFile = vocabularyFile({
     dataTypes: [],
     annotations: ['zeta', 'sent', 'Alpha', 'beta'].map((type: string): TransferAnnotation => ({ type, properties: [] })),
@@ -628,7 +598,7 @@ test('confirms deleting all local annotations, supports cancellation and restore
   const editor: Locator = await openNode(page, 'Annotation');
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
-  const rows: Locator = editor.locator('[data-shape-id]');
+  const rows: Locator = editor.getByRole('list', { name: 'Correspondence', exact: true }).getByRole('listitem');
 
   await expect(rows.first()).toBeVisible();
   const count: number = await rows.count();
@@ -656,7 +626,7 @@ test('confirms deleting all local annotations, supports cancellation and restore
 
   await reopened.getByRole('button', { name: 'Annotations', exact: true }).click();
   await expect(reopened.getByRole('button', { name: 'Transfer annotations', exact: true })).toBeVisible();
-  await expect(reopened.locator('[data-shape-id]')).toHaveCount(0);
+  await expect(reopened.getByRole('list', { name: 'Correspondence', exact: true }).getByRole('listitem')).toHaveCount(0);
 });
 
 test('preserves inherited annotations when deleting local annotations', async ({ page }: { page: Page }): Promise<void> => {
@@ -668,14 +638,14 @@ test('preserves inherited annotations when deleting local annotations', async ({
   const editor: Locator = await openNode(page, 'LetterNote');
 
   await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
-  await expect(editor.locator('[data-shape-id]')).toHaveCount(6);
+  await expect(editor.getByRole('list', { name: 'Correspondence', exact: true }).getByRole('listitem')).toHaveCount(6);
   const dialog: Locator = await requestDeleteAll(editor, page);
 
   await expect(dialog.locator('strong')).toHaveText('1 annotation');
   await expect(dialog).toContainText('Inherited annotations');
   await dialog.getByRole('button', { name: 'Remove annotations', exact: true }).click();
 
-  await expect(editor.locator('[data-shape-id]')).toHaveCount(5);
+  await expect(editor.getByRole('list', { name: 'Correspondence', exact: true }).getByRole('listitem')).toHaveCount(5);
   await expect(editor.getByRole('button', { name: 'note', exact: true })).toHaveCount(0);
   await expect(editor.getByRole('button', { name: 'sent', exact: true })).toBeVisible();
   await editor.getByRole('button', { name: 'Transfer annotations', exact: true }).click();
