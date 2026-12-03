@@ -75,7 +75,7 @@ test('adds and edits a relationship rule and keeps the last target of another ru
   await expect(targets.getByRole('alert')).toHaveText('Keep at least one target. Use Remove rule to remove all targets.');
   await expect(targets.getByRole('button', { name: 'Text', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
-  await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expectEditable(references);
   await page.reload();
   const reopened: Locator = await openParagraph(page);
 
@@ -120,11 +120,20 @@ function shapeProperty(page: Page, properties: Locator, name: string): Locator {
   return properties.getByRole('listitem').filter({ has: page.getByRole('button', { name: `Reorder ${name}`, exact: true }) });
 }
 
+/** The shape editor is inert while it saves; typing into it then would be lost on the next render. */
+async function expectEditable(properties: Locator): Promise<void> {
+  await expect
+    .poll((): Promise<boolean> => properties.evaluate((element: Element): boolean => element.closest('[inert]') === null))
+    .toBe(true);
+}
+
 async function renameShapeProperty(page: Page, properties: Locator, from: string, to: string): Promise<void> {
   const field: Locator = shapeProperty(page, properties, from).getByRole('textbox', { name: 'Property name', exact: true });
 
+  await expectEditable(properties);
   await field.fill(to);
-  await field.press('Enter');
+  // The field may save while typing, which renames its row before Enter; keep the focused field.
+  await page.keyboard.press('Enter');
 }
 
 test('creates, renames, reorders and duplicates annotation properties and refuses a used name', async ({
@@ -135,25 +144,29 @@ test('creates, renames, reorders and duplicates annotation properties and refuse
   const editor: Locator = await openParagraph(page);
   const properties: Locator = editor.getByRole('region', { name: 'Properties', exact: true });
   const input: Locator = properties.getByRole('textbox', { name: 'New property…', exact: true });
+  const saved: readonly string[] = ['source', 'remark', 'remarkCopy'];
 
   for (const name of ['note', 'source']) {
     await input.fill(name);
     await input.press('Enter');
     await expect(shapeProperty(page, properties, name)).toBeVisible();
-    await expect(editor).toHaveAttribute('aria-busy', 'false');
+    await expectEditable(properties);
   }
 
   await renameShapeProperty(page, properties, 'note', 'remark');
   await expect(shapeProperty(page, properties, 'remark')).toBeVisible();
+  await expectEditable(properties);
   const reorder: Locator = properties.getByRole('button', { name: 'Reorder source', exact: true });
 
   await expect(reorder).toBeEnabled();
   await reorder.press('Alt+ArrowUp');
 
   await expectPropertyNames(properties, ['source', 'remark']);
+  await expectEditable(properties);
   await shapeProperty(page, properties, 'remark').getByRole('button', { name: 'Duplicate property', exact: true }).click();
 
-  await expectPropertyNames(properties, ['source', 'remark', 'remarkCopy']);
+  await expectPropertyNames(properties, saved);
+  await expectEditable(properties);
   await renameShapeProperty(page, properties, 'source', 'remark');
   const source: Locator = shapeProperty(page, properties, 'source');
 
@@ -162,15 +175,11 @@ test('creates, renames, reorders and duplicates annotation properties and refuse
     'This name is already used on this node, including inherited properties. Choose another name.',
   );
   await source.getByRole('textbox', { name: 'Property name', exact: true }).press('Escape');
-  await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expectEditable(properties);
   await page.reload();
   const reopened: Locator = await openParagraph(page);
 
-  await expectPropertyNames(reopened.getByRole('region', { name: 'Properties', exact: true }), [
-    'source',
-    'remark',
-    'remarkCopy',
-  ]);
+  await expectPropertyNames(reopened.getByRole('region', { name: 'Properties', exact: true }), saved);
 });
 
 test(
