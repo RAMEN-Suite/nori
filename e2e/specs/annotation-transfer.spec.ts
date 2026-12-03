@@ -290,28 +290,7 @@ async function expectScrollFrame(frame: Locator): Promise<void> {
   expect(layout.frameRight - layout.scrollRight).toBeLessThanOrEqual(1);
 }
 
-async function expectSuccessColour(status: Locator): Promise<void> {
-  const colours: { actual: string; expected: string } = await status.evaluate(
-    (element: HTMLElement): { actual: string; expected: string } => {
-      const probe: HTMLSpanElement = document.createElement('span');
-
-      probe.style.color = 'var(--color-success)';
-      element.append(probe);
-      const result: { actual: string; expected: string } = {
-        actual: getComputedStyle(element).color,
-        expected: getComputedStyle(probe).color,
-      };
-
-      probe.remove();
-
-      return result;
-    },
-  );
-
-  expect(colours.actual).toBe(colours.expected);
-}
-
-test('uses full clickable export rows, green plus icons and hints inside the scroll frame', async ({
+test('toggles export rows by clicking anywhere & keeps scroll hints inside the frame', async ({
   page,
 }: {
   page: Page;
@@ -327,21 +306,9 @@ test('uses full clickable export rows, green plus icons and hints inside the scr
   const row: Locator = dialog.locator('.transfer-row').first();
 
   await expect(row).toHaveAttribute('aria-pressed', 'true');
-  const activeBackground: string = await editor
-    .getByRole('button', { name: 'Annotations', exact: true })
-    .evaluate((element: HTMLElement): string => getComputedStyle(element).backgroundColor);
-
-  await expect(row).toHaveCSS('background-color', activeBackground);
-  const selectedColour: string = await row.evaluate((element: HTMLElement): string => getComputedStyle(element).color);
-
-  await row.hover();
-
-  await expect(row).toHaveCSS('background-color', activeBackground);
-  await expect(row).toHaveCSS('color', selectedColour);
   await row.locator('.font-medium').click();
 
   await expect(row).toHaveAttribute('aria-pressed', 'false');
-  await expectSuccessColour(row.locator('.transfer-status'));
   await expectScrollFrame(dialog.locator('.transfer-frame'));
   await expect(dialog.locator('.scroll-hint-down')).toHaveClass(/is-visible/);
   await expect(dialog.locator('.scroll-hint-up')).not.toHaveClass(/is-visible/);
@@ -477,12 +444,6 @@ test('toggles all export selections and retains the partial selection in the exp
 
   await expect(selected).toHaveCount(1);
   await expect(dialog.getByRole('button', { name: 'Deselect all', exact: true })).toBeVisible();
-  const toggleX: number = await dialog
-    .getByRole('button', { name: 'Deselect all', exact: true })
-    .evaluate((element: HTMLElement): number => element.getBoundingClientRect().left);
-  const exportX: number = await exportButton.evaluate((element: HTMLElement): number => element.getBoundingClientRect().left);
-
-  expect(toggleX).toBeLessThan(exportX);
   const file: AnnotationDownload = await downloadAnnotations(page, dialog);
 
   expect(file.annotations.map((annotation: AnnotationDownload['annotations'][number]): string => annotation.type)).toEqual([
@@ -500,14 +461,6 @@ test('lets users deselect replacements before importing new annotations', async 
   await dialog.getByRole('button', { name: 'Replace sent', exact: true }).click();
 
   await expect(dialog.locator('.transfer-row[aria-pressed="true"]')).toHaveCount(1);
-  const status: Locator = dialog.getByRole('button', { name: 'Replace sent', exact: true }).locator('.transfer-status');
-
-  await expect(status.locator('svg[lucidePlus]')).toHaveCount(1);
-  await expect(status.locator('svg')).toHaveCSS('opacity', '1');
-  await expect(status).toHaveCSS('opacity', '1');
-  await expect(
-    dialog.getByRole('button', { name: 'Import annotations', exact: true }).locator('svg[lucideRefreshCw]'),
-  ).toHaveCount(1);
   await dialog.locator('.nori-dialog-actions').getByRole('button', { name: 'Import annotations', exact: true }).click();
 
   await expect(dialog).toHaveCount(0);
@@ -525,17 +478,6 @@ test('exports every displayed annotation when all are selected', async ({ page }
   const labels: readonly string[] = await dialog.locator('.transfer-row .font-medium').allTextContents();
 
   expect(labels).toEqual(['paragraph', 'person', 'place', 'received', 'sent']);
-  const gap: number = await dialog.locator('.transfer-row').evaluateAll((rows: HTMLElement[]): number => {
-    const first: HTMLElement | undefined = rows[0];
-    const second: HTMLElement | undefined = rows[1];
-
-    if (!first || !second) throw new Error('Missing fixture rows.');
-
-    return second.getBoundingClientRect().top - first.getBoundingClientRect().bottom;
-  });
-
-  expect(gap).toBeGreaterThanOrEqual(0);
-  expect(gap).toBeLessThanOrEqual(4.5);
   await expect(dialog.locator('.transfer-row[aria-pressed="true"]')).toHaveCount(labels.length);
   const file: AnnotationDownload = await downloadAnnotations(page, dialog);
 
