@@ -2,7 +2,7 @@ import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { DataTypes, type Attribute, type Node } from '@ramen-suite/core/model';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
@@ -10,9 +10,10 @@ import { ProjectService } from '../../../../../services/projects/project.service
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { PropertyFormComponent } from './property-form.component';
 import { provideEnglishTranslations } from '../../../../../../testing/translations';
-import { requireElement } from '../../../../../../testing/dom';
+import { requireElement, stubResizeObserver } from '../../../../../../testing/dom';
 
 beforeEach((): void => {
+  stubResizeObserver();
   TestBed.configureTestingModule({
     providers: [
       provideEnglishTranslations(),
@@ -31,6 +32,10 @@ beforeEach((): void => {
       },
     ],
   });
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 it('opens an existing property without submitting it and submits after a usage toggle', async (): Promise<void> => {

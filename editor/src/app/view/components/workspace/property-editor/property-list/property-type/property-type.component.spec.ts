@@ -1,14 +1,20 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { PropertyTypeComponent } from './property-type.component';
 import { provideEnglishTranslations } from '../../../../../../../testing/translations';
+import { stubResizeObserver } from '../../../../../../../testing/dom';
 
 beforeEach((): void => {
+  stubResizeObserver();
   TestBed.configureTestingModule({
     providers: [provideEnglishTranslations()],
   });
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 async function field(disabled: boolean = false): Promise<ComponentFixture<PropertyTypeComponent>> {

@@ -3,7 +3,7 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import type { Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { provideTestConfirmation } from '../../../../../testing/dialogs';
 import type { ModelRecord } from '../../../../models/model-record';
@@ -13,7 +13,7 @@ import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
 import type { CreateLevelInput } from '../../../../services/workspace/model/workspace-actions.service';
 import { CreateModelDialog } from './create-model.dialog';
-import { typeInto } from '../../../../../testing/dom';
+import { stubResizeObserver, typeInto } from '../../../../../testing/dom';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 const updateLevel: ReturnType<typeof vi.fn<(index: number, input: CreateLevelInput) => Promise<void>>> = vi.fn();
@@ -23,6 +23,10 @@ const selectedProjectId: WritableSignal<string> = signal('project');
 let records: WritableSignal<ReadonlyMap<number, ModelRecord>>;
 let fixture: ComponentFixture<CreateModelDialog>;
 let host: HTMLElement;
+
+beforeEach((): void => {
+  stubResizeObserver();
+});
 
 beforeEach((): void => {
   const gmodel: Model = RamenModel.create({ name: 'Edition', version: '1.0.0', uri: 'https://example.com/' }).getModel();
@@ -65,6 +69,10 @@ beforeEach((): void => {
       { provide: NavigationService, useValue: { navigateToLevel: navigate } },
     ],
   });
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 it('saves edits without buttons and keeps the draft when persisted records refresh', async (): Promise<void> => {

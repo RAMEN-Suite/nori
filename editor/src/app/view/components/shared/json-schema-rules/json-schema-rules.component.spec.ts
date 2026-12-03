@@ -1,15 +1,21 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { type Constraint, JsonSchemaEvaluator, DiagnosticPath } from '@ramen-suite/core/model';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { JsonSchemaRulesComponent } from './json-schema-rules.component';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
+import { stubResizeObserver } from '../../../../../testing/dom';
 
 beforeEach((): void => {
+  stubResizeObserver();
   TestBed.configureTestingModule({
     providers: [provideEnglishTranslations()],
   });
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 async function enter(fixture: ComponentFixture<JsonSchemaRulesComponent>, text: string): Promise<void> {

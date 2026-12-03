@@ -2,11 +2,12 @@ import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { ModelRef } from '@ramen-suite/core/model';
 import type { AnnotationShape, RelationOption } from '@ramen-suite/core/ramen';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
 import { ShapeRelationFormComponent } from './shape-relation-form.component';
 import { provideEnglishTranslations } from '../../../../../../../testing/translations';
+import { stubResizeObserver } from '../../../../../../../testing/dom';
 
 const update: ReturnType<typeof vi.fn> = vi.fn();
 
@@ -35,6 +36,7 @@ const choices: readonly RelationOption[] = [
 let relationChoices: readonly RelationOption[] = choices;
 
 beforeEach((): void => {
+  stubResizeObserver();
   relationChoices = choices;
   update.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
@@ -57,6 +59,10 @@ beforeEach((): void => {
       },
     ],
   });
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 async function create(): Promise<ComponentFixture<ShapeRelationFormComponent>> {

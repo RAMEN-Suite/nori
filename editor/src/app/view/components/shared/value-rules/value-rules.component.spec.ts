@@ -1,17 +1,18 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import type { Constraint } from '@ramen-suite/core/model';
-import { beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { ValueRulesComponent } from './value-rules.component';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
-import { requireElement } from '../../../../../testing/dom';
+import { requireElement, stubResizeObserver } from '../../../../../testing/dom';
 
 const imported: Constraint = { id: 'existing', name: 'Existing rule', language: 'regex', expression: '^[A-Z]+$' };
 let fixture: ComponentFixture<ValueRulesComponent>;
 let host: HTMLElement;
 
 beforeEach(async (): Promise<void> => {
+  stubResizeObserver();
   TestBed.configureTestingModule({
     providers: [provideEnglishTranslations()],
   });
@@ -20,6 +21,10 @@ beforeEach(async (): Promise<void> => {
   fixture.componentRef.setInput('rules', [imported]);
   await fixture.whenStable();
   host = fixture.nativeElement as HTMLElement;
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 it('shows the rule fields immediately without creating restrictions', (): void => {

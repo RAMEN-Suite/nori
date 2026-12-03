@@ -1,13 +1,13 @@
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { provideTestConfirmation } from '../../../../../testing/dialogs';
 import type { Manifest, UpdateManifest } from '../../../../models/manifest';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { ProjectEditDialog } from './project-edit.dialog';
-import { typeInto } from '../../../../../testing/dom';
+import { stubResizeObserver, typeInto } from '../../../../../testing/dom';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 const project: Manifest = {
@@ -28,6 +28,7 @@ let fixture: ComponentFixture<ProjectEditDialog>;
 let host: HTMLElement;
 
 beforeEach(async (): Promise<void> => {
+  stubResizeObserver();
   updateProject.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
@@ -41,6 +42,10 @@ beforeEach(async (): Promise<void> => {
   TestBed.inject(DialogService).open(ProjectEditDialog);
   await fixture.whenStable();
   host = fixture.nativeElement as HTMLElement;
+});
+
+afterEach((): void => {
+  vi.unstubAllGlobals();
 });
 
 it('saves valid edits automatically and keeps the dialog open without action buttons', async (): Promise<void> => {
