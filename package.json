@@ -96,6 +96,7 @@
     "start:editor": "ng serve editor",
     "start:network": "npm run start:editor -- --host 0.0.0.0",
     "test": "npm run test:tools && npm run test:electron && ng test editor --watch=false",
+    "test:desktop": "npm run package && playwright test --config=e2e/playwright.desktop.config.ts",
     "test:e2e": "playwright test --config=e2e/playwright.config.ts",
     "test:e2e:dev": "playwright test --config=e2e/playwright.dev.config.ts",
     "test:e2e:ui": "npm run test:e2e -- --ui",
