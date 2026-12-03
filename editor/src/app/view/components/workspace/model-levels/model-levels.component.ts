@@ -5,18 +5,15 @@ import {
   ElementRef,
   inject,
   linkedSignal,
-  type WritableSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucidePencil, LucidePlus, LucideTrash, LucideBookOpen } from '@lucide/angular';
-import { type ModelRemovalPreview, type Import } from '@ramen-suite/core/model';
+import { LucideBookOpen, LucidePencil, LucidePlus, LucideTrash } from '@lucide/angular';
+import { type Import, type ModelRemovalPreview } from '@ramen-suite/core/model';
 import { Button, List, ListItemTemplate, type ListTrackBy } from '@sushi-kit/angular';
 
-import { getRemovedModelImpact } from '../../../../utils/removal-summary';
-import { InlineRename } from '../../shared/inline-name-input/inline-rename';
-import { InlineNameInputComponent } from '../../shared/inline-name-input/inline-name-input.component';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type ModelRecord } from '../../../../models/model-record';
@@ -24,9 +21,12 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
+import { getRemovedModelImpact } from '../../../../utils/removal-summary';
+import { type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { CreateModelDialog } from '../../dialogs/create-model/create-model.dialog';
 import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
+import { InlineNameInputComponent } from '../../shared/inline-name-input/inline-name-input.component';
+import { InlineRename } from '../../shared/inline-name-input/inline-rename';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 
 /** List of model levels with selection, renaming and level actions. */
@@ -136,7 +136,7 @@ export class ModelLevelsComponent {
   }
 
   protected handleCreate(): void {
-    this.dialogs.open(CreateModelDialog, { headerKey: 'editor.createLevel', width: 'var(--nori-dialog-width-edit)' });
+    this.dialogs.open(CreateModelDialog, { headerKey: 'editor.createLevel', size: 'edit' });
   }
 
   protected manageDataTypes(): void {
@@ -155,7 +155,7 @@ export class ModelLevelsComponent {
     this.dialogs.open(CreateModelDialog, {
       headerKey: 'editor.editLevel',
       closeOnBackdrop: true,
-      width: 'var(--nori-dialog-width-edit)',
+      size: 'edit',
       inputValues: { currentLevelIndex: record.levelIndex },
     });
   }
@@ -191,7 +191,7 @@ export class ModelLevelsComponent {
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.dialogs.confirm(options);
   }
 
   private async removeLevel(record: ModelRecord): Promise<void> {

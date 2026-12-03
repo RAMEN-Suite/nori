@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { LucideInfo } from '@lucide/angular';
-import { Button } from '@sushi-kit/angular';
-import { type Node } from '@ramen-suite/core/model';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { LucideInfo } from '@lucide/angular';
+import { type Node } from '@ramen-suite/core/model';
+import { Button } from '@sushi-kit/angular';
 
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
@@ -31,7 +31,7 @@ export class NodeViewComponent {
     const editable: boolean = this.workspace.queries.isNodeEditable();
 
     this.dialogs.open(NodeEditDialog, {
-      width: 'var(--nori-dialog-width-edit)',
+      size: 'edit',
       closeOnBackdrop: true,
       headerKey: editable ? 'editor.editNode' : 'editor.nodeDetails',
       inputValues: { node, reference, editable },

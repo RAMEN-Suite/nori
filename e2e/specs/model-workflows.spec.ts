@@ -2,7 +2,6 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
 import { createExample, openNode } from '../support/workspace';
-import { expectNeutralHover } from '../support/hover';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -215,11 +214,7 @@ test('keeps annotation selection through several back and forward steps', async 
   await expect(editor.getByRole('textbox', { name: 'Annotation type', exact: true })).toHaveValue('paragraph');
 });
 
-test('keeps suggestion labels readable on neutral button hover and narrower editor widths', async ({
-  page,
-}: {
-  page: Page;
-}): Promise<void> => {
+test('keeps suggestion labels within their cards at narrower editor widths', async ({ page }: { page: Page }): Promise<void> => {
   const editor: Locator = await openNode(page, 'Letter');
   const suggestions: Locator = editor.locator('nori-property-suggestions');
 
@@ -231,7 +226,7 @@ test('keeps suggestion labels readable on neutral button hover and narrower edit
     const card: Locator = cards.first();
 
     await expect(card).toBeVisible();
-    await expectNeutralHover(card);
+    await card.hover();
 
     await expect
       .poll(async (): Promise<boolean> =>

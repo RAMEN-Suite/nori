@@ -6,6 +6,11 @@
   size="sm"
   shape="circle"
   [attr.aria-keyshortcuts]="shortcuts.aria('validation')"
+  [attr.aria-description]="
+    findings().length
+      ? t(findings().length === 1 ? 'validation.countSingle' : 'validation.count', { count: findings().length })
+      : t('editor.valid')
+  "
   [attr.aria-label]="t('editor.validationTitle')"
   [noriTooltip]="t('editor.validationTitle') + shortcuts.hint('validation')"
   placement="bottom"

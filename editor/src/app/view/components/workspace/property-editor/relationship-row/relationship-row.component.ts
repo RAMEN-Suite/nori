@@ -20,9 +20,9 @@ import { LucideTrash } from '@lucide/angular';
 import { ModelRef, type Node, type Relation } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
 
-import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
-import { type ValidationFinding, type FindingTarget } from '../../../../../utils/validation-findings';
+import { ValidationBrowserService } from '../../../../../services/workspace/workflows/validation-browser.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+import { type FindingTarget, type ValidationFinding } from '../../../../../utils/validation-findings';
 import { RelationCardinalityComponent } from '../../../shared/relation-cardinality/relation-cardinality.component';
 
 type RelationEnd = 'from' | 'to';

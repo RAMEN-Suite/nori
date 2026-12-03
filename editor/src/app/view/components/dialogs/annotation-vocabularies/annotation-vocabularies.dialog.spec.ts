@@ -4,11 +4,11 @@ import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel, type AnnotationShapeInput } from '@ramen-suite/core/ramen';
 import { expect, it, vi } from 'vitest';
 
-import { stubResizeObserver } from '../../../../../../../testing/dom';
-import { provideEnglishTranslations } from '../../../../../../../testing/translations';
-import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
-import { type InheritedAttribute } from '../../../../../../models/workspace-details';
-import { AnnotationVocabulariesComponent } from './annotation-vocabularies.component';
+import { stubResizeObserver } from '../../../../../testing/dom';
+import { provideEnglishTranslations } from '../../../../../testing/translations';
+import { type InheritedAttribute } from '../../../../models/workspace-details';
+import { WorkspaceService } from '../../../../services/workspace/workspace.service';
+import { AnnotationVocabulariesDialog } from './annotation-vocabularies.dialog';
 
 function configure(model: RamenModel, node: Node, add: (inputs: readonly AnnotationShapeInput[]) => Promise<void>): void {
   TestBed.configureTestingModule({
@@ -45,7 +45,7 @@ it('recognises headerFooter as formeWork without renaming stored annotations or 
 
   model.createAnnotationShape({ node, type: 'headerFooter' });
   configure(model, node, add);
-  const fixture: ComponentFixture<AnnotationVocabulariesComponent> = TestBed.createComponent(AnnotationVocabulariesComponent);
+  const fixture: ComponentFixture<AnnotationVocabulariesDialog> = TestBed.createComponent(AnnotationVocabulariesDialog);
 
   fixture.componentRef.setInput('nodeId', node.id);
   await fixture.whenStable();

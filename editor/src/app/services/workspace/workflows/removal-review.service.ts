@@ -1,11 +1,11 @@
 import { inject, Injectable, Injector, signal, type Type, type WritableSignal } from '@angular/core';
 
 import { type WorkspaceLocation } from '../../../models/workspace-location';
-import { NavigationService } from '../../interaction/navigation.service';
 import { DialogService } from '../../interaction/dialog.service';
+import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
-import { PropertyEditingService } from '../editing/property-editing.service';
 import { type GraphToolsService as GraphTools } from '../editing/graph-tools.service';
+import { PropertyEditingService } from '../editing/property-editing.service';
 
 /** Closes a removal preview for normal inspection; deleting later starts a fresh preview. */
 @Injectable({ providedIn: 'root' })
@@ -52,14 +52,15 @@ export class RemovalReviewService {
   private openProperty(location: WorkspaceLocation, inEditor: boolean): void {
     if (!location.attributeId) return;
 
-    if (location.shapeId) this.editing.shapePropertyFocus.set({ shapeId: location.shapeId, attributeId: location.attributeId });
+    if (location.shapeId)
+      this.editing.focusRequest.set({ kind: 'shapeProperty', shapeId: location.shapeId, attributeId: location.attributeId });
 
     const section: 'shapes' | 'properties' = location.shapeId ? 'shapes' : 'properties';
 
     if (inEditor) {
       this.editing.setSection(section);
 
-      if (!location.shapeId) this.editing.propertyFocus.set(location.attributeId);
+      if (!location.shapeId) this.editing.focusRequest.set({ kind: 'property', attributeId: location.attributeId });
     } else this.editing.open(location.attributeId, section);
   }
 }

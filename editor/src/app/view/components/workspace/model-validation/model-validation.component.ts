@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, type Signal } from '@angular/core';
+
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideShieldExclamationPoint, LucideShieldCheck } from '@lucide/angular';
+import { LucideShieldCheck, LucideShieldExclamationPoint } from '@lucide/angular';
 import { type Diagnostic } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
+
 import { TooltipDirective } from '../../../../directives/tooltip.directive';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
-import { ModelValidationFeedbackService } from '../../../../services/workspace/model/model-validation-feedback.service';
+import { ModelValidationFeedbackService } from '../../../../services/workspace/workflows/model-validation-feedback.service';
 
 @Component({
   selector: 'nori-model-validation',

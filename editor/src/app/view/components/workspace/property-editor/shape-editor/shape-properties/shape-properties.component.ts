@@ -37,7 +37,7 @@ import { WorkspaceService, type WorkspaceContext } from '../../../../../../servi
 import { dataTypeOptions, type DataTypeOption } from '../../../../../../utils/data-type-options';
 import { errorMessage } from '../../../../../../utils/error-message';
 import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../../../../utils/model-names';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../../dialogs/confirmation/confirmation.dialog';
+import { type ConfirmationOptions } from '../../../../dialogs/confirmation/confirmation.dialog';
 import { DataTypesDialog } from '../../../../dialogs/data-types/data-types.dialog';
 import { PropertyTypeComponent } from '../../property-list/property-type/property-type.component';
 
@@ -326,7 +326,7 @@ export class ShapePropertiesComponent {
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.dialogs.confirm(options);
   }
 
   protected async manageDataTypes(typeRef: string): Promise<void> {

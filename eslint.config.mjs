@@ -108,13 +108,17 @@ export default defineConfig(
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
   {
-    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}', 'e2e/**/*.{ts,mts}'],
+    files: ['electron/src/**/*.ts', 'forge.config.ts', 'tools/**/*.{ts,mts}', 'e2e/**/*.{ts,mts}', 'testing/**/*.ts'],
     extends: [js.configs.recommended, tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       globals: globals.node,
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules,
+  },
+  {
+    files: ['electron/src/**/*.spec.ts'],
+    languageOptions: { parserOptions: { projectService: false, project: './electron/tsconfig.spec.json' } },
   },
   {
     files: ['e2e/specs/**/*.ts'],
@@ -134,7 +138,13 @@ export default defineConfig(
     },
   },
   {
-    files: ['editor/src/**/*.spec.ts', 'e2e/specs/**/*.ts'],
+    files: [
+      'editor/src/**/*.spec.ts',
+      'electron/src/**/*.spec.ts',
+      'tools/**/*.spec.mts',
+      'e2e/specs/**/*.ts',
+      'e2e/desktop/**/*.ts',
+    ],
     rules: { 'no-restricted-syntax': ['error', readonlyTemplateState] },
   },
   prettier,

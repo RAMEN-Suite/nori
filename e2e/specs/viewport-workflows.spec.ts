@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createExample, openNode } from '../support/workspace';
+import { configureApp, createExample, openNode } from '../support/workspace';
 
 test.describe('touch-only devices', (): void => {
   test.use({ hasTouch: true });
@@ -12,10 +12,9 @@ test.describe('touch-only devices', (): void => {
     page: Page;
   }): Promise<void> => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.addInitScript((): void => {
-      localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations: false }));
-    });
+    await configureApp(page, { language: 'en', animations: false });
     await page.goto('./#/start');
+    expect(await page.evaluate((): boolean => matchMedia('(hover: none) and (pointer: coarse)').matches)).toBe(true);
     const notice: Locator = page.getByRole('heading', { name: 'Use Nori on a computer' });
 
     await expect(notice).toBeVisible();

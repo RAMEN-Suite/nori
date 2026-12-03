@@ -1,11 +1,11 @@
 import { LocationStrategy } from '@angular/common';
 import {
-  type ApplicationConfig,
+  inject,
+  isDevMode,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
-  isDevMode,
-  inject,
-  provideAppInitializer,
+  type ApplicationConfig,
 } from '@angular/core';
 import {
   provideRouter,
@@ -19,15 +19,18 @@ import { firstValueFrom } from 'rxjs';
 
 import { provideTransloco, TranslocoService, type Translation } from '@jsverse/transloco';
 
-import { ApplicationState } from './states/application.state';
-import { TranslationLoader } from './i18n/translation-loader';
-import { routes } from './app.routes';
 import { PARAMETERS } from './app-route-parameters';
-import { Languages } from './i18n/languages';
+import { routes } from './app.routes';
 import { DesktopLocationStrategy } from './desktop-location-strategy';
+import { Languages } from './i18n/languages';
+import { TranslationLoader } from './i18n/translation-loader';
+import { ApplicationState } from './states/application.state';
+import { CONFIRMATION_DIALOG } from './services/interaction/dialog.service';
+import { ConfirmationDialog } from './view/components/dialogs/confirmation/confirmation.dialog';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: CONFIRMATION_DIALOG, useValue: ConfirmationDialog },
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideTransloco({

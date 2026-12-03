@@ -15,51 +15,51 @@ import { RouterLink } from '@angular/router';
 
 import { TranslocoDirective } from '@jsverse/transloco';
 import {
-  LucideUndo2,
-  LucideRedo2,
-  LucideDynamicIcon,
-  type LucideIconData,
-  LucideMousePointer2,
   LucideArrowLeft,
+  LucideBoxes,
   LucideDownload,
-  LucideImageDown,
+  LucideDynamicIcon,
+  LucideEraser,
   LucideFileCode,
   LucideFileImage,
-  LucideLayers,
-  LucideBoxes,
-  LucideSpline,
-  LucideMaximize,
-  LucidePalette,
   LucideGitBranch,
+  LucideImageDown,
+  LucideLayers,
+  LucideMaximize,
+  LucideMousePointer2,
   LucideNetwork,
-  LucideEraser,
+  LucidePalette,
+  LucideRedo2,
   LucideScanEye,
+  LucideSpline,
+  LucideUndo2,
+  type LucideIconData,
 } from '@lucide/angular';
-import { Button, Card, Divider, Menu, MenuTrigger, MenuItemTemplate, type MenuItem } from '@sushi-kit/angular';
+import { Button, Card, Divider, Menu, MenuItemTemplate, MenuTrigger, type MenuItem } from '@sushi-kit/angular';
 
-import { exportFileName } from '../../../../utils/model-names';
 import { IconTooltipDirective, TooltipDirective } from '../../../../directives/tooltip.directive';
 import { type Manifest } from '../../../../models/manifest';
-import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
-import { type ShortcutAction } from '../../../../utils/shortcuts/definitions';
+import { type ModelRecord } from '../../../../models/model-record';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
-import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { DialogService } from '../../../../services/interaction/dialog.service';
-import { ExportService } from '../../../../services/persistence/export.service';
+import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
+import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
+import { ExportService } from '../../../../services/persistence/export.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { GraphToolsService } from '../../../../services/workspace/editing/graph-tools.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
 import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
-import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
+import { exportFileName } from '../../../../utils/model-names';
+import { type ShortcutAction } from '../../../../utils/shortcuts/definitions';
+import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { ModelDiagnosticsDialog } from '../../dialogs/model-diagnostics/model-diagnostics.dialog';
 import { ProjectEditDialog } from '../../dialogs/project-edit/project-edit.dialog';
 import { SettingsDialog } from '../../dialogs/settings/settings.dialog';
-import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { SettingsButtonComponent } from '../../shell/settings-button/settings-button.component';
 import { type GraphImageFormat } from '../graph-view/graph/graph.image-export';
-import { type ModelRecord } from '../../../../models/model-record';
+import { ModelValidationComponent } from '../model-validation/model-validation.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -242,7 +242,7 @@ export class ToolBarComponent {
     if (project)
       this.dialogs.open(ProjectEditDialog, {
         headerKey: 'editor.updateProjectTitle',
-        width: '30rem',
+        size: 'edit',
         closeOnBackdrop: true,
         inputValues: { project },
       });

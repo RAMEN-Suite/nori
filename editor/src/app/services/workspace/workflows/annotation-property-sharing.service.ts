@@ -1,20 +1,20 @@
 import { effect, inject, Injectable, Injector, type EffectRef } from '@angular/core';
 
-import { ModelRef, type Attribute, type AttributeInput } from '@ramen-suite/core/model';
 import { TranslocoService } from '@jsverse/transloco';
+import { ModelRef, type Attribute, type AttributeInput } from '@ramen-suite/core/model';
 
-import { ProjectService } from '../../projects/project.service';
-import { type AffectedProperty } from '../../../utils/removal-summary';
 import { FieldValidationError } from '../../../models/field-validation-error';
-import { DialogService, type OpenDialog } from '../../interaction/dialog.service';
-import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
+import { type ModelRecord } from '../../../models/model-record';
 import {
   planAnnotationPropertySharing,
   type AnnotationPropertySharingPlan,
   type SharedAnnotationProperty,
 } from '../../../utils/annotations/property-sharing';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
-import { type ModelRecord } from '../../../models/model-record';
+import { type AffectedProperty } from '../../../utils/removal-summary';
+import { type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
+import { DialogService, type OpenDialog } from '../../interaction/dialog.service';
+import { ProjectService } from '../../projects/project.service';
+import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 
 /** Creates and renames annotation properties that several shapes share, with a confirmation when definitions differ. */
 @Injectable({ providedIn: 'root' })
@@ -182,12 +182,7 @@ export class AnnotationPropertySharingService {
         };
         const options: ConfirmationOptions = this.confirmationOptions(nodeId, plan, context, apply);
 
-        this.dialogs.open(ConfirmationDialog, {
-          size: 'compact',
-          closeOnBackdrop: true,
-          header: options.title,
-          inputValues: { options },
-        });
+        this.dialogs.confirm(options, { closeOnBackdrop: true });
         const dialog: OpenDialog | null = this.dialogs.current();
         const watcher: EffectRef = effect(
           (): void => {

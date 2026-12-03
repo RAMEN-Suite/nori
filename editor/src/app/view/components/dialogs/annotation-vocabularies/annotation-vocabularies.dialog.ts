@@ -18,15 +18,15 @@ import { type Attribute, type Model } from '@ramen-suite/core/model';
 import { RamenModelFormat, type AnnotationShape, type AnnotationShapeSuggestion } from '@ramen-suite/core/ramen';
 import { Button, List, ListItemTemplate, Message } from '@sushi-kit/angular';
 
-import { type InheritedAttribute } from '../../../../../../models/workspace-details';
-import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
-import { errorMessage } from '../../../../../../utils/error-message';
-import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
-import { SearchFieldComponent } from '../../../../shared/search-field/search-field.component';
-import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';
-import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../../../shared/settings-layout/settings-page.component';
-import { annotationPresetInput } from './annotation-preset-input';
+import { type InheritedAttribute } from '../../../../models/workspace-details';
+import { WorkspaceService } from '../../../../services/workspace/workspace.service';
+import { errorMessage } from '../../../../utils/error-message';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
+import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { annotationPresetInput } from '../../workspace/property-editor/shape-editor/annotation-vocabularies/annotation-preset-input';
 import {
   localizedText,
   type LocalizedText,
@@ -34,9 +34,15 @@ import {
   type VocabularyProperty,
   type VocabularySource,
   type VocabularyTerm,
-} from './annotation-vocabularies';
-import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
-import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
+} from '../../workspace/property-editor/shape-editor/annotation-vocabularies/annotation-vocabularies';
+import {
+  VOCABULARY_CATEGORIES,
+  type VocabularyCategoryDefinition,
+} from '../../workspace/property-editor/shape-editor/annotation-vocabularies/vocabulary-category-definitions';
+import {
+  canonicalAnnotationType,
+  VOCABULARY_TERMS,
+} from '../../workspace/property-editor/shape-editor/annotation-vocabularies/vocabulary-terms';
 
 interface AvailableShape {
   readonly shape: AnnotationShape;
@@ -44,7 +50,7 @@ interface AvailableShape {
 }
 
 @Component({
-  selector: 'nori-annotation-vocabularies',
+  selector: 'nori-annotation-vocabularies-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EmptyStateComponent,
@@ -63,10 +69,10 @@ interface AvailableShape {
     SettingsPageComponent,
     SettingsHeadingDirective,
   ],
-  templateUrl: './annotation-vocabularies.component.html',
-  styleUrl: './annotation-vocabularies.component.scss',
+  templateUrl: './annotation-vocabularies.dialog.html',
+  styleUrl: './annotation-vocabularies.dialog.scss',
 })
-export class AnnotationVocabulariesComponent {
+export class AnnotationVocabulariesDialog {
   public readonly nodeId: InputSignal<string> = input.required<string>();
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly translations: TranslocoService = inject(TranslocoService);

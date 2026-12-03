@@ -1,18 +1,17 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
-import { TranslocoService } from '@jsverse/transloco';
-import { type AttributeInput, type Node, type DataTypeSuggestion } from '@ramen-suite/core/model';
-import { RamenModel, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
+import { type Translation } from '@jsverse/transloco';
+import { type AttributeInput, type DataTypeSuggestion, type Node } from '@ramen-suite/core/model';
+import { RAMEN_ELEMENT, RamenModel } from '@ramen-suite/core/ramen';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { ApplicationState } from '../../../../../states/application.state';
-import { type NodeDefinition, type InheritedAttribute } from '../../../../../models/workspace-details';
-import { ModelQueries } from '../../../../../utils/model-queries';
-import en from '../../../../../i18n/en.json';
-import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
-import { PropertySuggestionsComponent } from './property-suggestions.component';
 import { provideEnglishTranslations } from '../../../../../../testing/translations';
+import { type InheritedAttribute, type NodeDefinition } from '../../../../../models/workspace-details';
+import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+import { ApplicationState } from '../../../../../states/application.state';
+import { ModelQueries } from '../../../../../utils/model-queries';
+import { PropertySuggestionsComponent } from './property-suggestions.component';
 
 interface SuggestionFixture {
   readonly id: string;
@@ -37,7 +36,7 @@ beforeEach((): void => {
   TestBed.configureTestingModule({
     providers: [
       { provide: ApplicationState, useValue: { isMotionEnabled: motionEnabled } },
-      provideEnglishTranslations(),
+      provideEnglishTranslations(suggestionTranslations()),
       {
         provide: WorkspaceService,
         useValue: {
@@ -53,30 +52,21 @@ beforeEach((): void => {
       },
     ],
   });
-  provideTranslations();
 });
 
-function provideTranslations(): void {
-  TestBed.inject(TranslocoService).setTranslation(
-    {
-      ...en,
-      editor: {
-        ...en.editor,
-        propertySuggestions: {
-          ...en.editor.propertySuggestions,
-          ...Object.fromEntries(
-            [...Array.from({ length: 9 }, (_: unknown, index: number): string => String(index)), 'fifth'].flatMap(
-              (id: string): [string, string][] => [
-                [id, `Suggestion ${id}`],
-                [`${id}Hint`, 'Example suggestion.'],
-              ],
-            ),
-          ),
-        },
-      },
+function suggestionTranslations(): Translation {
+  return {
+    editor: {
+      propertySuggestions: Object.fromEntries(
+        [...Array.from({ length: 9 }, (_: unknown, index: number): string => String(index)), 'fifth'].flatMap(
+          (id: string): [string, string][] => [
+            [id, `Suggestion ${id}`],
+            [`${id}Hint`, 'Example suggestion.'],
+          ],
+        ),
+      ),
     },
-    'en',
-  );
+  };
 }
 
 async function catalogue(count: number): Promise<{
@@ -387,13 +377,18 @@ afterEach((): void => {
   else Reflect.deleteProperty(Element.prototype, 'animate');
 });
 
-function recordAnimation(element: Element, frames: Keyframe[], motions: MotionRecord[]): Animation {
+interface MotionHandle {
+  readonly finished: Promise<void>;
+  readonly cancel: () => void;
+}
+
+function recordAnimation(element: Element, frames: Keyframe[], motions: MotionRecord[]): MotionHandle {
   let finish: () => void = (): void => undefined;
-  const finished: Promise<Animation> = new Promise((resolve: (value: Animation | PromiseLike<Animation>) => void): void => {
-    finish = (): void => resolve(animation);
+  const finished: Promise<void> = new Promise((resolve: () => void): void => {
+    finish = resolve;
   });
   const cancel: () => void = vi.fn((): void => finish());
-  const animation: Animation = { finished, cancel } as unknown as Animation;
+  const animation: MotionHandle = { finished, cancel };
 
   motions.push({ element, frames, finish, cancel });
 
@@ -405,7 +400,7 @@ function enableMotion(): MotionRecord[] {
 
   Object.defineProperty(Element.prototype, 'animate', {
     configurable: true,
-    value: function (this: Element, frames: Keyframe[]): Animation {
+    value: function (this: Element, frames: Keyframe[]): MotionHandle {
       return recordAnimation(this, frames, motions);
     },
   });

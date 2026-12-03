@@ -1,36 +1,38 @@
-import { Router } from '@angular/router';
 import {
   afterNextRender,
   computed,
   inject,
   Injectable,
   Injector,
-  signal,
   linkedSignal,
+  signal,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 
-import { ApplicationState } from '../../../states/application.state';
-import type { WorkspaceLocation } from '../../../models/workspace-location';
-import { NavigationService } from '../../interaction/navigation.service';
-import { ProjectService } from '../../projects/project.service';
-import { DialogService } from '../../interaction/dialog.service';
-import { WorkspaceService } from '../workspace.service';
 import { type AnnotationSourceSelection } from '../../../models/annotation-source-selection';
 import { type NodeDefinition } from '../../../models/workspace-details';
+import type { WorkspaceLocation } from '../../../models/workspace-location';
+import { ApplicationState } from '../../../states/application.state';
+import { DialogService } from '../../interaction/dialog.service';
+import { NavigationService } from '../../interaction/navigation.service';
+import { ProjectService } from '../../projects/project.service';
+import { WorkspaceService } from '../workspace.service';
 
 /** Length of the property editor exit animation. */
 const EXIT_ANIMATION_MS: number = 100;
 
 type PropertySection = 'properties' | 'shapes' | 'relationships';
 
-export interface RelationshipFocus {
-  readonly relationId: string;
-}
+export type EditorFocusRequest =
+  | { readonly kind: 'relationship'; readonly relationId: string }
+  | { readonly kind: 'annotation'; readonly shapeId: string }
+  | { readonly kind: 'shapeProperty'; readonly shapeId: string; readonly attributeId: string }
+  | { readonly kind: 'property'; readonly attributeId: string };
 
 interface PropertySelection {
   readonly modelId: string;
@@ -108,10 +110,7 @@ export class PropertyEditingService {
     return selection;
   });
 
-  public readonly propertyFocus: WritableSignal<string | null> = signal(null);
-  public readonly annotationFocus: WritableSignal<string | null> = signal(null);
-  public readonly shapePropertyFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal(null);
-  public readonly relationshipFocus: WritableSignal<RelationshipFocus | null> = signal(null);
+  public readonly focusRequest: WritableSignal<EditorFocusRequest | null> = signal(null);
 
   public open(attributeId?: string | null, section: PropertySection = 'properties'): void {
     const modelId: string | undefined = this.workspace.store.currentModel()?.id;
@@ -143,7 +142,7 @@ export class PropertyEditingService {
 
     if (!navigated || !this.workspace.isCurrent(context) || this.workspace.store.currentNodeId() !== reference) return;
 
-    this.relationshipFocus.set({ relationId });
+    this.focusRequest.set({ kind: 'relationship', relationId });
     this.open(null, 'relationships');
   }
 
@@ -195,10 +194,7 @@ export class PropertyEditingService {
     this.isLeaving.set(false);
     this.session++;
     this.selection.set(null);
-    this.relationshipFocus.set(null);
-    this.shapePropertyFocus.set(null);
-    this.annotationFocus.set(null);
-    this.propertyFocus.set(null);
+    this.focusRequest.set(null);
     this.history.set([]);
     this.future.set([]);
     this.dialogs.error.set(null);

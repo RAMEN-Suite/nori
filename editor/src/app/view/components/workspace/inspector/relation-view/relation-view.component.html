@@ -5,12 +5,7 @@
     </header>
     <div class="nori-scroll-frame flex-1">
       <div noriScrollOverflow #scroll="scrollOverflow" class="editor-panel-scroll -mx-2 min-h-0 flex-1 overflow-y-auto">
-        <div
-          suiDivider
-          placement="start"
-          class="text-xs text-(--sui-color-muted)"
-          style="--sui-divider-margin: 0.75rem 0.5rem; margin-bottom: 0.25rem"
-        >
+        <div suiDivider placement="start" class="text-xs text-(--sui-color-muted)" data-divider-spacing="section">
           {{ t('editor.propertySource', { name: workspace.store.currentModel()?.name }) }}
         </div>
         <div class="px-1">

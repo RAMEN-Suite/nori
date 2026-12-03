@@ -14,10 +14,9 @@ import {
 
 import { TranslocoDirective } from '@jsverse/transloco';
 import { LucideMousePointer2, LucidePlus } from '@lucide/angular';
-import { ModelRef, type Model, type NodeSuggestion, type Node } from '@ramen-suite/core/model';
+import { ModelRef, type Model, type Node, type NodeSuggestion } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
 
-import { areGraphsEqual, buildVisibleModelGraph, type GraphData } from './graph/model-graph';
 import { DialogService, type DialogRef } from '../../../../services/interaction/dialog.service';
 import { NodeEditingService } from '../../../../services/workspace/editing/node-editing.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
@@ -30,6 +29,7 @@ import {
   type GraphLayoutSettings,
   type GraphPadding,
 } from './graph/graph.types';
+import { areGraphsEqual, buildVisibleModelGraph, type GraphData } from './graph/model-graph';
 
 /** Hosts the main graph canvas and forwards tool bar commands to it. */
 @Component({
@@ -90,7 +90,7 @@ export class GraphViewComponent {
     this.dialogRef?.close();
     this.dialogRef = this.dialogs.open(NodeColoursDialog, {
       closeOnBackdrop: true,
-      width: '28rem',
+      size: 'compact',
       headerKey: 'editor.adjustNodeColours',
     });
   }

@@ -1,11 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterRenderEffect,
   booleanAttribute,
-  afterEveryRender,
   ChangeDetectionStrategy,
   Component,
-  contentChildren,
+  computed,
   contentChild,
+  contentChildren,
   Directive,
   effect,
   ElementRef,
@@ -13,14 +14,13 @@ import {
   input,
   model,
   signal,
-  computed,
   TemplateRef,
   type InputSignal,
   type InputSignalWithTransform,
   type ModelSignal,
   type OnChanges,
-  type WritableSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 
 import { type LucideIconData } from '@lucide/angular';
@@ -73,8 +73,10 @@ export class SettingsLayoutComponent {
   public constructor() {
     const element: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
 
-    afterEveryRender((): void => {
-      const headers: NodeListOf<HTMLElement> = element.nativeElement.querySelectorAll('[role="tab"]');
+    // Sushi currently accepts text labels only; apply icon masks after its headers render.
+    afterRenderEffect((): void => {
+      const list: HTMLElement | null = element.nativeElement.querySelector('[role="tablist"]');
+      const headers: readonly HTMLElement[] = [...(list?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])];
 
       this.tabs().forEach((tab: SettingsTabDirective, index: number): void => {
         const icon: LucideIconData | null = tab.icon();

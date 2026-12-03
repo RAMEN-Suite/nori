@@ -1,5 +1,5 @@
 import { type Node, type Relation } from '@ramen-suite/core/model';
-import { RamenModel, RAMEN_ELEMENT, type RamenFile } from '@ramen-suite/core/ramen';
+import { RAMEN_ELEMENT, RamenModel, type RamenFile } from '@ramen-suite/core/ramen';
 
 /** A valid two-level model whose refined nodes allow two distinct relationship definitions. */
 export function ambiguousRelations(): RamenFile {

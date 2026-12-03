@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createProject } from '../support/workspace';
+import { createExample, createProject } from '../support/workspace';
 
 test('keeps the selected language and theme after reload', async ({ page }: { page: Page }): Promise<void> => {
   await createProject(page, 'Settings edition');
@@ -19,4 +19,53 @@ test('keeps the selected language and theme after reload', async ({ page }: { pa
 
   await expect(restored.getByRole('radio', { name: 'Catppuccin Mocha', exact: true })).toBeChecked();
   await expect(restored.getByRole('combobox', { name: 'Sprache', exact: true })).toContainText('Deutsch');
+});
+
+test('traps keyboard focus in settings and returns it to the opener after Escape', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await createProject(page, 'Keyboard settings');
+  const opener: Locator = page.getByRole('button', { name: 'Settings', exact: true });
+
+  await opener.focus();
+  await expect(opener).toBeFocused();
+  await opener.press('Enter');
+  const dialog: Locator = page.getByRole('dialog', { name: 'Settings', exact: true });
+
+  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
+  await page.keyboard.press('Shift+Tab');
+
+  await expect
+    .poll((): Promise<boolean> => dialog.evaluate((element: HTMLElement): boolean => element.contains(document.activeElement)))
+    .toBe(true);
+  await page.keyboard.press('Escape');
+
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('persists a reassigned shortcut and releases its former key', async ({ page }: { page: Page }): Promise<void> => {
+  await createExample(page);
+  const region: Locator = page.getByRole('region', { name: 'Base nodes', exact: true });
+
+  await expect(region).toBeVisible();
+  await page.keyboard.press('b');
+  await expect(region).toBeHidden();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Settings', exact: true });
+
+  await dialog.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
+  await dialog.getByRole('textbox', { name: 'Base nodes', exact: true }).press('Shift+Q');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.reload();
+  const initiallyVisible: boolean = await region.isVisible();
+
+  await page.keyboard.press('b');
+
+  await expect(region).toBeVisible({ visible: initiallyVisible });
+  await page.keyboard.press('Shift+Q');
+
+  await expect(region).toBeVisible({ visible: !initiallyVisible });
 });

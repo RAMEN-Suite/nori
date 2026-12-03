@@ -5,6 +5,9 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { GraphConnectionGesture } from './graph.connection-gesture';
 import { type PositionedNode } from './graph.types';
 
+// Keep the expected user-visible delay independent of the implementation constant.
+const EXPECTED_CLICK_WINDOW_MS: number = 350;
+
 const node: PositionedNode = {
   id: 'target',
   kind: 'Node',
@@ -47,7 +50,7 @@ it('waits for the double-click window before connecting a mouse-selected target'
   const { controller, connect }: ReturnType<typeof gesture> = gesture();
 
   expect(controller.click(new MouseEvent('click'), node)).toBe(true);
-  vi.advanceTimersByTime(349);
+  vi.advanceTimersByTime(EXPECTED_CLICK_WINDOW_MS - 1);
 
   expect(connect).not.toHaveBeenCalled();
 

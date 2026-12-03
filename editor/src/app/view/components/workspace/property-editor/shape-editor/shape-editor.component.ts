@@ -65,11 +65,6 @@ import {
   type ListTrackBy,
 } from '@sushi-kit/angular';
 
-import {
-  AnnotationCatalogueService,
-  type ShapeEntry,
-  type ShapeGroup,
-} from '../../../../../services/workspace/model/annotation-catalogue.service';
 import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
@@ -80,16 +75,22 @@ import type { WorkspaceLocation } from '../../../../../models/workspace-location
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { InteractionStateService } from '../../../../../services/interaction/interaction-state.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
-import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
+import {
+  AnnotationCatalogueService,
+  type ShapeEntry,
+  type ShapeGroup,
+} from '../../../../../services/workspace/queries/annotation-catalogue.service';
 import {
   AnnotationManagementService,
   type ShapeRemoval,
 } from '../../../../../services/workspace/workflows/annotation-management.service';
+import { ValidationBrowserService } from '../../../../../services/workspace/workflows/validation-browser.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { annotationIssues, type AnnotationIssues } from '../../../../../utils/annotations/issues';
 import { updateSetMembership } from '../../../../../utils/collections';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../dialogs/confirmation/confirmation.dialog';
+import { AnnotationVocabulariesDialog } from '../../../dialogs/annotation-vocabularies/annotation-vocabularies.dialog';
+import { type ConfirmationOptions } from '../../../dialogs/confirmation/confirmation.dialog';
 import { PropertyDetailsDialog } from '../../../dialogs/property-details/property-details.dialog';
 import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
 import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
@@ -99,7 +100,6 @@ import { SettingsHeadingDirective } from '../../../shared/settings-layout/settin
 import { PropertyFormComponent } from '../property-form/property-form.component';
 import { AnnotationRuleRowComponent } from './annotation-rule-row/annotation-rule-row.component';
 import { type VocabularyCategory } from './annotation-vocabularies/annotation-vocabularies';
-import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
 import { ShapePropertiesComponent } from './shape-properties/shape-properties.component';
 import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
 
@@ -471,7 +471,7 @@ export class ShapeEditorComponent {
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.dialogs.confirm(options);
 
     return false;
   }
@@ -503,12 +503,11 @@ export class ShapeEditorComponent {
     if (!context || !nodeId || !count || !this.workspace.queries.isEditable() || this.dialogs.current() || !this.canLeave())
       return;
 
-    this.management.removeAll(
-      nodeId,
-      count,
-      (): boolean => this.isCurrentNode(context, nodeId),
-      (): void => this.closeShape(),
-    );
+    void this.run(async (): Promise<void> => {
+      const removed: boolean = await this.management.removeAll(nodeId, count);
+
+      if (removed && this.isCurrentNode(context, nodeId)) this.closeShape();
+    });
   }
 
   protected openTransfer(mode: unknown): void {
@@ -547,7 +546,7 @@ export class ShapeEditorComponent {
 
     if (!nodeId || !this.canLeave()) return;
 
-    this.dialogs.open(AnnotationVocabulariesComponent, {
+    this.dialogs.open(AnnotationVocabulariesDialog, {
       size: 'settings',
       closeOnBackdrop: true,
       headerKey: 'editor.shapes.vocabularies.title',
@@ -757,16 +756,18 @@ export class ShapeEditorComponent {
       return;
     }
 
-    this.management.confirmRemoval(removal, {
-      shape,
-      propertyId: this.propertyId(),
-      relationIndex: this.relationIndex(),
-      isCurrent: (): boolean => this.isCurrentNode(context, nodeId),
-      completed: (): void => {
-        if (removal === 'shape') {
-          if (this.shapeId() === shape.id) this.closeShape();
-        } else this.clearDetail();
-      },
+    void this.run(async (): Promise<void> => {
+      const removed: boolean = await this.management.confirmRemoval(removal, {
+        shape,
+        propertyId: this.propertyId(),
+        relationIndex: this.relationIndex(),
+      });
+
+      if (!removed || !this.isCurrentNode(context, nodeId)) return;
+
+      if (removal === 'shape') {
+        if (this.shapeId() === shape.id) this.closeShape();
+      } else this.clearDetail();
     });
   }
 

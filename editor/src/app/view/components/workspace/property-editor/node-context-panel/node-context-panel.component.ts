@@ -15,12 +15,12 @@ import { LucideChevronLeft, LucideChevronRight, LucideInfo } from '@lucide/angul
 import { ModelRef, type Node } from '@ramen-suite/core/model';
 import { Button } from '@sushi-kit/angular';
 
+import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 import type { NodeDefinition } from '../../../../../models/workspace-details';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { NodeEditDialog } from '../../../dialogs/node-edit/node-edit.dialog';
 import { NodeBasicsComponent } from '../../inspector/node-view/node-basics/node-basics.component';
-import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 
 /** Header of the node editor: node basics, base node chip and back/forward history. */
 @Component({
@@ -70,7 +70,7 @@ export class NodeContextPanelComponent {
     const editable: boolean = this.workspace.queries.isNodeEditable();
 
     this.dialogs.open(NodeEditDialog, {
-      width: 'var(--nori-dialog-width-edit)',
+      size: 'edit',
       closeOnBackdrop: true,
       headerKey: editable ? 'editor.editNode' : 'editor.nodeDetails',
       inputValues: { node, reference, editable },

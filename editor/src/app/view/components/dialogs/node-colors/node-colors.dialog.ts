@@ -7,11 +7,11 @@ import { type Node } from '@ramen-suite/core/model';
 import { Button, ColorPicker, List, ListItemTemplate, Popover, PopoverTrigger } from '@sushi-kit/angular';
 import type * as IwanthueModule from 'iwanthue';
 
-import { getDefaultNodeColours, FALLBACK_NODE_COLOUR } from '../../../../utils/node-colours';
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { type NodeColours } from '../../../../models/model-record';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
+import { FALLBACK_NODE_COLOUR, getDefaultNodeColours, NODE_COLOUR_PRESETS } from '../../../../utils/node-colours';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 
 /** Assigns canvas colours to nodes, manually or from a generated palette. */
@@ -40,18 +40,7 @@ export class NodeColoursDialog {
   protected readonly dialogs: DialogService = inject(DialogService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
 
-  protected readonly presetColours: readonly string[] = [
-    '#6EBEF5',
-    '#FC9C99',
-    '#97B887',
-    '#E4A175',
-    '#F4A2D1',
-    '#E6CE85',
-    '#64C5BB',
-    '#C8B9EF',
-    '#C8BAA3',
-    '#A5B9CA',
-  ];
+  protected readonly presetColours: readonly string[] = NODE_COLOUR_PRESETS;
   private readonly recordId: string | null = this.workspace.store.currentModelRecord()?.modelId ?? null;
   private pendingColours: NodeColours | null = null;
   protected readonly colours: WritableSignal<NodeColours> = signal(structuredClone(this.workspace.store.currentNodeColours()));
@@ -70,7 +59,9 @@ export class NodeColoursDialog {
 
     await this.applyColours({
       ...this.colours(),
-      ...Object.fromEntries(nodes.map((node: Node, index: number): [string, string] => [node.id, palette[index] ?? '#789cc2'])),
+      ...Object.fromEntries(
+        nodes.map((node: Node, index: number): [string, string] => [node.id, palette[index] ?? FALLBACK_NODE_COLOUR]),
+      ),
     });
   }
 

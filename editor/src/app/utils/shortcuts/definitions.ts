@@ -65,6 +65,6 @@ export const EDITOR_SHORTCUTS: readonly ShortcutDefinition[] = Object.keys(SHORT
   .filter(isShortcutAction)
   .map((id: ShortcutAction): ShortcutDefinition => ({ id, ...SHORTCUT_DEFINITIONS[id] }));
 
-export function isShortcutAction(value: string): value is ShortcutAction {
+function isShortcutAction(value: string): value is ShortcutAction {
   return Object.hasOwn(SHORTCUT_DEFINITIONS, value);
 }

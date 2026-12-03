@@ -1,11 +1,11 @@
 import {
   afterNextRender,
-  effect,
   ChangeDetectionStrategy,
   Component,
-  type ElementRef,
+  effect,
   inject,
   viewChild,
+  type ElementRef,
   type Signal,
 } from '@angular/core';
 
@@ -21,11 +21,11 @@ import {
   LucideX,
   type LucideIconData,
 } from '@lucide/angular';
-import { DialogHeader, Button, Card, Message } from '@sushi-kit/angular';
+import { Button, Card, DialogHeader, Message } from '@sushi-kit/angular';
 
 import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
 import { DialogService } from '../../../../services/interaction/dialog.service';
-import { ValidationBrowserService } from '../../../../services/workspace/model/validation-browser.service';
+import { ValidationBrowserService } from '../../../../services/workspace/workflows/validation-browser.service';
 import { type FindingTarget, type ValidationFinding } from '../../../../utils/validation-findings';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';

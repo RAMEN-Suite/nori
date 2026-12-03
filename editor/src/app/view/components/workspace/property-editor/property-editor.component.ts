@@ -41,20 +41,20 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
 import { ProjectService } from '../../../../services/projects/project.service';
-import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
+import { PropertyEditingService, type EditorFocusRequest } from '../../../../services/workspace/editing/property-editing.service';
 import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
 import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
 import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
+import { type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.component';
 import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
-import { NodeEditorNavigation } from './node-editor-navigation';
+import { NodeEditorNavigation, type NavigationFocus } from './node-editor-navigation';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
 import { PropertyListComponent } from './property-list/property-list.component';
 import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
@@ -237,13 +237,8 @@ export class PropertyEditorComponent {
 
         return editor ? (editor.captureSourceSelection() ?? null) : undefined;
       },
-      restoreAnnotation: (selection: AnnotationSourceSelection): boolean =>
-        this.shapeEditor()?.restoreSourceSelection(selection) ?? false,
-      focusInheritedSource: (property: InheritedAttribute): boolean =>
-        this.propertyList()?.focusInheritedSource(property) ?? false,
+      focus: (target: NavigationFocus): boolean => this.focusNavigationTarget(target),
       revealDetail: (): void => this.isDetailVisible.set(true),
-      focusDetail: (selectName: boolean): void => this.focusDetail(selectName),
-      focusHeading: (): void => this.focusScreenHeading(),
     },
   );
 
@@ -275,40 +270,31 @@ export class PropertyEditorComponent {
 
   private registerEditorFocus(): void {
     afterEveryRender((): void => {
-      const target: ReturnType<PropertyEditingService['relationshipFocus']> = this.editing.relationshipFocus();
+      const target: EditorFocusRequest | null = this.editing.focusRequest();
 
-      if (!target || this.editing.section() !== 'relationships') return;
+      if (target && this.applyFocusRequest(target)) this.editing.focusRequest.set(null);
+    });
+  }
 
+  private applyFocusRequest(target: EditorFocusRequest): boolean {
+    const section: string = this.editing.section();
+
+    if (target.kind === 'relationship') {
       const row: RelationshipRowComponent | undefined = this.relationshipRows().find(
         (entry: RelationshipRowComponent): boolean => entry.relation().id === target.relationId,
       );
 
-      if (row?.focusRelationship()) this.editing.relationshipFocus.set(null);
-    });
-    this.registerAnnotationFocus();
-    afterEveryRender((): void => {
-      const target: ReturnType<PropertyEditingService['shapePropertyFocus']> = this.editing.shapePropertyFocus();
+      return section === 'relationships' && !!row?.focusRelationship();
+    }
 
-      if (!target || this.editing.section() !== 'shapes') return;
+    if (target.kind === 'property')
+      return section === 'properties' && !!this.propertyList()?.focusProperty(target.attributeId, true);
 
-      if (this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId)) this.editing.shapePropertyFocus.set(null);
-    });
-    afterEveryRender((): void => {
-      const attributeId: string | null = this.editing.propertyFocus();
+    if (section !== 'shapes') return false;
 
-      if (!attributeId || this.editing.section() !== 'properties') return;
-
-      if (this.propertyList()?.focusProperty(attributeId, true)) this.editing.propertyFocus.set(null);
-    });
-  }
-
-  private registerAnnotationFocus(): void {
-    afterEveryRender((): void => {
-      const id: string | null = this.editing.annotationFocus();
-
-      if (id && this.editing.section() === 'shapes' && this.shapeEditor()?.focusAnnotation(id))
-        this.editing.annotationFocus.set(null);
-    });
+    return target.kind === 'annotation'
+      ? !!this.shapeEditor()?.focusAnnotation(target.shapeId)
+      : !!this.shapeEditor()?.focusProperty(target.shapeId, target.attributeId);
   }
 
   protected inspectRelationshipEndpoint(nodeId: string): void {
@@ -536,7 +522,7 @@ export class PropertyEditorComponent {
         ],
       };
 
-      this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+      this.dialogs.confirm(options);
     });
   }
 
@@ -614,6 +600,17 @@ export class PropertyEditorComponent {
     } catch (error: unknown) {
       if (!this.destroyRef.destroyed) this.projects.reportError(error);
     }
+  }
+
+  private focusNavigationTarget(target: NavigationFocus): boolean {
+    if (target.kind === 'annotation') return this.shapeEditor()?.restoreSourceSelection(target.selection) ?? false;
+
+    if (target.kind === 'inherited') return this.propertyList()?.focusInheritedSource(target.property) ?? false;
+
+    if (target.kind === 'detail') this.focusDetail(target.selectName);
+    else this.focusScreenHeading();
+
+    return true;
   }
 
   private focusScreenHeading(): void {

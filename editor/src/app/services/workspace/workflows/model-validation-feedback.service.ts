@@ -5,8 +5,8 @@ import {
   Injectable,
   signal,
   untracked,
-  type Type,
   type Signal,
+  type Type,
   type WritableSignal,
 } from '@angular/core';
 
@@ -19,7 +19,7 @@ import { type ModelDiagnosticsDialog as DiagnosticsDialog } from '../../../view/
 import { ActionFeedbackService, type ActionFeedbackOptions } from '../../interaction/action-feedback.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';
-import { WorkspaceQueriesService } from './workspace-queries.service';
+import { WorkspaceQueriesService } from '../model/workspace-queries.service';
 import { ValidationBrowserService } from './validation-browser.service';
 
 type ValidationCopy = Pick<ActionFeedbackOptions, 'title' | 'description' | 'label'>;
@@ -78,7 +78,6 @@ export class ModelValidationFeedbackService {
 
     this.dialogs.open(ModelDiagnosticsDialog, {
       size: 'compact',
-      width: '24rem',
       layout: 'split',
       detailsOpen: !!this.browser.selected(),
       headerKey: 'editor.validationTitle',

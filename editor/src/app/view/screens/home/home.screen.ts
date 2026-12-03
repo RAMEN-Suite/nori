@@ -5,24 +5,26 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideArrowUpRight, LucideBoxes, LucideCodeXml, LucideFileBraces, LucideFolderOpen, LucidePlus } from '@lucide/angular';
 import { Button, Card, Message } from '@sushi-kit/angular';
 
+import { LogoMaskDirective } from '../../../directives/logo-mask.directive';
 import { environment } from '../../../../environments/environment';
 import { ExternalLinkDirective } from '../../../directives/external-link.directive';
 import { NavigationService } from '../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../services/projects/project.service';
-import { errorMessage } from '../../../utils/error-message';
-import { ProjectImportError } from '../../../utils/project-import';
 import { ApplicationState } from '../../../states/application.state';
-import { LogoIntroComponent } from '../../components/projects/logo-intro/logo-intro.component';
 import { WindowState } from '../../../states/window.state';
+import { errorMessage } from '../../../utils/error-message';
+import { readJsonFile, takeChosenFile } from '../../../utils/file-input';
+import { ProjectImportError } from '../../../utils/project-import';
 import { BrandIllustrationComponent } from '../../components/projects/brand-illustration/brand-illustration.component';
 import { EntryBackdropComponent } from '../../components/projects/entry-backdrop/entry-backdrop.component';
+import { LogoIntroComponent } from '../../components/projects/logo-intro/logo-intro.component';
 import { SettingsButtonComponent } from '../../components/shell/settings-button/settings-button.component';
-import { readJsonFile, takeChosenFile } from '../../../utils/file-input';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-home',
   imports: [
+    LogoMaskDirective,
     RouterLink,
     TranslocoDirective,
     Button,

@@ -16,12 +16,26 @@ const PASTEL_PALETTE: readonly string[] = [
   '#91cddd',
   '#b5beae',
 ];
-const RAMEN_COLOURS: NodeColours = {
+const RAMEN_COLOURS: Readonly<NodeColours> = {
   [RAMEN_ELEMENT.ENTITY]: '#fc9c99',
   [RAMEN_ELEMENT.CONTENT]: '#97b887',
   [RAMEN_ELEMENT.ANNOTATION]: '#e4a175',
   [RAMEN_ELEMENT.COLLECTION]: '#6ebef5',
 };
+
+/** Shared colour-picker presets, beginning with the four RAMEN base types. */
+export const NODE_COLOUR_PRESETS: readonly string[] = [
+  RAMEN_COLOURS[RAMEN_ELEMENT.COLLECTION] ?? FALLBACK_NODE_COLOUR,
+  RAMEN_COLOURS[RAMEN_ELEMENT.ENTITY] ?? FALLBACK_NODE_COLOUR,
+  RAMEN_COLOURS[RAMEN_ELEMENT.CONTENT] ?? FALLBACK_NODE_COLOUR,
+  RAMEN_COLOURS[RAMEN_ELEMENT.ANNOTATION] ?? FALLBACK_NODE_COLOUR,
+  '#f4a2d1',
+  '#e6ce85',
+  '#64c5bb',
+  '#c8b9ef',
+  '#c8baa3',
+  '#a5b9ca',
+];
 
 export function getDefaultNodeColours(models: readonly Model[]): NodeColours {
   const nodes: Map<string, Node> = new Map();

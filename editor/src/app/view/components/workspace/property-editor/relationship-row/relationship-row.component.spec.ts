@@ -6,7 +6,7 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { provideEnglishTranslations } from '../../../../../../testing/translations';
 import { ProjectService } from '../../../../../services/projects/project.service';
-import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
+import { ValidationBrowserService } from '../../../../../services/workspace/workflows/validation-browser.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { type ValidationFinding } from '../../../../../utils/validation-findings';
 import { RelationshipRowComponent } from './relationship-row.component';

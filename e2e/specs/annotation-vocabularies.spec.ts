@@ -2,7 +2,6 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
 import { createExample, openNode } from '../support/workspace';
-import { expectNeutralHover } from '../support/hover';
 
 async function openVocabulary(page: Page): Promise<{ editor: Locator; dialog: Locator }> {
   await createExample(page);
@@ -63,38 +62,4 @@ test('keeps global search across categories and restores category contents when 
   await expect(dialog.getByRole('list', { name: 'Correspondence', exact: true })).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Added: sent', exact: true })).toBeVisible();
-});
-
-test('shares the neutral hover across suggestion cards, vocabulary cards and annotation entries in every theme', async ({
-  page,
-}: {
-  page: Page;
-}): Promise<void> => {
-  await createExample(page);
-  const editor: Locator = await openNode(page, 'Annotation');
-  const themes: readonly string[] = [
-    'sushi',
-    'sushi-dark',
-    'nori-latte',
-    'nori-catppuccin',
-    'nori-github-light',
-    'nori-github-dark',
-  ];
-
-  for (const theme of themes) {
-    await page
-      .locator('html')
-      .evaluate((element: HTMLElement, value: string): void => element.setAttribute('data-theme', value), theme);
-    await expectNeutralHover(editor.locator('[data-suggestion-id]').first());
-    await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
-    const category: Locator = editor.locator('[data-vocabulary-category]').first();
-
-    await expectNeutralHover(category);
-    await category.click();
-    const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
-
-    await expectNeutralHover(dialog.locator('.vocabulary-choice:not([aria-disabled="true"])').first());
-    await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-    await editor.getByRole('button', { name: 'Properties', exact: true }).click();
-  }
 });

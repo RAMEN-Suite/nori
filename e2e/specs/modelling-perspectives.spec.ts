@@ -2,9 +2,9 @@ import { resolve } from 'node:path';
 
 import { type Locator, type Page } from '@playwright/test';
 
+import { ambiguousRelations } from '../../testing/fixtures/ambiguous-relations';
 import { expect, test } from '../support/console-guard';
-import { createExample, openNode } from '../support/workspace';
-import { ambiguousRelations } from '../fixtures/ambiguous-relations';
+import { chooseProjectFile, configureApp, createExample, openNode } from '../support/workspace';
 
 async function refineText(page: Page, group: string): Promise<void> {
   const bases: Locator = page.getByRole('region', { name: 'Base nodes', exact: true });
@@ -110,14 +110,11 @@ test('signals imported model issues at the validation entry and lists their coun
 }: {
   page: Page;
 }): Promise<void> => {
-  await page.addInitScript((): void =>
-    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations: false })),
-  );
-  await page.goto('./#/');
-  await page.locator('input[type="file"]').setInputFiles(resolve('editor/src/testing/fixtures/abbw-validation-issues.json'));
+  await configureApp(page);
+  await chooseProjectFile(page, resolve('testing/fixtures/abbw-validation-issues.json'));
   const validation: Locator = page.getByRole('button', { name: 'Model validation', exact: true });
 
-  await expect(validation).toHaveClass(/btn-error/);
+  await expect(validation).toHaveAttribute('aria-description', '6 issues');
   await validation.click();
   const dialog: Locator = page.getByRole('dialog', { name: 'Model validation', exact: true });
 
@@ -131,11 +128,8 @@ async function selectEndpoints(graph: Locator): Promise<void> {
 }
 
 async function importRelationshipChoices(page: Page): Promise<void> {
-  await page.addInitScript((): void =>
-    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations: false })),
-  );
-  await page.goto('./#/');
-  await page.locator('input[type="file"]').setInputFiles({
+  await configureApp(page);
+  await chooseProjectFile(page, {
     name: 'relations.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(ambiguousRelations())),
@@ -180,4 +174,38 @@ test('cancels an ambiguous relationship choice and persists only the chosen defi
   await page.reload();
 
   await expect(edge).toBeVisible();
+});
+
+async function closeEditor(editor: Locator): Promise<void> {
+  await editor.getByRole('button', { name: 'Close', exact: true }).first().click();
+  await expect(editor).toHaveCount(0);
+}
+
+test('blocks node-local undo for another node’s latest edit while global undo retains the earlier node change', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await createExample(page);
+  const person: Locator = await openNode(page, 'Person');
+
+  await addProperty(person, 'nickname');
+  await closeEditor(person);
+  const text: Locator = await openNode(page, 'Text');
+
+  await addProperty(text, 'sequence');
+  await closeEditor(text);
+  const revisited: Locator = await openNode(page, 'Person');
+
+  await expect(revisited.getByRole('button', { name: 'Undo change', exact: true })).toBeDisabled();
+  await expect(revisited.getByRole('textbox', { name: 'Property name: nickname', exact: true })).toBeVisible();
+  await closeEditor(revisited);
+  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+  const undone: Locator = await openNode(page, 'Text');
+
+  await expect(undone.getByRole('textbox', { name: 'Property name: sequence', exact: true })).toHaveCount(0);
+  await closeEditor(undone);
+  const retained: Locator = await openNode(page, 'Person');
+
+  await expect(retained.getByRole('textbox', { name: 'Property name: nickname', exact: true })).toBeVisible();
 });

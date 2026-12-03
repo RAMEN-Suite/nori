@@ -2,10 +2,12 @@ import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject
 
 import { TranslocoDirective } from '@jsverse/transloco';
 
+import { LogoMaskDirective } from '../../../../directives/logo-mask.directive';
+
 @Component({
   selector: 'nori-viewport-notice',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective],
+  imports: [LogoMaskDirective, TranslocoDirective],
   templateUrl: './viewport-notice.component.html',
   styleUrl: './viewport-notice.component.scss',
   host: { role: 'main', tabindex: '-1', 'aria-labelledby': 'viewport-notice-title' },

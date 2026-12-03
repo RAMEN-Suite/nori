@@ -1,11 +1,18 @@
-import { inject, Injectable, signal, type Type, type WritableSignal } from '@angular/core';
+import { inject, Injectable, InjectionToken, signal, type Type, type WritableSignal } from '@angular/core';
 import { filter, firstValueFrom, Subject } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
 
 import { errorMessage } from '../../utils/error-message';
+import {
+  type ConfirmationButton,
+  type ConfirmationOptions,
+} from '../../view/components/dialogs/confirmation/confirmation.dialog';
 
-export type DialogSize = 'compact' | 'form' | 'settings';
+/** Supplied by the application, keeping dialog state independent of dialog components. */
+export const CONFIRMATION_DIALOG: InjectionToken<Type<unknown>> = new InjectionToken('Nori confirmation dialog');
+
+export type DialogSize = 'compact' | 'form' | 'settings' | 'edit';
 
 export interface DialogOptions {
   readonly layout?: 'split';
@@ -37,6 +44,7 @@ const dialogWidths: Record<DialogSize, string | null> = {
   compact: 'var(--nori-dialog-width-compact)',
   form: null,
   settings: 'var(--nori-dialog-width-settings)',
+  edit: 'var(--nori-dialog-width-edit)',
 };
 
 function dialogLayout(component: Type<unknown>, options: DialogOptions): DialogOptions['layout'] {
@@ -46,6 +54,7 @@ function dialogLayout(component: Type<unknown>, options: DialogOptions): DialogO
 /** Owns the active dialog and its pending/error state. */
 @Injectable({ providedIn: 'root' })
 export class DialogService {
+  private readonly confirmation: Type<unknown> | null = inject(CONFIRMATION_DIALOG, { optional: true });
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly closed: Subject<OpenDialog> = new Subject();
   public readonly current: WritableSignal<OpenDialog | null> = signal(null);
@@ -76,6 +85,46 @@ export class DialogService {
         if (this.current() === dialog) this.close();
       },
     };
+  }
+
+  /** Opens a confirmation with the shared size and title defaults. */
+  public confirm(
+    options: ConfirmationOptions,
+    presentation: Pick<DialogOptions, 'closeOnBackdrop' | 'headerKey'> = {},
+  ): DialogRef {
+    if (!this.confirmation) throw new Error('No confirmation dialog has been registered.');
+
+    return this.open(this.confirmation, {
+      ...presentation,
+      size: 'compact',
+      header: options.title,
+      inputValues: { options },
+    });
+  }
+
+  /** Resolves after the native confirmation closes; cancellation never counts as a completed action. */
+  public async confirmAndWait(options: ConfirmationOptions): Promise<boolean> {
+    const result: { completed: boolean } = { completed: false };
+    const buttons: ConfirmationButton[][] = options.buttons.map((group: ConfirmationButton[]): ConfirmationButton[] =>
+      group.map((button: ConfirmationButton): ConfirmationButton =>
+        button.click
+          ? {
+              ...button,
+              click: async (): Promise<void> => {
+                await button.click?.();
+                result.completed = true;
+              },
+            }
+          : button,
+      ),
+    );
+
+    this.confirm({ ...options, buttons });
+    const dialog: OpenDialog | null = this.current();
+
+    await firstValueFrom(this.closed.pipe(filter((closed: OpenDialog): boolean => closed === dialog)));
+
+    return result.completed;
   }
 
   public close(): void {

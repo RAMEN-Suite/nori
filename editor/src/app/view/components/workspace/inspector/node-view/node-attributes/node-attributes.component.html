@@ -4,12 +4,7 @@
       @for (group of propertyGroups(); track group.levelIndex) {
         @let label =
           group.modelName ? t('editor.propertySource', { name: group.modelName }) : t('editor.propertyLevel', { level: group.levelIndex });
-        <div
-          suiDivider
-          placement="start"
-          class="text-xs text-(--sui-color-muted)"
-          style="--sui-divider-margin: 0.75rem 0.5rem; margin-bottom: 0.25rem"
-        >
+        <div suiDivider placement="start" class="text-xs text-(--sui-color-muted)" data-divider-spacing="section">
           {{ label }}
         </div>
         <div class="px-1">

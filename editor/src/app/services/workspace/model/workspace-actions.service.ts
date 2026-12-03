@@ -53,6 +53,7 @@ import { introducedValidationIssues } from '../../../utils/validation-changes';
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { ProjectService } from '../../projects/project.service';
+import { ClassifierNamesService } from './classifier-names.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
 import { WorkspaceValidationService } from './workspace-validation.service';
 
@@ -62,6 +63,7 @@ export type UpdateLevelInput = CreateLevelInput;
 /** Applies model changes through RAMEN Core and persists the resulting workspace. */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceActionsService {
+  private readonly names: ClassifierNamesService = inject(ClassifierNamesService);
   private readonly validation: WorkspaceValidationService = inject(WorkspaceValidationService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly store: WorkspaceStore = inject(WorkspaceStore);
@@ -74,7 +76,7 @@ export class WorkspaceActionsService {
 
   public async createNode(input: CreateNodeInput): Promise<Node> {
     this.interactions.assertCanMutate();
-    this.validation.requireAvailableNodeName(input.name);
+    this.names.requireAvailableNodeName(input.name);
 
     return this.persistValidatedChange((draft: RamenModel): ModelChange<Node> =>
       draft.createNode({ name: input.name, description: input.description, refines: input.baseNodeId }),
@@ -91,13 +93,13 @@ export class WorkspaceActionsService {
 
     const localId: string = ModelRef.localId(nodeId);
 
-    if (patch.name !== undefined) this.validation.requireAvailableNodeName(patch.name, localId);
+    if (patch.name !== undefined) this.names.requireAvailableNodeName(patch.name, localId);
 
     await this.persistValidatedChange((draft: RamenModel): ModelChange<Node> => draft.updateNode(localId, patch));
   }
 
   public getAvailableNodeName(preferred: string): string {
-    const names: ReadonlySet<string> = this.validation.usedNodeNames();
+    const names: ReadonlySet<string> = this.names.usedNodeNames();
 
     return availableName(preferred, (name: string): boolean => names.has(name), ModelNames.CLASSIFIER_MAX_LENGTH);
   }
@@ -593,7 +595,7 @@ export class WorkspaceActionsService {
 
     if (!node) throw new Error(this.translations.translate('editor.nodeUnavailable'));
 
-    this.validation.requireAvailableNodeName(node.name);
+    this.names.requireAvailableNodeName(node.name);
     await this.saveView(record.modelId, { visibleNodeRefs: [...(record.view?.visibleNodeRefs ?? []), reference] });
   }
 

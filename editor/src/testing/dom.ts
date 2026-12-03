@@ -40,3 +40,12 @@ export function stubResizeObserver(onCreate?: (notify: () => void) => void): voi
     },
   );
 }
+
+/** Narrows Angular’s untyped native element at the test boundary. */
+export function fixtureHost(fixture: { readonly nativeElement: unknown }): HTMLElement {
+  const element: unknown = fixture.nativeElement;
+
+  if (!(element instanceof HTMLElement)) throw new Error('Expected an HTML component host.');
+
+  return element;
+}

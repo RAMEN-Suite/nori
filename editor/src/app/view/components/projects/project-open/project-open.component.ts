@@ -25,10 +25,10 @@ import { type Manifest } from '../../../../models/manifest';
 import { DialogService, type DialogRef } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
-import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
+import { type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
+import { ProjectAlternativeComponent } from '../project-alternative/project-alternative.component';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -126,11 +126,7 @@ export class ProjectOpenComponent implements OnInit {
       ],
     };
 
-    this.dialogRef = this.dialogs.open(ConfirmationDialog, {
-      size: 'compact',
-      headerKey: 'open.removeTitle',
-      inputValues: { options },
-    });
+    this.dialogRef = this.dialogs.confirm(options, { headerKey: 'open.removeTitle' });
   }
 
   private async loadProjects(): Promise<void> {

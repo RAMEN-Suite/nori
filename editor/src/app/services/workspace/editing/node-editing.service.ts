@@ -5,7 +5,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { type Node, type NodeRemovalPreview, type RelationRemovalPreview, type WorkspaceElement } from '@ramen-suite/core/model';
 
 import { getAffectedNodes, getAffectedRelations } from '../../../utils/removal-summary';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
+import { type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 import { DialogService } from '../../interaction/dialog.service';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
@@ -113,7 +113,7 @@ export class NodeEditingService {
         ],
       };
 
-      this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+      this.dialogs.confirm(options);
     } catch (error: unknown) {
       this.projects.reportError(error);
     }
@@ -148,7 +148,7 @@ export class NodeEditingService {
         ],
       };
 
-      this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+      this.dialogs.confirm(options);
     } catch (error: unknown) {
       this.projects.reportError(error);
     }

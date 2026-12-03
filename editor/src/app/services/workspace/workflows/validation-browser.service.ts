@@ -1,10 +1,8 @@
-import { computed, inject, Injectable, linkedSignal, signal, type Type, type Signal, type WritableSignal } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal, type Signal, type Type, type WritableSignal } from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
-
 import { type Model } from '@ramen-suite/core/model';
 
-import { type DataTypesDialog as TypesDialog } from '../../../view/components/dialogs/data-types/data-types.dialog';
 import { type ModelRecord } from '../../../models/model-record';
 import {
   validationFindings,
@@ -12,6 +10,7 @@ import {
   type ValidationFinding,
   type ValidationLevel,
 } from '../../../utils/validation-findings';
+import { type DataTypesDialog as TypesDialog } from '../../../view/components/dialogs/data-types/data-types.dialog';
 import { DialogService } from '../../interaction/dialog.service';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
@@ -93,19 +92,20 @@ export class ValidationBrowserService {
       });
     } else if (target.kind === 'relation' && location.nodeId && location.relationId) {
       if (this.editing.isOpen()) {
-        this.editing.relationshipFocus.set({ relationId: location.relationId });
+        this.editing.focusRequest.set({ kind: 'relationship', relationId: location.relationId });
         this.editing.setSection('relationships');
       } else await this.editing.openRelationship(location.nodeId, location.relationId);
     } else if (location.shapeId) {
-      this.editing.annotationFocus.set(location.shapeId);
-
-      if (location.attributeId)
-        this.editing.shapePropertyFocus.set({ shapeId: location.shapeId, attributeId: location.attributeId });
+      this.editing.focusRequest.set(
+        location.attributeId
+          ? { kind: 'shapeProperty', shapeId: location.shapeId, attributeId: location.attributeId }
+          : { kind: 'annotation', shapeId: location.shapeId },
+      );
 
       if (this.editing.isOpen()) this.editing.setSection('shapes');
       else this.editing.open(null, 'shapes');
     } else if (location.nodeId) {
-      this.editing.propertyFocus.set(location.attributeId ?? null);
+      this.editing.focusRequest.set(location.attributeId ? { kind: 'property', attributeId: location.attributeId } : null);
 
       if (this.editing.isOpen()) {
         this.editing.select(location.attributeId);

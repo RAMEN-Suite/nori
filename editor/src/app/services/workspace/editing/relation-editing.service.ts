@@ -5,15 +5,15 @@ import {
   ModelRef,
   type Relation,
   type RelationRemovalPreview,
+  type RelationSelection,
   type RelationSuggestion,
   type WorkspaceElement,
-  type RelationSelection,
 } from '@ramen-suite/core/model';
 import { type RamenModel } from '@ramen-suite/core/ramen';
 
 import { getAffectedRelations } from '../../../utils/removal-summary';
 import { ChooseRelationDialog } from '../../../view/components/dialogs/choose-relation/choose-relation.dialog';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
+import { type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
@@ -121,7 +121,7 @@ export class RelationEditingService {
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.dialogs.confirm(options);
   }
 
   private async removeConfirmedRelation(id: string, context: WorkspaceContext): Promise<void> {

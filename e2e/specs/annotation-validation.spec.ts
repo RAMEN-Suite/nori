@@ -1,6 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 import { RamenModel, type AnnotationShape, type RamenFile } from '@ramen-suite/core/ramen';
 
+import { chooseProjectFile, configureApp } from '../support/workspace';
 import { createCorrespondenceModel } from '../../editor/src/app/examples/correspondence';
 import { expect, test } from '../support/console-guard';
 
@@ -31,11 +32,8 @@ function invalidAnnotations(duplicate: boolean): RamenFile {
 }
 
 async function openInvalidAnnotation(page: Page, duplicate: boolean): Promise<Locator> {
-  await page.addInitScript((): void => {
-    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations: false }));
-  });
-  await page.goto('./#/');
-  await page.locator('input[type="file"]').setInputFiles({
+  await configureApp(page, { language: 'en', animations: false });
+  await chooseProjectFile(page, {
     name: 'annotation-issues.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(invalidAnnotations(duplicate))),

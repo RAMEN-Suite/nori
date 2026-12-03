@@ -1,13 +1,13 @@
-import { app, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent, type BrowserWindow } from 'electron';
+import { app, ipcMain, shell, type BrowserWindow, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 
-import { type Application } from '../application';
 import { APPLICATION_IPC } from '../../static/ipc-events';
+import { type Application } from '../application';
 
 /** Validates editor IPC requests and dispatches desktop window and external-link actions. */
 export class ApplicationListener {
-  private readonly application: Application;
+  private readonly application: Pick<Application, 'getWindow' | 'showWindow'>;
 
-  public constructor(application: Application) {
+  public constructor(application: Pick<Application, 'getWindow' | 'showWindow'>) {
     this.application = application;
   }
 

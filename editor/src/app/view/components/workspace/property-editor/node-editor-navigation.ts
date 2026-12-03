@@ -21,15 +21,18 @@ export interface NodeChangeOptions {
   readonly restoreFocus?: () => boolean;
 }
 
+export type NavigationFocus =
+  | { readonly kind: 'heading' }
+  | { readonly kind: 'detail'; readonly selectName: boolean }
+  | { readonly kind: 'inherited'; readonly property: InheritedAttribute }
+  | { readonly kind: 'annotation'; readonly selection: AnnotationSourceSelection };
+
 interface NavigationHost {
   readonly runWithCleanDraft: (action: () => void | Promise<void>) => void;
   readonly isBusy: () => boolean;
   readonly captureAnnotation: () => AnnotationSourceSelection | null | undefined;
-  readonly restoreAnnotation: (selection: AnnotationSourceSelection) => boolean;
-  readonly focusInheritedSource: (property: InheritedAttribute) => boolean;
+  readonly focus: (target: NavigationFocus) => boolean;
   readonly revealDetail: () => void;
-  readonly focusDetail: (selectName: boolean) => void;
-  readonly focusHeading: () => void;
 }
 /** Owns source bookmarks, traversal and focus restoration for one node editor lifetime. */
 export class NodeEditorNavigation {
@@ -110,8 +113,8 @@ export class NodeEditorNavigation {
           if (!target) return false;
 
           return target.kind === 'annotation'
-            ? this.host.restoreAnnotation(target.selection)
-            : this.host.focusInheritedSource(target.property);
+            ? this.host.focus({ kind: 'annotation', selection: target.selection })
+            : this.host.focus({ kind: 'inherited', property: target.property });
         },
       });
     });
@@ -141,8 +144,8 @@ export class NodeEditorNavigation {
 
       if (this.restoreAnnotationSelection() || options.restoreFocus?.()) return;
 
-      if (options.focusProperty) this.host.focusDetail(true);
-      else this.host.focusHeading();
+      if (options.focusProperty) this.host.focus({ kind: 'detail', selectName: true });
+      else this.host.focus({ kind: 'heading' });
     } catch (error: unknown) {
       if (!this.destroyRef.destroyed) this.projects.reportError(error);
     } finally {
@@ -160,7 +163,7 @@ export class NodeEditorNavigation {
   public restoreAnnotationSelection(): boolean {
     const annotation: AnnotationSourceSelection | null | undefined = this.editing.current()?.annotation;
 
-    return !!annotation && this.host.restoreAnnotation(annotation);
+    return !!annotation && this.host.focus({ kind: 'annotation', selection: annotation });
   }
 
   private waitForRender(): Promise<void> {

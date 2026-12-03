@@ -2,8 +2,8 @@ import { type Diagnostic, type Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
-import coreExample from '../../testing/fixtures/validation-core-issues.json';
-import annotationExample from '../../testing/fixtures/validation-annotation-issues.json';
+import annotationExample from '../../../../testing/fixtures/validation-annotation-issues.json';
+import coreExample from '../../../../testing/fixtures/validation-core-issues.json';
 import { readProjectForEditing, type ImportedProject } from './project-import';
 import { validationFindings, type ValidationFinding, type ValidationLevel } from './validation-findings';
 

@@ -6,9 +6,9 @@ import { type AnnotationShape, type AnnotationShapeRelation } from '@ramen-suite
 
 import { availableName, copyName } from '../../../utils/model-names';
 import { AnnotationTransferDialog } from '../../../view/components/dialogs/annotation-transfer/annotation-transfer.dialog';
-import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
+import { type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 import { DialogService } from '../../interaction/dialog.service';
-import { WorkspaceService } from '../workspace.service';
+import { WorkspaceService, type WorkspaceContext } from '../workspace.service';
 
 export type ShapeRemoval = 'shape' | 'property' | 'relation';
 
@@ -16,8 +16,6 @@ export interface AnnotationRemovalTarget {
   readonly shape: AnnotationShape;
   readonly propertyId: string | null;
   readonly relationIndex: number;
-  readonly isCurrent: () => boolean;
-  readonly completed: () => void;
 }
 
 /** Coordinates annotation exchange and confirmed removals without owning editor selection or drafts. */
@@ -29,13 +27,17 @@ export class AnnotationManagementService {
 
   public openTransfer(mode: 'import' | 'export', nodeId: string): void {
     this.dialogs.open(AnnotationTransferDialog, {
-      width: '30rem',
+      size: 'edit',
       headerKey: `editor.shapes.transfer.${mode}`,
       inputValues: { nodeId, mode },
     });
   }
 
-  public removeAll(nodeId: string, count: number, isCurrent: () => boolean, completed: () => void): void {
+  public async removeAll(nodeId: string, count: number): Promise<boolean> {
+    const context: WorkspaceContext | null = this.workspace.context();
+
+    if (!context) return false;
+
     const options: ConfirmationOptions = {
       title: this.translations.translate('editor.shapes.deleteAllTitle'),
       note: this.translations.translate('editor.shapes.deleteAllNote'),
@@ -54,21 +56,26 @@ export class AnnotationManagementService {
             label: this.translations.translate('editor.shapes.transfer.deleteAll'),
             severity: 'error',
             click: async (): Promise<void> => {
-              if (!isCurrent()) return;
+              if (!this.isCurrent(context, nodeId)) return;
 
               await this.workspace.actions.removeNodeAnnotations(nodeId);
-
-              if (isCurrent()) completed();
             },
           },
         ],
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    const confirmed: boolean = await this.dialogs.confirmAndWait(options);
+
+    return confirmed && this.isCurrent(context, nodeId);
   }
 
-  public confirmRemoval(removal: ShapeRemoval, target: AnnotationRemovalTarget): void {
+  public async confirmRemoval(removal: ShapeRemoval, target: AnnotationRemovalTarget): Promise<boolean> {
+    const context: WorkspaceContext | null = this.workspace.context();
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+
+    if (!context || !nodeId) return false;
+
     const options: ConfirmationOptions = {
       title: this.translations.translate('editor.shapes.removeTitles.' + removal),
       message: { key: 'editor.shapes.remove.' + removal, params: { name: target.shape.type } },
@@ -79,13 +86,17 @@ export class AnnotationManagementService {
           {
             label: this.translations.translate('editor.shapes.removeAction'),
             severity: 'error',
-            click: (): Promise<void> => this.remove(removal, target),
+            click: async (): Promise<void> => {
+              if (this.isCurrent(context, nodeId)) await this.remove(removal, target);
+            },
           },
         ],
       ],
     };
 
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    const confirmed: boolean = await this.dialogs.confirmAndWait(options);
+
+    return confirmed && this.isCurrent(context, nodeId);
   }
 
   public duplicate(nodeId: string, shape: AnnotationShape, types: readonly string[], maximum: number): Promise<AnnotationShape> {
@@ -108,9 +119,11 @@ export class AnnotationManagementService {
     });
   }
 
-  private async remove(removal: ShapeRemoval, target: AnnotationRemovalTarget): Promise<void> {
-    if (!target.isCurrent()) return;
+  private isCurrent(context: WorkspaceContext, nodeId: string): boolean {
+    return this.workspace.isCurrent(context) && this.workspace.store.currentNodeId() === nodeId;
+  }
 
+  private async remove(removal: ShapeRemoval, target: AnnotationRemovalTarget): Promise<void> {
     if (removal === 'shape') await this.workspace.actions.removeAnnotationShape(target.shape.id);
     else if (removal === 'property') await this.workspace.actions.removeShapeProperty(target.shape.id, target.propertyId ?? '');
     else
@@ -119,7 +132,5 @@ export class AnnotationManagementService {
           (_item: AnnotationShapeRelation, index: number): boolean => index !== target.relationIndex,
         ),
       });
-
-    if (target.isCurrent()) target.completed();
   }
 }

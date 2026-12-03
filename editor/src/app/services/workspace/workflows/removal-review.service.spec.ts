@@ -4,13 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it, vi } from 'vitest';
 
-import { ActionFeedbackService } from '../../interaction/action-feedback.service';
 import { type WorkspaceLocation } from '../../../models/workspace-location';
+import { ActionFeedbackService } from '../../interaction/action-feedback.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { NavigationService } from '../../interaction/navigation.service';
 import { ProjectService } from '../../projects/project.service';
 import { GraphToolsService } from '../editing/graph-tools.service';
-import { PropertyEditingService } from '../editing/property-editing.service';
+import { PropertyEditingService, type EditorFocusRequest } from '../editing/property-editing.service';
 import { RemovalReviewService } from './removal-review.service';
 
 class PreviewDialog {}
@@ -21,14 +21,10 @@ const open: ReturnType<typeof vi.fn<(attributeId: string, section: string) => vo
 const current: WritableSignal<ReturnType<PropertyEditingService['current']>> = signal(null);
 const inspect: ReturnType<typeof vi.fn<PropertyEditingService['inspect']>> = vi.fn<PropertyEditingService['inspect']>();
 const setSection: ReturnType<typeof vi.fn<PropertyEditingService['setSection']>> = vi.fn<PropertyEditingService['setSection']>();
-const propertyFocus: WritableSignal<string | null> = signal(null);
+const focusRequest: WritableSignal<EditorFocusRequest | null> = signal(null);
 const closeEditor: ReturnType<typeof vi.fn<() => void>> = vi.fn<() => void>();
 const exitTool: ReturnType<typeof vi.fn<() => void>> = vi.fn<() => void>();
 const reportError: ReturnType<typeof vi.fn<(error: unknown) => void>> = vi.fn<(error: unknown) => void>();
-const shapeFocus: WritableSignal<{ shapeId: string; attributeId: string } | null> = signal<{
-  shapeId: string;
-  attributeId: string;
-} | null>(null);
 
 beforeEach((): void => {
   vi.resetAllMocks();
@@ -36,8 +32,7 @@ beforeEach((): void => {
   inspect.mockResolvedValue(true);
   current.set(null);
   closeEditor.mockImplementation((): void => current.set(null));
-  propertyFocus.set(null);
-  shapeFocus.set(null);
+  focusRequest.set(null);
   TestBed.configureTestingModule({
     providers: [
       { provide: TranslocoService, useValue: { translate: (key: string): string => key } },
@@ -50,9 +45,8 @@ beforeEach((): void => {
           current,
           inspect,
           setSection,
-          propertyFocus,
+          focusRequest,
           closeOnNavigation: closeEditor,
-          shapePropertyFocus: shapeFocus,
         },
       },
       { provide: GraphToolsService, useValue: { exit: exitTool } },
@@ -91,7 +85,7 @@ it('opens and selects a property or annotation-shape property after the jump', a
   TestBed.inject(DialogService).open(PreviewDialog);
   await review.inspect({ ...location, shapeId: 'shape' });
 
-  expect(shapeFocus()).toEqual({ shapeId: 'shape', attributeId: 'property' });
+  expect(focusRequest()).toEqual({ kind: 'shapeProperty', shapeId: 'shape', attributeId: 'property' });
   expect(open).toHaveBeenLastCalledWith('property', 'shapes');
 });
 
@@ -138,7 +132,7 @@ it('keeps the editor navigation history for node and property jumps from a remov
 
   expect(inspect).toHaveBeenLastCalledWith(property, 'destination-property');
   expect(setSection).toHaveBeenCalledExactlyOnceWith('properties');
-  expect(propertyFocus()).toBe('destination-property');
+  expect(focusRequest()).toEqual({ kind: 'property', attributeId: 'destination-property' });
   expect(dialogs.current()).toBeNull();
 });
 

@@ -4,13 +4,13 @@ import {
   computed,
   DestroyRef,
   effect,
-  type ElementRef,
   inject,
   input,
   output,
   signal,
   untracked,
   viewChild,
+  type ElementRef,
   type InputSignal,
   type OutputEmitterRef,
   type Signal,
@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideBox, LucidePalette, LucideNetwork, LucideScan, LucideSearch, LucideWaypoints } from '@lucide/angular';
+import { LucideBox, LucideNetwork, LucidePalette, LucideScan, LucideSearch, LucideWaypoints } from '@lucide/angular';
 import { ModelRef, type Model, type Node, type NodeSuggestion } from '@ramen-suite/core/model';
 import {
   Autocomplete,
@@ -30,18 +30,26 @@ import {
 } from '@sushi-kit/angular';
 import * as d3 from 'd3';
 
-import type { GraphView, ModelRecord } from '../../../../../models/model-record';
-import { ApplicationState } from '../../../../../states/application.state';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
+import type { GraphView, ModelRecord } from '../../../../../models/model-record';
+import { type NodeDefinition } from '../../../../../models/workspace-details';
+import { type WorkspaceLocation } from '../../../../../models/workspace-location';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
-import { NodeColoursDialog } from '../../../dialogs/node-colors/node-colors.dialog';
-import { animateGraphLayout, GRAPH_FIT_DURATION } from '../../graph-view/graph/graph.layout-motion';
-import { type NodePosition } from '../../graph-view/graph/graph.auto-layout';
-import { GraphViewport } from '../../graph-view/graph/graph.viewport';
+import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
+import { ExportService } from '../../../../../services/persistence/export.service';
+import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
+import { ApplicationState } from '../../../../../states/application.state';
+import { exportFileName } from '../../../../../utils/model-names';
+import { ModelQueries } from '../../../../../utils/model-queries';
+import { type ShortcutAction } from '../../../../../utils/shortcuts/definitions';
+import { NodeColoursDialog } from '../../../dialogs/node-colors/node-colors.dialog';
+import { type NodePosition } from '../../graph-view/graph/graph.auto-layout';
 import { getLinkPath } from '../../graph-view/graph/graph.geometry';
+import { GraphImageExport, type GraphImageFormat } from '../../graph-view/graph/graph.image-export';
 import { positionLinkLabels } from '../../graph-view/graph/graph.labels';
 import { buildRenderModel, setNodePosition } from '../../graph-view/graph/graph.layout';
+import { animateGraphLayout, GRAPH_FIT_DURATION } from '../../graph-view/graph/graph.layout-motion';
 import { GraphRenderer } from '../../graph-view/graph/graph.renderer';
 import {
   DEFAULT_GRAPH_LAYOUT_SETTINGS,
@@ -55,21 +63,13 @@ import {
   type RootSelection,
   type SVGSelection,
 } from '../../graph-view/graph/graph.types';
+import { GraphViewport } from '../../graph-view/graph/graph.viewport';
 import {
   areGraphsEqual,
   buildNeighbourhoodGraph,
   buildVisibleModelGraph,
   type GraphData,
 } from '../../graph-view/graph/model-graph';
-import { ProjectService } from '../../../../../services/projects/project.service';
-import { ModelQueries } from '../../../../../utils/model-queries';
-import { type NodeDefinition } from '../../../../../models/workspace-details';
-import { type WorkspaceLocation } from '../../../../../models/workspace-location';
-import { ShortcutService } from '../../../../../services/interaction/shortcut.service';
-import { ExportService } from '../../../../../services/persistence/export.service';
-import { type ShortcutAction } from '../../../../../utils/shortcuts/definitions';
-import { exportFileName } from '../../../../../utils/model-names';
-import { GraphImageExport, type GraphImageFormat } from '../../graph-view/graph/graph.image-export';
 
 interface NodeSearchOption extends AutocompleteOption, NodeDefinition {
   readonly value: string;
@@ -430,7 +430,7 @@ export class NodeNeighbourhoodComponent {
 
     this.dialogs.open(NodeColoursDialog, {
       closeOnBackdrop: true,
-      width: '28rem',
+      size: 'compact',
       headerKey: 'editor.adjustNodeColours',
     });
   }

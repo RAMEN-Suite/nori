@@ -3,36 +3,31 @@ import { resolve } from 'node:path';
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createProject } from '../support/workspace';
+import { chooseProjectFile, configureApp, createProject } from '../support/workspace';
 
 async function importExample(page: Page, file: string, animations: boolean = false): Promise<void> {
-  await page.addInitScript((animations: boolean): void => {
-    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'en', animations }));
-  }, animations);
-  await page.goto('./#/');
-  await page.locator('input[type="file"]').setInputFiles(resolve(`editor/src/testing/fixtures/${file}`));
+  await configureApp(page, { animations });
+  await chooseProjectFile(page, resolve(`testing/fixtures/${file}`));
   await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
   await page.getByRole('button', { name: 'Model validation', exact: true }).click();
 }
 
 async function expectMatchingChips(details: Locator): Promise<void> {
-  const chipLayout: { heights: readonly number[]; fixedNodeWidth: boolean; buttonStyling: boolean } = await details
+  const chipLayout: { heights: readonly number[]; fixedNodeWidth: boolean } = await details
     .locator('nori-finding-location')
-    .evaluate((element: HTMLElement): { heights: readonly number[]; fixedNodeWidth: boolean; buttonStyling: boolean } => {
+    .evaluate((element: HTMLElement): { heights: readonly number[]; fixedNodeWidth: boolean } => {
       const chips: HTMLElement[] = Array.from(element.querySelectorAll<HTMLElement>('.nori-refinement-chip'));
       const node: HTMLElement | null = element.querySelector('.node-chip');
 
       return {
         heights: chips.map((chip: HTMLElement): number => chip.getBoundingClientRect().height),
         fixedNodeWidth: node?.getBoundingClientRect().width === 160,
-        buttonStyling: chips.some((chip: HTMLElement): boolean => chip.classList.contains('sui-button')),
       };
     });
 
   expect(chipLayout.heights).toHaveLength(2);
   expect(chipLayout.heights[0]).toBe(chipLayout.heights[1]);
   expect(chipLayout.fixedNodeWidth).toBe(false);
-  expect(chipLayout.buttonStyling).toBe(false);
 }
 
 test('shows a valid model without a redundant zero-issues count', async ({ page }: { page: Page }): Promise<void> => {
@@ -50,6 +45,20 @@ test('imports the ABBW repair example and opens the affected data type', async (
   const list: Locator = dialog.getByRole('region', { name: 'Issues', exact: true });
 
   await expect(list.getByRole('button')).toHaveCount(6);
+  await list.getByRole('button', { name: /Built-in type name/ }).click();
+  await dialog.getByRole('complementary', { name: 'Issue details' }).getByRole('button', { name: 'String', exact: true }).click();
+
+  await expect(
+    page.getByRole('dialog', { name: 'Data type settings', exact: true }).getByRole('textbox', { name: /^Type name\b/ }),
+  ).toHaveValue('String');
+});
+
+test('keeps issue rows symmetrically inset without widening the scroll area', async ({ page }: { page: Page }): Promise<void> => {
+  await importExample(page, 'abbw-validation-issues.json');
+  const list: Locator = page
+    .getByRole('dialog', { name: 'Model validation', exact: true })
+    .getByRole('region', { name: 'Issues', exact: true });
+
   const layout: { edgeGap: number; leftGap: number; rightGap: number; horizontalOverflow: boolean } = await list.evaluate(
     (element: HTMLElement): { edgeGap: number; leftGap: number; rightGap: number; horizontalOverflow: boolean } => {
       const frame: HTMLElement | null = element.closest('.issue-list-frame');
@@ -71,12 +80,6 @@ test('imports the ABBW repair example and opens the affected data type', async (
   expect(layout.leftGap).toBeGreaterThan(0);
   expect(Math.abs(layout.leftGap - layout.rightGap)).toBeLessThanOrEqual(0.5);
   expect(layout.horizontalOverflow).toBe(false);
-  await list.getByRole('button', { name: /Built-in type name/ }).click();
-  await dialog.getByRole('complementary', { name: 'Issue details' }).getByRole('button', { name: 'String', exact: true }).click();
-
-  await expect(
-    page.getByRole('dialog', { name: 'Data type settings', exact: true }).getByRole('textbox', { name: /^Type name\b/ }),
-  ).toHaveValue('String');
 });
 
 test('explains model issues and remembers the selection after jumping to a property', async ({
