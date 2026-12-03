@@ -151,3 +151,86 @@ test('keeps a project when deletion is cancelled and persists confirmed deletion
 
   await expect(page.getByRole('button', { name: 'Open Temporary project', exact: true })).toHaveCount(0);
 });
+
+test('finds a saved project by name and explains a search without matches', async ({ page }: { page: Page }): Promise<void> => {
+  await createProject(page, 'Alpha letters');
+  await createProject(page, 'Beta notes');
+  await page.goto('./#/open');
+  const search: Locator = page.getByRole('searchbox', { name: 'Search projects', exact: true });
+  const projects: Locator = page
+    .getByRole('list', { name: 'Saved projects', exact: true })
+    .getByRole('button', { name: /^Open / });
+
+  await expect(projects).toHaveCount(2);
+  await search.fill('no such edition');
+
+  await expect(page.getByRole('status')).toContainText('No matching projects');
+  await expect(page.getByRole('status')).toContainText('Try another search term.');
+  await expect(projects).toHaveCount(0);
+  await search.fill('ALPHA');
+
+  await expect(projects).toHaveCount(1);
+  await projects.click();
+
+  await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Edit project', exact: true })).toHaveText('Alpha letters');
+});
+
+test('renames a project and keeps its description after reload', async ({ page }: { page: Page }): Promise<void> => {
+  await createProject(page, 'Alpha letters');
+  const title: Locator = page.getByRole('button', { name: 'Edit project', exact: true });
+
+  await title.click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Edit project', exact: true });
+
+  await dialog.getByRole('textbox', { name: /^Project name/ }).fill('Alpha correspondence');
+  await dialog.getByRole('textbox', { name: 'Description (optional)', exact: true }).fill('Letters exchanged in 1848.');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(title).toHaveText('Alpha correspondence');
+  await page.reload();
+
+  await expect(title).toHaveText('Alpha correspondence');
+  await title.click();
+
+  await expect(dialog.getByRole('textbox', { name: 'Description (optional)', exact: true })).toHaveValue(
+    'Letters exchanged in 1848.',
+  );
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.goto('./#/open');
+
+  await expect(page.getByRole('button', { name: 'Open Alpha correspondence', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open Alpha letters', exact: true })).toHaveCount(0);
+});
+
+test('opens a node from a workspace link and sends an unknown project to Home', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await createExample(page);
+  await page
+    .getByRole('region', { name: 'Refinements', exact: true })
+    .getByRole('button', { name: 'Person', exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/#\/ws\/[^/]+\/\d+\/[^/]+$/);
+  const link: string = new URL(page.url()).hash;
+
+  // Reload after each hash change so the application starts from the link instead of routing in place.
+  await page.goto('./#/');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Nori', level: 1 })).toBeVisible();
+  await page.goto(`./${link}`);
+  await page.reload();
+
+  await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('heading', { level: 1 })).toHaveText(
+    'Person',
+  );
+  await page.goto('./#/ws/unknown-project/1/unknown-node');
+  await page.reload();
+
+  await expect(page).toHaveURL(/#\/$/);
+  await expect(page.getByRole('navigation', { name: 'Project actions', exact: true })).toBeVisible();
+});
