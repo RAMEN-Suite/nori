@@ -741,7 +741,7 @@
       },
       "relationTarget": {
         "title": "Unpassendes Beziehungsziel",
-        "description": "Ein Ende der Beziehung passt nicht zum erlaubten Typ der geerbten Beziehung.",
+        "description": "Eine Beziehung oder ein Ende ist laut geerbter Definition nicht erlaubt.",
         "solution": "Wähle einen erlaubten Typ oder eine seiner Verfeinerungen."
       },
       "annotationType": {
@@ -766,18 +766,28 @@
       },
       "reference": {
         "title": "Verweis nicht auflösbar",
-        "description": "Ein referenziertes Element oder ein benötigtes Modell ist nicht verfügbar.",
+        "description": "Ein referenziertes Element fehlt oder ist vom falschen Typ.",
         "solution": "Wähle ein vorhandenes Element oder stelle das importierte Modell wieder her."
       },
       "inheritance": {
         "title": "Ungültige Verfeinerung",
-        "description": "Die Verfeinerung fehlt oder bildet einen Kreis.",
+        "description": "Die Verfeinerung fehlt, bildet einen Kreis oder hat mehrere Grundtypen.",
         "solution": "Wähle einen erlaubten Grundtyp, der nicht auf diesen Typ zurückverweist."
       },
       "imports": {
         "title": "Konflikt beim Modellimport",
-        "description": "Ein importiertes Modell fehlt oder Version bzw. URI passen nicht.",
+        "description": "Ein Import fehlt, ist doppelt, zirkulär oder passt nicht.",
         "solution": "Prüfe das importierte Modell und stelle die Abhängigkeit wieder her."
+      },
+      "allowedValues": {
+        "title": "Ungültige erlaubte Werte",
+        "description": "Erlaubte Werte sind doppelt oder passen nicht zum Speichertyp.",
+        "solution": "Gib jedem erlaubten Wert einen eigenen Namen & passenden Wert."
+      },
+      "valueRule": {
+        "title": "Ungültige Wertregel",
+        "description": "Eine Wertregel ist nicht prüfbar, etwa ein fehlerhaftes Muster.",
+        "solution": "Korrigiere oder entferne die Regel unter Validierungsregeln."
       },
       "other": {
         "title": "Problem im Modell",

@@ -741,7 +741,7 @@
       },
       "relationTarget": {
         "title": "Destinazione della relazione incompatibile",
-        "description": "Un’estremità non corrisponde al tipo consentito dalla relazione ereditata.",
+        "description": "Una relazione o estremità non è consentita dalla definizione ereditata.",
         "solution": "Scegli un tipo consentito o un suo raffinamento."
       },
       "annotationType": {
@@ -766,18 +766,28 @@
       },
       "reference": {
         "title": "Riferimento non trovato",
-        "description": "Un elemento o modello richiesto non è disponibile.",
+        "description": "Un elemento riferito manca o è del tipo sbagliato.",
         "solution": "Scegli un elemento esistente o ripristina il modello importato necessario."
       },
       "inheritance": {
         "title": "Raffinamento non valido",
-        "description": "Il raffinamento manca o forma un ciclo.",
+        "description": "Il raffinamento manca, forma un ciclo o ha più tipi base.",
         "solution": "Scegli un tipo base consentito senza tornare a questo tipo."
       },
       "imports": {
         "title": "Conflitto nell’importazione",
-        "description": "Manca un modello oppure la versione o l’URI non corrisponde.",
+        "description": "Un’importazione manca, è doppia, circolare o non corrisponde.",
         "solution": "Controlla e ripristina il modello importato previsto."
+      },
+      "allowedValues": {
+        "title": "Valori consentiti non validi",
+        "description": "I valori consentiti si ripetono o non si adattano al tipo.",
+        "solution": "Dai a ogni valore consentito un nome & un valore distinti."
+      },
+      "valueRule": {
+        "title": "Regola di valore non valida",
+        "description": "Una regola non è verificabile, ad esempio un modello errato.",
+        "solution": "Correggi o rimuovi la regola nelle regole di validazione."
       },
       "other": {
         "title": "Problema nel modello",

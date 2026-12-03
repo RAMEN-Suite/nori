@@ -741,7 +741,7 @@
       },
       "relationTarget": {
         "title": "Incompatible relationship target",
-        "description": "An endpoint does not match the type allowed by the inherited relationship.",
+        "description": "A relationship or endpoint is not allowed by the inherited definition.",
         "solution": "Choose an allowed type or one of its refinements."
       },
       "annotationType": {
@@ -766,18 +766,28 @@
       },
       "reference": {
         "title": "Missing reference",
-        "description": "An element or dependency referred to by this definition is unavailable.",
+        "description": "A referenced element is missing or of the wrong kind.",
         "solution": "Choose an existing element or restore the required imported model."
       },
       "inheritance": {
         "title": "Invalid refinement",
-        "description": "The refinement is missing or forms a cycle.",
+        "description": "The refinement is missing, circular or has several base types.",
         "solution": "Choose one permitted base type without referring back to this type."
       },
       "imports": {
         "title": "Model import conflict",
-        "description": "An imported model is missing or its version or URI does not match.",
+        "description": "An import is missing, repeated, circular or does not match.",
         "solution": "Review the imported model and restore the expected dependency."
+      },
+      "allowedValues": {
+        "title": "Invalid allowed values",
+        "description": "Allowed values repeat or do not fit the stored type.",
+        "solution": "Give each allowed value a distinct name & value of the stored type."
+      },
+      "valueRule": {
+        "title": "Invalid value rule",
+        "description": "A value rule cannot be checked, for example a malformed pattern.",
+        "solution": "Fix or remove the rule under Validation rules."
       },
       "other": {
         "title": "Model issue",

@@ -741,7 +741,7 @@
       },
       "relationTarget": {
         "title": "Destino de relación incompatible",
-        "description": "Un extremo no coincide con el tipo permitido por la relación heredada.",
+        "description": "Una relación o extremo no está permitido por la definición heredada.",
         "solution": "Elige un tipo permitido o uno de sus refinamientos."
       },
       "annotationType": {
@@ -766,18 +766,28 @@
       },
       "reference": {
         "title": "Referencia no encontrada",
-        "description": "Un elemento o modelo referenciado no está disponible.",
+        "description": "Un elemento referenciado falta o es de otro tipo.",
         "solution": "Elige un elemento existente o restablece el modelo importado necesario."
       },
       "inheritance": {
         "title": "Refinamiento no válido",
-        "description": "El refinamiento falta o forma un ciclo.",
+        "description": "El refinamiento falta, forma un ciclo o tiene varios tipos base.",
         "solution": "Elige un tipo base permitido que no remita de nuevo a este tipo."
       },
       "imports": {
         "title": "Conflicto al importar un modelo",
-        "description": "Falta un modelo o no coincide su versión o URI.",
+        "description": "Una importación falta, se repite, es circular o no coincide.",
         "solution": "Revisa y restablece el modelo importado esperado."
+      },
+      "allowedValues": {
+        "title": "Valores permitidos no válidos",
+        "description": "Los valores permitidos se repiten o no encajan con el tipo.",
+        "solution": "Da a cada valor permitido un nombre & un valor distintos."
+      },
+      "valueRule": {
+        "title": "Regla de valor no válida",
+        "description": "Una regla no se puede comprobar, p. ej. un patrón erróneo.",
+        "solution": "Corrige o elimina la regla en las reglas de validación."
       },
       "other": {
         "title": "Problema en el modelo",

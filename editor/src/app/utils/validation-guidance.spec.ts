@@ -32,6 +32,8 @@ it('provides translated explanations for Core codes and an unknown future code i
 
 it('uses a translated fallback rather than requiring an English Core message', (): void => {
   expect(validationGuidance('ATTRIBUTE_NAME_DUPLICATE')).toBe('duplicateProperty');
+  expect(validationGuidance('DATATYPE_LITERAL_NAME_DUPLICATE')).toBe('allowedValues');
+  expect(validationGuidance('IMPORT_CYCLE')).toBe('imports');
   expect(validationGuidance('FUTURE_CODE')).toBe('other');
   expect(de.validation.guidance.other.description).not.toBe(en.validation.guidance.other.description);
 });

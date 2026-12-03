@@ -741,7 +741,7 @@
       },
       "relationTarget": {
         "title": "Cible de relation incompatible",
-        "description": "Une extrémité ne correspond pas au type autorisé par la relation héritée.",
+        "description": "Une relation ou extrémité n’est pas autorisée par la définition héritée.",
         "solution": "Choisissez un type autorisé ou un de ses raffinements."
       },
       "annotationType": {
@@ -766,18 +766,28 @@
       },
       "reference": {
         "title": "Référence introuvable",
-        "description": "Un élément ou un modèle référencé est indisponible.",
+        "description": "Un élément référencé manque ou n’est pas du bon genre.",
         "solution": "Choisissez un élément existant ou rétablissez le modèle importé requis."
       },
       "inheritance": {
         "title": "Raffinement invalide",
-        "description": "Le raffinement manque ou forme un cycle.",
+        "description": "Le raffinement manque, forme un cycle ou a plusieurs types de base.",
         "solution": "Choisissez un type de base autorisé sans revenir à ce type."
       },
       "imports": {
         "title": "Conflit d’import de modèle",
-        "description": "Un modèle manque ou sa version ou son URI ne correspond pas.",
+        "description": "Un import manque, est en double, circulaire ou ne correspond pas.",
         "solution": "Vérifiez et rétablissez le modèle importé attendu."
+      },
+      "allowedValues": {
+        "title": "Valeurs autorisées invalides",
+        "description": "Des valeurs autorisées se répètent ou ne conviennent pas au type.",
+        "solution": "Donnez à chaque valeur autorisée un nom & une valeur distincts."
+      },
+      "valueRule": {
+        "title": "Règle de valeur invalide",
+        "description": "Une règle ne peut être vérifiée, par exemple un motif erroné.",
+        "solution": "Corrigez ou retirez la règle dans les règles de validation."
       },
       "other": {
         "title": "Problème dans le modèle",
