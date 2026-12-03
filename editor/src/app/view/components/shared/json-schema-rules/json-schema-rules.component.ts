@@ -105,12 +105,11 @@ export class JsonSchemaRulesComponent {
     if (!text.trim()) return undefined;
 
     try {
-      const value: unknown = JSON.parse(text);
+      const value: Record<string, unknown> | null = schemaObject(text);
 
-      if (!value || typeof value !== 'object' || Array.isArray(value))
-        return this.translations.translate('editor.dataTypes.schemaObject');
+      if (!value) return this.translations.translate('editor.dataTypes.schemaObject');
 
-      const reason: string | undefined = evaluator.validateExpression(value as Record<string, unknown>);
+      const reason: string | undefined = evaluator.validateExpression(value);
 
       return reason ? this.translations.translate('editor.dataTypes.schemaInvalid', { reason }) : undefined;
     } catch {
@@ -136,13 +135,7 @@ export class JsonSchemaRulesComponent {
     );
     const schemas: Constraint[] = this.drafts()
       .filter((draft: SchemaDraft): boolean => !!draft.text.trim())
-      .map((draft: SchemaDraft): Constraint => ({
-        ...draft.rule,
-        id: draft.rule?.id ?? ModelFactory.createIdentifier(),
-        name: draft.rule?.name ?? this.translations.translate('editor.dataTypes.jsonSchema'),
-        language: 'json-schema',
-        expression: JSON.parse(draft.text) as Record<string, unknown>,
-      }));
+      .map((draft: SchemaDraft): Constraint => this.schemaConstraint(draft));
     let index: number = 0;
 
     this.drafts.update((drafts: readonly SchemaDraft[]): readonly SchemaDraft[] =>
@@ -154,4 +147,28 @@ export class JsonSchemaRulesComponent {
 
     if (JSON.stringify(next) !== JSON.stringify(this.rules())) this.rules.set(next);
   }
+
+  private schemaConstraint(draft: SchemaDraft): Constraint {
+    const expression: Record<string, unknown> | null = schemaObject(draft.text);
+
+    if (!expression) throw new Error(this.translations.translate('editor.dataTypes.schemaObject'));
+
+    return {
+      ...draft.rule,
+      id: draft.rule?.id ?? ModelFactory.createIdentifier(),
+      name: draft.rule?.name ?? this.translations.translate('editor.dataTypes.jsonSchema'),
+      language: 'json-schema',
+      expression,
+    };
+  }
+}
+
+function schemaObject(text: string): Record<string, unknown> | null {
+  const value: unknown = JSON.parse(text);
+
+  return isSchemaObject(value) ? value : null;
+}
+
+function isSchemaObject(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
