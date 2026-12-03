@@ -31,7 +31,7 @@ jobs:
       contents: read
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-      options: --ipc=host
+      options: --ipc=host --user 1001
     env:
       CI: "true"
       ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
@@ -80,7 +80,7 @@ jobs:
     timeout-minutes: 12
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
-      options: --ipc=host
+      options: --ipc=host --user 1001
     needs: [node-ci, e2e, supply-chain, security]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
