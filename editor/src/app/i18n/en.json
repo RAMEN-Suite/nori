@@ -278,7 +278,15 @@
     "propertySource": "From {{name}}",
     "propertyLevel": "Level {{level}}",
     "propertyCount": {
-      "required": "Required"
+      "none": "No values allowed",
+      "required": "Required",
+      "optional": "Optional",
+      "single": "Single value",
+      "multiple": "Multiple values",
+      "exact": "Exactly {{count}} values",
+      "atLeast": "At least {{count}} values",
+      "atMost": "Up to {{count}} values",
+      "range": "{{minimum}} to {{maximum}} values"
     },
     "propertyNameTooLong": "Property names can contain at most {{maximum}} characters.",
     "propertyNameTaken": "This name is already used on this node, including inherited properties. Choose another name.",

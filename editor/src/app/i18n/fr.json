@@ -278,7 +278,15 @@
     "propertySource": "De {{name}}",
     "propertyLevel": "Niveau {{level}}",
     "propertyCount": {
-      "required": "Requis"
+      "none": "Aucune valeur",
+      "required": "Requis",
+      "optional": "Facultatif",
+      "single": "Valeur unique",
+      "multiple": "Valeurs multiples",
+      "exact": "Exactement {{count}} valeurs",
+      "atLeast": "Au moins {{count}} valeurs",
+      "atMost": "{{count}} valeurs max.",
+      "range": "{{minimum}} à {{maximum}} valeurs"
     },
     "propertyNameTooLong": "Un nom de propriété compte au plus {{maximum}} caractères.",
     "propertyNameTaken": "Ce nom est déjà utilisé sur ce nœud, propriétés héritées comprises. Choisissez un autre nom.",

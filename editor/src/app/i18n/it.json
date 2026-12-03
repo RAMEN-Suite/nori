@@ -278,7 +278,15 @@
     "propertySource": "Da {{name}}",
     "propertyLevel": "Livello {{level}}",
     "propertyCount": {
-      "required": "Obbligatorio"
+      "none": "Nessun valore consentito",
+      "required": "Obbligatorio",
+      "optional": "Facoltativo",
+      "single": "Un solo valore",
+      "multiple": "Più valori",
+      "exact": "Esattamente {{count}} valori",
+      "atLeast": "Almeno {{count}} valori",
+      "atMost": "Fino a {{count}} valori",
+      "range": "Da {{minimum}} a {{maximum}} valori"
     },
     "propertyNameTooLong": "I nomi delle proprietà possono contenere al massimo {{maximum}} caratteri.",
     "propertyNameTaken": "Questo nome è già usato su questo nodo, anche tra le proprietà ereditate. Scegli un altro nome.",

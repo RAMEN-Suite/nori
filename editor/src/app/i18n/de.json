@@ -278,7 +278,15 @@
     "propertySource": "Aus {{name}}",
     "propertyLevel": "Ebene {{level}}",
     "propertyCount": {
-      "required": "Pflicht"
+      "none": "Keine Werte erlaubt",
+      "required": "Pflicht",
+      "optional": "Optional",
+      "single": "Einzelwert",
+      "multiple": "Mehrere Werte",
+      "exact": "Genau {{count}} Werte",
+      "atLeast": "Mindestens {{count}} Werte",
+      "atMost": "Bis zu {{count}} Werte",
+      "range": "{{minimum}} bis {{maximum}} Werte"
     },
     "propertyNameTooLong": "Eigenschaftsnamen dürfen höchstens {{maximum}} Zeichen lang sein.",
     "propertyNameTaken": "Dieser Name ist am Knoten bereits vergeben, auch durch geerbte Eigenschaften. Wähle einen anderen Namen.",
