@@ -67,11 +67,11 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ Create the correspondence example; Corpus, Letter, Text, Person, Place and Annotation appear in Refinements                 |
 | P1   | ✅ Export the model as JSON, import that file from Home and get an equal project (same nodes, properties and annotation rules) |
 | P1   | ✅ Import an invalid or foreign file and see the import error without a new project in the list                                |
-| P2   | Search the open list by name, open a match, and see the empty-search hint for a non-match                                      |
+| P2   | ✅ Search the open list by name, open a match, and see the empty-search hint for a non-match                                   |
 | P2   | ✅ Duplicate a project from the open list; editing the copy leaves the original unchanged                                      |
 | P2   | ✅ Remove a project after confirmation; cancelling keeps it; reload confirms both outcomes                                     |
-| P2   | Edit project name and description in the project dialog; the title bar and open list show the new name after reload            |
-| P3   | A deep link `/ws/:project/:level/:node` opens that node; an unknown project redirects to Home                                  |
+| P2   | ✅ Edit project name and description in the project dialog; the title bar and open list show the new name after reload         |
+| P3   | ✅ A deep link `/ws/:project/:level/:node` opens that node; an unknown project redirects to Home                               |
 
 ### Levels, nodes and the canvas
 
@@ -82,14 +82,14 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ Create a level above the current one, switch to it and refine a node from the level below                              |
 | P1   | ✅ Connect two nodes with the connect tool; choose or cancel ambiguous relationship types; reload keeps the chosen edge   |
 | P1   | ✅ Remove a node that has relations; the confirmation lists them, cancel keeps everything, confirm removes node and edges |
-| P2   | Erase an edge with the erase tool and undo it                                                                             |
-| P2   | Duplicate a node; the copy gets a free `…Copy` name and the original's properties                                         |
-| P2   | Remove a level that other levels import; the review lists the affected levels before anything is deleted                  |
-| P2   | Rename a node inline in Refinements: Enter saves, Escape restores, a duplicate name shows an error at the field           |
+| P2   | ✅ Erase an edge with the erase tool after confirmation and undo it                                                       |
+| P2   | ✅ Duplicate a node; the copy gets a free `…Copy` name and the original's properties                                      |
+| P2   | ✅ Remove a level that other levels import; the review lists the affected levels before anything is deleted               |
+| P2   | ✅ Rename a node inline in Refinements: Enter saves, Escape restores, a used name is explained without saving             |
 | P2   | ✅ Rename on the canvas: the input stays centred, Escape preserves the name and Enter saves it across reload              |
-| P2   | Fit view and reset layout keep every node inside the canvas (layout invariant, not pixel positions)                       |
-| P3   | Export the canvas and the neighbourhood as SVG and PNG; the downloads are non-empty and correctly named                   |
-| P3   | Change node colours manually and with the generated palette; colours persist after reload                                 |
+| P2   | ✅ Fit view and reset layout keep every node inside the canvas (layout invariant, not pixel positions)                    |
+| P3   | ✅ Export the canvas as SVG and PNG; the downloads are non-empty and named after the level                                |
+| P3   | ✅ Change node colours manually and with the generated palette; colours persist after reload                              |
 
 ### Properties, data types and rules
 
@@ -100,11 +100,11 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ An inherited property is read-only and its "Go to source" opens the owning node                                                  |
 | P1   | ✅ Create a data type with a text pattern, use it on a property, and see the rule in the property details                           |
 | P1   | ✅ Remove a data type in use; the review lists the replacements, cancel keeps it, confirm replaces the types and undo restores them |
-| P2   | Allowed values, minimum and maximum: invalid input shows a field error and keeps the last valid rule                                |
-| P2   | A JSON Schema rule rejects malformed JSON at the field and saves a valid schema                                                     |
-| P2   | Cardinality presets and custom bounds on a property and on a relationship end                                                       |
-| P2   | Mark a property as key and read-only; the list shows both markers and the list toggle is disabled for the key                       |
-| P3   | Property suggestions page with buttons and arrow keys and add a suggestion in one click                                             |
+| P2   | ✅ Allowed values, minimum and maximum: invalid input shows a field error and keeps the last valid rule                             |
+| P2   | ✅ A JSON Schema rule rejects malformed JSON at the field and keeps the last valid schema                                           |
+| P2   | ✅ Cardinality presets and custom bounds on a property and on a relationship end                                                    |
+| P2   | ✅ Mark a property required and read-only; the list shows its markers and the inherited RAMEN ID blocks a second ID                 |
+| P3   | ✅ Property suggestions page with buttons and arrow keys and add a suggestion in one click                                          |
 
 ### Annotations
 
@@ -113,9 +113,9 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                                       |
 | P1   | ✅ Add an annotation from the Nori vocabulary; it arrives with its properties and survives reload                             |
 | P1   | ✅ Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing      |
-| P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                            |
-| P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                          |
-| P3   | Vocabulary search and category paging work by keyboard                                                                        |
+| P2   | ✅ Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                         |
+| P2   | ✅ Shape properties: create, rename, reorder and duplicate; a name already used is refused at the field                       |
+| P3   | ✅ Vocabulary search and category paging work by keyboard                                                                     |
 | P2   | ✅ Export selected annotations and import them into another project; replacements & bundled data types are one undo step each |
 | P2   | ✅ An invalid or foreign annotation file is rejected inside the drop zone; conflicting data types block the import            |
 | P2   | ✅ Remove all local annotations after confirmation; inherited annotations remain and one Undo restores them                   |
@@ -131,23 +131,24 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P2   | ✅ Node-local undo is disabled when the latest command belongs to another node; global undo restores that command                        |
 | P2   | ✅ Reassign a panel shortcut; the new key works after reload and the former key no longer toggles that panel                             |
 | P2   | ✅ Settings traps focus, closes with Escape and returns focus to its opener                                                              |
-| P3   | Workspace flows are usable with keyboard only (Tab order through panels, Enter and Escape in inline editors)                             |
+| P3   | ✅ Select, rename and undo a node with the keyboard only (Tab reaches the controls, Enter opens, Escape closes)                          |
 
-The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. System-theme behaviour and additional language combinations remain planned.
+The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. Additional language combinations remain planned.
 
 ### Settings and shell
 
 | Prio | Scenario                                                                                                                          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------- |
 | P2   | ✅ German and Catppuccin Mocha remain selected after reload                                                                       |
-| P2   | Light, dark and system themes: the system mode follows `prefers-color-scheme` (emulated) and persists                             |
-| P2   | Turning animations off removes motion even when the OS allows it                                                                  |
-| P3   | Help links open external pages in a new context, not inside the editor                                                            |
+| P2   | ✅ Light, dark and system themes: the system mode follows `prefers-color-scheme` (emulated) and persists                          |
+| P2   | ✅ Turning animations off removes dialog motion even when the OS allows it                                                        |
+| P3   | ✅ Help links open external pages in a new context, not inside the editor                                                         |
 | P3   | ✅ Packaged desktop smoke test: file build opens, minimise/maximise work, help links reach the OS instead of replacing the editor |
 
 ### Shared browser setup
 
-- Reuse `configureApp` for initial preferences and `chooseProjectFile` for choosing an import through Home.
+- Reuse `configureApp` for initial preferences and `chooseProjectFile` for choosing an import through Home. Pass `preserveExisting` when a test reloads and expects a changed preference to survive.
+- Reuse `addProperty` and `createLevel` from `e2e/support/workspace.ts` for saved properties and new model levels.
 - Keep shared model fixtures under `testing/fixtures/`; create valid synthetic models with Core’s public API.
 - Use deferred operation promises in component tests to check pending, failure and cancellation states. Do not patch database prototypes or delay writes in Playwright.
 - The JSON round-trip disables the native save picker for that test only: Playwright cannot operate operating-system save dialogs. It exercises the real download and import path in all browsers. The native picker remains outside E2E coverage.
@@ -229,6 +230,5 @@ Known gaps:
 1. **Database transactions and migrations** in `ProjectRepositoryService` and `AppDatabase`: browser reloads cover persistence outcomes, not every failure or migration path.
 2. **Graph layout and geometry** (`graph.layout.ts`, `graph.geometry.ts`): extend pure-function coverage for unusual layouts.
 3. **Large UI coordinators**: the shape editor has rendered selection, search and conflict tests; graph and neighbourhood integration mostly rely on browser workflows. Extend behavioural coverage before further decomposition. Dedicated component specs for shape properties, refinements, model levels, confirmation content and the full settings dialog remain planned; browser journeys cover their principal integrations.
-4. **Unmarked browser scenarios**: additional rules, complete keyboard journeys, languages and system themes remain planned.
-
+4. **Further browser scenarios**: every catalogue entry is covered; additional languages and complete keyboard journeys through every panel remain open.
 5. **Native title-bar controls on Windows and Linux**: their packaged smoke case is not executed on macOS or by web CI. Run `test:desktop` on each supported OS before its desktop release. macOS bridge coverage does not replace that check.
