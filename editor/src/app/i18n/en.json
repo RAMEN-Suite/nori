@@ -142,6 +142,20 @@
     "removeError": "The project could not be removed."
   },
   "editor": {
+    "workspaceErrors": {
+      "noModelSelected": "No model is selected.",
+      "noProjectLoaded": "No project is loaded.",
+      "noExportModel": "No editable model is available for export.",
+      "branchedExport": "This project contains model branches that cannot yet be exported together. Nothing was exported.",
+      "editableModelUnavailable": "The editable model is no longer available. Open it again.",
+      "parentModelUnavailable": "The parent model could not be found.",
+      "singlePropertyRequired": "Select one property to rename.",
+      "propertyUnavailable": "This property is no longer available. Select it again.",
+      "propertyDataTypeRequired": "Select a property data type.",
+      "annotationUnavailable": "This annotation is no longer available. Select it again.",
+      "noProjectSelected": "No project is selected.",
+      "modelUnavailable": "This model is no longer available. Open it again."
+    },
     "searchDataTypes": "Search data types",
     "noMatchingDataTypes": "No matches",
     "increasePropertyCount": "Increase {{name}}",

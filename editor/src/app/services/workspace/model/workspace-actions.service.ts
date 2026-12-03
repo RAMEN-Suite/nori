@@ -129,7 +129,7 @@ export class WorkspaceActionsService {
       const draft: RamenModel = this.store.getDraft();
       const node: Node | undefined = draft.getNode(nodeId);
 
-      if (!node) throw new Error('The selected node no longer exists.');
+      if (!node) throw new Error(this.translations.translate('editor.nodeUnavailable'));
 
       const copy: Node = draft.createNode({
         name: this.getAvailableNodeName(`${node.name}Copy`),
@@ -182,7 +182,11 @@ export class WorkspaceActionsService {
   ): Promise<readonly Attribute[]> {
     this.interactions.assertCanMutate();
 
-    if (attributeId && inputs.length !== 1) throw new Error('Rename requires one property.');
+    if (attributeId && inputs.length !== 1)
+      throw new Error(this.translations.translate('editor.workspaceErrors.singlePropertyRequired'));
+
+    if (inputs.some((input: AttributeInput): boolean => !input.typeId))
+      throw new FieldValidationError('typeId', this.translations.translate('editor.workspaceErrors.propertyDataTypeRequired'));
 
     for (const input of inputs) this.requirePropertyNameLength(input.name);
 
@@ -283,7 +287,7 @@ export class WorkspaceActionsService {
       .getNode(nodeId)
       ?.attributes.find((item: Attribute): boolean => item.id === attributeId);
 
-    if (!attribute) throw new Error('The selected property no longer exists.');
+    if (!attribute) throw new Error(this.translations.translate('editor.workspaceErrors.propertyUnavailable'));
 
     const name: string = this.getAvailableAttributeName(nodeId, copyName(attribute.name, PROPERTY_NAME_MAX_LENGTH));
     const { id: _id, ...values }: Attribute = attribute;
@@ -420,13 +424,13 @@ export class WorkspaceActionsService {
     const shape: AnnotationShape = this.requireShape(shapeId);
     const current: Attribute | undefined = shape.properties.find((item: Attribute): boolean => item.id === attributeId);
 
-    if (attributeId && !current) throw new Error('The selected property no longer exists.');
+    if (attributeId && !current) throw new Error(this.translations.translate('editor.workspaceErrors.propertyUnavailable'));
 
     if (shape.properties.some((item: Attribute): boolean => item.id !== attributeId && item.name === input.name)) {
       throw new FieldValidationError('name', this.translations.translate('editor.propertyNameTaken'));
     }
 
-    if (!input.typeId) throw new Error('Select a property data type.');
+    if (!input.typeId) throw new Error(this.translations.translate('editor.workspaceErrors.propertyDataTypeRequired'));
 
     const values: CreateAttributeInput = {
       ...input,
@@ -470,7 +474,7 @@ export class WorkspaceActionsService {
       .getAnnotationShapes()
       .find((item: AnnotationShape): boolean => item.id === shapeId);
 
-    if (!shape) throw new Error('The selected shape no longer exists.');
+    if (!shape) throw new Error(this.translations.translate('editor.workspaceErrors.annotationUnavailable'));
 
     return shape;
   }
@@ -656,7 +660,7 @@ export class WorkspaceActionsService {
     this.store.notifyChange();
     const projectId: string | null = this.projects.selectedProjectId();
 
-    if (!projectId) throw new Error('No project is selected.');
+    if (!projectId) throw new Error(this.translations.translate('editor.workspaceErrors.noProjectSelected'));
 
     const models: readonly Model[] = this.store.getModels();
 
@@ -666,7 +670,7 @@ export class WorkspaceActionsService {
   private mutate<T>(operation: () => Promise<T>): Promise<T> {
     const projectId: string | null = this.projects.selectedProjectId();
 
-    if (!projectId) throw new Error('No project is selected.');
+    if (!projectId) throw new Error(this.translations.translate('editor.workspaceErrors.noProjectSelected'));
 
     return this.interactions.mutate(projectId, async (): Promise<T> => {
       const before: HistorySnapshot = this.history.capture();
@@ -687,7 +691,7 @@ export class WorkspaceActionsService {
   private requireModelRecord(levelIndex: number): ModelRecord {
     const record: ModelRecord | undefined = this.projects.recordsByLevelIndex().get(levelIndex);
 
-    if (!record) throw new Error('The selected model no longer exists.');
+    if (!record) throw new Error(this.translations.translate('editor.workspaceErrors.modelUnavailable'));
 
     return record;
   }

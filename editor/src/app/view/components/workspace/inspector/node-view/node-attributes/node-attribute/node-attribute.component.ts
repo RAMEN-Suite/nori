@@ -8,6 +8,16 @@ import { Badge } from '@sushi-kit/angular';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../../../services/workspace/workspace.service';
 
+type PropertyCountLabel = 'none' | 'exact' | 'atLeast' | 'atMost' | 'range';
+
+const PROPERTY_COUNT_LABELS: Readonly<Record<PropertyCountLabel, string>> = {
+  none: 'editor.propertyCount.none',
+  exact: 'editor.propertyCount.exact',
+  atLeast: 'editor.propertyCount.atLeast',
+  atMost: 'editor.propertyCount.atMost',
+  range: 'editor.propertyCount.range',
+};
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'nori-node-attribute',
@@ -53,10 +63,10 @@ export class NodeAttributeComponent {
 
   protected formatAttributeCount(bounds: Bounds): string | null {
     const { lowerBound: minimum, upperBound: maximum }: Bounds = bounds;
-    const translate: (key: string, params?: Record<string, number>) => string = (
-      key: string,
+    const translate: (key: PropertyCountLabel, params?: Record<string, number>) => string = (
+      key: PropertyCountLabel,
       params: Record<string, number> | undefined = {},
-    ): string => this.translations.translate(`editor.propertyCount.${key}`, params);
+    ): string => this.translations.translate(PROPERTY_COUNT_LABELS[key], params);
 
     if (maximum === 0) return translate('none');
 

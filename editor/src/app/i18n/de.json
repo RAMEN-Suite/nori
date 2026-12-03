@@ -142,6 +142,20 @@
     "removeError": "Das Projekt konnte nicht entfernt werden."
   },
   "editor": {
+    "workspaceErrors": {
+      "noModelSelected": "Es ist kein Modell ausgewählt.",
+      "noProjectLoaded": "Es ist kein Projekt geladen.",
+      "noExportModel": "Es ist kein bearbeitbares Modell zum Exportieren vorhanden.",
+      "branchedExport": "Dieses Projekt enthält Modellzweige, die noch nicht gemeinsam exportiert werden können. Es wurde nichts exportiert.",
+      "editableModelUnavailable": "Das bearbeitbare Modell ist nicht mehr verfügbar. Öffne es erneut.",
+      "parentModelUnavailable": "Die übergeordnete Modellebene wurde nicht gefunden.",
+      "singlePropertyRequired": "Wähle zum Umbenennen eine einzelne Eigenschaft aus.",
+      "propertyUnavailable": "Die Eigenschaft ist nicht mehr verfügbar. Wähle sie erneut aus.",
+      "propertyDataTypeRequired": "Wähle einen Datentyp für die Eigenschaft.",
+      "annotationUnavailable": "Die Annotation ist nicht mehr verfügbar. Wähle sie erneut aus.",
+      "noProjectSelected": "Es ist kein Projekt ausgewählt.",
+      "modelUnavailable": "Das Modell ist nicht mehr verfügbar. Öffne es erneut."
+    },
     "searchDataTypes": "Datentypen suchen",
     "noMatchingDataTypes": "Keine Treffer",
     "increasePropertyCount": "{{name}} erhöhen",

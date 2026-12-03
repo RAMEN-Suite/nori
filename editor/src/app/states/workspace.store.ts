@@ -10,6 +10,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
+import { TranslocoService } from '@jsverse/transloco';
 import { Modeller, type Id, type Model, type ModelHeader } from '@ramen-suite/core/model';
 import { RamenModel, RamenModelFormat, type RamenFile } from '@ramen-suite/core/ramen';
 
@@ -21,6 +22,7 @@ import { ProjectService } from '../services/projects/project.service';
 /** Owns the loaded Core workspace, selected elements and model change notifications. */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceStore {
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly projects: ProjectService = inject(ProjectService);
 
   private readonly workspace: WritableSignal<RamenModel | null> = signal(null);
@@ -63,7 +65,7 @@ export class WorkspaceStore {
   public getDraft(modelId: string | undefined = this.currentModel()?.id): RamenModel {
     const workspace: RamenModel | null = this.workspace();
 
-    if (!workspace || !modelId) throw new Error('No model is selected.');
+    if (!workspace || !modelId) throw new Error(this.translations.translate('editor.workspaceErrors.noModelSelected'));
 
     return this.levels.get(modelId) ?? workspace.openLevel(modelId);
   }
@@ -71,7 +73,7 @@ export class WorkspaceStore {
   public getWorkspace(): RamenModel {
     const workspace: RamenModel | null = this.workspace();
 
-    if (!workspace) throw new Error('No project is loaded.');
+    if (!workspace) throw new Error(this.translations.translate('editor.workspaceErrors.noProjectLoaded'));
 
     return workspace;
   }
@@ -80,11 +82,11 @@ export class WorkspaceStore {
     const workspace: RamenModel = this.getWorkspace();
     const level: RamenModel | undefined = [...this.levels.values()].at(-1);
 
-    if (!level) throw new Error('No editable model is available for export.');
+    if (!level) throw new Error(this.translations.translate('editor.workspaceErrors.noExportModel'));
 
     const project: Manifest | null = this.projects.selectedManifest();
 
-    if (!project) throw new Error('No project is loaded.');
+    if (!project) throw new Error(this.translations.translate('editor.workspaceErrors.noProjectLoaded'));
 
     const file: RamenFile = workspace.openLevel(level.getModel().id).export({
       name: project.name,
@@ -93,7 +95,7 @@ export class WorkspaceStore {
     const exportedIds: ReadonlySet<string> = new Set(file.models.map((model: ModelHeader): string => model.id));
 
     if (this.getModels().some((model: Model): boolean => !exportedIds.has(model.id))) {
-      throw new Error('RAMEN Core cannot export all branches in one file yet. No partial model was exported.');
+      throw new Error(this.translations.translate('editor.workspaceErrors.branchedExport'));
     }
 
     return file;
@@ -125,7 +127,7 @@ export class WorkspaceStore {
   public getParentLevel(id: string): RamenModel | Modeller {
     const model: Model | undefined = this.levels.get(id)?.getModel();
 
-    if (!model) throw new Error('The selected editable model no longer exists.');
+    if (!model) throw new Error(this.translations.translate('editor.workspaceErrors.editableModelUnavailable'));
 
     const parentId: string | undefined = model.imports[0]?.modelId;
     const parent: RamenModel | undefined = this.levels.get(parentId ?? '');
@@ -134,7 +136,7 @@ export class WorkspaceStore {
 
     const reference: Model | undefined = this.referenceModels.find((item: Model): boolean => item.id === parentId);
 
-    if (!reference) throw new Error('The parent model could not be found.');
+    if (!reference) throw new Error(this.translations.translate('editor.workspaceErrors.parentModelUnavailable'));
 
     return Modeller.load(
       reference,

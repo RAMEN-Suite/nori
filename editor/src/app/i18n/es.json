@@ -142,6 +142,20 @@
     "removeError": "No se pudo eliminar el proyecto."
   },
   "editor": {
+    "workspaceErrors": {
+      "noModelSelected": "No hay ningún modelo seleccionado.",
+      "noProjectLoaded": "No hay ningún proyecto cargado.",
+      "noExportModel": "No hay ningún modelo editable para exportar.",
+      "branchedExport": "Este proyecto contiene ramas de modelos que aún no se pueden exportar juntas. No se ha exportado nada.",
+      "editableModelUnavailable": "El modelo editable ya no está disponible. Ábrelo de nuevo.",
+      "parentModelUnavailable": "No se ha encontrado el modelo superior.",
+      "singlePropertyRequired": "Selecciona una sola propiedad para renombrarla.",
+      "propertyUnavailable": "Esta propiedad ya no está disponible. Selecciónala de nuevo.",
+      "propertyDataTypeRequired": "Selecciona un tipo de dato para la propiedad.",
+      "annotationUnavailable": "Esta anotación ya no está disponible. Selecciónala de nuevo.",
+      "noProjectSelected": "No hay ningún proyecto seleccionado.",
+      "modelUnavailable": "Este modelo ya no está disponible. Ábrelo de nuevo."
+    },
     "searchDataTypes": "Buscar tipos",
     "noMatchingDataTypes": "Sin resultados",
     "increasePropertyCount": "Aumentar {{name}}",

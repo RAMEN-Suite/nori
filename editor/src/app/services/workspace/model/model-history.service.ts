@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { TranslocoService } from '@jsverse/transloco';
 import { ModelRef, type Model, type Node, type Relation, type Classifier } from '@ramen-suite/core/model';
 import { RamenModelFormat, type AnnotationShape } from '@ramen-suite/core/ramen';
 
@@ -34,6 +35,7 @@ const MAX_HISTORY_STEPS: number = 50;
 @Injectable({ providedIn: 'root' })
 export class ModelHistoryService {
   private readonly store: WorkspaceStore = inject(WorkspaceStore);
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly navigation: NavigationService = inject(NavigationService);
 
@@ -145,7 +147,8 @@ export class ModelHistoryService {
   public capture(): HistorySnapshot {
     const projectId: string | null = this.projects.loadedProjectId();
 
-    if (!projectId || projectId !== this.projects.selectedProjectId()) throw new Error('No project is loaded.');
+    if (!projectId || projectId !== this.projects.selectedProjectId())
+      throw new Error(this.translations.translate('editor.workspaceErrors.noProjectLoaded'));
 
     const models: readonly Model[] = structuredClone(this.store.getModels());
     const views: Map<string, ViewSettings> = new Map();
