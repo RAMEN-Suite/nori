@@ -17,24 +17,28 @@ async function exportModel(page: Page): Promise<Buffer> {
   return readFile(path);
 }
 
-test('keeps an empty project in the open list after reload', async ({ page }: { page: Page }): Promise<void> => {
-  await createProject(page, 'Empty edition');
+test(
+  'keeps an empty project in the open list after reload',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    await createProject(page, 'Empty edition');
 
-  await expect(page.getByRole('region', { name: 'Refinements', exact: true }).getByRole('listitem')).toHaveCount(0);
-  await expect(page.getByRole('list', { name: 'Model levels', exact: true }).getByRole('listitem')).toHaveCount(2);
-  await expect(
-    page.getByRole('list', { name: 'Model levels', exact: true }).getByRole('button', { name: 'RAMEN', exact: true }),
-  ).toBeVisible();
-  await page.reload();
+    await expect(page.getByRole('region', { name: 'Refinements', exact: true }).getByRole('listitem')).toHaveCount(0);
+    await expect(page.getByRole('list', { name: 'Model levels', exact: true }).getByRole('listitem')).toHaveCount(2);
+    await expect(
+      page.getByRole('list', { name: 'Model levels', exact: true }).getByRole('button', { name: 'RAMEN', exact: true }),
+    ).toBeVisible();
+    await page.reload();
 
-  await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
-  await page.goto('./#/open');
+    await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
+    await page.goto('./#/open');
 
-  await expect(page.getByRole('button', { name: 'Open Empty edition', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open Empty edition', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Open Empty edition', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Open Empty edition', exact: true }).click();
 
-  await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
-});
+    await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
+  },
+);
 
 test('creates all six correspondence example nodes', async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -45,24 +49,28 @@ test('creates all six correspondence example nodes', async ({ page }: { page: Pa
   }
 });
 
-test('preserves the complete model through JSON download and import', async ({ page }: { page: Page }): Promise<void> => {
-  // Native save pickers are outside Playwright; exercise the real browser download path.
-  await page.addInitScript((): void => {
-    Reflect.deleteProperty(window, 'showSaveFilePicker');
-  });
-  await createExample(page);
-  const original: Buffer = await exportModel(page);
-  const model: unknown = JSON.parse(original.toString());
+test(
+  'preserves the complete model through JSON download and import',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    // Native save pickers are outside Playwright; exercise the real browser download path.
+    await page.addInitScript((): void => {
+      Reflect.deleteProperty(window, 'showSaveFilePicker');
+    });
+    await createExample(page);
+    const original: Buffer = await exportModel(page);
+    const model: unknown = JSON.parse(original.toString());
 
-  expect(model).toBeTruthy();
-  await chooseProjectFile(page, { name: 'edition.json', mimeType: 'application/json', buffer: original });
+    expect(model).toBeTruthy();
+    await chooseProjectFile(page, { name: 'edition.json', mimeType: 'application/json', buffer: original });
 
-  await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
-  await page.reload();
-  const imported: Buffer = await exportModel(page);
+    await expect(page.getByRole('navigation', { name: 'Project tools' })).toBeVisible();
+    await page.reload();
+    const imported: Buffer = await exportModel(page);
 
-  expect(JSON.parse(imported.toString()) as unknown).toEqual(model);
-});
+    expect(JSON.parse(imported.toString()) as unknown).toEqual(model);
+  },
+);
 
 for (const file of [
   { name: 'malformed.json', content: '{', error: 'The model could not be imported.' },
@@ -216,20 +224,21 @@ test('opens a node from a workspace link and sends an unknown project to Home', 
     .click();
 
   await expect(page).toHaveURL(/#\/ws\/[^/]+\/\d+\/[^/]+$/);
-  const link: string = new URL(page.url()).hash;
+  await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('heading', { level: 1 })).toHaveText(
+    'Person',
+  );
+  const link: URL = new URL(page.url());
 
-  // Reload after each hash change so the application starts from the link instead of routing in place.
-  await page.goto('./#/');
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Nori', level: 1 })).toBeVisible();
-  await page.goto(`./${link}`);
-  await page.reload();
+  // A changed document query forces a cold load without aborting an in-flight SPA import.
+  link.searchParams.set('entry', 'node');
+  await page.goto(link.href);
 
   await expect(page.getByRole('region', { name: 'Details', exact: true }).getByRole('heading', { level: 1 })).toHaveText(
     'Person',
   );
-  await page.goto('./#/ws/unknown-project/1/unknown-node');
-  await page.reload();
+  link.hash = '/ws/unknown-project/1/unknown-node';
+  link.searchParams.set('entry', 'missing');
+  await page.goto(link.href);
 
   await expect(page).toHaveURL(/#\/$/);
   await expect(page.getByRole('navigation', { name: 'Project actions', exact: true })).toBeVisible();

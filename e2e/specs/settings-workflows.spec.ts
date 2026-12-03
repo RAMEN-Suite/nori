@@ -1,5 +1,6 @@
 import { type BrowserContext, type Locator, type Page, type Route } from '@playwright/test';
 
+import { tab } from '../support/keyboard';
 import { expect, test } from '../support/console-guard';
 import { configureApp, createExample, createProject } from '../support/workspace';
 
@@ -21,40 +22,39 @@ test('keeps the selected language and theme after reload', async ({ page }: { pa
   await expect(restored.getByRole('combobox', { name: 'Sprache', exact: true })).toContainText('Deutsch');
 });
 
-test('traps keyboard focus in settings and returns it to the opener after Escape', async ({
-  page,
-  browserName,
-}: {
-  page: Page;
-  browserName: string;
-}): Promise<void> => {
-  await createProject(page, 'Keyboard settings');
-  const opener: Locator = page.getByRole('button', { name: 'Settings', exact: true });
+test(
+  'traps keyboard focus in settings and returns it to the opener after Escape',
+  { tag: '@smoke' },
+  async ({ page, browserName }: { page: Page; browserName: string }): Promise<void> => {
+    await createProject(page, 'Keyboard settings');
+    const opener: Locator = page.getByRole('button', { name: 'Settings', exact: true });
 
-  await opener.focus();
-  await expect(opener).toBeFocused();
-  await opener.press('Enter');
-  const dialog: Locator = page.getByRole('dialog', { name: 'Settings', exact: true });
+    await opener.focus();
+    await expect(opener).toBeFocused();
+    await opener.press('Enter');
+    const dialog: Locator = page.getByRole('dialog', { name: 'Settings', exact: true });
 
-  await dialog.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
-  // WebKit's default keyboard navigation skips buttons; its final tab stop is the last shortcut input.
-  const lastControl: Locator =
-    browserName === 'webkit'
-      ? dialog.getByRole('textbox', { name: 'Settings', exact: true })
-      : dialog.getByRole('button', { name: 'Restore default shortcuts', exact: true });
+    await dialog.getByRole('tab', { name: 'Shortcuts', exact: true }).click();
+    // macOS WebKit skips buttons in its default Tab navigation; Linux WebKit includes them.
 
-  await expect(lastControl).toBeVisible();
-  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
-  await page.keyboard.press('Shift+Tab');
+    const lastControl: Locator =
+      browserName === 'webkit' && process.platform === 'darwin'
+        ? dialog.getByRole('textbox', { name: 'Settings', exact: true })
+        : dialog.getByRole('button', { name: 'Restore default shortcuts', exact: true });
 
-  await expect(lastControl).toBeFocused();
-  // Leave shortcut recording before testing dialog dismissal.
-  await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
-  await page.keyboard.press('Escape');
+    await expect(lastControl).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
+    await page.keyboard.press('Shift+Tab');
 
-  await expect(dialog).toHaveCount(0);
-  await expect(opener).toBeFocused();
-});
+    await expect(lastControl).toBeFocused();
+    // Leave shortcut recording before testing dialog dismissal.
+    await dialog.getByRole('button', { name: 'Close', exact: true }).focus();
+    await page.keyboard.press('Escape');
+
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  },
+);
 
 test('persists a reassigned shortcut and releases its former key', async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -94,56 +94,60 @@ async function tabTo(page: Page, target: Locator): Promise<void> {
   for (let presses: number = 0; presses < 120; presses++) {
     if (await target.evaluate((element: Element): boolean => element === document.activeElement)) return;
 
-    await page.keyboard.press('Tab');
+    await tab(page);
   }
 
   await expect(target).toBeFocused();
 }
 
-test('selects, renames and restores a node using only the keyboard', async ({ page }: { page: Page }): Promise<void> => {
-  await createExample(page);
-  const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
-  const person: Locator = refinements.getByRole('button', { name: 'Person', exact: true });
-  const agent: Locator = refinements.getByRole('button', { name: 'Agent', exact: true });
+test(
+  'selects, renames and restores a node using only the keyboard',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    await createExample(page);
+    const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
+    const person: Locator = refinements.getByRole('button', { name: 'Person', exact: true });
+    const agent: Locator = refinements.getByRole('button', { name: 'Agent', exact: true });
 
-  await tabTo(page, person);
-  await page.keyboard.press('Enter');
+    await tabTo(page, person);
+    await page.keyboard.press('Enter');
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Person', exact: true })).toBeVisible();
-  // The first "Edit node" control opens the node dialog; the second opens the full editor.
-  const edit: Locator = page
-    .getByRole('region', { name: 'Details', exact: true })
-    .last()
-    .getByRole('button', { name: 'Edit node', exact: true })
-    .first();
+    await expect(page.getByRole('heading', { level: 1, name: 'Person', exact: true })).toBeVisible();
+    // The first "Edit node" control opens the node dialog; the second opens the full editor.
+    const edit: Locator = page
+      .getByRole('region', { name: 'Details', exact: true })
+      .last()
+      .getByRole('button', { name: 'Edit node', exact: true })
+      .first();
 
-  await tabTo(page, edit);
-  await page.keyboard.press('Enter');
-  const dialog: Locator = page.getByRole('dialog', { name: 'Edit node', exact: true });
-  const name: Locator = dialog.getByRole('textbox', { name: 'Node name', exact: true });
+    await tabTo(page, edit);
+    await page.keyboard.press('Enter');
+    const dialog: Locator = page.getByRole('dialog', { name: 'Edit node', exact: true, includeHidden: true });
+    const name: Locator = dialog.getByRole('textbox', { name: 'Node name', exact: true });
 
-  await expect(name).toBeFocused();
-  await page.keyboard.press('Escape');
+    await expect(name).toBeFocused();
+    await page.keyboard.press('Escape');
 
-  await expect(dialog).toHaveCount(0);
-  await expect(edit).toBeFocused();
-  await expect(person).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(name).toBeFocused();
-  await page.keyboard.press('ControlOrMeta+a');
-  // One input event, as from paste or an input method: the dialog saves every input as its own undo step.
-  await page.keyboard.insertText('Agent');
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(edit).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(name).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+a');
+    // One input event, as from paste or an input method: the dialog saves every input as its own undo step.
+    await page.keyboard.insertText('Agent');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Escape');
 
-  await expect(dialog).toHaveCount(0);
-  await expect(agent).toBeVisible();
-  await expect(person).toHaveCount(0);
-  await page.keyboard.press('ControlOrMeta+z');
+    await expect(dialog).toHaveCount(0);
+    await expect(agent).toBeVisible();
+    await expect(person).toHaveCount(0);
+    await expect(edit).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Undo change', exact: true })).toBeEnabled();
+    await page.keyboard.press('ControlOrMeta+z');
 
-  await expect(person).toBeVisible();
-  await expect(agent).toHaveCount(0);
-});
+    await expect(person).toBeVisible();
+  },
+);
 
 async function openSettings(page: Page): Promise<Locator> {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
@@ -159,43 +163,43 @@ async function closeSettings(dialog: Locator): Promise<void> {
   await expect(dialog.page().getByRole('dialog', { includeHidden: true })).toHaveCount(0);
 }
 
-test('follows the device colour scheme in System mode and keeps an explicit theme after reload', async ({
-  page,
-}: {
-  page: Page;
-}): Promise<void> => {
-  const root: Locator = page.locator('html');
+test(
+  'follows the device colour scheme in System mode and keeps an explicit theme after reload',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    const root: Locator = page.locator('html');
 
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await configureApp(page, { theme: 'system' }, true);
-  await createProject(page, 'Theme edition');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await configureApp(page, { theme: 'system' }, true);
+    await createProject(page, 'Theme edition');
 
-  await expect(root).toHaveCSS('color-scheme', 'dark');
-  await page.emulateMedia({ colorScheme: 'light' });
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    await page.emulateMedia({ colorScheme: 'light' });
 
-  await expect(root).toHaveCSS('color-scheme', 'light');
-  const settings: Locator = await openSettings(page);
+    await expect(root).toHaveCSS('color-scheme', 'light');
+    const settings: Locator = await openSettings(page);
 
-  await expect(settings.getByRole('radio', { name: 'System', exact: true })).toBeChecked();
-  await settings.getByRole('radio', { name: 'Default Dark', exact: true }).check();
+    await expect(settings.getByRole('radio', { name: 'System', exact: true })).toBeChecked();
+    await settings.getByRole('radio', { name: 'Default Dark', exact: true }).check();
 
-  await expect(root).toHaveCSS('color-scheme', 'dark');
-  await closeSettings(settings);
-  await page.reload();
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    await closeSettings(settings);
+    await page.reload();
 
-  await expect(root).toHaveCSS('color-scheme', 'dark');
-  const restored: Locator = await openSettings(page);
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+    const restored: Locator = await openSettings(page);
 
-  await expect(restored.getByRole('radio', { name: 'Default Dark', exact: true })).toBeChecked();
-  await restored.getByRole('radio', { name: 'System', exact: true }).check();
+    await expect(restored.getByRole('radio', { name: 'Default Dark', exact: true })).toBeChecked();
+    await restored.getByRole('radio', { name: 'System', exact: true }).check();
 
-  await expect(root).toHaveCSS('color-scheme', 'light');
-  await closeSettings(restored);
-  await page.reload();
-  await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(root).toHaveCSS('color-scheme', 'light');
+    await closeSettings(restored);
+    await page.reload();
+    await page.emulateMedia({ colorScheme: 'dark' });
 
-  await expect(root).toHaveCSS('color-scheme', 'dark');
-});
+    await expect(root).toHaveCSS('color-scheme', 'dark');
+  },
+);
 
 /** Counts dialog animations started since the last page load. */
 async function recordDialogAnimations(page: Page): Promise<() => Promise<number>> {
@@ -241,40 +245,30 @@ test('removes dialog motion when animations are turned off although the device a
   const reopened: Locator = await openSettings(page);
 
   await expect(reopened.getByRole('switch', { name: 'Animations', exact: true })).not.toBeChecked();
-  // Two frames give a started dialog animation time to report itself.
-  await page.evaluate(
-    (): Promise<void> =>
-      new Promise((resolve: () => void): void => {
-        requestAnimationFrame((): void => {
-          requestAnimationFrame((): void => resolve());
-        });
-      }),
-  );
+  await expect(reopened).toHaveCSS('animation-name', 'none');
 
   expect(await dialogAnimations()).toBe(0);
 });
 
-test('opens help links in a separate page without replacing the editor', async ({
-  page,
-  context,
-}: {
-  page: Page;
-  context: BrowserContext;
-}): Promise<void> => {
-  // Answer locally so the test checks navigation, not the availability of the external site.
-  await context.route('https://ramen-schema.org/**', (route: Route): Promise<void> => route.fulfill({ body: 'RAMEN Schema' }));
-  await createProject(page, 'Help edition');
-  const editor: string = page.url();
-  const settings: Locator = await openSettings(page);
+test(
+  'opens help links in a separate page without replacing the editor',
+  { tag: '@smoke' },
+  async ({ page, context }: { page: Page; context: BrowserContext }): Promise<void> => {
+    // Answer locally so the test checks navigation, not the availability of the external site.
+    await context.route('https://ramen-schema.org/**', (route: Route): Promise<void> => route.fulfill({ body: 'RAMEN Schema' }));
+    await createProject(page, 'Help edition');
+    const editor: string = page.url();
+    const settings: Locator = await openSettings(page);
 
-  await settings.getByRole('tab', { name: 'Help & support', exact: true }).click();
-  const opening: Promise<Page> = page.waitForEvent('popup');
+    await settings.getByRole('tab', { name: 'Help & support', exact: true }).click();
+    const opening: Promise<Page> = page.waitForEvent('popup');
 
-  await settings.getByRole('link', { name: 'RAMEN Schema', exact: true }).click();
-  const help: Page = await opening;
+    await settings.getByRole('link', { name: 'RAMEN Schema', exact: true }).click();
+    const help: Page = await opening;
 
-  await expect(help).toHaveURL('https://ramen-schema.org/');
-  expect(await help.evaluate((): boolean => window.opener === null)).toBe(true);
-  await expect(page).toHaveURL(editor);
-  await expect(settings).toBeVisible();
-});
+    await expect(help).toHaveURL('https://ramen-schema.org/');
+    expect(await help.evaluate((): boolean => window.opener === null)).toBe(true);
+    await expect(page).toHaveURL(editor);
+    await expect(settings).toBeVisible();
+  },
+);

@@ -98,6 +98,7 @@
     "test": "npm run test:tools && npm run test:electron && ng test editor --watch=false",
     "test:desktop": "npm run package && playwright test --config=e2e/playwright.desktop.config.ts",
     "test:e2e": "playwright test --config=e2e/playwright.config.ts",
+    "test:e2e:ci": "playwright test --config=e2e/playwright.ci.config.ts",
     "test:e2e:dev": "playwright test --config=e2e/playwright.dev.config.ts",
     "test:e2e:ui": "npm run test:e2e -- --ui",
     "test:electron": "vitest run --config=tools/vitest-electron.config.mts",

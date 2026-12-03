@@ -19,10 +19,45 @@ jobs:
     name: CI
     uses: RAMEN-Suite/ramen-workflows/.github/workflows/node-ci.yml@4d7ff68c07504c7b68a4f2b9ef2ae2062abc1239 # v0.2.11
     with:
-      e2e-script: test:e2e
       package-script: build
     permissions:
       contents: read # required for actions/checkout to fetch repo contents if this repo is private
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    env:
+      CI: "true"
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Test browsers
+        run: npm run test:e2e:ci
+      - name: Upload browser report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
 
   supply-chain:
     name: CI
@@ -42,7 +77,11 @@ jobs:
 
   build:
     name: Build and test the Pages site
-    needs: [node-ci, supply-chain, security]
+    timeout-minutes: 12
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    needs: [node-ci, e2e, supply-chain, security]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -63,14 +102,12 @@ jobs:
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      # Builds dist/web with the site's base path and runs the browser suite against exactly that build.
+      # Check the deployment base path against the exact artifact being published.
       - name: Build and test the site
         env:
           CI: "true"
           NORI_BASE_HREF: ${{ steps.pages.outputs.base_path }}
-        run: npm run test:e2e -- --project=chromium
+        run: npm run test:e2e -- --project=chromium --grep=@smoke
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:

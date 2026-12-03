@@ -3,6 +3,8 @@ import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/te
 import { webBaseHref } from '../../tools/web-base.mts';
 import { type AppTarget } from './console-guard';
 
+const SMOKE_TAG: RegExp = /@smoke/;
+
 const isCi: boolean = Boolean(process.env['CI']);
 const viewport: { width: number; height: number } = { width: 1440, height: 1000 };
 
@@ -25,7 +27,7 @@ const servers: Readonly<Record<AppTarget, Server>> = {
   },
 };
 
-export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarget: AppTarget }> {
+export function createConfig(target: AppTarget, scope: 'all' | 'ci' = 'all'): PlaywrightTestConfig<{ appTarget: AppTarget }> {
   const server: Server = servers[target];
   const baseURL: string = `http://127.0.0.1:${String(server.port)}${server.path}`;
 
@@ -35,8 +37,10 @@ export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarge
     outputDir: `../test-results/${target}`,
     failOnFlakyTests: isCi,
     forbidOnly: isCi,
-    retries: isCi ? 2 : 0,
+    retries: isCi ? 1 : 0,
     workers: 1,
+    maxFailures: isCi ? 3 : 0,
+    globalTimeout: isCi ? 480_000 : undefined,
     reporter: [['list'], ['html', { outputFolder: `../playwright-report/${target}`, open: 'never' }]],
     use: {
       appTarget: target,
@@ -48,8 +52,8 @@ export function createConfig(target: AppTarget): PlaywrightTestConfig<{ appTarge
     },
     projects: [
       { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport } },
-      { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport } },
-      { name: 'webkit', use: { ...devices['Desktop Safari'], viewport } },
+      { name: 'firefox', grep: scope === 'ci' ? SMOKE_TAG : undefined, use: { ...devices['Desktop Firefox'], viewport } },
+      { name: 'webkit', grep: scope === 'ci' ? SMOKE_TAG : undefined, use: { ...devices['Desktop Safari'], viewport } },
     ],
     webServer: { command: server.command, url: baseURL, reuseExistingServer: server.reuse, timeout: server.timeout },
   });

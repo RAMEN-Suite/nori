@@ -204,26 +204,30 @@ test('closes issue details without moving the close button or losing the selecte
     .toBeLessThan(1);
 });
 
-test('Escape closes issue details before closing model validation', async ({ page }: { page: Page }): Promise<void> => {
-  await importExample(page, 'validation-core-issues.json');
-  const dialog: Locator = page.getByRole('dialog', { name: 'Model validation', exact: true });
-  const issue: Locator = dialog.getByRole('region', { name: 'Issues', exact: true }).getByRole('button').first();
+test(
+  'Escape closes issue details before closing model validation',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    await importExample(page, 'validation-core-issues.json');
+    const dialog: Locator = page.getByRole('dialog', { name: 'Model validation', exact: true });
+    const issue: Locator = dialog.getByRole('region', { name: 'Issues', exact: true }).getByRole('button').first();
 
-  await issue.click();
-  const details: Locator = dialog.getByRole('complementary', { name: 'Issue details' });
+    await issue.click();
+    const details: Locator = dialog.getByRole('complementary', { name: 'Issue details' });
 
-  await expect(details).toBeVisible();
-  await details.getByRole('button', { name: 'Close issue details', exact: true }).focus();
-  await page.keyboard.press('Escape');
+    await expect(details).toBeVisible();
+    await details.getByRole('button', { name: 'Close issue details', exact: true }).focus();
+    await page.keyboard.press('Escape');
 
-  await expect(details).toHaveCount(0);
-  await expect(dialog).toBeVisible();
-  await expect(issue).toBeFocused();
+    await expect(details).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(issue).toBeFocused();
 
-  await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
 
-  await expect(dialog).toHaveCount(0);
-});
+    await expect(dialog).toHaveCount(0);
+  },
+);
 
 test('shows relationship errors inline until corrected and restores them with Undo', async ({
   page,

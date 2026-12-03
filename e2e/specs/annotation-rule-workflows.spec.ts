@@ -1,5 +1,6 @@
 import { type Locator, type Page } from '@playwright/test';
 
+import { tab } from '../support/keyboard';
 import { expect, test } from '../support/console-guard';
 import { createExample, openNode } from '../support/workspace';
 
@@ -144,7 +145,10 @@ test('creates, renames, reorders and duplicates annotation properties and refuse
 
   await renameShapeProperty(page, properties, 'note', 'remark');
   await expect(shapeProperty(page, properties, 'remark')).toBeVisible();
-  await properties.getByRole('button', { name: 'Reorder source', exact: true }).press('Alt+ArrowUp');
+  const reorder: Locator = properties.getByRole('button', { name: 'Reorder source', exact: true });
+
+  await expect(reorder).toBeEnabled();
+  await reorder.press('Alt+ArrowUp');
 
   await expectPropertyNames(properties, ['source', 'remark']);
   await shapeProperty(page, properties, 'remark').getByRole('button', { name: 'Duplicate property', exact: true }).click();
@@ -169,49 +173,50 @@ test('creates, renames, reorders and duplicates annotation properties and refuse
   ]);
 });
 
-test('pages vocabulary categories and adds a search result using only the keyboard', async ({
-  page,
-}: {
-  page: Page;
-}): Promise<void> => {
-  const editor: Locator = await openNode(page, 'Annotation');
+test(
+  'pages vocabulary categories and adds a search result using only the keyboard',
+  { tag: '@smoke' },
+  async ({ page }: { page: Page }): Promise<void> => {
+    const editor: Locator = await openNode(page, 'Annotation');
 
-  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
-  const categories: Locator = editor.getByRole('region', { name: 'Annotation vocabulary', exact: true });
-  const images: Locator = categories.getByRole('button', { name: 'Images & scans Figures & seals', exact: true });
+    await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+    const categories: Locator = editor.getByRole('region', { name: 'Annotation vocabulary', exact: true });
+    const images: Locator = categories.getByRole('button', { name: 'Images & scans Figures & seals', exact: true });
 
-  await expect(images).toHaveCount(0);
-  await categories.getByRole('button', { name: 'Next suggestions', exact: true }).focus();
-  await page.keyboard.press('Enter');
+    await expect(images).toHaveCount(0);
+    await categories.getByRole('button', { name: 'Next suggestions', exact: true }).focus();
+    await page.keyboard.press('Enter');
 
-  await expect(images).toBeVisible();
-  await page.keyboard.press('Shift+Tab');
+    await expect(images).toBeVisible();
+    await tab(page, 'backward');
 
-  await expect(images).toBeFocused();
-  await page.keyboard.press('Enter');
-  const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
-  const search: Locator = dialog.getByRole('searchbox', { name: 'Find an annotation type…', exact: true });
+    await expect(images).toBeFocused();
+    await page.keyboard.press('Enter');
+    const dialog: Locator = page.getByRole('dialog', { name: 'Annotation vocabulary', exact: true });
+    const search: Locator = dialog.getByRole('searchbox', { name: 'Find an annotation type…', exact: true });
 
-  await expect(dialog.getByRole('button', { name: 'Images & scans', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialog.getByRole('button', { name: 'Images & scans', exact: true })).toHaveAttribute('aria-pressed', 'true');
 
-  for (
-    let presses: number = 0;
-    presses < 40 && !(await search.evaluate((element: Element): boolean => element === document.activeElement));
-    presses++
-  )
-    await page.keyboard.press('Tab');
+    for (
+      let presses: number = 0;
+      presses < 40 && !(await search.evaluate((element: Element): boolean => element === document.activeElement));
+      presses++
+    )
+      await tab(page);
 
-  await expect(search).toBeFocused();
-  await page.keyboard.type('watermark');
-  await page.keyboard.press('Shift+Tab');
+    await expect(search).toBeFocused();
+    await page.keyboard.type('watermark');
+    await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeVisible();
+    await tab(page, 'backward');
 
-  await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeFocused();
-  await page.keyboard.press('Enter');
+    await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
 
-  await expect(dialog.getByRole('button', { name: 'Added: watermark', exact: true })).toBeDisabled();
-  await page.keyboard.press('Escape');
+    await expect(dialog.getByRole('button', { name: 'Added: watermark', exact: true })).toBeDisabled();
+    await page.keyboard.press('Escape');
 
-  await expect(dialog).toHaveCount(0);
-  await expect(images).toBeFocused();
-  await expect(editor.getByRole('button', { name: 'watermark', exact: true })).toBeVisible();
-});
+    await expect(dialog).toHaveCount(0);
+    await expect(images).toBeFocused();
+    await expect(editor.getByRole('button', { name: 'watermark', exact: true })).toBeVisible();
+  },
+);
