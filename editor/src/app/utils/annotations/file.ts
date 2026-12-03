@@ -1,10 +1,10 @@
 import { ModelRef, ModelNames, type Node, type DataType, type DataTypeSuggestion, type Model } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel, RamenModelFormat, type AnnotationShape, type RamenFile } from '@ramen-suite/core/ramen';
 
-import { dataTypeDefinition, type TransferDataType } from './annotation-data-types';
-import { annotationDefinitions, type AnnotationDefinitions } from './annotation-definitions';
-import { applyAnnotationImport } from './annotation-import';
-import { availableName } from './model-names';
+import { dataTypeDefinition, type TransferDataType } from './data-types';
+import { annotationDefinitions, type AnnotationDefinitions } from './definitions';
+import { applyAnnotationImport } from './import';
+import { availableName } from '../model-names';
 
 /** Exports a regular RAMEN vocabulary, with fresh identities and no source-specific relationships. */
 export function writeAnnotationFile(

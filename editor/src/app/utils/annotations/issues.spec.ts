@@ -1,8 +1,8 @@
 import { type Diagnostic } from '@ramen-suite/core/model';
 import { expect, it } from 'vitest';
 
-import { annotationIssues } from './annotation-issues';
-import { type ValidationFinding } from './validation-findings';
+import { annotationIssues } from './issues';
+import { type ValidationFinding } from '../validation-findings';
 
 function finding(guidance: string, section: string, modelId: string = 'model'): ValidationFinding {
   const diagnostic: Diagnostic = {

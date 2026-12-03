@@ -12,7 +12,7 @@ import {
   planAnnotationPropertySharing,
   type AnnotationPropertySharingPlan,
   type SharedAnnotationProperty,
-} from '../../../utils/annotation-property-sharing';
+} from '../../../utils/annotations/property-sharing';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../view/components/dialogs/confirmation/confirmation.dialog';
 import { type ModelRecord } from '../../../models/model-record';
 

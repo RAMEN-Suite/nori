@@ -94,7 +94,7 @@ import { InteractionStateService } from '../../../../../services/interaction/int
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
-import { annotationIssues, type AnnotationIssues } from '../../../../../utils/annotation-issues';
+import { annotationIssues, type AnnotationIssues } from '../../../../../utils/annotations/issues';
 import { groupBy, updateSetMembership } from '../../../../../utils/collections';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../dialogs/confirmation/confirmation.dialog';

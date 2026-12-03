@@ -2,9 +2,9 @@ import { ModelFactory, type Attribute, type Classifier, type Model } from '@rame
 import { RAMEN_ELEMENT, RamenModel, RamenFiles, type AnnotationShape, type RamenFile } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
-import { type DataTypeOption } from './data-type-options';
-import { importAnnotationProperties, missingAnnotationTypes, type AnnotationDefinitions } from './annotation-definitions';
-import { readAnnotationFile, writeAnnotationFile } from './annotation-file';
+import { type DataTypeOption } from '../data-type-options';
+import { importAnnotationProperties, missingAnnotationTypes, type AnnotationDefinitions } from './definitions';
+import { readAnnotationFile, writeAnnotationFile } from './file';
 
 const types: readonly DataTypeOption[] = [
   { label: 'Date', value: 'target-date' },

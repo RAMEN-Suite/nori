@@ -1,4 +1,4 @@
-import { type FindingTarget, type ValidationFinding } from './validation-findings';
+import { type FindingTarget, type ValidationFinding } from '../validation-findings';
 
 export interface AnnotationIssues {
   readonly all: readonly string[];

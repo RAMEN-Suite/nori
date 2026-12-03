@@ -44,6 +44,7 @@ function definition(attribute: Attribute): string {
     ext: attribute.ext ?? {},
   });
 }
+
 function qualifiedProperty(attribute: Attribute, modelId: string): Attribute {
   const builtin: boolean = Object.values(DataTypes).some(
     (type: 'String' | 'Boolean' | 'Integer' | 'Float' | 'Object'): boolean => type === attribute.typeId,
@@ -51,6 +52,8 @@ function qualifiedProperty(attribute: Attribute, modelId: string): Attribute {
 
   return { ...attribute, typeId: builtin ? attribute.typeId : qualify(attribute.typeId, modelId) };
 }
+
+/** Creates a shared property; requires a data type and defaults to optional single values. */
 export function sharedAttributeDefinition(input: AttributeInput): Attribute {
   if (!input.typeId) throw new Error('Select a data type for the shared property.');
 
@@ -60,6 +63,8 @@ export function sharedAttributeDefinition(input: AttributeInput): Attribute {
     bounds: input.bounds ?? { lowerBound: 0, upperBound: 1 },
   });
 }
+
+/** Works out which properties an annotation type shares with related shapes and which it inherits. */
 export function planAnnotationPropertySharing(
   draft: RamenModel,
   nodeId: string,

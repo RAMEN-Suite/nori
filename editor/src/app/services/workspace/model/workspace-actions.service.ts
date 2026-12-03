@@ -40,10 +40,10 @@ import {
 } from '@ramen-suite/core/ramen';
 import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
-import { applyAnnotationImport, annotationTypeConflicts } from '../../../utils/annotation-import';
+import { applyAnnotationImport, annotationTypeConflicts } from '../../../utils/annotations/import';
 import { yieldToBrowser } from '../../../utils/browser-tasks';
-import { type TransferAnnotation } from '../../../utils/annotation-definitions';
-import { type TransferDataType } from '../../../utils/annotation-data-types';
+import { type TransferAnnotation } from '../../../utils/annotations/definitions';
+import { type TransferDataType } from '../../../utils/annotations/data-types';
 import { FieldValidationError } from '../../../models/field-validation-error';
 import { NameConflictError } from '../../../models/name-conflict-error';
 import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/model-record';
@@ -55,7 +55,7 @@ import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '.
 import { builtinType, isValueRule } from '../../../utils/value-rules';
 import { validationGuidance } from '../../../utils/validation-guidance';
 import { introducedValidationIssues } from '../../../utils/validation-changes';
-import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotation-property-sharing';
+import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotations/property-sharing';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;

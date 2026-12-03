@@ -5,9 +5,9 @@ import { type Attribute, type Classifier, type Node } from '@ramen-suite/core/mo
 import { RAMEN_ELEMENT, RamenModel, type RamenFile, type AnnotationShape } from '@ramen-suite/core/ramen';
 
 import { createCorrespondenceModel } from '../../editor/src/app/examples/correspondence';
-import { readAnnotationFile } from '../../editor/src/app/utils/annotation-file';
-import { type AnnotationDefinitions, type TransferAnnotation } from '../../editor/src/app/utils/annotation-definitions';
-import { applyAnnotationImport } from '../../editor/src/app/utils/annotation-import';
+import { readAnnotationFile } from '../../editor/src/app/utils/annotations/file';
+import { type AnnotationDefinitions, type TransferAnnotation } from '../../editor/src/app/utils/annotations/definitions';
+import { applyAnnotationImport } from '../../editor/src/app/utils/annotations/import';
 import { expect, test } from '../support/console-guard';
 import { createExample, createProject, openNode } from '../support/workspace';
 

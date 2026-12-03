@@ -33,14 +33,14 @@ import { Button, List, ListItemTemplate, Message, Spinner } from '@sushi-kit/ang
 import { type Attribute, type DataType, type DataTypeSuggestion, type Model } from '@ramen-suite/core/model';
 import { RamenModelFormat, type RamenFile, type AnnotationShape } from '@ramen-suite/core/ramen';
 
-import { readAnnotationFile, writeAnnotationFile } from '../../../../utils/annotation-file';
+import { readAnnotationFile, writeAnnotationFile } from '../../../../utils/annotations/file';
 import {
   type AnnotationDefinitions,
   type TransferAnnotation,
   missingAnnotationTypes,
-} from '../../../../utils/annotation-definitions';
-import { dataTypeDefinition, type TransferDataType } from '../../../../utils/annotation-data-types';
-import { annotationTypeConflicts } from '../../../../utils/annotation-import';
+} from '../../../../utils/annotations/definitions';
+import { dataTypeDefinition, type TransferDataType } from '../../../../utils/annotations/data-types';
+import { annotationTypeConflicts } from '../../../../utils/annotations/import';
 import { type DataTypeOption, dataTypeOptions } from '../../../../utils/data-type-options';
 import { exportFileName } from '../../../../utils/model-names';
 import { type NodeDefinition } from '../../../../models/workspace-details';
@@ -52,6 +52,7 @@ import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.
 import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { SearchFieldComponent } from '../../shared/search-field/search-field.component';
 import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { readJsonFile, takeChosenFile } from '../../../../utils/file-input';
 
 interface TransferRow {
   readonly annotation: TransferAnnotation;
@@ -334,10 +335,7 @@ export class AnnotationTransferDialog {
   protected async read(event: Event): Promise<void> {
     if (!(event.target instanceof HTMLInputElement)) return;
 
-    const file: File | undefined = event.target.files?.[0];
-
-    event.target.value = '';
-    await this.readFile(file);
+    await this.readFile(takeChosenFile(event.target));
   }
 
   private async readFile(file: File | undefined): Promise<void> {
@@ -351,7 +349,7 @@ export class AnnotationTransferDialog {
     this.completed.set(new Set());
 
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      const parsed: unknown = await readJsonFile(file);
 
       if (request === this.readRequest && this.isCurrent()) this.file.set(readAnnotationFile(parsed));
     } catch {

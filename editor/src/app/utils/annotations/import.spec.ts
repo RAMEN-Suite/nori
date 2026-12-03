@@ -10,10 +10,10 @@ import {
 import { RAMEN_ELEMENT, RamenModel, type RamenFile, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
-import { exportDataType, sameDataType, type TransferDataType } from './annotation-data-types';
-import { readAnnotationFile, writeAnnotationFile } from './annotation-file';
-import { type AnnotationDefinitions, type TransferAnnotation } from './annotation-definitions';
-import { annotationTypeConflicts, applyAnnotationImport } from './annotation-import';
+import { exportDataType, sameDataType, type TransferDataType } from './data-types';
+import { readAnnotationFile, writeAnnotationFile } from './file';
+import { type AnnotationDefinitions, type TransferAnnotation } from './definitions';
+import { annotationTypeConflicts, applyAnnotationImport } from './import';
 
 const status: TransferDataType = {
   name: 'EditorialStatus',

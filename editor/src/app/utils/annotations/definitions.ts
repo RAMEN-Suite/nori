@@ -8,8 +8,8 @@ import {
   sameDataType,
   type TransferConstraint,
   type TransferDataType,
-} from './annotation-data-types';
-import { type DataTypeOption } from './data-type-options';
+} from './data-types';
+import { type DataTypeOption } from '../data-type-options';
 
 export type TransferProperty = Omit<Attribute, 'id' | 'typeId' | 'ext' | 'constraints'> & {
   readonly type: string;
@@ -64,6 +64,7 @@ function collectDataType(types: Map<string, TransferDataType>, definition: DataT
   types.set(key, type);
 }
 
+/** Lists property types of an annotation that match no single available data type by name. */
 export function missingAnnotationTypes(annotation: TransferAnnotation, types: readonly DataTypeOption[]): readonly string[] {
   return [
     ...new Set(
@@ -82,6 +83,10 @@ function resolveType(name: string, types: readonly DataTypeOption[]): string | u
   return matches.length === 1 ? matches[0]?.value : undefined;
 }
 
+/**
+ * Creates model properties for a transferred annotation, resolving types by name.
+ * Throws `editor.shapes.transfer.missingTypes` when a type cannot be resolved.
+ */
 export function importAnnotationProperties(
   annotation: TransferAnnotation,
   types: readonly DataTypeOption[],

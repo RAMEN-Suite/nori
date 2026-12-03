@@ -20,7 +20,7 @@ import {
 import { RAMEN_ELEMENT, RamenModel, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { beforeEach, expect, it, vi, type MockInstance } from 'vitest';
 
-import { planAnnotationPropertySharing, type SharedAnnotationProperty } from '../../../utils/annotation-property-sharing';
+import { planAnnotationPropertySharing, type SharedAnnotationProperty } from '../../../utils/annotations/property-sharing';
 import { type ModelRecord } from '../../../models/model-record';
 import { WorkspaceStore } from '../../../states/workspace.store';
 import { InteractionStateService } from '../../interaction/interaction-state.service';

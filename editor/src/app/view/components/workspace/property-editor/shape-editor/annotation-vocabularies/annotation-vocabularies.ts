@@ -45,6 +45,7 @@ export const VOCABULARY_REFERENCES: Readonly<Record<VocabularyId, VocabularyRefe
   cidoc: { name: 'CIDOC CRM', version: '7.1.3', sourceUrl: 'https://cidoc-crm.org/html/cidoc_crm_v7.1.3.html' },
 };
 
+/** Returns the text in the given language, falling back to English. */
 export function localizedText(text: LocalizedText | undefined, language: string): string {
   return text?.[Languages.isSupported(language) ? language : 'en'] ?? text?.en ?? '';
 }

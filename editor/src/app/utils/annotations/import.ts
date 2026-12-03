@@ -16,14 +16,15 @@ import {
   sameDataType,
   type TransferDataType,
   type TransferLiteral,
-} from './annotation-data-types';
-import { importAnnotationProperties, type TransferAnnotation, type TransferProperty } from './annotation-definitions';
-import { type DataTypeOption } from './data-type-options';
+} from './data-types';
+import { importAnnotationProperties, type TransferAnnotation, type TransferProperty } from './definitions';
+import { type DataTypeOption } from '../data-type-options';
 
 function sameName(left: string, right: string): boolean {
   return ModelNames.foldClassifierName(left) === ModelNames.foldClassifierName(right);
 }
 
+/** Picks the bundled data types that the annotation properties refer to. */
 export function requiredAnnotationTypes(
   annotation: TransferAnnotation,
   types: readonly TransferDataType[],
@@ -33,6 +34,7 @@ export function requiredAnnotationTypes(
   );
 }
 
+/** Names bundled data types that clash with an existing type of the same name or match several. */
 export function annotationTypeConflicts(
   annotation: TransferAnnotation,
   bundled: readonly TransferDataType[],

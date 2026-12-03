@@ -17,6 +17,7 @@ export type TransferDataType = Omit<DataType, 'id' | 'kind' | 'ext' | 'constrain
   readonly literals?: readonly TransferLiteral[];
 };
 
+/** Copies constraints for a transfer file, without model IDs or extensions. */
 export function exportConstraints(constraints: readonly Constraint[] | undefined): readonly TransferConstraint[] | undefined {
   return constraints?.map((constraint: Constraint): TransferConstraint => {
     const { id: _id, ext: _ext, ...fields }: Constraint = constraint;
@@ -25,6 +26,7 @@ export function exportConstraints(constraints: readonly Constraint[] | undefined
   });
 }
 
+/** Turns transferred constraints back into model constraints with fresh IDs. */
 export function restoreConstraints(constraints: readonly TransferConstraint[] | undefined): Constraint[] | undefined {
   return constraints?.map((constraint: TransferConstraint): Constraint => ({
     ...structuredClone(constraint),
@@ -32,6 +34,7 @@ export function restoreConstraints(constraints: readonly TransferConstraint[] | 
   }));
 }
 
+/** Copies a data type for a transfer file, without IDs, kind or extensions. */
 export function exportDataType(type: DataType): TransferDataType {
   const { id: _id, kind: _kind, ext: _ext, constraints, literals, ...fields }: DataType = type;
 
@@ -84,6 +87,7 @@ function canonicalValue(value: unknown): unknown {
   );
 }
 
+/** Finds the data type a suggestion points to in the loaded models. */
 export function dataTypeDefinition(suggestion: DataTypeSuggestion, models: readonly Model[]): DataType | undefined {
   const model: Model | undefined = models.find((item: Model): boolean => item.id === suggestion.modelId);
 
