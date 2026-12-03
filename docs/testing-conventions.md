@@ -74,7 +74,7 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | Prio | Scenario                                                                                                                          |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------- |
 | P1   | ✅ Rename a node in the node dialog; the new name survives reload and the old one is gone                                         |
-| P1   | Refine a base node from Base nodes; the refinement appears in Refinements and on the canvas                                       |
+| P1   | ✅ Refine a base node from Base nodes; the refinement appears in Refinements and on the canvas                                    |
 | P1   | Create a level above the current one, switch to it and refine a node from the level below                                         |
 | P1   | ✅ Connect two nodes with the connect tool and see the edge after reload (keyboard path; ambiguous relation choice still planned) |
 | P1   | ✅ Remove a node that has relations; the confirmation lists them, cancel keeps everything, confirm removes node and edges         |
@@ -186,6 +186,7 @@ Import these from `editor/src/testing/` instead of writing local copies:
 
 | Helper                          | Use it for                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------ |
+| `createTestWorkspace()`         | Real Core/store state with stubbed project persistence and routing             |
 | `provideEnglishTranslations()`  | Real English labels in rendered components; add it to `providers`              |
 | `requireElement(host, sel, T)`  | Querying the DOM with a type check and a readable failure                      |
 | `typeInto(host, sel, value)`    | Changing a text control the way a user would                                   |
@@ -196,16 +197,18 @@ Add a helper here once a second spec needs the same setup.
 
 ## Coverage map
 
-| Area                                         | Covered by                                                                                                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `removal-review.service.spec.ts`, `data-type-*.spec.ts`                                          |
-| Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                 |
-| Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                             |
-| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabulary-categories`, `vocabulary-terms`, `annotation-preset-input`       |
-| Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`   |
-| Graph                                        | `model-graph` (canvas and neighbourhood projection)                                                                                   |
-| Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar` |
-| Translations                                 | `translations.spec.ts` (keys and placeholders match English)                                                                          |
+| Area                                         | Covered by                                                                                                                                                           |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `model-history.service.spec.ts`, `workspace.store.spec.ts`, `removal-review.service.spec.ts`, `data-type-*.spec.ts`             |
+| Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                                                |
+| Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                                                            |
+| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies.component`, `annotation-vocabulary-categories`, `vocabulary-terms`, `annotation-preset-input` |
+| Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`                                  |
+| Graph                                        | `model-graph` (canvas and neighbourhood projection)                                                                                                                  |
+| Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar`, `empty-state`                 |
+| Translations                                 | `translations.spec.ts` (catalogue parity), `tools/check-translations` (source key references), translated workspace-error tests                                      |
+
+The source-key check runs with `npm run lint:i18n` as part of linting. It checks full literal keys and the namespace of composed keys. Use explicit key maps for finite choices (for example property-count labels); runtime suffixes still need targeted tests. Catalogue parity also checks placeholders in every language.
 
 Known gaps, in order of value:
 

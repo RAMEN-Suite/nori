@@ -24,6 +24,9 @@ test('refines a node from the current level through the base-node catalogue', as
     refinements.getByRole('list', { name: 'Text', exact: true }).getByRole('button', { name: 'Paragraph', exact: true }),
   ).toBeVisible();
   await expect(refinements.getByRole('listitem')).toHaveCount(7);
+  await expect(
+    page.getByRole('region', { name: 'Model graph', exact: true }).getByRole('button', { name: 'Paragraph, Text', exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Undo change', exact: true })).toBeEnabled();
   await page.reload();
 
@@ -31,4 +34,7 @@ test('refines a node from the current level through the base-node catalogue', as
     refinements.getByRole('list', { name: 'Text', exact: true }).getByRole('button', { name: 'Paragraph', exact: true }),
   ).toBeVisible();
   await expect(local.getByRole('button', { name: 'Paragraph', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Model graph', exact: true }).getByRole('button', { name: 'Paragraph, Text', exact: true }),
+  ).toBeVisible();
 });

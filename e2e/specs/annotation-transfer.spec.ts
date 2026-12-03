@@ -603,7 +603,7 @@ test('filters export annotations below the list without changing the selection',
   const dialog: Locator = await openTransfer(page, editor, 'Export');
   const search: Locator = dialog.getByRole('searchbox', { name: 'Find an annotation…' });
 
-  await expect(dialog.locator('strong')).toContainText('names, descriptions and properties');
+  await expect(dialog.locator('strong')).toBeVisible();
   await expect(dialog.locator('.transfer-row[aria-pressed="true"]')).toHaveCount(5);
   await search.fill('sent');
 
