@@ -4,9 +4,7 @@ These rules keep the code base predictable: the same problem is solved the same 
 
 Write code, comments and technical docs in British English. Keep stored keys, translation keys and external APIs stable unless a migration handles them.
 
-## Shared baseline with RAMEN Core
-
-The shared TypeScript and testing rules below follow RAMEN Core's [contributor conventions](https://github.com/RAMEN-Suite/ramen-core/blob/e2631511e172161d77e8d2cc1ee29832955b61c4/CONTRIBUTING.md#coding-and-testing-conventions), checked against Core commit `e263151`. Keep this baseline in the repository so contributors do not need a neighbouring Core checkout.
+## Principles
 
 - Use strict TypeScript, explicit types, British English, ESLint and Prettier; avoid `any`, non-null assertions and suppression comments.
 - Prefer domain names, small methods, early returns and blank lines between semantic blocks.
@@ -16,7 +14,7 @@ The shared TypeScript and testing rules below follow RAMEN Core's [contributor c
 - Test public workflows and meaningful failures. Assert diagnostic codes and paths where they are a contract, and cover both accepted and rejected inputs.
 - Keep generated output outside version control and use scoped Conventional Commits.
 
-Core's library-specific rules are adapted deliberately: Nori uses Angular's extensionless source imports and kebab-case files, allows framework and persistence adapters in the application, and uses the `editor`, `desktop`, `tools`, `deps` and `release` commit scopes. Callback parameters are explicitly typed in application code and tests, including destructured parameters. The application-specific rules below extend this baseline.
+Use Angular's extensionless source imports and kebab-case files. Framework and persistence adapters belong in their owning application layer. Commit scopes are `editor`, `desktop`, `tools`, `deps` and `release`.
 
 ## Files and naming
 
@@ -63,7 +61,7 @@ Core's library-specific rules are adapted deliberately: Nori uses Angular's exte
 | Name conversion and validation         | Core's `ModelNames`                                                                               |
 | Focus rings, list rows, chips          | `styles/_interaction.scss`, `_surface-list.scss`, `_editor-list.scss`, `_relationship-chips.scss` |
 
-When you copy markup or logic a second time, extract it. If the pattern would help other RAMEN tools, propose it for Sushi rather than keeping a Nori-only variant.
+When you copy markup or logic a second time, extract it into a shared component or helper.
 
 ## UI and styles
 

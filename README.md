@@ -29,7 +29,7 @@ npm run start:editor   # browser editor on http://localhost:4200
 npm start              # desktop app (Electron) against the dev server
 ```
 
-Run `npm run verify:e2e` before review. It runs lint, formatting, type checks, unit tests, both builds and the browser workflows. Install the browsers once with `npx playwright install chromium firefox webkit`.
+Before review, run `npm run verify` and `npm run test:e2e:ci`. For the full three-browser suite, use `npm run verify:e2e`. Install browsers once with `npx playwright install chromium firefox webkit`.
 
 ## Repository layout
 

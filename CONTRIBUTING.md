@@ -30,10 +30,11 @@ Nori is an application: `editor/` owns the Angular UI and local projects, `elect
 3. Change implementation, documentation, translations and meaningful tests together. Preserve unrelated work and stored data formats.
 4. Run the narrowest relevant check while editing. For bugs, establish a regression that fails with the old behaviour.
 5. Exercise the changed flow with keyboard input, cancellation and reload where persistence matters. Native IPC and signing need separate desktop checks; a browser test cannot prove them.
-6. Run the handoff gate before review:
+6. Run the normal checks before review; use `verify:e2e` for the full three-browser suite before release or after shared interaction changes:
 
 ```sh
-npm run verify:e2e
+npm run verify
+npm run test:e2e:ci
 ```
 
 ## Commands
@@ -45,6 +46,7 @@ npm run verify:e2e
 | `npm run start:network`                    | Browser access on the same trusted network                               |
 | `npm test` / `npm run test:watch`          | Unit tests                                                               |
 | `npm run build:web`                        | GitHub Pages build in `dist/web/` (base path from `NORI_BASE_HREF`)      |
+| `npm run test:e2e:ci`                      | Full Chromium suite plus Firefox/WebKit smoke checks                     |
 | `npm run test:e2e` / `npm run test:e2e:ui` | Browser workflows against the Pages build                                |
 | `npm run test:e2e:dev`                     | Browser workflows against the development server                         |
 | `npm run lint:fix` / `npm run format:fix`  | Apply supported lint fixes and formatting                                |
@@ -74,7 +76,7 @@ fix(editor): preserve annotation fields when cancelling a review
 - Scopes: `editor`, `desktop`, `tools`, `deps`, `release`; combine scopes for a change spanning layers.
 - Keep commits focused and use the same convention for pull request titles.
 
-The local commit hook checks commit messages after `npm run prepare`. CI checks the application, configuration and browser workflows. Commit messages, pull request titles and workflow linting use the same pinned shared RAMEN Suite workflows as Sushi Angular (0.2.11). Nori does not currently generate a changelog from commit types.
+The local commit hook checks commit messages after `npm run prepare`. CI checks commit messages, pull request titles, application code, configuration and browser workflows. Nori does not currently generate a changelog from commit types.
 
 ## Review checklist
 
