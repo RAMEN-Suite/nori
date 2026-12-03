@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 import { type Model } from '@ramen-suite/core/model';
 import { RamenModel } from '@ramen-suite/core/ramen';
 
+import { provideTestConfirmation } from './dialogs';
 import { provideEnglishTranslations } from './translations';
 import { type ModelRecord } from '../app/models/model-record';
 import { WorkspaceStore } from '../app/states/workspace.store';
@@ -39,6 +40,7 @@ export function createTestWorkspace(): TestWorkspace {
   TestBed.configureTestingModule({
     providers: [
       provideEnglishTranslations(),
+      provideTestConfirmation(),
       {
         provide: ProjectService,
         useValue: {

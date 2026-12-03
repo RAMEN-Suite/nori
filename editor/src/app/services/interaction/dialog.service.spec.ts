@@ -3,12 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
 import { beforeEach, expect, it } from 'vitest';
 
+import { provideTestConfirmation } from '../../../testing/dialogs';
 import { InteractionBlockedError } from '../../models/interaction-blocked-error';
 import { DialogService } from './dialog.service';
 
 beforeEach((): void => {
   TestBed.configureTestingModule({
-    providers: [{ provide: TranslocoService, useValue: { translate: (key: string): string => key } }],
+    providers: [provideTestConfirmation(), { provide: TranslocoService, useValue: { translate: (key: string): string => key } }],
   });
 });
 

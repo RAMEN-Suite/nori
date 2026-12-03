@@ -5,12 +5,13 @@ import { TranslocoService } from '@jsverse/transloco';
 
 import { errorMessage } from '../../utils/error-message';
 import {
+  type ConfirmationDialog,
   type ConfirmationButton,
   type ConfirmationOptions,
 } from '../../view/components/dialogs/confirmation/confirmation.dialog';
 
 /** Supplied by the application, keeping dialog state independent of dialog components. */
-export const CONFIRMATION_DIALOG: InjectionToken<Type<unknown>> = new InjectionToken('Nori confirmation dialog');
+export const CONFIRMATION_DIALOG: InjectionToken<Type<ConfirmationDialog>> = new InjectionToken('Nori confirmation dialog');
 
 export type DialogSize = 'compact' | 'form' | 'settings' | 'edit';
 
@@ -54,7 +55,7 @@ function dialogLayout(component: Type<unknown>, options: DialogOptions): DialogO
 /** Owns the active dialog and its pending/error state. */
 @Injectable({ providedIn: 'root' })
 export class DialogService {
-  private readonly confirmation: Type<unknown> | null = inject(CONFIRMATION_DIALOG, { optional: true });
+  private readonly confirmation: Type<ConfirmationDialog> = inject(CONFIRMATION_DIALOG);
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly closed: Subject<OpenDialog> = new Subject();
   public readonly current: WritableSignal<OpenDialog | null> = signal(null);
@@ -92,8 +93,6 @@ export class DialogService {
     options: ConfirmationOptions,
     presentation: Pick<DialogOptions, 'closeOnBackdrop' | 'headerKey'> = {},
   ): DialogRef {
-    if (!this.confirmation) throw new Error('No confirmation dialog has been registered.');
-
     return this.open(this.confirmation, {
       ...presentation,
       size: 'compact',

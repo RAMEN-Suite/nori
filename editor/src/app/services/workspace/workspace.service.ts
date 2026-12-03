@@ -2,7 +2,7 @@ import { computed, inject, Injectable, type Signal } from '@angular/core';
 
 import { ProjectService } from '../projects/project.service';
 import { WorkspaceStore } from '../../states/workspace.store';
-import { WorkspaceQueriesService } from './model/workspace-queries.service';
+import { WorkspaceQueriesService } from './queries/workspace-queries.service';
 import { WorkspaceActionsService } from './model/workspace-actions.service';
 
 export interface WorkspaceContext {

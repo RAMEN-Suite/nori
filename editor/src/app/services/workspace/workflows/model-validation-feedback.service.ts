@@ -19,7 +19,7 @@ import { type ModelDiagnosticsDialog as DiagnosticsDialog } from '../../../view/
 import { ActionFeedbackService, type ActionFeedbackOptions } from '../../interaction/action-feedback.service';
 import { DialogService } from '../../interaction/dialog.service';
 import { ProjectService } from '../../projects/project.service';
-import { WorkspaceQueriesService } from '../model/workspace-queries.service';
+import { WorkspaceQueriesService } from '../queries/workspace-queries.service';
 import { ValidationBrowserService } from './validation-browser.service';
 
 type ValidationCopy = Pick<ActionFeedbackOptions, 'title' | 'description' | 'label'>;

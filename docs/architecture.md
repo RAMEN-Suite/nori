@@ -26,22 +26,22 @@ Every change follows these steps in `WorkspaceActionsService`. Undo and redo use
 
 Paths start at `editor/src/app/`.
 
-| Location                 | Responsibility                                                                                                                   |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `app.*`, `app.routes.ts` | Bootstrap, providers and hash routes (`#/`, `#/start`, `#/open`, `#/ws/:project/:level[/:node \| /relation/:id]`)                |
-| `app.database.ts`        | Dexie schema and migrations                                                                                                      |
-| `models/`                | Plain interfaces and error types shared across layers                                                                            |
-| `states/`                | Root signal stores: application preferences, window title and the loaded workspace                                               |
-| `services/projects/`     | Project selection, persistence and repository access                                                                             |
-| `services/workspace/`    | `model/` commands, queries and history; `editing/` node, property, relation and graph workflows; `workflows/` multi-step reviews |
-| `services/interaction/`  | Dialogs, notifications, action feedback, shortcuts, navigation and the mutation guard                                            |
-| `services/persistence/`  | File export and local storage                                                                                                    |
-| `utils/`                 | Pure helpers without Angular dependencies; most have a spec beside them                                                          |
-| `directives/`            | Small reusable behaviours: tooltips, autoselect, external links, scroll hints, refinement chips                                  |
-| `i18n/`                  | `en`, `de`, `es`, `fr` and `it` catalogues and the loader                                                                        |
-| `examples/`              | The correspondence example model offered when a project is created                                                               |
-| `view/screens/`          | Routed pages: home, project entry and the workspace                                                                              |
-| `view/components/`       | Everything else, grouped by area (table below)                                                                                   |
+| Location                 | Responsibility                                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app.*`, `app.routes.ts` | Bootstrap, providers and hash routes (`#/`, `#/start`, `#/open`, `#/ws/:project/:level[/:node \| /relation/:id]`)                                                 |
+| `app.database.ts`        | Dexie schema and migrations                                                                                                                                       |
+| `models/`                | Plain interfaces and error types shared across layers                                                                                                             |
+| `states/`                | Root signal stores: application preferences, window title and the loaded workspace                                                                                |
+| `services/projects/`     | Project selection, persistence and repository access                                                                                                              |
+| `services/workspace/`    | `model/` commands and history; `queries/` derived workspace information; `editing/` node, property, relation and graph workflows; `workflows/` multi-step reviews |
+| `services/interaction/`  | Dialogs, notifications, action feedback, shortcuts, navigation and the mutation guard                                                                             |
+| `services/persistence/`  | File export and local storage                                                                                                                                     |
+| `utils/`                 | Pure helpers without Angular dependencies; most have a spec beside them                                                                                           |
+| `directives/`            | Small reusable behaviours: tooltips, autoselect, external links, scroll hints, refinement chips                                                                   |
+| `i18n/`                  | `en`, `de`, `es`, `fr` and `it` catalogues and the loader                                                                                                         |
+| `examples/`              | The correspondence example model offered when a project is created                                                                                                |
+| `view/screens/`          | Routed pages: home, project entry and the workspace                                                                                                               |
+| `view/components/`       | Everything else, grouped by area (table below)                                                                                                                    |
 
 ### View components
 
@@ -118,7 +118,7 @@ Application-owned failures use `OperationError` with a translation key. Feedback
 
 ## Dialog integration
 
-`DialogService.confirm()` applies the shared confirmation defaults; `confirmAndWait()` also waits for the native close event and returns whether an action completed. The application registers `CONFIRMATION_DIALOG`, keeping dialog state independent of component imports. Use the named size presets for edit, compact and settings windows.
+`DialogService.confirm()` applies the shared confirmation defaults; `confirmAndWait()` also waits for the native close event and returns whether an action completed. The application must register the concretely typed `CONFIRMATION_DIALOG`; a missing provider fails when dialog state is created. The component is imported only as a type by the service, avoiding a runtime import cycle. Use the named size presets for edit, compact and settings windows.
 
 Validation navigation and feedback live in `services/workspace/workflows/`; model commands and diagnostic presentation remain in `model/`.
 
