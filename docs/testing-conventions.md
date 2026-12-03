@@ -103,25 +103,30 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 
 ### Annotations
 
-| Prio | Scenario                                                                                                                 |
-| ---- | ------------------------------------------------------------------------------------------------------------------------ |
-| P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                                  |
-| P1   | ✅ Add an annotation from the Nori vocabulary; it arrives with its properties and survives reload                        |
-| P1   | ✅ Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing |
-| P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                       |
-| P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                     |
-| P3   | Vocabulary search and category paging work by keyboard                                                                   |
+| Prio | Scenario                                                                                                                      |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- |
+| P1   | ✅ Edit annotation targets and open a target node through its chip, with Back available                                       |
+| P1   | ✅ Add an annotation from the Nori vocabulary; it arrives with its properties and survives reload                             |
+| P1   | ✅ Share a property between two shapes; when definitions differ, the confirmation explains it and cancel changes nothing      |
+| P2   | Add, edit and remove an annotation rule; the last target cannot be removed and the reason is shown                            |
+| P2   | Shape properties: create, rename, reorder and duplicate; a conflicting name offers the review action                          |
+| P3   | Vocabulary search and category paging work by keyboard                                                                        |
+| P2   | ✅ Export selected annotations and import them into another project; replacements & bundled data types are one undo step each |
+| P2   | ✅ An invalid or foreign annotation file is rejected inside the drop zone; conflicting data types block the import            |
+| P2   | ✅ Remove all local annotations after confirmation; inherited annotations remain and one Undo restores them                   |
 
 ### Validation, history and keyboard
 
-| Prio | Scenario                                                                                                                     |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
-| P1   | Import a semantically invalid model; the validation button shows the error count and the diagnostics list the finding        |
-| P1   | Undo and redo a cascaded deletion as one step (node with relations and properties)                                           |
-| P2   | Node-local undo in the node editor only affects that node; the global undo still sees the other change                       |
-| P2   | Every tool bar command works through its default shortcut; a reassigned shortcut works after reload and the old key does not |
-| P2   | Dialogs trap focus, close with Escape and return focus to the control that opened them                                       |
-| P3   | Workspace flows are usable with keyboard only (Tab order through panels, Enter and Escape in inline editors)                 |
+| Prio | Scenario                                                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| P1   | Import a semantically invalid model; the validation button shows the error count and the diagnostics list the finding                    |
+| P1   | ✅ Open a finding from model validation at the affected property, data type, relationship or annotation; the selection is kept on return |
+| P2   | ✅ A name conflict names the existing node or data type and opens it without changing either                                             |
+| P1   | Undo and redo a cascaded deletion as one step (node with relations and properties)                                                       |
+| P2   | Node-local undo in the node editor only affects that node; the global undo still sees the other change                                   |
+| P2   | Every tool bar command works through its default shortcut; a reassigned shortcut works after reload and the old key does not             |
+| P2   | Dialogs trap focus, close with Escape and return focus to the control that opened them                                                   |
+| P3   | Workspace flows are usable with keyboard only (Tab order through panels, Enter and Escape in inline editors)                             |
 
 The suite also checks the ELK worker loading under the configured web base path and a changed layout, plus German and Catppuccin Mocha surviving reload. Broader theme combinations below remain planned.
 

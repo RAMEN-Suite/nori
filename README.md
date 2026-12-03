@@ -20,7 +20,7 @@ Nori is part of the RAMEN Suite. [RAMEN Schema](https://ramen-schema.org/) expla
 
 ## Quick start
 
-Nori is designed for desktop and laptop screens. It requires a browser window of at least 1280 × 720 pixels.
+Nori is designed for desktop and laptop screens with a mouse or trackpad; touch-only devices see a notice instead. The desktop app opens at 1280 × 720 pixels or more.
 
 ```sh
 nvm use                # Node.js version from .nvmrc

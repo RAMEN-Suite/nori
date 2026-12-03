@@ -71,6 +71,9 @@ Keep a component's template, styles and spec beside it in its own folder.
 - **History.** `ModelHistoryService` records successful commands, keeps the last 50 steps per session and restores snapshots. Keep validation, rollback and history inside the shared command path.
 - **Feedback.** `NotificationService` shows transient statuses, `ActionFeedbackService` keeps actions until they are resolved, and `DialogService` with `DialogHostComponent` renders dialogs.
 - **Import.** `utils/project-import.ts` validates the file structure and declaration ownership before a project is saved. Semantic findings stay visible in the editor so users can repair them.
+- **Validation browser.** `utils/validation-findings.ts` turns Core diagnostics into findings with resolved targets, and `utils/validation-guidance.ts` maps each Core code to translated guidance. `ValidationBrowserService` keeps the selected finding and list position while users leave the `model-diagnostics` dialog to fix it.
+- **Name conflicts.** A rejected name raises `NameConflictError` with the existing declaration. `NameConflictFeedbackService` shows it as a notification that opens the conflicting node or data type.
+- **Annotation transfer.** The `annotation-transfer` dialog imports & exports annotation types as RAMEN files. `utils/annotations/` holds the pure parts: file format, bundled data types, conflict checks and one validated undo step per imported annotation.
 - **Desktop.** IPC stays behind `electron/src/preload.ts` and the sender-checked handlers in `electron/src/core/listener/`. The editor sees only the typed `window.electron` bridge.
 
 ## Domain rules Nori relies on
