@@ -483,9 +483,20 @@
       "cardinality": "Numero combinato di corrispondenze",
       "relationHint": "Le relazioni selezionate condividono questo conteggio. Le regole delle relazioni modellate restano valide.",
       "remove": {
-        "shape": "Rimuovere questa annotazione, le sue proprietà con le relative regole e le sue regole di relazione? Le proprietà condivise e le relazioni modellate restano.",
+        "shape": "Questa azione rimuove {{name}}, con le proprietà e le regole.",
         "property": "Rimuovere questa proprietà dell’annotazione e le relative regole?",
         "relation": "Rimuovere questa regola dall’annotazione? Le relazioni modellate restano."
+      },
+      "deleteAllTitle": "Eliminare le annotazioni?",
+      "deleteAllNote": "Le annotazioni ereditate e il resto del modello restano.",
+      "removeShapeNote": "Le proprietà condivise e le relazioni modellate restano.",
+      "deleteAllMessage": "Questa azione elimina {{annotations}}, con le proprietà e le regole.",
+      "deleteOne": "1 annotazione",
+      "deleteMany": "{{count}} annotazioni",
+      "removeTitles": {
+        "shape": "Rimuovere l’annotazione?",
+        "property": "Rimuovere la proprietà?",
+        "relation": "Rimuovere la regola di relazione?"
       },
       "removeAction": "Rimuovi",
       "removeAnnotation": "Rimuovi annotazione",
@@ -544,6 +555,7 @@
       "ruleOf": "Regola di relazione di {{name}}",
       "rulesIntro": "Quali relazioni modellate può impostare questa annotazione.",
       "transfer": {
+        "deleteAll": "Elimina annotazioni",
         "menu": "Trasferisci annotazioni",
         "import": "Importa annotazioni",
         "export": "Esporta annotazioni",

@@ -177,7 +177,9 @@
       [disabled]="!selected().size || dialogs.isPending()"
       (click)="mode() === 'export' ? exportSelected() : importSelected()"
     >
-      @if (mode() === 'export') {
+      @if (dialogs.isPending()) {
+        <span suiSpinner size="xs" class="shrink-0" aria-hidden="true"></span>
+      } @else if (mode() === 'export') {
         <svg lucideFileOutput class="size-4" aria-hidden="true"></svg>
       } @else {
         <svg lucideRefreshCw class="size-4" aria-hidden="true"></svg>

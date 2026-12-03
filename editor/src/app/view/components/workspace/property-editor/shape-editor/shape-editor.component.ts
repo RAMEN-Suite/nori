@@ -317,6 +317,15 @@ export class ShapeEditorComponent {
         left.shape.type.localeCompare(right.shape.type, undefined, { sensitivity: 'base', numeric: true }),
       );
   });
+  protected readonly ownShapeCount: Signal<number> = computed(
+    (): number =>
+      this.shapes().filter(
+        (entry: ShapeEntry): boolean =>
+          entry.modelId === this.workspace.store.currentModel()?.id &&
+          entry.shape.annotationId === this.workspace.store.currentNodeId(),
+      ).length,
+  );
+
   protected readonly existingTypes: Signal<readonly string[]> = computed((): string[] =>
     this.shapes().map((entry: ShapeEntry): string => entry.shape.type),
   );
@@ -548,6 +557,49 @@ export class ShapeEditorComponent {
 
   protected detailChanged(): boolean {
     return this.detail() === 'property' && (this.form()?.hasChanges() ?? false);
+  }
+
+  protected handleTransferAction(action: unknown): void {
+    if (action === 'deleteAll') this.requestAllRemoval();
+    else this.openTransfer(action);
+  }
+
+  private requestAllRemoval(): void {
+    const context: WorkspaceContext | null = this.workspace.context();
+    const nodeId: string | null = this.workspace.store.currentNodeId();
+    const count: number = this.ownShapeCount();
+
+    if (!context || !nodeId || !count || !this.workspace.queries.isEditable() || this.dialogs.current() || !this.canLeave())
+      return;
+
+    const options: ConfirmationOptions = {
+      title: this.translations.translate('editor.shapes.deleteAllTitle'),
+      note: this.translations.translate('editor.shapes.deleteAllNote'),
+      message: {
+        key: 'editor.shapes.deleteAllMessage',
+        params: {
+          annotations: this.translations.translate('editor.shapes.' + (count === 1 ? 'deleteOne' : 'deleteMany'), { count }),
+        },
+      },
+      buttons: [
+        [
+          { label: this.translations.translate('common.cancel') },
+          {
+            label: this.translations.translate('editor.shapes.transfer.deleteAll'),
+            severity: 'error',
+            click: async (): Promise<void> => {
+              if (!this.isCurrentNode(context, nodeId)) return;
+
+              await this.workspace.actions.removeNodeAnnotations(nodeId);
+
+              if (this.isCurrentNode(context, nodeId)) this.closeShape();
+            },
+          },
+        ],
+      ],
+    };
+
+    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
   }
 
   protected openTransfer(mode: unknown): void {
@@ -836,8 +888,9 @@ export class ShapeEditorComponent {
     }
 
     const options: ConfirmationOptions = {
-      title: this.translations.translate('editor.shapes.removeAction'),
-      message: { key: 'editor.shapes.remove.' + removal, params: {} },
+      title: this.translations.translate('editor.shapes.removeTitles.' + removal),
+      message: { key: 'editor.shapes.remove.' + removal, params: { name: shape.type } },
+      note: removal === 'shape' ? this.translations.translate('editor.shapes.removeShapeNote') : undefined,
       buttons: [
         [
           { label: this.translations.translate('common.cancel') },

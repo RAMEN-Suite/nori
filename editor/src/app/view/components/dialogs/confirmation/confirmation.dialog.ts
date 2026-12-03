@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input, type InputSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal, type WritableSignal, type InputSignal } from '@angular/core';
 
 import { LucideCheck, LucideEraser, LucideX, LucideLayers } from '@lucide/angular';
-import { Button, type ButtonSeverity } from '@sushi-kit/angular';
+import { Button, Spinner, type ButtonSeverity } from '@sushi-kit/angular';
 
 import { type AffectedModelLevel, type AffectedRelation, type AffectedProperty } from '../../../../utils/removal-summary';
+import { paintBeforeWork } from '../../../../utils/browser-tasks';
 import { type ConfirmationMessage } from '../../../../models/confirmation-message';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ConfirmationContentComponent, type AffectedNode } from './confirmation-content/confirmation-content.component';
@@ -32,16 +33,19 @@ export interface ConfirmationButton {
 @Component({
   selector: 'nori-confirmation-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, ConfirmationContentComponent, LucideCheck, LucideEraser, LucideX, LucideLayers],
+  imports: [Button, Spinner, ConfirmationContentComponent, LucideCheck, LucideEraser, LucideX, LucideLayers],
   templateUrl: './confirmation.dialog.html',
 })
 export class ConfirmationDialog {
   public static readonly dialogLayout: string = 'split';
   protected readonly dialogs: DialogService = inject(DialogService);
 
+  protected readonly activeButton: WritableSignal<ConfirmationButton | null> = signal(null);
   public readonly options: InputSignal<ConfirmationOptions> = input.required();
 
   protected async handleAction(button: ConfirmationButton): Promise<void> {
+    if (this.dialogs.isPending()) return;
+
     const action: ConfirmationButton['click'] = button.click;
 
     if (!action) {
@@ -50,8 +54,11 @@ export class ConfirmationDialog {
       return;
     }
 
+    this.activeButton.set(button);
     await this.dialogs.run(async (): Promise<void> => {
+      await paintBeforeWork();
       await action();
     });
+    this.activeButton.set(null);
   }
 }

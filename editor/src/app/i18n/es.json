@@ -483,9 +483,20 @@
       "cardinality": "Número total de coincidencias",
       "relationHint": "Las relaciones elegidas comparten este número. Las reglas de las relaciones modeladas siguen vigentes.",
       "remove": {
-        "shape": "¿Eliminar esta anotación, sus propiedades y reglas, y sus reglas de relación? Las propiedades compartidas y las relaciones modeladas se mantienen.",
+        "shape": "Esta acción elimina {{name}}, con sus propiedades y reglas.",
         "property": "¿Eliminar esta propiedad de la anotación y sus reglas?",
         "relation": "¿Quitar esta regla de relación de la anotación? Las relaciones modeladas se mantienen."
+      },
+      "deleteAllTitle": "¿Eliminar anotaciones?",
+      "deleteAllNote": "Se conservan las anotaciones heredadas y el resto del modelo.",
+      "removeShapeNote": "Se conservan las propiedades compartidas y las relaciones modeladas.",
+      "deleteAllMessage": "Esta acción elimina {{annotations}}, con sus propiedades y reglas.",
+      "deleteOne": "1 anotación",
+      "deleteMany": "{{count}} anotaciones",
+      "removeTitles": {
+        "shape": "¿Eliminar anotación?",
+        "property": "¿Eliminar propiedad?",
+        "relation": "¿Eliminar regla de relación?"
       },
       "removeAction": "Eliminar",
       "removeAnnotation": "Eliminar anotación",
@@ -544,6 +555,7 @@
       "ruleOf": "Regla de relación de {{name}}",
       "rulesIntro": "Qué relaciones modeladas puede fijar esta anotación.",
       "transfer": {
+        "deleteAll": "Eliminar anotaciones",
         "menu": "Transferir anotaciones",
         "import": "Importar anotaciones",
         "export": "Exportar anotaciones",

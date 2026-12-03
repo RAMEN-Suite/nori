@@ -22,10 +22,12 @@
           [severity]="button.severity ?? 'neutral'"
           [variant]="button.variant ?? (button.severity === 'error' ? null : 'text')"
           [disabled]="dialogs.isPending()"
-          [loading]="dialogs.isPending() && button.severity === 'error'"
+          [loading]="dialogs.isPending() && activeButton() === button"
           (click)="handleAction(button)"
         >
-          @if (!button.click) {
+          @if (dialogs.isPending() && activeButton() === button) {
+            <span suiSpinner size="xs" class="shrink-0" aria-hidden="true"></span>
+          } @else if (!button.click) {
             <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>
           } @else if (button.icon === 'layers') {
             <svg lucideLayers class="size-4 shrink-0" aria-hidden="true"></svg>

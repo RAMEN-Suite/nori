@@ -924,6 +924,7 @@ test('locks import actions and follows the current annotation beyond the filtere
   await dialog.getByRole('button', { name: 'Import annotations', exact: true }).click();
 
   await expect(dialog.getByRole('searchbox')).toBeDisabled();
+  await expect(dialog.locator('footer button[aria-busy="true"] [suiSpinner]')).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Deselect all', exact: true })).toBeDisabled();
   await expect(dialog.locator('.transfer-row:not([aria-disabled="true"]):not(:disabled)')).toHaveCount(0);
@@ -937,4 +938,97 @@ test('locks import actions and follows the current annotation beyond the filtere
   await expect(last.locator('[suiSpinner]')).toHaveCount(1);
   await expect(dialog).toHaveCount(0);
   await expect(editor.getByRole('button', { name: 'batch12', exact: true })).toBeVisible();
+});
+
+async function requestDeleteAll(editor: Locator, page: Page): Promise<Locator> {
+  await editor.getByRole('button', { name: 'Transfer annotations', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Delete annotations', exact: true }).click();
+
+  return page.getByRole('dialog', { name: 'Delete annotations?', exact: true });
+}
+
+test('confirms deleting all local annotations, supports cancellation and restores them in one undo step', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  const editor: Locator = await openNode(page, 'Annotation');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  const rows: Locator = editor.locator('[data-shape-id]');
+
+  await expect(rows.first()).toBeVisible();
+  const count: number = await rows.count();
+
+  expect(count).toBeGreaterThan(1);
+  const cancelled: Locator = await requestDeleteAll(editor, page);
+
+  await expect(cancelled.locator('strong')).toHaveText(`${count} annotations`);
+  await cancelled.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(rows).toHaveCount(count);
+  const confirmed: Locator = await requestDeleteAll(editor, page);
+
+  await slowImportWrites(page);
+  const deleting: Locator = confirmed.getByRole('button', { name: 'Delete annotations', exact: true });
+
+  await deleting.click();
+  await expect(deleting).toHaveAttribute('aria-busy', 'true');
+  await expect(deleting.locator('[suiSpinner]')).toBeVisible();
+  await expect(confirmed.getByRole('button', { name: 'Cancel', exact: true })).toBeDisabled();
+  await expect(confirmed.getByRole('button', { name: 'Close', exact: true })).toBeDisabled();
+  await page.keyboard.press('Enter');
+  await expect(confirmed).toHaveCount(0);
+  await expect(rows).toHaveCount(0);
+  await editor.getByRole('button', { name: 'Undo change', exact: true }).click();
+
+  await expect(rows).toHaveCount(count);
+  await editor.getByRole('button', { name: 'Redo change', exact: true }).click();
+  await expect(rows).toHaveCount(0);
+  await page.reload();
+  const reopened: Locator = await openNode(page, 'Annotation');
+
+  await reopened.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await expect(reopened.getByRole('button', { name: 'Transfer annotations', exact: true })).toBeVisible();
+  await expect(reopened.locator('[data-shape-id]')).toHaveCount(0);
+});
+
+test('preserves inherited annotations when deleting local annotations', async ({ page }: { page: Page }): Promise<void> => {
+  await page.goto('./#/');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'inherited-annotations.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(annotationsWithInheritance())),
+  });
+  const editor: Locator = await openNode(page, 'LetterNote');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  await expect(editor.locator('[data-shape-id]')).toHaveCount(6);
+  const dialog: Locator = await requestDeleteAll(editor, page);
+
+  await expect(dialog.locator('strong')).toHaveText('1 annotation');
+  await expect(dialog).toContainText('Inherited annotations');
+  await dialog.getByRole('button', { name: 'Delete annotations', exact: true }).click();
+
+  await expect(editor.locator('[data-shape-id]')).toHaveCount(5);
+  await expect(editor.getByRole('button', { name: 'note', exact: true })).toHaveCount(0);
+  await expect(editor.getByRole('button', { name: 'sent', exact: true })).toBeVisible();
+  await editor.getByRole('button', { name: 'Transfer annotations', exact: true }).click();
+
+  await expect(page.getByRole('menuitem', { name: 'Delete annotations', exact: true })).toBeDisabled();
+});
+
+test('emphasises the annotation name in the single-removal warning', async ({ page }: { page: Page }): Promise<void> => {
+  const editor: Locator = await openNode(page, 'Annotation');
+
+  await editor.getByRole('button', { name: 'Annotations', exact: true }).click();
+  const row: Locator = editor.locator('[data-shape-id]').filter({ has: page.getByRole('button', { name: 'sent', exact: true }) });
+
+  await row.getByRole('button', { name: 'Remove annotation', exact: true }).click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Remove annotation?', exact: true });
+
+  await expect(dialog.locator('strong')).toHaveText('sent');
+  await expect(dialog.locator('.nori-dialog-scroll > p')).toHaveText('Shared properties and modelled relationships remain.');
+  await expect(dialog.locator('nori-confirmation-content p')).not.toContainText('Shared properties');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(editor.getByRole('button', { name: 'sent', exact: true })).toBeVisible();
 });

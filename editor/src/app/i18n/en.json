@@ -483,10 +483,17 @@
       "cardinality": "Combined number of matches",
       "relationHint": "Selected relationships share this count. Rules on the modelled relationships still apply.",
       "remove": {
-        "shape": "Remove this annotation, its own properties and their rules, and its relationship rules? Shared node properties and modelled relationships remain.",
+        "shape": "This removes {{name}}, including properties and rules.",
         "property": "Remove this annotation property and its rules?",
         "relation": "Remove this relationship rule from the annotation? The modelled relationships remain."
       },
+      "deleteAllTitle": "Delete annotations?",
+      "deleteAllNote": "Inherited annotations and the rest of the model remain.",
+      "removeShapeNote": "Shared properties and modelled relationships remain.",
+      "deleteAllMessage": "This deletes {{annotations}}, including properties and rules.",
+      "deleteOne": "1 annotation",
+      "deleteMany": "{{count}} annotations",
+      "removeTitles": { "shape": "Remove annotation?", "property": "Remove property?", "relation": "Remove relationship rule?" },
       "removeAction": "Remove",
       "removeAnnotation": "Remove annotation",
       "removeRelationRule": "Remove rule",
@@ -544,6 +551,7 @@
       "ruleOf": "Relationship rule of {{name}}",
       "rulesIntro": "Which modelled relationships this annotation may set.",
       "transfer": {
+        "deleteAll": "Delete annotations",
         "menu": "Transfer annotations",
         "import": "Import annotations",
         "export": "Export annotations",

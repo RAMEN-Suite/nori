@@ -483,9 +483,20 @@
       "cardinality": "Gemeinsame Anzahl der Treffer",
       "relationHint": "Die ausgewählten Beziehungen teilen sich diese Anzahl. Regeln der modellierten Beziehungen gelten weiterhin.",
       "remove": {
-        "shape": "Diese Annotation, ihre eigenen Eigenschaften und deren Regeln sowie ihre Beziehungsregeln entfernen? Gemeinsame Knoteneigenschaften und modellierte Beziehungen bleiben erhalten.",
+        "shape": "Du entfernst {{name}} samt Eigenschaften und Regeln.",
         "property": "Diese Eigenschaft der Annotation und ihre Regeln entfernen?",
         "relation": "Diese Beziehungsregel aus der Annotation entfernen? Die modellierten Beziehungen bleiben erhalten."
+      },
+      "deleteAllTitle": "Annotationen löschen?",
+      "deleteAllNote": "Geerbte Annotationen und das übrige Modell bleiben erhalten.",
+      "removeShapeNote": "Gemeinsame Eigenschaften und modellierte Beziehungen bleiben erhalten.",
+      "deleteAllMessage": "Du löschst {{annotations}} samt Eigenschaften und Regeln.",
+      "deleteOne": "1 Annotation",
+      "deleteMany": "{{count}} Annotationen",
+      "removeTitles": {
+        "shape": "Annotation entfernen?",
+        "property": "Eigenschaft entfernen?",
+        "relation": "Beziehungsregel entfernen?"
       },
       "removeAction": "Entfernen",
       "removeAnnotation": "Annotation entfernen",
@@ -544,6 +555,7 @@
       "ruleOf": "Beziehungsregel von {{name}}",
       "rulesIntro": "Welche modellierten Beziehungen diese Annotation setzen darf.",
       "transfer": {
+        "deleteAll": "Annotationen löschen",
         "menu": "Annotationen austauschen",
         "import": "Annotationen importieren",
         "export": "Annotationen exportieren",

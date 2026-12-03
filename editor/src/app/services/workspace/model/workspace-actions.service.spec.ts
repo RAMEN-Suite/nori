@@ -881,3 +881,51 @@ it('imports a required data type and its annotation in one undo step and rolls b
 
   expect(store.getModels()).toEqual(after);
 });
+
+it('removes only the selected node annotations in one undo step and preserves shared model elements', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const draft: RamenModel = store.getDraft();
+  const note: Node = draft.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const other: Node = draft.createNode({ name: 'Other', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+  const source: Attribute = draft.createAttribute(note, { name: 'source', typeId: DataTypes.String }).element;
+  const link: Relation = draft.hasAnnotation(RAMEN_ELEMENT.CONTENT, note).element;
+  const retained: AnnotationShape = draft.createAnnotationShape({ node: other, type: 'retained' }).element;
+
+  draft.createAnnotationShape({ node: note, type: 'p' });
+  draft.createAnnotationShape({ node: note, type: 'q' });
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+
+  await actions.removeNodeAnnotations(note.id);
+  const after: readonly Model[] = store.getModels();
+
+  expect(store.getDraft().getAnnotationShapes()).toEqual([retained]);
+  expect(store.getDraft().getNode(note.id)?.attributes).toContainEqual(source);
+  expect(store.getDraft().getRelation(link.id)).toEqual(link);
+  expect(saveModels).toHaveBeenCalledTimes(1);
+  await actions.undo();
+
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+  await actions.redo();
+
+  expect(store.getModels()).toEqual(after);
+});
+
+it('rolls back all removed annotations together when saving fails', async (): Promise<void> => {
+  const actions: WorkspaceActionsService = TestBed.inject(WorkspaceActionsService);
+  const store: WorkspaceStore = TestBed.inject(WorkspaceStore);
+  const node: Node = store.getDraft().createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element;
+
+  store.getDraft().createAnnotationShape({ node, type: 'p' });
+  store.getDraft().createAnnotationShape({ node, type: 'q' });
+  store.notifyChange();
+  const before: readonly Model[] = store.getModels();
+
+  saveModels.mockRejectedValueOnce(new Error('Cannot save'));
+  await expect(actions.removeNodeAnnotations(node.id)).rejects.toThrow('Cannot save');
+
+  expect(store.getModels()).toEqual(before);
+  expect(TestBed.inject(ModelHistoryService).canUndo()).toBe(false);
+});

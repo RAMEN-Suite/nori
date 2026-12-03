@@ -41,6 +41,7 @@ import {
 import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
 import { applyAnnotationImport, annotationTypeConflicts } from '../../../utils/annotation-import';
+import { yieldToBrowser } from '../../../utils/browser-tasks';
 import { type TransferAnnotation } from '../../../utils/annotation-definitions';
 import { type TransferDataType } from '../../../utils/annotation-data-types';
 import { FieldValidationError } from '../../../models/field-validation-error';
@@ -389,6 +390,29 @@ export class WorkspaceActionsService {
     await this.persistValidatedChange((draft: RamenModel): ModelChange<AnnotationShape> => draft.removeAnnotationShape(shapeId));
   }
 
+  public async removeNodeAnnotations(nodeId: string): Promise<void> {
+    this.interactions.assertCanMutate();
+
+    const model: Model | null = this.store.currentModel();
+    const shapes: readonly AnnotationShape[] =
+      model && RamenModelFormat.isDocument(model)
+        ? model.annotations.filter((shape: AnnotationShape): boolean => shape.annotationId === nodeId)
+        : [];
+
+    if (!shapes.length) return;
+
+    await this.persistValidatedChange(async (draft: RamenModel): Promise<ModelChange<readonly AnnotationShape[]>> => {
+      const removed: AnnotationShape[] = [];
+
+      for (const shape of shapes) {
+        removed.push(draft.removeAnnotationShape(shape.id).element);
+        await yieldToBrowser();
+      }
+
+      return { element: removed, validation: draft.validate() };
+    });
+  }
+
   public async saveShapeProperty(shapeId: string, input: AttributeInput, attributeId?: string): Promise<Attribute> {
     this.interactions.assertCanMutate();
 
@@ -451,10 +475,13 @@ export class WorkspaceActionsService {
     return shape;
   }
 
-  private async persistValidatedChange<T>(edit: (draft: RamenModel) => ModelChange<T>, modelId?: string): Promise<T> {
+  private async persistValidatedChange<T>(
+    edit: (draft: RamenModel) => ModelChange<T> | Promise<ModelChange<T>>,
+    modelId?: string,
+  ): Promise<T> {
     return this.mutate(async (): Promise<T> => {
-      this.requireValidChange(edit, modelId);
-      const result: T = edit(this.store.getDraft(modelId)).element;
+      await this.requireValidChange(edit, modelId);
+      const result: T = (await edit(this.store.getDraft(modelId))).element;
 
       await this.saveWorkspace();
 
@@ -711,7 +738,10 @@ export class WorkspaceActionsService {
     );
   }
 
-  private requireValidChange<T>(edit: (draft: RamenModel) => ModelChange<T>, modelId?: string): void {
+  private async requireValidChange<T>(
+    edit: (draft: RamenModel) => ModelChange<T> | Promise<ModelChange<T>>,
+    modelId?: string,
+  ): Promise<void> {
     const trial: RamenModel = this.store.getDraft(modelId).snapshot();
     const models: readonly Model[] = this.store.getModels().filter(RamenModelFormat.isDocument);
     const previous: ReadonlyMap<string, readonly Diagnostic[]> = new Map(
@@ -721,7 +751,7 @@ export class WorkspaceActionsService {
       ]),
     );
 
-    edit(trial);
+    await edit(trial);
     const issue: Diagnostic | undefined = models.flatMap((model: Model): readonly Diagnostic[] =>
       introducedValidationIssues(previous.get(model.id) ?? [], trial.openLevel(model.id).validate().diagnostics),
     )[0];

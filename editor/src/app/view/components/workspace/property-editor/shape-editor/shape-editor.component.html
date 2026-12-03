@@ -34,6 +34,7 @@
                       [
                         { label: t('editor.shapes.transfer.import'), value: 'import' },
                         { label: t('editor.shapes.transfer.export'), value: 'export' },
+                        { label: t('editor.shapes.transfer.deleteAll'), value: 'deleteAll', disabled: !ownShapeCount() },
                       ];
 
                     <button
@@ -69,12 +70,14 @@
                       severity="neutral"
                       [ariaLabel]="t('editor.shapes.transfer.menu')"
                       [items]="transferItems"
-                      (itemSelected)="transferMenu.close(); openTransfer($event)"
+                      (itemSelected)="transferMenu.close(); handleTransferAction($event)"
                     >
                       <ng-template [suiMenuItem]="transferItems" let-item>
                         <span class="flex items-center gap-2">
                           @if (item.value === 'import') {
                             <svg lucideFileInput class="size-4 shrink-0" aria-hidden="true"></svg>
+                          } @else if (item.value === 'deleteAll') {
+                            <svg lucideTrash class="text-error size-4 shrink-0" aria-hidden="true"></svg>
                           } @else {
                             <svg lucideFileOutput class="size-4 shrink-0" aria-hidden="true"></svg>
                           }
