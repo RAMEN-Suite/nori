@@ -97,7 +97,6 @@
       "views": "Ansichten",
       "graph": "Graph & Beziehungen",
       "project": "Projekt",
-      "level": "Ebene: {{name}}",
       "navigation": "Navigation"
     },
     "defaultTheme": {
@@ -159,7 +158,7 @@
     "propertyKeyAlreadyUsed": "{{name}} ist bereits die Kennung, einschließlich geerbter Eigenschaften.",
     "propertyKeyRequiresSingleValue": "Aktiviere einen erforderlichen Wert und deaktiviere mehrere Werte, um diese Eigenschaft als Kennung zu verwenden.",
     "saveProperty": "Eigenschaft speichern",
-    "propertyNameRequired": "Gib einen Namen für die Eigenschaft ein.",
+    "propertyNameRequired": "Gib einen Eigenschaftsnamen ein.",
     "unsavedChangesMessage": "Speichere oder verwirf deine Änderungen, bevor du fortfährst.",
     "discardChanges": "Änderungen verwerfen",
     "graph": "Modellgraph",
@@ -221,7 +220,7 @@
     "fromModel": "Aus {{name}}",
     "selectTool": "Auswählen",
     "eraseNamedNode": "Knoten {{name}} entfernen",
-    "eraseElements": "Knoten und Beziehungen entfernen",
+    "eraseElements": "Knoten & Beziehungen entfernen",
     "drawConnection": "Beziehung ziehen",
     "removeConnection": "Beziehung entfernen",
     "removeNamedConnection": "{{name}} entfernen",
@@ -232,8 +231,8 @@
     "connectHint": "Zwei Knoten auswählen oder eine Verbindung ziehen",
     "eraseHint": "Klicke auf den Knoten oder die Beziehung, die du entfernen möchtest.",
     "connectionSourceHint": "Zielknoten für {{name}} wählen",
-    "undoModel": "Änderung rückgängig machen",
-    "redoModel": "Änderung wiederholen",
+    "undoModel": "Rückgängig",
+    "redoModel": "Wiederholen",
     "editProject": "Projekt bearbeiten",
     "updateProjectTitle": "Projekt bearbeiten",
     "projectNameLength": "Wähle einen aussagekräftigen Projektnamen mit 3–70 Zeichen.",
@@ -248,10 +247,10 @@
     "confirmRemoveProperty": "{{name}} und ihre Regeln entfernen? Verfeinerungen erben diese Eigenschaft danach nicht mehr.",
     "relationExists": "Diese Beziehung besteht bereits zwischen den gewählten Knoten.",
     "validationTitle": "Modellprüfung",
-    "validationActionTitle": "Dein Modell enthält ungeklärte Befunde",
-    "validationSummarySingle": "{{count}} Befund erfordert deine Aufmerksamkeit.",
-    "validationSummary": "{{count}} Befunde erfordern deine Aufmerksamkeit.",
-    "showFindings": "Befunde ansehen",
+    "validationActionTitle": "Dein Modell enthält ungelöste Probleme",
+    "validationSummarySingle": "{{count}} Problem erfordert deine Aufmerksamkeit.",
+    "validationSummary": "{{count}} Probleme erfordern deine Aufmerksamkeit.",
+    "showFindings": "Probleme ansehen",
     "noProperties": "Noch keine Eigenschaften.",
     "keyProperty": "Kennung",
     "readOnlyProperty": "Schreibgeschützt",
@@ -266,7 +265,7 @@
     "noBaseNodes": "Keine verfügbaren Basisknoten gefunden.",
     "addNamedBaseNode": "Basisknoten {{name}} hinzufügen",
     "hideBaseNode": "{{name}} von Zeichenfläche entfernen",
-    "removeBaseNodeTitle": "Basisknoten von der Zeichenfläche entfernen?",
+    "removeBaseNodeTitle": "Basisknoten von der Fläche entfernen?",
     "confirmRemoveBaseNode": "Wenn du {{name}} von dieser Zeichenfläche entfernst, werden auch seine Beziehungen auf dieser Ebene und deren Verfeinerungen entfernt.",
     "removeBaseNodeWithRelations": "Mit Beziehungen entfernen",
     "removeFromCanvas": "Von Zeichenfläche entfernen",
@@ -279,15 +278,7 @@
     "propertySource": "Aus {{name}}",
     "propertyLevel": "Ebene {{level}}",
     "propertyCount": {
-      "none": "Keine Werte erlaubt",
-      "required": "Pflicht",
-      "optional": "Optional",
-      "single": "Einzelwert",
-      "multiple": "Mehrere Werte",
-      "exact": "Genau {{count}} Werte",
-      "atLeast": "Mindestens {{count}} Werte",
-      "atMost": "Bis zu {{count}} Werte",
-      "range": "{{minimum}} bis {{maximum}} Werte"
+      "required": "Pflicht"
     },
     "propertyNameTooLong": "Eigenschaftsnamen dürfen höchstens {{maximum}} Zeichen lang sein.",
     "propertyNameTaken": "Dieser Name ist am Knoten bereits vergeben, auch durch geerbte Eigenschaften. Wähle einen anderen Namen.",
@@ -387,39 +378,22 @@
       "simpleRules": {
         "selectTargets": "Ziele bearbeiten",
         "keepTarget": "Mindestens ein Ziel muss ausgewählt bleiben. Mit „Regel entfernen“ entfernst du alle Ziele.",
-        "removeTarget": "{{name}} entfernen",
-        "addTarget": "Ziel hinzufügen",
-        "allTargetsIncluded": "Alle verfügbaren Ziele sind bereits enthalten.",
         "itemsPerAnnotation": "Ziele pro Annotation",
         "referencesPerAnnotation": "Verweise pro Annotation",
-        "dialog": {
-          "add": "Hinzufügen",
-          "addTarget": "Annotationsziel hinzufügen",
-          "editTarget": "Annotationsziel bearbeiten",
-          "addReference": "Verweis hinzufügen",
-          "editReference": "Verweis bearbeiten"
-        },
         "annotates": "Annotiert",
         "refersTo": "Verweist",
         "kind": "Diese Annotation …",
         "targets": "Erlaubte Ziele",
-        "total": "Insgesamt",
         "count": "Wie viele?",
-        "countHint": "Gilt zusammen für alle ausgewählten Ziele.",
         "noTargets": "Keine passenden Beziehungen in diesem Modell.",
-        "any": "Beliebig viele",
-        "optional": "Optional",
-        "one": "Genau eins",
-        "atLeastOne": "Mindestens eins",
         "chooseTarget": "Wähle mindestens ein Ziel.",
-        "edit": "Regel bearbeiten",
         "itemTargets": "Was wird annotiert?",
         "referenceTargets": "Worauf darf verwiesen werden?",
         "itemRequired": "Ein Ziel ist erforderlich",
         "referenceRequired": "Ein Verweis ist erforderlich",
         "multipleItems": "Mehrere Ziele pro Annotation erlauben",
         "multipleReferences": "Mehrere Ziele erlauben",
-        "moreOptions": "Weitere Einstellungen",
+        "moreOptions": "Weitere Optionen",
         "alternatives": "Eine Annotation kann jeden dieser Typen verwenden.",
         "overview": {
           "namedTarget": {
@@ -445,7 +419,7 @@
             "optional": "Optional · ein Ziel pro Annotation",
             "any": "Optional · mehrere Ziele erlaubt",
             "requiredMany": "Mindestens ein Ziel pro Annotation",
-            "minimum": "Mindestens {{min}} Ziele pro Annotation",
+            "minimum": "Mindestens {{min}} Ziele",
             "range": "Zwischen {{min}} und {{max}} Ziele pro Annotation",
             "none": "Keine Ziele erlaubt"
           },
@@ -464,33 +438,23 @@
       "details": "Annotationsdetails",
       "name": "Annotationstyp",
       "nameHint": "Der Name muss für diesen Knoten einschließlich geerbter Annotationen eindeutig sein.",
-      "fromNode": "Gemeinsame Knoteneigenschaften",
-      "onShape": "Eigenschaften dieser Annotation",
       "selectShape": "Wähle eine Annotation aus oder erstelle eine.",
       "create": "Annotation anlegen",
-      "save": "Annotation speichern",
       "duplicate": "Annotation duplizieren",
       "addRelation": "Beziehungsregel hinzufügen",
-      "saveRelation": "Beziehungsregel speichern",
       "sharedHint": "Diese Eigenschaft kann hier nicht bearbeitet werden. Sie ist definiert auf",
       "inheritedHint": "Diese Annotation kann hier nicht bearbeitet werden, da sie geerbt ist von",
-      "relationRule": "Beziehungsregel",
-      "direction": "Richtung",
       "outgoing": "Von diesem Annotationsknoten",
       "incoming": "Zu diesem Annotationsknoten",
-      "modelledRelations": "Modellierte Beziehungen",
-      "noRelations": "In dieser Richtung sind keine modellierten Beziehungen verfügbar.",
-      "cardinality": "Gemeinsame Anzahl der Treffer",
-      "relationHint": "Die ausgewählten Beziehungen teilen sich diese Anzahl. Regeln der modellierten Beziehungen gelten weiterhin.",
       "remove": {
-        "shape": "Du entfernst {{name}} samt Eigenschaften und Regeln.",
+        "shape": "Du entfernst {{name}} samt Eigenschaften & Regeln.",
         "property": "Diese Eigenschaft der Annotation und ihre Regeln entfernen?",
         "relation": "Diese Beziehungsregel aus der Annotation entfernen? Die modellierten Beziehungen bleiben erhalten."
       },
-      "deleteAllTitle": "Annotationen löschen?",
+      "deleteAllTitle": "Annotationen entfernen?",
       "deleteAllNote": "Geerbte Annotationen und das übrige Modell bleiben erhalten.",
-      "removeShapeNote": "Gemeinsame Eigenschaften und modellierte Beziehungen bleiben erhalten.",
-      "deleteAllMessage": "Du löschst {{annotations}} samt Eigenschaften und Regeln.",
+      "removeShapeNote": "Gemeinsame Eigenschaften & modellierte Beziehungen bleiben.",
+      "deleteAllMessage": "Du entfernst {{annotations}} samt Eigenschaften & Regeln.",
       "deleteOne": "1 Annotation",
       "deleteMany": "{{count}} Annotationen",
       "removeTitles": {
@@ -503,41 +467,26 @@
       "removeRelationRule": "Regel entfernen",
       "changes": "Annotationsänderungen",
       "nameTaken": "Eine Annotation mit diesem Namen existiert bereits an diesem Knoten oder seinen Vorfahren.",
-      "relationRules": "Beziehungsregeln",
       "openSource": "Annotationen auf {{name}} öffnen",
       "find": "Annotation suchen…",
       "noMatches": "Keine passenden Annotationen.",
       "vocabularies": {
-        "title": "Annotationsvokabulare",
+        "title": "Annotationsvokabular",
         "added": "Vorhanden",
-        "open": "Aus Vokabular hinzufügen",
-        "source": "Zum Vokabular",
         "categories": {
           "structure": "Textaufbau",
           "editorial": "Texteingriffe",
-          "entities": "Entitäten",
+          "entities": "Namen & Entitäten",
           "references": "Verweise",
           "language": "Sprache",
           "layout": "Schrift & Layout",
           "correspondence": "Korrespondenz",
-          "images": "Bild & Faksimile"
+          "images": "Bilder & Scans"
         },
-        "tei": "TEI P5",
-        "atag": "ATAG",
-        "cidoc": "CIDOC CRM",
-        "teiCatalogHint": "TEI-Elemente mit wenigen, gezielt ausgewählten editorischen Eigenschaften.",
-        "atagHint": "Einfache Annotationstypen nach Miso und der Hildegard-Edition.",
-        "cidocHint": "Eine kleine Auswahl für Personen, Orte, Ereignisse und Objekte.",
         "searchResults": "Suchergebnisse",
         "search": "Annotationstyp suchen…",
-        "properties": "Eigenschaften ({{count}})",
-        "noProperties": "Keine zusätzlichen Eigenschaften.",
         "noMatches": "Keine passenden Annotationstypen.",
-        "loading": "Vokabular wird geladen…",
-        "loadError": "Das Vokabular konnte nicht geladen werden. Öffne es bitte erneut.",
-        "removeNamed": "{{name}} entfernen",
         "inherited": "Aus einer anderen Ebene übernommen. Dort bearbeiten.",
-        "browse": "Vokabulare durchsuchen",
         "categoryHints": {
           "structure": "Absätze & Abschnitte",
           "correspondence": "Briefe & Adressen",
@@ -546,37 +495,34 @@
           "references": "Links & Anmerkungen",
           "language": "Wörter & Sätze",
           "layout": "Schrift & Umbrüche",
-          "images": "Bilder & Merkmale"
+          "images": "Bilder & Siegel"
         }
       },
       "createNamed": "Anlegen: {{name}}",
       "nameRequired": "Gib einen Namen für die Annotation ein.",
       "propertyOf": "Eigenschaft von {{name}}",
       "sharedProperty": "Gemeinsame Knoteneigenschaft",
-      "ruleOf": "Beziehungsregel von {{name}}",
-      "rulesIntro": "Welche modellierten Beziehungen diese Annotation setzen darf.",
       "transfer": {
-        "deleteAll": "Annotationen löschen",
-        "menu": "Annotationen austauschen",
+        "deleteAll": "Annotationen entfernen",
+        "menu": "Annotationen übertragen",
         "import": "Annotationen importieren",
         "export": "Annotationen exportieren",
-        "chooseFile": "JSON-Datei auswählen",
-        "importHint": "Vorhandene werden ersetzt. Beziehungen legst du neu fest.",
-        "exportHint": "Benötigte eigene Datentypen sind dabei. Ohne Beziehungen.",
+        "importHint": "Vorhandene werden ersetzt. Beziehungen danach neu setzen.",
+        "exportHint": "Mit benötigten eigenen Datentypen, ohne Beziehungen.",
         "add": "{{name}} hinzufügen",
         "replace": "{{name}} ersetzen",
         "imported": "{{name}} importiert",
         "select": "{{name}} auswählen",
-        "empty": "Keine Annotationen zum Exportieren vorhanden.",
+        "empty": "Keine Annotationen zum Exportieren.",
         "invalidFile": "Diese Datei enthält keine unterstützten Annotationen.",
         "missingTypes": "Datentyp fehlt oder ist nicht eindeutig: {{names}}.",
-        "inherited": "Geerbter Typ: Bitte an der Quelle ersetzen.",
+        "inherited": "Geerbter Typ: an der Quelle ersetzen.",
         "selectAll": "Alle auswählen",
         "deselectAll": "Alle abwählen",
         "fileDescription": "RAMEN-Datei hier ablegen oder auswählen",
         "importReplace": "Importieren & ersetzen",
         "replaceHint": "Vorhandene Annotation wird ersetzt.",
-        "exportContents": "Exportiert Namen, Beschreibungen und Eigenschaften.",
+        "exportContents": "Exportiert Namen, Beschreibungen & Eigenschaften.",
         "conflictingTypes": "Datentyp anders definiert: {{names}}. Benenne den vorhandenen Typ zuerst um.",
         "exportFailed": "Einige Datentypen lassen sich nicht eindeutig zuordnen. Prüfe das Modell auf Fehler.",
         "importContents": "Wähle deine Annotationen aus."
@@ -601,8 +547,8 @@
       }
     },
     "neighbourhood": {
-      "jumpToNode": "Zu einem Knoten springen",
-      "jumpToNodePlaceholder": "Zu einem Knoten springen…",
+      "jumpToNode": "Zu Knoten springen",
+      "jumpToNodePlaceholder": "Zu Knoten springen…",
       "viewOptions": "Graphwerkzeuge",
       "fullGraph": "Gesamter Graph",
       "title": "Verbindungen",
@@ -662,7 +608,7 @@
       "edit": "Datentypen bearbeiten",
       "label": "Datentypen",
       "builtins": "Werttypen",
-      "name": "Name des Datentyps",
+      "name": "Typname",
       "baseType": "Werttyp",
       "remove": "Datentyp entfernen",
       "settings": "Datentyp-Einstellungen",
@@ -674,7 +620,7 @@
         "uri": "URI",
         "uuid": "UUID",
         "date": "Datum",
-        "date-time": "Datum und Uhrzeit"
+        "date-time": "Datum & Uhrzeit"
       },
       "createIn": "Neuer Datentyp in {{name}}",
       "removeNamed": "{{name}} entfernen",
@@ -683,8 +629,8 @@
       "confirmReplacement": "{{name}} entfernen? Eigenschaften werden nach Möglichkeit dem zugrunde liegenden Werttyp zugeordnet.",
       "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
       "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
-      "changedProperties": "Änderungen an Eigenschaften",
-      "schemaExamples": "Beispiele und Dokumentation",
+      "changedProperties": "Geänderte Eigenschaften",
+      "schemaExamples": "Beispiele & Dokumentation",
       "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen."
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
@@ -711,14 +657,12 @@
       "imageHint": "z. B. Scan-URL",
       "previous": "Vorherige Vorschläge",
       "next": "Weitere Vorschläge",
-      "none": "Keine weiteren Vorschläge.",
       "adds": "Fügt hinzu: {{properties}}",
       "language": "Sprache hinzufügen",
       "languageHint": "z. B. de, en",
       "format": "Medientyp hinzufügen",
       "formatHint": "z. B. image/png"
     },
-    "annotationDictionaries": "Annotationsvokabulare",
     "classifierNameInvalid": "Verwende 1–40 Zeichen. Beginne mit einem Buchstaben; erlaubt sind Buchstaben, Zahlen und Unterstriche.",
     "classifierNameTaken": "Dieser Name wird hier bereits von einem Knoten oder Datentyp verwendet. Wähle einen anderen Namen.",
     "nameConflict": {
@@ -751,49 +695,49 @@
     },
     "guidance": {
       "duplicateProperty": {
-        "title": "Property-Name mehrfach vergeben",
-        "description": "Dieser Knoten definiert denselben Property-Namen mehrfach.",
-        "solution": "Benenne eine der Properties um oder entferne sie."
+        "title": "Eigenschaftsname doppelt",
+        "description": "Dieser Knoten definiert einen Eigenschaftsnamen mehrfach.",
+        "solution": "Benenne eine Eigenschaft um oder entferne sie."
       },
       "inheritedProperty": {
-        "title": "Property bereits geerbt",
-        "description": "Diese Property hat denselben Namen wie eine geerbte Property.",
-        "solution": "Entferne die lokale Property oder benenne sie um. Bearbeite die geerbte Definition an ihrem Ursprung."
+        "title": "Eigenschaft bereits geerbt",
+        "description": "Der Name gehört bereits einer geerbten Eigenschaft.",
+        "solution": "Entferne die lokale Eigenschaft oder benenne sie um. Ändere die geerbte an ihrer Quelle."
       },
       "propertyBounds": {
-        "title": "Ungültige Anzahl von Werten",
+        "title": "Ungültige Wertegrenzen",
         "description": "Mindest- und Höchstanzahl der Werte passen nicht zusammen.",
-        "solution": "Die Höchstanzahl muss mindestens der Mindestanzahl entsprechen. Alternativ kannst du beliebig viele Werte erlauben."
+        "solution": "Setze das Maximum mindestens auf das Minimum oder erlaube beliebig viele Werte."
       },
       "keyBounds": {
         "title": "Kennung braucht genau einen Wert",
-        "description": "Eine identifizierende Property muss genau einen Wert enthalten.",
+        "description": "Eine Kennung muss genau einen Wert haben.",
         "solution": "Setze Mindest- und Höchstanzahl auf 1."
       },
       "multipleKeys": {
-        "title": "Mehrere identifizierende Properties",
-        "description": "Ein Knoten darf einschließlich geerbter Properties nur eine identifizierende Property haben.",
-        "solution": "Behalte eine Kennung und entferne die Schlüssel-Einstellung bei den anderen Properties."
+        "title": "Mehrere Kennungen",
+        "description": "Ein Knoten darf nur eine Kennung haben, geerbte eingeschlossen.",
+        "solution": "Behalte eine Kennung und deaktiviere „Als Kennung verwenden“ bei den anderen."
       },
       "classifierName": {
         "title": "Ungültiger Typname",
         "description": "Der Typname entspricht nicht den Namensregeln.",
-        "solution": "Beginne mit einem Buchstaben und verwende höchstens 40 Buchstaben, Zahlen oder Unterstriche."
+        "solution": "Beginne mit einem Buchstaben; bis zu 40 Buchstaben, Ziffern oder Unterstriche."
       },
       "nameConflict": {
         "title": "Typname bereits vergeben",
-        "description": "Mehrere Typen haben widersprüchliche Namen in diesem Modell.",
-        "solution": "Gib den betroffenen Typen unterschiedliche Namen. Auch Unterschiede in der Großschreibung können kollidieren."
+        "description": "Mehrere Typen in diesem Modell haben kollidierende Namen.",
+        "solution": "Gib den Typen eindeutige Namen. Auch Groß- und Kleinschreibung kann kollidieren."
       },
       "reservedType": {
-        "title": "Name eines eingebauten Typs",
-        "description": "Dieser Datentyp verwendet einen Namen, der für einen eingebauten Typ reserviert ist.",
-        "solution": "Benenne den eigenen Datentyp um, beispielsweise in TranscriptionText."
+        "title": "Reservierter Typname",
+        "description": "Dieser Name ist für einen eingebauten Werttyp reserviert.",
+        "solution": "Benenne den Datentyp um, z. B. in TranscriptionText."
       },
       "relationBounds": {
         "title": "Ungültige Beziehungsgrenzen",
         "description": "Die Grenzen der Beziehung widersprechen sich oder der geerbten Definition.",
-        "solution": "Prüfe die Grenzen an beiden Enden. Sie müssen innerhalb der geerbten Grenzen liegen."
+        "solution": "Prüfe beide Enden und bleib innerhalb der geerbten Grenzen."
       },
       "relationTarget": {
         "title": "Unpassendes Beziehungsziel",
@@ -802,38 +746,38 @@
       },
       "annotationType": {
         "title": "Ungültiger Annotationstyp",
-        "description": "Der Annotationstyp ist leer oder wird auf diesem Knoten bereits verwendet.",
-        "solution": "Vergib einen eindeutigen Annotationstyp. Berücksichtige dabei auch geerbte Typen."
+        "description": "Der Typ ist leer oder auf diesem Knoten schon vergeben.",
+        "solution": "Vergib einen eindeutigen Typ, auch gegenüber geerbten Typen."
       },
       "annotationProperty": {
-        "title": "Konflikt bei einer Annotationsproperty",
-        "description": "Eine Property der Annotation widerspricht ihrem Knoten oder einer geerbten Definition.",
-        "solution": "Benenne die Property um, entferne sie oder verwende eine gemeinsame Property am Annotation-Knoten."
+        "title": "Annotationseigenschaft im Konflikt",
+        "description": "Eine Eigenschaft widerspricht ihrem Knoten oder einer geerbten Definition.",
+        "solution": "Benenne sie um, entferne sie oder nutze eine gemeinsame Eigenschaft am Annotation-Knoten."
       },
       "annotationBounds": {
         "title": "Ungültige Annotationsgrenzen",
         "description": "Die Grenzen der Annotation widersprechen sich oder der erlaubten Beziehung.",
-        "solution": "Prüfe die Grenzen der Regel. Sie müssen innerhalb der Beziehungsgrenzen liegen."
+        "solution": "Halte die Grenzen der Regel innerhalb der Beziehungsgrenzen."
       },
       "annotationRule": {
         "title": "Ungültige Annotationsregel",
-        "description": "Die ausgewählte Beziehung kann in dieser Annotationsregel nicht verwendet werden.",
+        "description": "Diese Beziehung passt nicht zu dieser Annotationsregel.",
         "solution": "Wähle Beziehungen, die diesen Annotation-Knoten mit den gewünschten Zielen verbinden."
       },
       "reference": {
         "title": "Verweis nicht auflösbar",
         "description": "Ein referenziertes Element oder ein benötigtes Modell ist nicht verfügbar.",
-        "solution": "Wähle ein vorhandenes Element oder stelle das benötigte importierte Modell wieder her."
+        "solution": "Wähle ein vorhandenes Element oder stelle das importierte Modell wieder her."
       },
       "inheritance": {
         "title": "Ungültige Verfeinerung",
         "description": "Die Verfeinerung fehlt oder bildet einen Kreis.",
-        "solution": "Wähle einen erlaubten Basistyp, der nicht wieder auf diesen Typ verweist."
+        "solution": "Wähle einen erlaubten Grundtyp, der nicht auf diesen Typ zurückverweist."
       },
       "imports": {
         "title": "Konflikt beim Modellimport",
-        "description": "Ein importiertes Modell fehlt oder Version beziehungsweise URI stimmen nicht überein.",
-        "solution": "Prüfe das importierte Modell und stelle die erwartete Abhängigkeit wieder her."
+        "description": "Ein importiertes Modell fehlt oder Version bzw. URI passen nicht.",
+        "solution": "Prüfe das importierte Modell und stelle die Abhängigkeit wieder her."
       },
       "other": {
         "title": "Problem im Modell",

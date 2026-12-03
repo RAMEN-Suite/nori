@@ -21,8 +21,8 @@
     }
   },
   "home": {
-    "windowTitle": "Modelling Data with Nori",
-    "title": "Modelling Data",
+    "windowTitle": "Modelling data with Nori",
+    "title": "Modelling data",
     "description": "Turn people, places and sources into a connected model for your digital edition.",
     "resources": "Explore RAMEN",
     "actions": "Project actions",
@@ -37,7 +37,7 @@
     "ramenDescription": "Explore the schema behind your models and the tools in the RAMEN ecosystem.",
     "development": "Concept & development",
     "support": "Get in touch",
-    "help": "Help & Support",
+    "help": "Help & support",
     "credits": "Credits",
     "logoMotion": "Logo, motion design & visual design",
     "contactDescription": "Need help, found a bug or have an idea? Get in touch through the GitHub repository.",
@@ -97,7 +97,6 @@
       "views": "Views",
       "graph": "Graph & relationships",
       "project": "Project",
-      "level": "Level: {{name}}",
       "navigation": "Navigation"
     },
     "defaultTheme": {
@@ -221,7 +220,7 @@
     "fromModel": "From {{name}}",
     "selectTool": "Select",
     "eraseNamedNode": "Remove node {{name}}",
-    "eraseElements": "Remove nodes and relationships",
+    "eraseElements": "Remove nodes & relationships",
     "drawConnection": "Draw relationship",
     "removeConnection": "Remove relationship",
     "removeNamedConnection": "Remove {{name}}",
@@ -279,15 +278,7 @@
     "propertySource": "From {{name}}",
     "propertyLevel": "Level {{level}}",
     "propertyCount": {
-      "none": "No values allowed",
-      "required": "Required",
-      "optional": "Optional",
-      "single": "Single value",
-      "multiple": "Multiple values",
-      "exact": "Exactly {{count}} values",
-      "atLeast": "At least {{count}} values",
-      "atMost": "Up to {{count}} values",
-      "range": "{{minimum}} to {{maximum}} values"
+      "required": "Required"
     },
     "propertyNameTooLong": "Property names can contain at most {{maximum}} characters.",
     "propertyNameTaken": "This name is already used on this node, including inherited properties. Choose another name.",
@@ -370,7 +361,7 @@
         "hint": "Cannot change once set."
       },
       "key": {
-        "label": "Use as an identifier",
+        "label": "Use as ID",
         "hint": "Identifies each object."
       },
       "minimum": {
@@ -387,32 +378,15 @@
       "simpleRules": {
         "selectTargets": "Edit targets",
         "keepTarget": "Keep at least one target. Use Remove rule to remove all targets.",
-        "removeTarget": "Remove {{name}}",
-        "addTarget": "Add target",
-        "allTargetsIncluded": "All available targets are already included.",
         "itemsPerAnnotation": "Targets per annotation",
         "referencesPerAnnotation": "References per annotation",
-        "dialog": {
-          "add": "Add",
-          "addTarget": "Add annotation target",
-          "editTarget": "Edit annotation target",
-          "addReference": "Add reference",
-          "editReference": "Edit reference"
-        },
         "annotates": "Annotates",
         "refersTo": "References",
         "kind": "This annotation…",
         "targets": "Allowed targets",
-        "total": "Total",
         "count": "How many?",
-        "countHint": "Counted together across all selected targets.",
         "noTargets": "No matching relationships in this model.",
-        "any": "Any number",
-        "optional": "Optional",
-        "one": "Exactly one",
-        "atLeastOne": "At least one",
         "chooseTarget": "Choose at least one target.",
-        "edit": "Edit rule",
         "itemTargets": "What does this annotate?",
         "referenceTargets": "What can this refer to?",
         "itemRequired": "A target is required",
@@ -464,50 +438,41 @@
       "details": "Annotation details",
       "name": "Annotation type",
       "nameHint": "Use a unique name on this node, including inherited annotations.",
-      "fromNode": "Shared node properties",
-      "onShape": "Annotation properties",
       "selectShape": "Select an annotation or create one.",
       "create": "Create annotation",
-      "save": "Save annotation",
       "duplicate": "Duplicate annotation",
       "addRelation": "Add relationship rule",
-      "saveRelation": "Save relationship rule",
       "sharedHint": "This property cannot be edited here. It is defined on",
       "inheritedHint": "This annotation cannot be edited here, because it is inherited from",
-      "relationRule": "Relationship rule",
-      "direction": "Direction",
       "outgoing": "From this Annotation node",
       "incoming": "To this Annotation node",
-      "modelledRelations": "Modelled relationships",
-      "noRelations": "No modelled relationships are available in this direction.",
-      "cardinality": "Combined number of matches",
-      "relationHint": "Selected relationships share this count. Rules on the modelled relationships still apply.",
       "remove": {
-        "shape": "This removes {{name}}, including properties and rules.",
+        "shape": "This removes {{name}}, including properties & rules.",
         "property": "Remove this annotation property and its rules?",
         "relation": "Remove this relationship rule from the annotation? The modelled relationships remain."
       },
-      "deleteAllTitle": "Delete annotations?",
+      "deleteAllTitle": "Remove annotations?",
       "deleteAllNote": "Inherited annotations and the rest of the model remain.",
-      "removeShapeNote": "Shared properties and modelled relationships remain.",
-      "deleteAllMessage": "This deletes {{annotations}}, including properties and rules.",
+      "removeShapeNote": "Shared properties & modelled relationships remain.",
+      "deleteAllMessage": "This removes {{annotations}}, including properties & rules.",
       "deleteOne": "1 annotation",
       "deleteMany": "{{count}} annotations",
-      "removeTitles": { "shape": "Remove annotation?", "property": "Remove property?", "relation": "Remove relationship rule?" },
+      "removeTitles": {
+        "shape": "Remove annotation?",
+        "property": "Remove property?",
+        "relation": "Remove relationship rule?"
+      },
       "removeAction": "Remove",
       "removeAnnotation": "Remove annotation",
       "removeRelationRule": "Remove rule",
       "changes": "Annotation changes",
       "nameTaken": "An annotation with this name already exists on the node or its ancestors.",
-      "relationRules": "Relationship rules",
       "openSource": "Open annotations on {{name}}",
       "find": "Find an annotation…",
       "noMatches": "No matching annotations.",
       "vocabularies": {
-        "title": "Annotation vocabularies",
+        "title": "Annotation vocabulary",
         "added": "Added",
-        "open": "Add from vocabulary",
-        "source": "Vocabulary reference",
         "categories": {
           "structure": "Text structure",
           "editorial": "Textual changes",
@@ -518,22 +483,10 @@
           "correspondence": "Correspondence",
           "images": "Images & scans"
         },
-        "tei": "TEI P5",
-        "atag": "ATAG",
-        "cidoc": "CIDOC CRM",
-        "teiCatalogHint": "TEI elements with a small selection of useful editorial properties.",
-        "atagHint": "Simple annotation types inspired by Miso and the Hildegard edition.",
-        "cidocHint": "A small selection for people, places, events and objects.",
         "searchResults": "Search results",
         "search": "Find an annotation type…",
-        "properties": "Properties ({{count}})",
-        "noProperties": "No additional properties.",
         "noMatches": "No matching annotation types.",
-        "loading": "Loading vocabulary…",
-        "loadError": "The vocabulary could not be loaded. Please open it again.",
-        "removeNamed": "Remove {{name}}",
         "inherited": "Inherited from another level. Edit it there.",
-        "browse": "Browse vocabularies",
         "categoryHints": {
           "structure": "Paragraphs & sections",
           "correspondence": "Letters & addresses",
@@ -542,23 +495,20 @@
           "references": "Links & notes",
           "language": "Words & sentences",
           "layout": "Script & breaks",
-          "images": "Figures & marks"
+          "images": "Figures & seals"
         }
       },
       "createNamed": "Create: {{name}}",
       "nameRequired": "Enter a name for the annotation.",
       "propertyOf": "Property of {{name}}",
       "sharedProperty": "Shared node property",
-      "ruleOf": "Relationship rule of {{name}}",
-      "rulesIntro": "Which modelled relationships this annotation may set.",
       "transfer": {
-        "deleteAll": "Delete annotations",
+        "deleteAll": "Remove annotations",
         "menu": "Transfer annotations",
         "import": "Import annotations",
         "export": "Export annotations",
-        "chooseFile": "Choose JSON file",
         "importHint": "Existing ones will be replaced. Set relationships again.",
-        "exportHint": "Includes required custom data types. Excludes relationships.",
+        "exportHint": "Includes required custom data types, but no relationships.",
         "add": "Add {{name}}",
         "replace": "Replace {{name}}",
         "imported": "Imported {{name}}",
@@ -572,7 +522,7 @@
         "fileDescription": "Drop a RAMEN file here or click to choose",
         "importReplace": "Import & replace",
         "replaceHint": "Existing annotation will be replaced.",
-        "exportContents": "Export names, descriptions and properties.",
+        "exportContents": "Exports names, descriptions & properties.",
         "conflictingTypes": "Data type has a different definition: {{names}}. Rename the existing type first.",
         "exportFailed": "Some data types cannot be resolved unambiguously. Check the model for issues.",
         "importContents": "Choose your annotations."
@@ -670,7 +620,7 @@
         "uri": "URI",
         "uuid": "UUID",
         "date": "Date",
-        "date-time": "Date and time"
+        "date-time": "Date & time"
       },
       "createIn": "New data type in {{name}}",
       "removeNamed": "Remove {{name}}",
@@ -680,7 +630,7 @@
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes",
-      "schemaExamples": "Examples and documentation",
+      "schemaExamples": "Examples & documentation",
       "nameReserved": "This name is reserved for a built-in data type. Choose another name."
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",
@@ -707,14 +657,12 @@
       "imageHint": "e.g. scan URL",
       "previous": "Previous suggestions",
       "next": "Next suggestions",
-      "none": "No further suggestions.",
       "adds": "Adds: {{properties}}",
       "language": "Add language",
       "languageHint": "e.g. en, de",
       "format": "Add media type",
       "formatHint": "e.g. image/png"
     },
-    "annotationDictionaries": "Annotation vocabularies",
     "classifierNameInvalid": "Use 1–40 characters. Start with a letter; use letters, numbers or underscores.",
     "classifierNameTaken": "This name is already used by a node or data type available here. Choose another name.",
     "nameConflict": {
@@ -762,14 +710,14 @@
         "solution": "Set a maximum that is at least the minimum, or allow any number of values."
       },
       "keyBounds": {
-        "title": "Identifier must have one value",
-        "description": "An identifying property must contain exactly one value.",
+        "title": "ID needs exactly one value",
+        "description": "An ID property must have exactly one value.",
         "solution": "Set both the minimum and maximum to 1."
       },
       "multipleKeys": {
-        "title": "Several identifying properties",
-        "description": "A node may have only one identifying property, including inherited properties.",
-        "solution": "Keep one identifier and turn off the key setting on the other properties."
+        "title": "Several ID properties",
+        "description": "A node may have only one ID property, including inherited ones.",
+        "solution": "Keep one ID and turn off “Use as ID” on the others."
       },
       "classifierName": {
         "title": "Invalid type name",

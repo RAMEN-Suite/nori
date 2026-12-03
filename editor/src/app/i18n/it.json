@@ -1,6 +1,6 @@
 {
   "common": {
-    "home": "Pagina iniziale",
+    "home": "Home",
     "settings": "Impostazioni",
     "confirm": "Conferma azione",
     "minimise": "Riduci a icona",
@@ -17,7 +17,7 @@
       "error": "Impossibile completare l’azione",
       "warning": "Da verificare",
       "info": "Informazione",
-      "success": "Operazione completata"
+      "success": "Fatto"
     }
   },
   "home": {
@@ -33,13 +33,13 @@
     "importFileError": "Impossibile aprire questo file: {{message}}"
   },
   "settings": {
-    "repository": "Domande e problemi su GitHub",
+    "repository": "Domande & problemi su GitHub",
     "ramenDescription": "Scopri lo schema alla base dei tuoi modelli e gli strumenti dell’ecosistema RAMEN.",
-    "development": "Ideazione e sviluppo",
+    "development": "Ideazione & sviluppo",
     "support": "Contattaci",
-    "help": "Aiuto e supporto",
+    "help": "Aiuto & supporto",
     "credits": "Crediti",
-    "logoMotion": "Logo, motion design e visual design",
+    "logoMotion": "Logo, motion design & visual design",
     "contactDescription": "Hai bisogno di aiuto, hai trovato un errore o hai un’idea? Contattaci tramite il repository GitHub.",
     "theme": "Tema",
     "behaviour": "Comportamento",
@@ -95,9 +95,8 @@
     "resetShortcuts": "Ripristina scorciatoie predefinite",
     "shortcutCategories": {
       "views": "Viste",
-      "graph": "Grafo e relazioni",
+      "graph": "Grafo & relazioni",
       "project": "Progetto",
-      "level": "Livello: {{name}}",
       "navigation": "Navigazione"
     },
     "defaultTheme": {
@@ -159,7 +158,7 @@
     "propertyKeyAlreadyUsed": "{{name}} è già l’ID, incluse le proprietà ereditate.",
     "propertyKeyRequiresSingleValue": "Richiedi un valore e disattiva i valori multipli per usare questa proprietà come ID.",
     "saveProperty": "Salva proprietà",
-    "propertyNameRequired": "Inserisci un nome per la proprietà.",
+    "propertyNameRequired": "Inserisci un nome di proprietà.",
     "unsavedChangesMessage": "Salva o annulla le modifiche prima di continuare.",
     "discardChanges": "Annulla modifiche",
     "graph": "Grafo del modello",
@@ -185,7 +184,7 @@
     "exportSvg": "Esporta come SVG",
     "exportPng": "Esporta come PNG",
     "exportImage": "Esporta come immagine",
-    "reset": "Ripristina disposizione",
+    "reset": "Ripristina layout",
     "fit": "Adatta allo schermo",
     "colours": "Colori dei nodi",
     "adjustNodeColours": "Modifica colori dei nodi",
@@ -221,7 +220,7 @@
     "fromModel": "Da {{name}}",
     "selectTool": "Seleziona",
     "eraseNamedNode": "Elimina il nodo {{name}}",
-    "eraseElements": "Elimina nodi e relazioni",
+    "eraseElements": "Elimina nodi & relazioni",
     "drawConnection": "Disegna relazione",
     "removeConnection": "Elimina relazione",
     "removeNamedConnection": "Elimina {{name}}",
@@ -243,7 +242,7 @@
     "affectedNodesLabel": "Nodi interessati",
     "affectedRelationsLabel": "Relazioni interessate",
     "relationTarget": "a",
-    "removeLevelTitle": "Eliminare il livello del modello?",
+    "removeLevelTitle": "Eliminare il livello?",
     "removeProperty": "Elimina proprietà",
     "confirmRemoveProperty": "Eliminare {{name}} e le sue regole? I raffinamenti non erediteranno più questa proprietà.",
     "relationExists": "Questa relazione esiste già tra i nodi selezionati.",
@@ -279,15 +278,7 @@
     "propertySource": "Da {{name}}",
     "propertyLevel": "Livello {{level}}",
     "propertyCount": {
-      "none": "Nessun valore consentito",
-      "required": "Obbligatorio",
-      "optional": "Facoltativo",
-      "single": "Un solo valore",
-      "multiple": "Più valori",
-      "exact": "Esattamente {{count}} valori",
-      "atLeast": "Almeno {{count}} valori",
-      "atMost": "Fino a {{count}} valori",
-      "range": "Da {{minimum}} a {{maximum}} valori"
+      "required": "Obbligatorio"
     },
     "propertyNameTooLong": "I nomi delle proprietà possono contenere al massimo {{maximum}} caratteri.",
     "propertyNameTaken": "Questo nome è già usato su questo nodo, anche tra le proprietà ereditate. Scegli un altro nome.",
@@ -370,15 +361,15 @@
         "hint": "Non modificabile dopo l’inserimento."
       },
       "key": {
-        "label": "Usa come identificatore",
+        "label": "Usa come ID",
         "hint": "Identifica ogni oggetto."
       },
       "minimum": {
-        "label": "Numero minimo di valori",
+        "label": "Valori minimi",
         "hint": "Almeno questo numero di valori."
       },
       "maximum": {
-        "label": "Numero massimo di valori",
+        "label": "Valori massimi",
         "hint": "Vuoto significa illimitato."
       }
     },
@@ -387,39 +378,22 @@
       "simpleRules": {
         "selectTargets": "Modifica destinazioni",
         "keepTarget": "Mantieni almeno una destinazione. Usa Rimuovi regola per rimuoverle tutte.",
-        "removeTarget": "Rimuovi {{name}}",
-        "addTarget": "Aggiungi destinazione",
-        "allTargetsIncluded": "Tutte le destinazioni disponibili sono già incluse.",
         "itemsPerAnnotation": "Destinazioni per annotazione",
         "referencesPerAnnotation": "Riferimenti per annotazione",
-        "dialog": {
-          "add": "Aggiungi",
-          "addTarget": "Aggiungi destinazione dell’annotazione",
-          "editTarget": "Modifica destinazione dell’annotazione",
-          "addReference": "Aggiungi riferimento",
-          "editReference": "Modifica riferimento"
-        },
         "annotates": "Annota",
         "refersTo": "Rimanda",
         "kind": "Questa annotazione…",
         "targets": "Destinazioni consentite",
-        "total": "Totale",
         "count": "Quante?",
-        "countHint": "Conteggio complessivo delle destinazioni selezionate.",
         "noTargets": "Nessuna relazione corrispondente nel modello.",
-        "any": "Qualsiasi numero",
-        "optional": "Opzionale",
-        "one": "Esattamente una",
-        "atLeastOne": "Almeno una",
         "chooseTarget": "Scegli almeno una destinazione.",
-        "edit": "Modifica regola",
         "itemTargets": "Che cosa viene annotato?",
         "referenceTargets": "A che cosa può fare riferimento?",
         "itemRequired": "È necessaria una destinazione",
         "referenceRequired": "Un riferimento è obbligatorio",
         "multipleItems": "Consenti più destinazioni per annotazione",
         "multipleReferences": "Consenti più destinazioni",
-        "moreOptions": "Altre impostazioni",
+        "moreOptions": "Altre opzioni",
         "alternatives": "Un’annotazione può usare ciascuno di questi tipi.",
         "overview": {
           "namedTarget": {
@@ -464,33 +438,23 @@
       "details": "Dettagli dell’annotazione",
       "name": "Tipo di annotazione",
       "nameHint": "Il nome deve essere univoco per questo nodo, incluse le annotazioni ereditate.",
-      "fromNode": "Proprietà condivise del nodo",
-      "onShape": "Proprietà dell’annotazione",
       "selectShape": "Seleziona un’annotazione o creane una.",
       "create": "Crea annotazione",
-      "save": "Salva annotazione",
       "duplicate": "Duplica annotazione",
       "addRelation": "Aggiungi regola di relazione",
-      "saveRelation": "Salva regola di relazione",
       "sharedHint": "Questa proprietà non può essere modificata qui. È definita su",
       "inheritedHint": "Questa annotazione non può essere modificata qui perché è ereditata da",
-      "relationRule": "Regola di relazione",
-      "direction": "Direzione",
       "outgoing": "Da questo nodo Annotation",
       "incoming": "A questo nodo Annotation",
-      "modelledRelations": "Relazioni modellate",
-      "noRelations": "Nessuna relazione modellata disponibile in questa direzione.",
-      "cardinality": "Numero combinato di corrispondenze",
-      "relationHint": "Le relazioni selezionate condividono questo conteggio. Le regole delle relazioni modellate restano valide.",
       "remove": {
-        "shape": "Questa azione rimuove {{name}}, con le proprietà e le regole.",
+        "shape": "Questa azione rimuove {{name}}, con proprietà & regole.",
         "property": "Rimuovere questa proprietà dell’annotazione e le relative regole?",
         "relation": "Rimuovere questa regola dall’annotazione? Le relazioni modellate restano."
       },
-      "deleteAllTitle": "Eliminare le annotazioni?",
+      "deleteAllTitle": "Rimuovere le annotazioni?",
       "deleteAllNote": "Le annotazioni ereditate e il resto del modello restano.",
-      "removeShapeNote": "Le proprietà condivise e le relazioni modellate restano.",
-      "deleteAllMessage": "Questa azione elimina {{annotations}}, con le proprietà e le regole.",
+      "removeShapeNote": "Le proprietà condivise & le relazioni modellate restano.",
+      "deleteAllMessage": "Questa azione rimuove {{annotations}}, con proprietà & regole.",
       "deleteOne": "1 annotazione",
       "deleteMany": "{{count}} annotazioni",
       "removeTitles": {
@@ -503,66 +467,48 @@
       "removeRelationRule": "Rimuovi regola",
       "changes": "Modifiche all’annotazione",
       "nameTaken": "Un’annotazione con questo nome esiste già sul nodo o sui suoi antenati.",
-      "relationRules": "Regole di relazione",
       "openSource": "Apri le annotazioni su {{name}}",
       "find": "Cerca un’annotazione…",
       "noMatches": "Nessuna annotazione corrispondente.",
       "vocabularies": {
-        "title": "Vocabolari di annotazione",
+        "title": "Vocabolario di annotazione",
         "added": "Presente",
-        "open": "Aggiungi da vocabolario",
-        "source": "Riferimento al vocabolario",
         "categories": {
           "structure": "Struttura del testo",
           "editorial": "Interventi",
-          "entities": "Entità",
+          "entities": "Nomi & entità",
           "references": "Rimandi",
           "language": "Lingua",
-          "layout": "Scrittura e impaginazione",
+          "layout": "Scrittura & impaginazione",
           "correspondence": "Corrispondenza",
-          "images": "Immagini"
+          "images": "Immagini & scansioni"
         },
-        "tei": "TEI P5",
-        "atag": "ATAG",
-        "cidoc": "CIDOC CRM",
-        "teiCatalogHint": "Elementi TEI con poche proprietà editoriali selezionate.",
-        "atagHint": "Tipi di annotazione semplici ispirati a Miso e all’edizione di Hildegard.",
-        "cidocHint": "Una piccola selezione per persone, luoghi, eventi e oggetti.",
         "searchResults": "Risultati di ricerca",
         "search": "Cerca un tipo di annotazione…",
-        "properties": "Proprietà ({{count}})",
-        "noProperties": "Nessuna proprietà aggiuntiva.",
         "noMatches": "Nessun tipo di annotazione corrispondente.",
-        "loading": "Caricamento del vocabolario…",
-        "loadError": "Impossibile caricare il vocabolario. Aprilo di nuovo.",
-        "removeNamed": "Rimuovi {{name}}",
         "inherited": "Ereditato da un altro livello. Modificalo lì.",
-        "browse": "Sfoglia i vocabolari",
         "categoryHints": {
-          "structure": "Paragrafi e sezioni",
-          "correspondence": "Lettere e indirizzi",
-          "editorial": "Correzioni e letture",
-          "entities": "Persone e luoghi",
-          "references": "Rimandi e note",
-          "language": "Parole e frasi",
-          "layout": "Scrittura e interruzioni",
-          "images": "Figure e segni"
+          "structure": "Paragrafi & sezioni",
+          "correspondence": "Lettere & indirizzi",
+          "editorial": "Correzioni & lezioni",
+          "entities": "Persone & luoghi",
+          "references": "Rimandi & note",
+          "language": "Parole & frasi",
+          "layout": "Scrittura & a capo",
+          "images": "Figure & sigilli"
         }
       },
       "createNamed": "Crea: {{name}}",
       "nameRequired": "Inserisci un nome per l’annotazione.",
       "propertyOf": "Proprietà di {{name}}",
       "sharedProperty": "Proprietà condivisa del nodo",
-      "ruleOf": "Regola di relazione di {{name}}",
-      "rulesIntro": "Quali relazioni modellate può impostare questa annotazione.",
       "transfer": {
-        "deleteAll": "Elimina annotazioni",
+        "deleteAll": "Rimuovi annotazioni",
         "menu": "Trasferisci annotazioni",
         "import": "Importa annotazioni",
         "export": "Esporta annotazioni",
-        "chooseFile": "Scegli file JSON",
         "importHint": "Quelle esistenti verranno sostituite. Imposta di nuovo le relazioni.",
-        "exportHint": "Include i tipi di dati personalizzati necessari. Esclude le relazioni.",
+        "exportHint": "Include i tipi di dati personalizzati necessari, senza relazioni.",
         "add": "Aggiungi {{name}}",
         "replace": "Sostituisci {{name}}",
         "imported": "{{name}} importato",
@@ -574,9 +520,9 @@
         "selectAll": "Seleziona tutto",
         "deselectAll": "Deseleziona tutto",
         "fileDescription": "Trascina qui un file RAMEN o fai clic per sceglierlo",
-        "importReplace": "Importa e sostituisci",
+        "importReplace": "Importa & sostituisci",
         "replaceHint": "L’annotazione esistente verrà sostituita.",
-        "exportContents": "Esporta nomi, descrizioni e proprietà.",
+        "exportContents": "Esporta nomi, descrizioni & proprietà.",
         "conflictingTypes": "Tipo di dati definito diversamente: {{names}}. Rinomina prima il tipo esistente.",
         "exportFailed": "Alcuni tipi di dati non possono essere identificati in modo univoco. Controlla i problemi del modello.",
         "importContents": "Scegli le tue annotazioni."
@@ -649,7 +595,7 @@
       "allowedValuesHint": "Uno per riga; vuoto consente ogni valore."
     },
     "dataTypes": {
-      "nameRequired": "Inserisci un nome per il tipo di dati.",
+      "nameRequired": "Inserisci un nome di tipo.",
       "advanced": "Avanzate",
       "nameHint": "1–40 caratteri, iniziando con una lettera.",
       "baseTypeHint": "Tipo incorporato sottostante.",
@@ -674,7 +620,7 @@
         "uri": "URI",
         "uuid": "UUID",
         "date": "Data",
-        "date-time": "Data e ora"
+        "date-time": "Data & ora"
       },
       "createIn": "Nuovo tipo di dati in {{name}}",
       "removeNamed": "Rimuovi {{name}}",
@@ -684,7 +630,7 @@
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà",
-      "schemaExamples": "Esempi e documentazione",
+      "schemaExamples": "Esempi & documentazione",
       "nameReserved": "Questo nome è riservato a un tipo di dato integrato. Scegli un altro nome."
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
@@ -711,14 +657,12 @@
       "imageHint": "es. URL scansione",
       "previous": "Suggerimenti precedenti",
       "next": "Altri suggerimenti",
-      "none": "Nessun altro suggerimento.",
       "adds": "Aggiunge: {{properties}}",
       "language": "Aggiungi lingua",
       "languageHint": "es. it, en",
       "format": "Aggiungi tipo di media",
       "formatHint": "es. image/png"
     },
-    "annotationDictionaries": "Vocabolari di annotazione",
     "classifierNameInvalid": "Usa 1–40 caratteri. Inizia con una lettera; usa lettere, numeri o trattini bassi.",
     "classifierNameTaken": "Questo nome è già usato da un nodo o tipo di dato disponibile qui. Scegli un altro nome.",
     "nameConflict": {
@@ -766,14 +710,14 @@
         "solution": "Il massimo deve essere almeno uguale al minimo, oppure illimitato."
       },
       "keyBounds": {
-        "title": "Un identificatore richiede un valore",
-        "description": "Una proprietà identificativa deve avere esattamente un valore.",
+        "title": "Un ID richiede un solo valore",
+        "description": "Una proprietà ID deve avere esattamente un valore.",
         "solution": "Imposta minimo e massimo a 1."
       },
       "multipleKeys": {
-        "title": "Più proprietà identificative",
-        "description": "Un nodo può avere un solo identificatore, comprese le proprietà ereditate.",
-        "solution": "Mantieni un identificatore e disattiva questa opzione nelle altre proprietà."
+        "title": "Più proprietà ID",
+        "description": "Un nodo può avere una sola proprietà ID, comprese quelle ereditate.",
+        "solution": "Mantieni un solo ID e disattiva “Usa come ID” nelle altre."
       },
       "classifierName": {
         "title": "Nome del tipo non valido",
