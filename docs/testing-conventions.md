@@ -122,7 +122,7 @@ These are the journeys that must keep working. **P1** scenarios are the release-
 | P1   | Import a semantically invalid model; the validation button shows the error count and the diagnostics list the finding                    |
 | P1   | ✅ Open a finding from model validation at the affected property, data type, relationship or annotation; the selection is kept on return |
 | P2   | ✅ A name conflict names the existing node or data type and opens it without changing either                                             |
-| P1   | Undo and redo a cascaded deletion as one step (node with relations and properties)                                                       |
+| P1   | ✅ Undo and redo a cascaded deletion as one step (node with relations and properties)                                                    |
 | P2   | Node-local undo in the node editor only affects that node; the global undo still sees the other change                                   |
 | P2   | Every tool bar command works through its default shortcut; a reassigned shortcut works after reload and the old key does not             |
 | P2   | Dialogs trap focus, close with Escape and return focus to the control that opened them                                                   |
@@ -201,7 +201,7 @@ Add a helper here once a second spec needs the same setup.
 | Model commands, history, data types, sharing | `workspace-actions.service.spec.ts`, `removal-review.service.spec.ts`, `data-type-*.spec.ts`                                          |
 | Property editing                             | `property-editing.service`, `property-list`, `property-form`, `property-type`, `property-suggestions`                                 |
 | Value rules and schemas                      | `value-rules`, `format-rules`, `json-schema-rules`, `cardinality-options`                                                             |
-| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabularies`, `vocabulary-terms`                                           |
+| Annotation shapes and vocabularies           | `annotation-rule-row`, `shape-relation-form`, `annotation-vocabulary-categories`, `vocabulary-terms`, `annotation-preset-input`       |
 | Levels and projects                          | `node-edit.dialog` (Unicode name limits), `create-model.dialog`, `project-edit.dialog`, `project-import`, `examples/correspondence`   |
 | Graph                                        | `model-graph` (canvas and neighbourhood projection)                                                                                   |
 | Shell and preferences                        | `application.state`, `shortcut.service`, `dialog.service`, `notification.service`, `interaction-state`, `settings-layout`, `tool-bar` |
