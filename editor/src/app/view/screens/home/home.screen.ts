@@ -16,6 +16,7 @@ import { WindowState } from '../../../states/window.state';
 import { BrandIllustrationComponent } from '../../components/projects/brand-illustration/brand-illustration.component';
 import { EntryBackdropComponent } from '../../components/projects/entry-backdrop/entry-backdrop.component';
 import { SettingsButtonComponent } from '../../components/shell/settings-button/settings-button.component';
+import { readJsonFile, takeChosenFile } from '../../../utils/file-input';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -81,9 +82,7 @@ export class HomeScreen implements OnInit {
   }
 
   protected async handleImport(input: HTMLInputElement): Promise<void> {
-    const file: File | undefined = input.files?.[0];
-
-    input.value = '';
+    const file: File | undefined = takeChosenFile(input);
 
     if (!file || this.isImporting()) return;
 
@@ -91,7 +90,7 @@ export class HomeScreen implements OnInit {
     this.importError.set(null);
 
     try {
-      const contents: unknown = JSON.parse(await file.text());
+      const contents: unknown = await readJsonFile(file);
       const projectId: string = await this.projects.importProject(contents);
 
       await this.navigation.navigateToProject(projectId);

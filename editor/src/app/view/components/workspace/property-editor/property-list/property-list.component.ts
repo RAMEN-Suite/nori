@@ -66,6 +66,7 @@ import { PropertyTypeComponent } from './property-type/property-type.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
+import { paintBeforeWork } from '../../../../../utils/browser-tasks';
 
 type DiagnosticDescriptions = Readonly<Record<string, { readonly description: string }>>;
 
@@ -820,7 +821,7 @@ export class PropertyListComponent {
     this.pendingOperations.update((count: number): number => count + 1);
     const task: Promise<T> = this.mutationQueue
       .then(async (): Promise<T> => {
-        await this.allowInputPaint();
+        await paintBeforeWork();
 
         return operation();
       })
@@ -834,21 +835,6 @@ export class PropertyListComponent {
     );
 
     return task;
-  }
-
-  private allowInputPaint(): Promise<void> {
-    return new Promise((resolve: (value: void | PromiseLike<void>) => void): void => {
-      // Paint Sushi's local selection before synchronous model validation starts.
-      // Hidden windows still need to save when animation frames are suspended.
-      const fallback: ReturnType<typeof setTimeout> = setTimeout((): void => {
-        cancelAnimationFrame(frame);
-        resolve();
-      }, 50);
-      const frame: number = requestAnimationFrame((): void => {
-        clearTimeout(fallback);
-        setTimeout(resolve, 0);
-      });
-    });
   }
 
   private isCurrent(context: WorkspaceContext, nodeId: string): boolean {
