@@ -347,6 +347,8 @@ async function expectCustomTypeImport(page: Page, file: RamenFile): Promise<void
 
   await expect(targetEditor.getByRole('button', { name: 'custom-type', exact: true })).toHaveCount(0);
   await targetEditor.getByRole('button', { name: 'Redo change', exact: true }).click();
+  // Redo stays available until the restored model is saved.
+  await expect(targetEditor.getByRole('button', { name: 'Redo change', exact: true })).toBeDisabled();
   await targetEditor.getByRole('button', { name: 'custom-type', exact: true }).click();
 
   await expect(targetEditor.getByRole('list', { name: 'Properties', exact: true }).getByRole('combobox').first()).toHaveValue(

@@ -116,6 +116,8 @@ test('erases a relationship after confirmation and restores it with Undo', async
 
   await expect(person).toBeVisible();
   await expect(place).toBeVisible();
+  // History offers Redo only after the restored model is saved.
+  await expect(page.getByRole('button', { name: 'Redo change', exact: true })).toBeEnabled();
   await page.reload();
 
   await expect(person).toBeVisible();
