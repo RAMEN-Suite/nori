@@ -1,10 +1,11 @@
-import { ModelRef, ModelNames, type Node, type DataType, type DataTypeSuggestion, type Model } from '@ramen-suite/core/model';
+import { ModelNames, ModelRef, type DataType, type DataTypeSuggestion, type Model, type Node } from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel, RamenModelFormat, type AnnotationShape, type RamenFile } from '@ramen-suite/core/ramen';
 
+import { OperationError } from '../../models/operation-error';
+import { availableName } from '../model-names';
 import { dataTypeDefinition, type TransferDataType } from './data-types';
 import { annotationDefinitions, type AnnotationDefinitions } from './definitions';
 import { applyAnnotationImport } from './import';
-import { availableName } from '../model-names';
 
 /** Exports a regular RAMEN vocabulary, with fresh identities and no source-specific relationships. */
 export function writeAnnotationFile(
@@ -28,7 +29,7 @@ export function writeAnnotationFile(
   const names: Set<string> = new Set();
 
   for (const annotation of definitions.annotations) {
-    if (names.has(annotation.type)) throw new Error('editor.shapes.transfer.invalidFile');
+    if (names.has(annotation.type)) throw new OperationError('editor.shapes.transfer.invalidFile');
 
     names.add(annotation.type);
     applyAnnotationImport(draft, node.id, annotation, definitions.dataTypes);
@@ -47,7 +48,7 @@ export function readAnnotationFile(input: unknown): AnnotationDefinitions {
 
     const names: ReadonlySet<string> = new Set(shapes.map((shape: AnnotationShape): string => shape.type));
 
-    if (!shapes.length || names.size !== shapes.length) throw new Error('No unambiguous annotation definitions.');
+    if (!shapes.length || names.size !== shapes.length) throw new OperationError('editor.operationErrors.annotationAmbiguous');
 
     return annotationDefinitions(
       shapes,
@@ -56,7 +57,7 @@ export function readAnnotationFile(input: unknown): AnnotationDefinitions {
         customDefinition(findType(reference, suggestions, draft.getModel().id), models),
     );
   } catch {
-    throw new Error('editor.shapes.transfer.invalidFile');
+    throw new OperationError('editor.shapes.transfer.invalidFile');
   }
 }
 

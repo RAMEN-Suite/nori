@@ -30,7 +30,16 @@
     "create": "Projekt anlegen",
     "import": "Modell importieren",
     "importError": "Das Modell konnte nicht importiert werden.",
-    "importFileError": "Diese Datei kann nicht geöffnet werden: {{message}}"
+    "importFileError": "Diese Datei kann nicht geöffnet werden: {{message}}",
+    "fileErrors": {
+      "format": "Wähle eine aus RAMEN exportierte JSON-Datei.",
+      "structure": "Erforderliche Modelldaten fehlen oder haben ein ungültiges Format.",
+      "duplicateModel": "Mehrere Modellebenen haben dieselbe Kennung.",
+      "annotationOwner": "Eine Annotation gehört zu einer Ebene, die keine Annotationen enthalten kann.",
+      "missingOwner": "Ein Modellelement verweist auf eine fehlende Ebene.",
+      "projectRequired": "Die Datei enthält kein RAMEN-Projektmodell.",
+      "cycle": "Modellebenen importieren sich gegenseitig im Kreis. Löse die zyklische Abhängigkeit vor dem Import auf."
+    }
   },
   "settings": {
     "repository": "Fragen & Fehler im Repository",
@@ -692,6 +701,21 @@
       "node": "{{name}} ist bereits ein Knoten in {{model}}.\nWähle einen anderen Namen.",
       "dataType": "{{name}} ist bereits ein Datentyp in {{model}}.\nWähle einen anderen Namen.",
       "unavailable": "Die vorhandene Definition konnte nicht geöffnet werden."
+    },
+    "operationErrors": {
+      "projectMissing": "Dieses Projekt ist nicht mehr verfügbar. Öffne ein anderes Projekt.",
+      "modelMissing": "Diese Modellebene ist nicht mehr verfügbar. Wähle eine andere Ebene.",
+      "shortcutInvalid": "Dieser Kurzbefehl ist ungültig. Wähle eine andere Tastenkombination.",
+      "readOnlyDataType": "Ein schreibgeschütztes Modell verwendet diesen Datentyp. Du kannst ihn hier nicht löschen.",
+      "dataTypeNotEditable": "Dieser Datentyp lässt sich auf dieser Ebene nicht bearbeiten.",
+      "modelCycle": "Die Modellebenen importieren sich gegenseitig im Kreis. Prüfe ihre Abhängigkeiten.",
+      "invalidValueRules": "Diese Wertregeln sind ungültig. Prüfe die eingetragenen Werte.",
+      "propertyTypeRequired": "Wähle einen Datentyp für die gemeinsame Eigenschaft.",
+      "annotationAmbiguous": "Die Annotationen lassen sich nicht eindeutig zuordnen. Prüfe ihre Namen und Zielknoten.",
+      "layoutFailed": "Der Graph konnte nicht angeordnet werden. Versuche erneut, das Layout zurückzusetzen.",
+      "layoutUnavailable": "Der Graph lässt sich nicht mehr anordnen. Öffne ihn erneut.",
+      "imageExportFailed": "Das Graphbild konnte nicht exportiert werden. Versuche es erneut.",
+      "graphUnavailable": "Der Graph ist nicht verfügbar. Öffne die Modellebene erneut."
     }
   },
   "viewport": {

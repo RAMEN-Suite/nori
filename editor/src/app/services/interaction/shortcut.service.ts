@@ -1,5 +1,6 @@
 import { computed, effect, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 
+import { OperationError } from '../../models/operation-error';
 import { ShortcutBindings } from '../../utils/shortcuts/bindings';
 import {
   EDITOR_SHORTCUTS,
@@ -60,7 +61,7 @@ export class ShortcutService {
 
   /** Move a binding only while the confirmed conflict still owns it. Empty overrides disable an action. */
   public reassign(action: ShortcutAction, binding: string, previousOwner: ShortcutAction): boolean {
-    if (!ShortcutBindings.isValid(binding)) throw new TypeError('Invalid shortcut binding.');
+    if (!ShortcutBindings.isValid(binding)) throw new OperationError('editor.operationErrors.shortcutInvalid');
 
     if (action === previousOwner || this.actionsByBinding().get(binding) !== previousOwner) return false;
 
@@ -93,7 +94,7 @@ export class ShortcutService {
   }
 
   public assign(action: ShortcutAction, binding: string): ShortcutAction | null {
-    if (!ShortcutBindings.isValid(binding)) throw new TypeError('Invalid shortcut binding.');
+    if (!ShortcutBindings.isValid(binding)) throw new OperationError('editor.operationErrors.shortcutInvalid');
 
     const conflict: ShortcutAction | undefined = this.actionsByBinding().get(binding);
 

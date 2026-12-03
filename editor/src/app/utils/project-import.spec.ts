@@ -14,15 +14,15 @@ function makeImportFile(): RamenFile {
   return model.export({ name: 'Test project', description: 'A project for import tests.' });
 }
 
-type Corruption = readonly [string, (file: RamenFile) => unknown, RegExp];
+type Corruption = readonly [string, (file: RamenFile) => unknown, string];
 
 const CORRUPTIONS: readonly Corruption[] = [
   [
     'a foreign format',
     (file: RamenFile): unknown => ({ ...file, $schema: 'https://example.org/other.schema.json' }),
-    /Unsupported/,
+    'home.fileErrors.format',
   ],
-  ['a broken structure', (file: RamenFile): unknown => ({ ...file, classifiers: null }), /array/],
+  ['a broken structure', (file: RamenFile): unknown => ({ ...file, classifiers: null }), 'home.fileErrors.structure'],
   [
     'a declaration without its model',
     (file: RamenFile): unknown => ({
@@ -32,7 +32,7 @@ const CORRUPTIONS: readonly Corruption[] = [
         modelId: 'missingOwnerModel',
       })),
     }),
-    /Unknown declaration owner/,
+    'home.fileErrors.missingOwner',
   ],
 ];
 
@@ -80,7 +80,7 @@ it('opens semantic errors for repair without changing the source file', (): void
 
 it.each(CORRUPTIONS)(
   'rejects %s before anything is saved',
-  (_case: string, corrupt: (file: RamenFile) => unknown, message: RegExp): void => {
+  (_case: string, corrupt: (file: RamenFile) => unknown, message: string): void => {
     expect((): ImportedProject => readProjectForEditing(corrupt(makeImportFile()))).toThrow(message);
   },
 );

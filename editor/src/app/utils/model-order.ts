@@ -1,5 +1,7 @@
 import { type Model } from '@ramen-suite/core/model';
 
+import { OperationError } from '../models/operation-error';
+
 export function orderModelsByImports(models: readonly Model[]): Model[] {
   const byId: ReadonlyMap<string, Model> = new Map(models.map((model: Model): [string, Model] => [model.id, model]));
   const ordered: Model[] = [];
@@ -9,7 +11,7 @@ export function orderModelsByImports(models: readonly Model[]): Model[] {
   function visit(model: Model): void {
     if (visited.has(model.id)) return;
 
-    if (visiting.has(model.id)) throw new Error('Model levels cannot be ordered because their imports contain a cycle.');
+    if (visiting.has(model.id)) throw new OperationError('editor.operationErrors.modelCycle');
 
     visiting.add(model.id);
 

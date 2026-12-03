@@ -3,12 +3,13 @@ import { Injectable } from '@angular/core';
 import { type Model } from '@ramen-suite/core/model';
 import ShortUniqueId from 'short-unique-id';
 
+import { environment } from '../../../environments/environment';
 import { database } from '../../app.database';
 import { type CreateManifest, type Manifest, type UpdateManifest } from '../../models/manifest';
 import { type ModelRecord, type ViewSettings } from '../../models/model-record';
+import { OperationError } from '../../models/operation-error';
 import { indexBy } from '../../utils/collections';
 import { orderModelsByImports } from '../../utils/model-order';
-import { environment } from '../../../environments/environment';
 
 /** Owns atomic IndexedDB operations for projects, model records and their view preferences. */
 @Injectable({ providedIn: 'root' })
@@ -31,7 +32,7 @@ export class ProjectRepositoryService {
         (model: Model, levelIndex: number): ModelRecord => {
           const record: ModelRecord | undefined = byId.get(model.id);
 
-          if (!record) throw new Error('Model record not found.');
+          if (!record) throw new OperationError('editor.operationErrors.modelMissing');
 
           return { ...record, levelIndex };
         },
@@ -76,7 +77,7 @@ export class ProjectRepositoryService {
     await database.transaction('rw', database.manifests, database.models, async (): Promise<void> => {
       const source: Manifest | undefined = await this.find(id);
 
-      if (!source) throw new Error('Project not found.');
+      if (!source) throw new OperationError('editor.operationErrors.projectMissing');
 
       const projectId: string = this.ids.randomUUID();
       const timestamp: string = new Date().toISOString();
@@ -115,7 +116,7 @@ export class ProjectRepositoryService {
     recoveredViews?: ReadonlyMap<string, ViewSettings>,
   ): Promise<ModelRecord[]> {
     return database.transaction('rw', database.manifests, database.models, async (): Promise<ModelRecord[]> => {
-      if (!(await this.find(projectId))) throw new Error('Project not found.');
+      if (!(await this.find(projectId))) throw new OperationError('editor.operationErrors.projectMissing');
 
       const previous: ModelRecord[] = await database.models.where('projectId').equals(projectId).toArray();
       const byId: ReadonlyMap<string, ModelRecord> = indexBy(previous, (record: ModelRecord): string => record.gmodel.id);
@@ -142,7 +143,7 @@ export class ProjectRepositoryService {
     return database.transaction('rw', database.models, async (): Promise<ViewSettings> => {
       const record: ModelRecord | undefined = await database.models.get(id);
 
-      if (!record) throw new Error('Model record not found.');
+      if (!record) throw new OperationError('editor.operationErrors.modelMissing');
 
       const view: ViewSettings = { nodeColors: {}, ...record.view, ...patch };
 

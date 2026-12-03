@@ -1,20 +1,21 @@
 import {
   buildProjectGraph,
-  type ProjectGraphResult,
   type Attribute,
-  type DataTypeSuggestion,
-  type Model,
   type Classifier,
-  type ResolvedElement,
   type DataType,
-  type ProjectGraph,
+  type DataTypeSuggestion,
   type Diagnostic,
+  type Model,
+  type ProjectGraph,
+  type ProjectGraphResult,
+  type ResolvedElement,
 } from '@ramen-suite/core/model';
-import { RamenModel, RamenModelFormat, type RamenModelDocument, type AnnotationShape } from '@ramen-suite/core/ramen';
+import { RamenModel, RamenModelFormat, type AnnotationShape, type RamenModelDocument } from '@ramen-suite/core/ramen';
 
+import { OperationError } from '../models/operation-error';
+import { type AffectedProperty } from './removal-summary';
 import { introducedValidationIssues } from './validation-changes';
 import { type DiagnosticFormatter } from './validation-guidance';
-import { type AffectedProperty } from './removal-summary';
 
 export interface DataTypeRemovalPlan {
   readonly models: readonly Model[];
@@ -76,7 +77,7 @@ function replaceTypeProperties(model: Model, context: RemovalContext): Model {
 
     if (!resolved || resolved.modelId !== target.modelId || resolved.element.id !== target.dataTypeId) return attribute;
 
-    if (!RamenModelFormat.isDocument(model)) throw new Error('A read-only model uses this data type.');
+    if (!RamenModelFormat.isDocument(model)) throw new OperationError('editor.operationErrors.readOnlyDataType');
 
     properties.push({
       name: node,
@@ -155,7 +156,8 @@ function editableType(models: readonly Model[], target: DataTypeSuggestion): Dat
     (item: Classifier): boolean => item.kind === 'DataType' && item.id === target.dataTypeId,
   );
 
-  if (!RamenModelFormat.isDocument(owner) || type?.kind !== 'DataType') throw new Error('Data type is not editable.');
+  if (!RamenModelFormat.isDocument(owner) || type?.kind !== 'DataType')
+    throw new OperationError('editor.operationErrors.dataTypeNotEditable');
 
   return type;
 }

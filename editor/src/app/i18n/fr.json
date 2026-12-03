@@ -30,7 +30,16 @@
     "create": "Créer un projet",
     "import": "Importer un modèle",
     "importError": "Le modèle n’a pas pu être importé.",
-    "importFileError": "Impossible d’ouvrir ce fichier : {{message}}"
+    "importFileError": "Impossible d’ouvrir ce fichier : {{message}}",
+    "fileErrors": {
+      "format": "Choisis un fichier JSON exporté depuis RAMEN.",
+      "structure": "Des données nécessaires au modèle sont absentes ou leur format est invalide.",
+      "duplicateModel": "Plusieurs niveaux du modèle ont le même identifiant.",
+      "annotationOwner": "Une annotation appartient à un niveau qui ne peut pas contenir d’annotations.",
+      "missingOwner": "Un élément du modèle fait référence à un niveau absent.",
+      "projectRequired": "Le fichier ne contient pas de modèle de projet RAMEN.",
+      "cycle": "Les niveaux du modèle s’importent mutuellement en formant un cycle. Supprime la dépendance circulaire avant l’import."
+    }
   },
   "settings": {
     "repository": "Questions & bugs sur GitHub",
@@ -692,6 +701,21 @@
       "node": "{{name}} est déjà un nœud dans {{model}}.\nChoisissez un autre nom.",
       "dataType": "{{name}} est déjà un type de données dans {{model}}.\nChoisissez un autre nom.",
       "unavailable": "La définition existante n’a pas pu être ouverte."
+    },
+    "operationErrors": {
+      "projectMissing": "Ce projet n’est plus disponible. Ouvre un autre projet.",
+      "modelMissing": "Ce niveau de modèle n’est plus disponible. Sélectionne un autre niveau.",
+      "shortcutInvalid": "Ce raccourci n’est pas valide. Choisis une autre combinaison de touches.",
+      "readOnlyDataType": "Un modèle en lecture seule utilise ce type de données. Il ne peut pas être supprimé ici.",
+      "dataTypeNotEditable": "Ce type de données ne peut pas être modifié à ce niveau.",
+      "modelCycle": "Les niveaux du modèle s’importent mutuellement en formant un cycle. Vérifie leurs dépendances.",
+      "invalidValueRules": "Ces règles de valeurs ne sont pas valides. Vérifie les valeurs saisies.",
+      "propertyTypeRequired": "Choisis un type de données pour la propriété partagée.",
+      "annotationAmbiguous": "Les annotations ne peuvent pas être attribuées sans ambiguïté. Vérifie leurs noms et les nœuds cibles.",
+      "layoutFailed": "Le graphe n’a pas pu être organisé. Essaie de réinitialiser la disposition.",
+      "layoutUnavailable": "Le graphe n’est plus disponible pour être organisé. Ouvre-le à nouveau.",
+      "imageExportFailed": "L’image du graphe n’a pas pu être exportée. Réessaie.",
+      "graphUnavailable": "Le graphe n’est pas disponible. Ouvre à nouveau le niveau du modèle."
     }
   },
   "viewport": {

@@ -1,8 +1,9 @@
 import { type Model, type ProjectMetadata, type Owned, type Classifier, type Relation } from '@ramen-suite/core/model';
 import { RamenModelFormat, type RamenFile, type AnnotationShape } from '@ramen-suite/core/ramen';
 import fileSchema from '@ramen-suite/core/schemas/ramen-file.schema.json';
-import { compileSchema, type SchemaNode, type JsonError } from 'json-schema-library';
+import { compileSchema, type SchemaNode } from 'json-schema-library';
 
+import { OperationError } from '../models/operation-error';
 import { orderModelsByImports } from './model-order';
 
 export interface ImportedProject {
@@ -12,19 +13,19 @@ export interface ImportedProject {
 }
 
 /** File errors prevent safe reconstruction; semantic findings belong to the editor's validation UI. */
-export class ProjectImportError extends Error {}
+export class ProjectImportError extends OperationError {}
 
 const schema: SchemaNode = compileSchema(fileSchema);
 
 function assertFile(input: unknown): asserts input is RamenFile {
   if (typeof input !== 'object' || input === null || !('$schema' in input) || input.$schema !== fileSchema.$id) {
-    throw new ProjectImportError('Unsupported RAMEN file format.');
+    throw new ProjectImportError('home.fileErrors.format');
   }
 
   const result: ReturnType<SchemaNode['validate']> = schema.validate(input);
 
   if (!result.valid) {
-    throw new ProjectImportError(result.errors.map((error: JsonError): string => error.message).join('\n'));
+    throw new ProjectImportError('home.fileErrors.structure', { cause: result.errors });
   }
 }
 
@@ -32,7 +33,7 @@ function restoreModels(file: RamenFile): Map<string, Model> {
   const models: Map<string, Model> = new Map();
 
   for (const header of file.models) {
-    if (models.has(header.id)) throw new ProjectImportError(`Duplicate model identity: '${header.id}'.`);
+    if (models.has(header.id)) throw new ProjectImportError('home.fileErrors.duplicateModel');
 
     const model: Model = { ...header, classifiers: [], relations: [] };
 
@@ -57,7 +58,7 @@ function restoreModels(file: RamenFile): Map<string, Model> {
     const { modelId, ...annotation }: Owned<AnnotationShape> = entry;
     const owner: Model = requireOwner(models, modelId);
 
-    if (!RamenModelFormat.isDocument(owner)) throw new ProjectImportError(`Invalid annotation owner: '${modelId}'.`);
+    if (!RamenModelFormat.isDocument(owner)) throw new ProjectImportError('home.fileErrors.annotationOwner');
 
     owner.annotations = [...owner.annotations, annotation];
   }
@@ -68,7 +69,7 @@ function restoreModels(file: RamenFile): Map<string, Model> {
 function requireOwner(models: ReadonlyMap<string, Model>, id: string): Model {
   const owner: Model | undefined = models.get(id);
 
-  if (!owner) throw new ProjectImportError(`Unknown declaration owner: '${id}'.`);
+  if (!owner) throw new ProjectImportError('home.fileErrors.missingOwner');
 
   return owner;
 }
@@ -80,14 +81,14 @@ export function readProjectForEditing(input: unknown): ImportedProject {
   const models: Map<string, Model> = restoreModels(file);
   const root: Model = requireOwner(models, file.id);
 
-  if (!RamenModelFormat.isDocument(root)) throw new ProjectImportError('Expected a RAMEN project model.');
+  if (!RamenModelFormat.isDocument(root)) throw new ProjectImportError('home.fileErrors.projectRequired');
 
   let ordered: Model[];
 
   try {
     ordered = orderModelsByImports([...models.values()]);
   } catch {
-    throw new ProjectImportError('Model imports contain a cycle and cannot be opened as editor levels.');
+    throw new ProjectImportError('home.fileErrors.cycle');
   }
 
   return { root, models: ordered, project: file.project };

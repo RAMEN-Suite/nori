@@ -30,7 +30,16 @@
     "create": "Crear proyecto",
     "import": "Importar modelo",
     "importError": "No se pudo importar el modelo.",
-    "importFileError": "No se puede abrir este archivo: {{message}}"
+    "importFileError": "No se puede abrir este archivo: {{message}}",
+    "fileErrors": {
+      "format": "Elige un archivo JSON exportado desde RAMEN.",
+      "structure": "Faltan datos necesarios del modelo o su formato no es válido.",
+      "duplicateModel": "Varias capas del modelo tienen el mismo identificador.",
+      "annotationOwner": "Una anotación pertenece a una capa que no admite anotaciones.",
+      "missingOwner": "Un elemento del modelo hace referencia a una capa que falta.",
+      "projectRequired": "El archivo no contiene un modelo de proyecto RAMEN.",
+      "cycle": "Las capas del modelo se importan entre sí formando un ciclo. Elimina la dependencia circular antes de importar."
+    }
   },
   "settings": {
     "repository": "Preguntas & errores en GitHub",
@@ -692,6 +701,21 @@
       "node": "{{name}} ya es un nodo en {{model}}.\nElige otro nombre.",
       "dataType": "{{name}} ya es un tipo de datos en {{model}}.\nElige otro nombre.",
       "unavailable": "No se pudo abrir la definición existente."
+    },
+    "operationErrors": {
+      "projectMissing": "Este proyecto ya no está disponible. Abre otro proyecto.",
+      "modelMissing": "Este nivel de modelo ya no está disponible. Selecciona otro nivel.",
+      "shortcutInvalid": "Este atajo no es válido. Elige otra combinación de teclas.",
+      "readOnlyDataType": "Un modelo de solo lectura utiliza este tipo de dato. No se puede eliminar aquí.",
+      "dataTypeNotEditable": "Este tipo de dato no se puede editar en este nivel.",
+      "modelCycle": "Los niveles del modelo se importan entre sí en un ciclo. Revisa sus dependencias.",
+      "invalidValueRules": "Estas reglas de valores no son válidas. Revisa los valores.",
+      "propertyTypeRequired": "Elige un tipo de dato para la propiedad compartida.",
+      "annotationAmbiguous": "Las anotaciones no se pueden asignar de forma inequívoca. Revisa sus nombres y nodos de destino.",
+      "layoutFailed": "No se pudo organizar el grafo. Intenta restablecer el diseño otra vez.",
+      "layoutUnavailable": "El grafo ya no está disponible para organizarlo. Ábrelo de nuevo.",
+      "imageExportFailed": "No se pudo exportar la imagen del grafo. Inténtalo de nuevo.",
+      "graphUnavailable": "El grafo no está disponible. Abre de nuevo el nivel del modelo."
     }
   },
   "viewport": {

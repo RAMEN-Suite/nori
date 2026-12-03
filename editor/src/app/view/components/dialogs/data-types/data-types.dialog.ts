@@ -1,16 +1,16 @@
 import {
   afterNextRender,
   ChangeDetectionStrategy,
-  type ElementRef,
-  Injector,
   Component,
   computed,
   effect,
   inject,
+  Injector,
   input,
   linkedSignal,
   signal,
   viewChild,
+  type ElementRef,
   type InputSignal,
   type OnDestroy,
   type Signal,
@@ -21,67 +21,68 @@ import { FormsModule } from '@angular/forms';
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideChevronRight,
-  LucideWrench,
-  LucidePlus,
-  LucideTrash,
   LucideEraser,
-  LucideX,
   LucideLayers,
+  LucideList,
+  LucidePlus,
   LucideShapes,
   LucideSlidersHorizontal,
-  LucideList,
+  LucideTrash,
+  LucideWrench,
+  LucideX,
 } from '@lucide/angular';
 import {
   DataTypes,
   ModelNames,
   type BuiltinType,
+  type Classifier,
   type Constraint,
-  type Diagnostic,
   type DataType,
   type DataTypeSuggestion,
+  type Diagnostic,
   type Model,
-  type Classifier,
 } from '@ramen-suite/core/model';
 import { RamenModelFormat } from '@ramen-suite/core/ramen';
 import {
   Accordion,
-  AccordionHeaderTemplate,
   AccordionActionsTemplate,
+  AccordionHeaderTemplate,
   AccordionIndicatorTemplate,
   AccordionItem,
-  Dialog,
-  DialogHeader,
-  DialogBody,
+  Autocomplete,
   Button,
   Card,
+  Dialog,
+  DialogBody,
+  DialogHeader,
   Input,
   List,
   ListItemTemplate,
-  Autocomplete,
   type AutocompleteOption,
 } from '@sushi-kit/angular';
 
 import { FieldValidationError } from '../../../../models/field-validation-error';
-import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
-import { ProjectService } from '../../../../services/projects/project.service';
-import { ApplicationState } from '../../../../states/application.state';
-import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
-import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
-import { JsonSchemaRulesComponent } from '../../shared/json-schema-rules/json-schema-rules.component';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
+import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
-import { builtinType } from '../../../../utils/value-rules';
-import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
-import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
-import { ValueRulesComponent } from '../../shared/value-rules/value-rules.component';
-import { validationGuidance, type DiagnosticFormatter } from '../../../../utils/validation-guidance';
+import { ApplicationState } from '../../../../states/application.state';
 import { catalogueDataTypes, dataTypeUsages } from '../../../../utils/data-type-catalogue';
-import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
+import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
+import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
+import { errorMessage } from '../../../../utils/error-message';
 import { availableName } from '../../../../utils/model-names';
 import { type AffectedProperty } from '../../../../utils/removal-summary';
+import { validationGuidance, type DiagnosticFormatter } from '../../../../utils/validation-guidance';
+import { builtinType } from '../../../../utils/value-rules';
+import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
+import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
+import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
+import { JsonSchemaRulesComponent } from '../../shared/json-schema-rules/json-schema-rules.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
+import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { ValueRulesComponent } from '../../shared/value-rules/value-rules.component';
+import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 
 /** Pause after the last edit before data type changes are saved. */
 const AUTOSAVE_DELAY_MS: number = 300;
@@ -554,8 +555,7 @@ export class DataTypesDialog implements OnDestroy {
     } catch (error: unknown) {
       if (error instanceof FieldValidationError && error.field === 'name') {
         this.saveNameError.set({ ref: selected.ref, name: input.name, message: error.message });
-      } else if (this.dialogs.current() === dialog)
-        this.dialogs.error.set(error instanceof Error ? error.message : String(error));
+      } else if (this.dialogs.current() === dialog) this.dialogs.error.set(errorMessage(error, this.translations));
       else this.projects.reportError(error);
     }
   }
@@ -570,7 +570,7 @@ export class DataTypesDialog implements OnDestroy {
         models,
         properties: [],
         removedRules: 0,
-        errors: [error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error')],
+        errors: [errorMessage(error, this.translations)],
       };
     }
   }

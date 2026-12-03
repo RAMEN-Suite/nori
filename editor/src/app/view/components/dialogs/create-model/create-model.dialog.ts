@@ -5,11 +5,11 @@ import {
   effect,
   inject,
   model,
+  signal,
   untracked,
   type ModelSignal,
-  signal,
-  type WritableSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -18,14 +18,15 @@ import { LucidePlus, LucideX } from '@lucide/angular';
 import { RAMEN_MODEL } from '@ramen-suite/core/ramen';
 import { Button, Input } from '@sushi-kit/angular';
 
-import { isDescriptionValid } from '../../../../utils/descriptions';
-import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { type ModelRecord } from '../../../../models/model-record';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { NavigationService } from '../../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { type CreateLevelInput } from '../../../../services/workspace/model/workspace-actions.service';
 import { WorkspaceService } from '../../../../services/workspace/workspace.service';
+import { isDescriptionValid } from '../../../../utils/descriptions';
+import { errorMessage } from '../../../../utils/error-message';
+import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 
 const MODEL_VERSION_PATTERN: RegExp = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[\da-zA-Z.-]+)?(?:\+[\da-zA-Z.-]+)?$/;
 
@@ -160,9 +161,7 @@ export class CreateModelDialog {
         if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
       } catch (error: unknown) {
         if (this.dialogs.current() === dialog) {
-          this.dialogs.error.set(
-            error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'),
-          );
+          this.dialogs.error.set(errorMessage(error, this.translations));
         } else {
           this.projects.reportError(error);
         }

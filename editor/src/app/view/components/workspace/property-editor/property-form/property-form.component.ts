@@ -1,63 +1,64 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   afterNextRender,
-  Injector,
+  ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
-  linkedSignal,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
+  Injector,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
   viewChild,
-  type OutputEmitterRef,
   type InputSignal,
+  type OutputEmitterRef,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { LucideListOrdered, LucideShieldCheck, LucideSlidersHorizontal, type LucideIconData } from '@lucide/angular';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LucideListOrdered, LucideShieldCheck, LucideSlidersHorizontal, type LucideIconData } from '@lucide/angular';
 import {
+  DataTypes,
   type Attribute,
   type AttributeInput,
   type BuiltinType,
-  DataTypes,
   type DataTypeSuggestion,
   type Model,
 } from '@ramen-suite/core/model';
+import { type AnnotationShape } from '@ramen-suite/core/ramen';
 import {
+  Autocomplete,
+  AutocompleteItemTemplate,
   Card,
   Input,
   InputNumber,
   List,
   ListItemTemplate,
-  Autocomplete,
-  AutocompleteItemTemplate,
   Toggle,
   type ListTrackBy,
 } from '@sushi-kit/angular';
-import { type AnnotationShape } from '@ramen-suite/core/ramen';
 
-import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
-import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
-import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import { FieldValidationError } from '../../../../../models/field-validation-error';
+import { type InheritedAttribute } from '../../../../../models/workspace-details';
 import { NotificationService } from '../../../../../services/interaction/notification.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
-import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
+import { errorMessage } from '../../../../../utils/error-message';
 import { builtinType } from '../../../../../utils/value-rules';
+import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
+import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
+import { SettingsLayoutComponent, SettingsTabDirective } from '../../../shared/settings-layout/settings-layout.component';
+import { SettingsPageComponent } from '../../../shared/settings-layout/settings-page.component';
 import { ValueRulesComponent } from '../../../shared/value-rules/value-rules.component';
-import { type InheritedAttribute } from '../../../../../models/workspace-details';
 
 type PropertyToggleOption = 'multiple' | 'required' | 'ordered' | 'duplicates' | 'readonly' | 'key';
 type PropertyOption = PropertyToggleOption | 'minimum' | 'maximum';
@@ -518,7 +519,7 @@ export class PropertyFormComponent {
     if (this.statusErrors()) {
       this.notifications.show({
         status: 'error',
-        message: error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'),
+        message: errorMessage(error, this.translations),
       });
     } else if (!(error instanceof FieldValidationError && this.hasField(error.field))) this.projects.reportError(error);
   }

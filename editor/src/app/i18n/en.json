@@ -30,7 +30,16 @@
     "create": "Create project",
     "import": "Import model",
     "importError": "The model could not be imported.",
-    "importFileError": "This file cannot be opened: {{message}}"
+    "importFileError": "This file cannot be opened: {{message}}",
+    "fileErrors": {
+      "format": "Choose a JSON file exported from RAMEN.",
+      "structure": "Required model data is missing or has an invalid format.",
+      "duplicateModel": "Several model levels share the same identity.",
+      "annotationOwner": "An annotation belongs to a level that cannot contain annotations.",
+      "missingOwner": "A model element refers to a missing level.",
+      "projectRequired": "The file does not contain a RAMEN project model.",
+      "cycle": "Model levels import one another in a cycle. Remove the circular dependency before importing."
+    }
   },
   "settings": {
     "repository": "Questions & issues on GitHub",
@@ -692,6 +701,21 @@
       "node": "{{name}} is already a node in {{model}}.\nChoose another name.",
       "dataType": "{{name}} is already a data type in {{model}}.\nChoose another name.",
       "unavailable": "The conflicting definition could not be opened."
+    },
+    "operationErrors": {
+      "projectMissing": "This project is no longer available. Open another project.",
+      "modelMissing": "This model level is no longer available. Select another level.",
+      "shortcutInvalid": "This shortcut is not valid. Choose another key combination.",
+      "readOnlyDataType": "A read-only model uses this data type. It cannot be removed here.",
+      "dataTypeNotEditable": "This data type cannot be edited on this level.",
+      "modelCycle": "The model levels import each other in a cycle. Check their dependencies.",
+      "invalidValueRules": "These value rules are not valid. Check their values.",
+      "propertyTypeRequired": "Choose a data type for the shared property.",
+      "annotationAmbiguous": "The annotations cannot be assigned unambiguously. Check their names and target nodes.",
+      "layoutFailed": "The graph could not be arranged. Try resetting the layout again.",
+      "layoutUnavailable": "The graph is no longer available for arranging. Open it again.",
+      "imageExportFailed": "The graph image could not be exported. Try again.",
+      "graphUnavailable": "The graph is not available. Open the model level again."
     }
   },
   "viewport": {

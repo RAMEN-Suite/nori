@@ -1,3 +1,5 @@
+import { OperationError } from '../../../../../models/operation-error';
+
 export type GraphImageFormat = 'svg' | 'png';
 
 type ExportColour = Readonly<{ hex: string; alpha: number }>;
@@ -52,7 +54,7 @@ export class GraphImageExport {
       canvas.height = Math.max(1, Math.ceil(image.naturalHeight * scale));
       const context: CanvasRenderingContext2D | null = canvas.getContext('2d');
 
-      if (!context) throw new Error('Cannot create graph image.');
+      if (!context) throw new OperationError('editor.operationErrors.imageExportFailed');
 
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
@@ -95,7 +97,7 @@ export class GraphImageExport {
   private static copyElement(original: Element): Element {
     const copy: Node = original.cloneNode(false);
 
-    if (!(copy instanceof Element)) throw new Error('Cannot copy graph element.');
+    if (!(copy instanceof Element)) throw new OperationError('editor.operationErrors.imageExportFailed');
 
     const styles: CSSStyleDeclaration = getComputedStyle(original);
 
@@ -170,7 +172,7 @@ export class GraphImageExport {
   private static convertColours(snapshot: SVGSVGElement): void {
     const context: CanvasRenderingContext2D | null = document.createElement('canvas').getContext('2d');
 
-    if (!context) throw new Error('Cannot resolve graph colours.');
+    if (!context) throw new OperationError('editor.operationErrors.imageExportFailed');
 
     const colours: Map<string, ExportColour> = new Map();
 

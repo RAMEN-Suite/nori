@@ -4,8 +4,8 @@ import {
   computed,
   inject,
   input,
-  signal,
   linkedSignal,
+  signal,
   type InputSignal,
   type Signal,
   type WritableSignal,
@@ -13,16 +13,20 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucidePlus, LucideCheck, LucideTags, LucideSearch } from '@lucide/angular';
-import { Button, List, ListItemTemplate, Message } from '@sushi-kit/angular';
+import { LucideCheck, LucidePlus, LucideSearch, LucideTags } from '@lucide/angular';
+import { type Attribute, type Model } from '@ramen-suite/core/model';
 import { RamenModelFormat, type AnnotationShape, type AnnotationShapeSuggestion } from '@ramen-suite/core/ramen';
-import { type Model, type Attribute } from '@ramen-suite/core/model';
+import { Button, List, ListItemTemplate, Message } from '@sushi-kit/angular';
 
-import { annotationPresetInput } from './annotation-preset-input';
+import { type InheritedAttribute } from '../../../../../../models/workspace-details';
+import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
+import { errorMessage } from '../../../../../../utils/error-message';
+import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { SearchFieldComponent } from '../../../../shared/search-field/search-field.component';
+import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';
 import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../../shared/settings-layout/settings-page.component';
-import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';
-import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
+import { annotationPresetInput } from './annotation-preset-input';
 import {
   localizedText,
   type LocalizedText,
@@ -31,11 +35,8 @@ import {
   type VocabularySource,
   type VocabularyTerm,
 } from './annotation-vocabularies';
-import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
 import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
-import { type InheritedAttribute } from '../../../../../../models/workspace-details';
-import { SearchFieldComponent } from '../../../../shared/search-field/search-field.component';
-import { EmptyStateComponent } from '../../../../shared/empty-state/empty-state.component';
+import { canonicalAnnotationType, VOCABULARY_TERMS } from './vocabulary-terms';
 
 interface AvailableShape {
   readonly shape: AnnotationShape;
@@ -161,7 +162,7 @@ export class AnnotationVocabulariesComponent {
         annotationPresetInput(this.nodeId(), annotation, this.language(), (name: string): boolean => this.isShared(name)),
       ]);
     } catch (error: unknown) {
-      this.error.set(error instanceof Error ? error.message : String(error));
+      this.error.set(errorMessage(error, this.translations));
     } finally {
       this.pending.set(false);
     }

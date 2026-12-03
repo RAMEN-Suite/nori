@@ -30,7 +30,16 @@
     "create": "Crea progetto",
     "import": "Importa modello",
     "importError": "Impossibile importare il modello.",
-    "importFileError": "Impossibile aprire questo file: {{message}}"
+    "importFileError": "Impossibile aprire questo file: {{message}}",
+    "fileErrors": {
+      "format": "Scegli un file JSON esportato da RAMEN.",
+      "structure": "Mancano dati necessari del modello oppure il loro formato non è valido.",
+      "duplicateModel": "Più livelli del modello hanno lo stesso identificativo.",
+      "annotationOwner": "Un’annotazione appartiene a un livello che non può contenere annotazioni.",
+      "missingOwner": "Un elemento del modello fa riferimento a un livello mancante.",
+      "projectRequired": "Il file non contiene un modello di progetto RAMEN.",
+      "cycle": "I livelli del modello si importano a vicenda formando un ciclo. Rimuovi la dipendenza circolare prima di importare."
+    }
   },
   "settings": {
     "repository": "Domande & problemi su GitHub",
@@ -692,6 +701,21 @@
       "node": "{{name}} è già un nodo in {{model}}.\nScegli un altro nome.",
       "dataType": "{{name}} è già un tipo di dato in {{model}}.\nScegli un altro nome.",
       "unavailable": "Impossibile aprire la definizione esistente."
+    },
+    "operationErrors": {
+      "projectMissing": "Questo progetto non è più disponibile. Apri un altro progetto.",
+      "modelMissing": "Questo livello del modello non è più disponibile. Seleziona un altro livello.",
+      "shortcutInvalid": "Questa scorciatoia non è valida. Scegli un’altra combinazione di tasti.",
+      "readOnlyDataType": "Un modello di sola lettura utilizza questo tipo di dato. Non può essere eliminato qui.",
+      "dataTypeNotEditable": "Questo tipo di dato non può essere modificato a questo livello.",
+      "modelCycle": "I livelli del modello si importano a vicenda formando un ciclo. Controlla le loro dipendenze.",
+      "invalidValueRules": "Queste regole dei valori non sono valide. Controlla i valori inseriti.",
+      "propertyTypeRequired": "Scegli un tipo di dato per la proprietà condivisa.",
+      "annotationAmbiguous": "Le annotazioni non possono essere assegnate in modo univoco. Controlla i nomi e i nodi di destinazione.",
+      "layoutFailed": "Non è stato possibile disporre il grafo. Prova a reimpostare la disposizione.",
+      "layoutUnavailable": "Il grafo non è più disponibile per la disposizione. Aprilo di nuovo.",
+      "imageExportFailed": "Non è stato possibile esportare l’immagine del grafo. Riprova.",
+      "graphUnavailable": "Il grafo non è disponibile. Apri di nuovo il livello del modello."
     }
   },
   "viewport": {

@@ -4,11 +4,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   DestroyRef,
+  effect,
   ElementRef,
-  Injector,
   inject,
+  Injector,
   linkedSignal,
   signal,
   viewChild,
@@ -18,7 +18,7 @@ import {
 } from '@angular/core';
 
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucideUndo2, LucideRedo2, LucideList, LucideSpline, LucideTags, LucideX } from '@lucide/angular';
+import { LucideList, LucideRedo2, LucideSpline, LucideTags, LucideUndo2, LucideX } from '@lucide/angular';
 import { ModelRef, type Attribute, type AttributeInput, type Relation } from '@ramen-suite/core/model';
 import {
   Accordion,
@@ -31,35 +31,36 @@ import {
   type MenuItem,
 } from '@sushi-kit/angular';
 
-import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
-import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
-import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
+import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
+import { IconTooltipDirective } from '../../../../directives/tooltip.directive';
+import { type AnnotationSourceSelection } from '../../../../models/annotation-source-selection';
 import type { InheritedAttribute, NodeDefinition } from '../../../../models/workspace-details';
 import type { WorkspaceLocation } from '../../../../models/workspace-location';
 import { ActionFeedbackService } from '../../../../services/interaction/action-feedback.service';
+import { DialogService } from '../../../../services/interaction/dialog.service';
 import { InteractionStateService } from '../../../../services/interaction/interaction-state.service';
 import { ShortcutService } from '../../../../services/interaction/shortcut.service';
-import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
-import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
-import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
-import { IconTooltipDirective } from '../../../../directives/tooltip.directive';
-import { ScrollOverflowDirective } from '../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
-import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
 import { PropertyEditingService } from '../../../../services/workspace/editing/property-editing.service';
+import { RelationEditingService } from '../../../../services/workspace/editing/relation-editing.service';
+import { ModelHistoryService } from '../../../../services/workspace/model/model-history.service';
+import { AnnotationPropertySharingService } from '../../../../services/workspace/workflows/annotation-property-sharing.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
+import { isShortcutEventBlocked } from '../../../../utils/shortcuts/event-guard';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../dialogs/confirmation/confirmation.dialog';
+import { DataTypesDialog } from '../../dialogs/data-types/data-types.dialog';
+import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { ScrollHintsComponent } from '../../shared/scroll-hints/scroll-hints.component';
 import { DialogHostComponent } from '../../shell/dialog-host/dialog-host.component';
 import { ModelValidationComponent } from '../model-validation/model-validation.component';
 import { NodeContextPanelComponent } from './node-context-panel/node-context-panel.component';
+import { NodeEditorNavigation } from './node-editor-navigation';
 import { NodeNeighbourhoodComponent } from './node-neighbourhood/node-neighbourhood.component';
-import { ShapeEditorComponent } from './shape-editor/shape-editor.component';
-import { type AnnotationSourceSelection } from '../../../../models/annotation-source-selection';
-import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
 import { PropertyListComponent } from './property-list/property-list.component';
+import { PropertySuggestionsComponent } from './property-suggestions/property-suggestions.component';
 import { RelationshipRowComponent } from './relationship-row/relationship-row.component';
-import { EmptyStateComponent } from '../../shared/empty-state/empty-state.component';
+import { AnnotationVocabularyCategoriesComponent } from './shape-editor/annotation-vocabularies/annotation-vocabulary-categories.component';
+import { ShapeEditorComponent } from './shape-editor/shape-editor.component';
 
 interface RelationshipRow {
   readonly relation: Relation;
@@ -67,21 +68,6 @@ interface RelationshipRow {
   readonly endpoint: Relation['from'];
   readonly isIncoming: boolean;
   readonly isSelfRelation: boolean;
-}
-
-type NodeSelection = NonNullable<ReturnType<PropertyEditingService['current']>>;
-
-interface SourceReturn {
-  readonly selection: NodeSelection;
-  readonly target:
-    | { readonly kind: 'property'; readonly property: InheritedAttribute }
-    | { readonly kind: 'annotation'; readonly selection: AnnotationSourceSelection };
-}
-
-interface NodeChangeOptions {
-  readonly focusProperty?: boolean;
-  readonly onNavigated?: () => void;
-  readonly restoreFocus?: () => boolean;
 }
 
 /**
@@ -126,7 +112,6 @@ interface NodeChangeOptions {
 export class PropertyEditorComponent {
   protected readonly editing: PropertyEditingService = inject(PropertyEditingService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
-  private readonly sourceReturn: WritableSignal<SourceReturn | null> = signal(null);
   protected readonly relationEditing: RelationEditingService = inject(RelationEditingService);
   private readonly shortcuts: ShortcutService = inject(ShortcutService);
   protected readonly modelHistory: ModelHistoryService = inject(ModelHistoryService);
@@ -146,15 +131,13 @@ export class PropertyEditorComponent {
   protected readonly suggestionsReady: WritableSignal<boolean> = signal(false);
   private readonly neighbourhood: Signal<NodeNeighbourhoodComponent | undefined> = viewChild(NodeNeighbourhoodComponent);
   private readonly propertyList: Signal<PropertyListComponent | undefined> = viewChild(PropertyListComponent);
-  protected readonly isSwitchingNode: WritableSignal<boolean> = signal(false);
   protected readonly isDetailVisible: WritableSignal<boolean> = signal(true);
-  private readonly lifetime: AbortController = new AbortController();
 
   protected readonly properties: Signal<readonly Attribute[]> = computed(
     (): Attribute[] => this.workspace.queries.currentNode()?.attributes ?? [],
   );
   protected readonly areControlsUnavailable: Signal<boolean> = computed(
-    (): boolean => this.editing.isChangingNode() || this.isSwitchingNode(),
+    (): boolean => this.editing.isChangingNode() || this.navigator.isSwitching(),
   );
   private readonly isAddingSuggestions: WritableSignal<boolean> = signal(false);
   protected readonly isActionPending: Signal<boolean> = computed(
@@ -241,6 +224,29 @@ export class PropertyEditorComponent {
     return relationId ? new Set([relationId]) : new Set();
   });
 
+  protected readonly navigator: NodeEditorNavigation = new NodeEditorNavigation(
+    this.editing,
+    this.projects,
+    this.injector,
+    this.destroyRef,
+    {
+      runWithCleanDraft: (action: () => void | Promise<void>): void => this.runWithCleanDraft(action),
+      isBusy: (): boolean => this.isActionPending(),
+      captureAnnotation: (): AnnotationSourceSelection | null | undefined => {
+        const editor: ShapeEditorComponent | undefined = this.shapeEditor();
+
+        return editor ? (editor.captureSourceSelection() ?? null) : undefined;
+      },
+      restoreAnnotation: (selection: AnnotationSourceSelection): boolean =>
+        this.shapeEditor()?.restoreSourceSelection(selection) ?? false,
+      focusInheritedSource: (property: InheritedAttribute): boolean =>
+        this.propertyList()?.focusInheritedSource(property) ?? false,
+      revealDetail: (): void => this.isDetailVisible.set(true),
+      focusDetail: (selectName: boolean): void => this.focusDetail(selectName),
+      focusHeading: (): void => this.focusScreenHeading(),
+    },
+  );
+
   protected readonly guardProperties: () => boolean = (): boolean => this.canRunAction();
 
   public constructor() {
@@ -262,9 +268,6 @@ export class PropertyEditorComponent {
     });
 
     this.registerEditorFocus();
-    this.destroyRef.onDestroy((): void => {
-      this.lifetime.abort();
-    });
     effect((): void => {
       if (!this.editing.isChangingNode() && !this.editing.current()) this.editing.close();
     });
@@ -383,14 +386,14 @@ export class PropertyEditorComponent {
 
     if (!this.canRunAction()) return;
 
-    this.rememberAnnotationSelection();
+    this.navigator.rememberAnnotationSelection();
     this.hoveredRelationship.set(null);
     this.editing.setSection(value);
 
     if (value === 'shapes')
       afterNextRender(
         (): void => {
-          this.restoreAnnotationSelection();
+          this.navigator.restoreAnnotationSelection();
         },
         { injector: this.injector },
       );
@@ -485,15 +488,11 @@ export class PropertyEditorComponent {
   }
 
   protected inspectNode(location: WorkspaceLocation): void {
-    this.runWithCleanDraft((): Promise<void> =>
-      this.changeNode((): Promise<boolean> => this.editing.inspect(location), {
-        onNavigated: (): void => this.sourceReturn.set(null),
-      }),
-    );
+    this.navigator.inspect(location);
   }
 
   protected inspectNodeSource(location: WorkspaceLocation): void {
-    this.inspectSource(location);
+    this.navigator.inspectSource(location);
   }
 
   protected inspectPropertySource(property: InheritedAttribute): void {
@@ -503,77 +502,15 @@ export class PropertyEditorComponent {
 
     const location: WorkspaceLocation = { projectId, levelIndex: property.levelIndex, nodeId: property.nodeId };
 
-    this.inspectSource(location, property);
-  }
-
-  private inspectSource(location: WorkspaceLocation, property?: InheritedAttribute): void {
-    this.runWithCleanDraft((): Promise<void> => {
-      const current: NodeSelection | null = this.editing.current();
-      const bookmark: SourceReturn | null = this.sourceReturn();
-      const origin: SourceReturn | null =
-        bookmark && !this.matchesSelection(bookmark.selection, current) ? bookmark : this.captureSourceReturn(property);
-
-      return this.changeNode((): Promise<boolean> => this.editing.inspect(location, property?.attribute.id), {
-        focusProperty: !!property,
-        onNavigated: (): void => {
-          this.sourceReturn.set(origin);
-
-          if (property) this.editing.setSection('properties');
-        },
-      });
-    });
-  }
-
-  private captureSourceReturn(property?: InheritedAttribute): SourceReturn | null {
-    const selection: NodeSelection | null = this.editing.current();
-
-    if (!selection) return null;
-
-    const annotation: AnnotationSourceSelection | undefined = this.shapeEditor()?.captureSourceSelection();
-    const target: SourceReturn['target'] | null = annotation
-      ? { kind: 'annotation', selection: annotation }
-      : property
-        ? { kind: 'property', property }
-        : null;
-
-    return target ? { selection, target } : null;
-  }
-
-  private matchesSelection(selection: NodeSelection, other: NodeSelection | null): boolean {
-    return (
-      other !== null &&
-      selection.modelId === other.modelId &&
-      selection.nodeId === other.nodeId &&
-      selection.attributeId === other.attributeId
-    );
+    this.navigator.inspectSource(location, property);
   }
 
   protected forwardToNode(): void {
-    this.travelNode('forward');
+    this.navigator.travel('forward');
   }
 
   protected backToNode(): void {
-    this.travelNode('back');
-  }
-
-  private travelNode(direction: 'back' | 'forward'): void {
-    this.runWithCleanDraft((): Promise<void> => {
-      const destination: NodeSelection | undefined = (direction === 'back' ? this.editing.previous() : this.editing.next())
-        ?.selection;
-      const origin: SourceReturn | null = this.sourceReturn();
-      const target: SourceReturn['target'] | null =
-        origin && this.matchesSelection(origin.selection, destination ?? null) ? origin.target : null;
-
-      return this.changeNode((): Promise<boolean> => this.editing[direction](), {
-        restoreFocus: (): boolean => {
-          if (!target) return false;
-
-          return target.kind === 'annotation'
-            ? (this.shapeEditor()?.restoreSourceSelection(target.selection) ?? false)
-            : (this.propertyList()?.focusInheritedSource(target.property) ?? false);
-        },
-      });
-    });
+    this.navigator.travel('back');
   }
 
   protected remove(property: Attribute): void {
@@ -623,67 +560,6 @@ export class PropertyEditorComponent {
 
   private isCurrentNode(context: WorkspaceContext, nodeId: string): boolean {
     return !this.destroyRef.destroyed && this.workspace.isCurrent(context) && this.workspace.store.currentNodeId() === nodeId;
-  }
-
-  private async changeNode(action: () => Promise<boolean>, options: NodeChangeOptions = {}): Promise<void> {
-    if (this.isActionPending()) return;
-
-    this.rememberAnnotationSelection();
-    this.isSwitchingNode.set(true);
-
-    try {
-      this.lifetime.signal.throwIfAborted();
-      const navigated: boolean = await action();
-
-      this.lifetime.signal.throwIfAborted();
-
-      if (navigated) {
-        this.isDetailVisible.set(true);
-        options.onNavigated?.();
-      }
-
-      await this.waitForRender();
-      this.lifetime.signal.throwIfAborted();
-
-      if (!navigated) return;
-
-      if (this.restoreAnnotationSelection() || options.restoreFocus?.()) return;
-
-      if (options.focusProperty) this.focusDetail(true);
-      else this.focusScreenHeading();
-    } catch (error: unknown) {
-      if (!this.destroyRef.destroyed) this.projects.reportError(error);
-    } finally {
-      this.isSwitchingNode.set(false);
-    }
-  }
-
-  private rememberAnnotationSelection(): void {
-    const editor: ShapeEditorComponent | undefined = this.shapeEditor();
-
-    if (editor) this.editing.rememberAnnotation(editor.captureSourceSelection() ?? null);
-  }
-
-  private restoreAnnotationSelection(): boolean {
-    const annotation: AnnotationSourceSelection | null | undefined = this.editing.current()?.annotation;
-
-    return !!annotation && (this.shapeEditor()?.restoreSourceSelection(annotation) ?? false);
-  }
-
-  private waitForRender(): Promise<void> {
-    return new Promise((resolve: (value: void | PromiseLike<void>) => void): void => {
-      const render: ReturnType<typeof afterNextRender> = afterNextRender(
-        (): void => {
-          unregister();
-          resolve();
-        },
-        { injector: this.injector },
-      );
-      const unregister: () => void = this.destroyRef.onDestroy((): void => {
-        render.destroy();
-        resolve();
-      });
-    });
   }
 
   private async duplicateProperty(property: Attribute): Promise<void> {

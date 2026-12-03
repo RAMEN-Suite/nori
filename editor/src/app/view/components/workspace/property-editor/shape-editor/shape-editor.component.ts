@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   afterRenderEffect,
@@ -9,9 +10,9 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   output,
   signal,
-  linkedSignal,
   viewChild,
   viewChildren,
   type InputSignal,
@@ -19,104 +20,88 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   LucideArrowLeft,
+  LucideChevronRight,
+  LucideCopy,
   LucideEllipsisVertical,
+  LucideEraser,
   LucideFileInput,
   LucideFileOutput,
-  LucideChevronRight,
-  LucideLayers,
-  LucideSlidersHorizontal,
-  LucideList,
-  LucideScan,
-  LucideWaypoints,
-  LucideCopy,
-  LucideEraser,
   LucideInfo,
+  LucideLayers,
+  LucideList,
   LucidePlus,
   LucideSave,
+  LucideScan,
+  LucideSlidersHorizontal,
   LucideTags,
   LucideTrash,
   LucideUndo2,
+  LucideWaypoints,
   LucideX,
 } from '@lucide/angular';
-import {
-  ModelFactory,
-  ModelNames,
-  ModelRef,
-  type Attribute,
-  type Constraint,
-  type Model,
-  type Node,
-  type Relation,
-} from '@ramen-suite/core/model';
-import {
-  RamenModelFormat,
-  type AnnotationShape,
-  type AnnotationShapeRelation,
-  type AnnotationShapeSuggestion,
-} from '@ramen-suite/core/ramen';
+import { ModelNames, ModelRef, type Attribute, type Node, type Relation } from '@ramen-suite/core/model';
+import { type AnnotationShape, type AnnotationShapeRelation } from '@ramen-suite/core/ramen';
 import {
   Accordion,
-  AccordionHeaderTemplate,
   AccordionActionsTemplate,
+  AccordionHeaderTemplate,
   AccordionIndicatorTemplate,
   AccordionItem,
   Button,
   Input,
   List,
   ListItemTemplate,
-  Message,
   Menu,
-  MenuTrigger,
   MenuItemTemplate,
+  MenuTrigger,
+  Message,
   Popover,
   PopoverTrigger,
   type ListTrackBy,
 } from '@sushi-kit/angular';
 
-import { AnnotationTransferDialog } from '../../../dialogs/annotation-transfer/annotation-transfer.dialog';
-import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
-import { type VocabularyCategory } from './annotation-vocabularies/annotation-vocabularies';
+import {
+  AnnotationCatalogueService,
+  type ShapeEntry,
+  type ShapeGroup,
+} from '../../../../../services/workspace/model/annotation-catalogue.service';
+import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
 import { IconTooltipDirective } from '../../../../../directives/tooltip.directive';
-import { FieldValidationError } from '../../../../../models/field-validation-error';
 import { type AnnotationSourceSelection } from '../../../../../models/annotation-source-selection';
-import { type ModelRecord } from '../../../../../models/model-record';
-import type { InheritedAttribute, NodeDefinition } from '../../../../../models/workspace-details';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
+import type { InheritedAttribute } from '../../../../../models/workspace-details';
 import type { WorkspaceLocation } from '../../../../../models/workspace-location';
 import { DialogService } from '../../../../../services/interaction/dialog.service';
 import { InteractionStateService } from '../../../../../services/interaction/interaction-state.service';
 import { ProjectService } from '../../../../../services/projects/project.service';
-import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { ValidationBrowserService } from '../../../../../services/workspace/model/validation-browser.service';
+import {
+  AnnotationManagementService,
+  type ShapeRemoval,
+} from '../../../../../services/workspace/workflows/annotation-management.service';
+import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { annotationIssues, type AnnotationIssues } from '../../../../../utils/annotations/issues';
-import { groupBy, updateSetMembership } from '../../../../../utils/collections';
+import { updateSetMembership } from '../../../../../utils/collections';
 import { descriptionValue, isDescriptionValid } from '../../../../../utils/descriptions';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../dialogs/confirmation/confirmation.dialog';
-import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
-import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { PropertyDetailsDialog } from '../../../dialogs/property-details/property-details.dialog';
-import { ShapePropertiesComponent } from './shape-properties/shape-properties.component';
+import { DescriptionFieldComponent } from '../../../shared/description-field/description-field.component';
+import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
+import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
+import { SearchFieldComponent } from '../../../shared/search-field/search-field.component';
 import { SettingsHeadingDirective } from '../../../shared/settings-layout/settings-heading.directive';
 import { PropertyFormComponent } from '../property-form/property-form.component';
-import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
 import { AnnotationRuleRowComponent } from './annotation-rule-row/annotation-rule-row.component';
-import { availableName, copyName } from '../../../../../utils/model-names';
-import { RefinementChipDirective } from '../../../../../directives/refinement-chip.directive';
-import { SearchFieldComponent } from '../../../shared/search-field/search-field.component';
-import { EmptyStateComponent } from '../../../shared/empty-state/empty-state.component';
-
-interface ShapeEntry {
-  readonly shape: AnnotationShape;
-  readonly modelId: string;
-  readonly levelIndex: number;
-  readonly modelName: string;
-}
+import { type VocabularyCategory } from './annotation-vocabularies/annotation-vocabularies';
+import { AnnotationVocabulariesComponent } from './annotation-vocabularies/annotation-vocabularies.component';
+import { ShapePropertiesComponent } from './shape-properties/shape-properties.component';
+import { ShapeRelationFormComponent } from './shape-relation-form/shape-relation-form.component';
 
 interface RuleSection {
   readonly direction: 'incoming' | 'outgoing';
@@ -130,16 +115,9 @@ interface AnnotationSource {
   readonly location: WorkspaceLocation;
 }
 
-interface ShapeGroup {
-  readonly modelId: string;
-  readonly modelName: string;
-  readonly levelIndex: number;
-  readonly entries: readonly ShapeEntry[];
-}
-
 /** The second window beside an annotation: one of its properties, a shared node property or a relation rule. */
 type ShapeDetail = 'empty' | 'property' | 'shared';
-type ShapeRemoval = 'shape' | 'property' | 'relation';
+
 type LeaveScope = 'all' | 'detail';
 
 /**
@@ -205,6 +183,8 @@ type LeaveScope = 'all' | 'detail';
 })
 export class ShapeEditorComponent {
   protected readonly nameMaxLength: number = ModelNames.CLASSIFIER_MAX_LENGTH;
+  private readonly catalogue: AnnotationCatalogueService = inject(AnnotationCatalogueService);
+  private readonly management: AnnotationManagementService = inject(AnnotationManagementService);
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly validation: ValidationBrowserService = inject(ValidationBrowserService);
   private readonly dialogs: DialogService = inject(DialogService);
@@ -285,40 +265,7 @@ export class ShapeEditorComponent {
     computation: (): string => '',
   });
 
-  protected readonly shapes: Signal<readonly ShapeEntry[]> = computed((): readonly ShapeEntry[] => {
-    const nodeId: string | null = this.workspace.store.currentNodeId();
-
-    if (!nodeId) return [];
-
-    if (!this.workspace.queries.validation()?.valid) return this.shapesForRepair();
-
-    const models: readonly Model[] = this.workspace.store.models();
-
-    return this.workspace.store
-      .getDraft()
-      .suggestAnnotationShapes(nodeId)
-      .flatMap((suggestion: AnnotationShapeSuggestion): ShapeEntry[] => {
-        const model: Model | undefined = models.find((item: Model): boolean => item.id === suggestion.modelId);
-        const shape: AnnotationShape | undefined =
-          model && RamenModelFormat.isDocument(model)
-            ? model.annotations.find((item: AnnotationShape): boolean => item.id === suggestion.annotationId)
-            : undefined;
-
-        return shape
-          ? [
-              {
-                shape,
-                modelId: suggestion.modelId,
-                levelIndex: this.projects.recordsByModelId().get(suggestion.modelId)?.levelIndex ?? 0,
-                modelName: model?.name ?? '',
-              },
-            ]
-          : [];
-      })
-      .sort((left: ShapeEntry, right: ShapeEntry): number =>
-        left.shape.type.localeCompare(right.shape.type, undefined, { sensitivity: 'base', numeric: true }),
-      );
-  });
+  protected readonly shapes: Signal<readonly ShapeEntry[]> = this.catalogue.entries;
   protected readonly ownShapeCount: Signal<number> = computed(
     (): number =>
       this.shapes().filter(
@@ -338,28 +285,10 @@ export class ShapeEditorComponent {
       `${entry.shape.type} ${entry.modelName}`.toLowerCase().includes(query),
     );
   });
-  protected readonly shapeGroups: Signal<readonly ShapeGroup[]> = computed((): ShapeGroup[] => {
-    const groups: ShapeGroup[] = [...groupBy(this.filteredShapes(), (entry: ShapeEntry): string => entry.modelId)].map(
-      ([modelId, entries]: [string, readonly ShapeEntry[]]): ShapeGroup => ({
-        modelId,
-        modelName: entries[0]?.modelName ?? '',
-        levelIndex: entries[0]?.levelIndex ?? 0,
-        entries,
-      }),
-    );
-    const model: Model | null = this.workspace.store.currentModel();
 
-    if (model && !groups.some((group: ShapeGroup): boolean => group.modelId === model.id)) {
-      groups.push({
-        modelId: model.id,
-        modelName: model.name,
-        levelIndex: this.projects.recordsByModelId().get(model.id)?.levelIndex ?? 0,
-        entries: [],
-      });
-    }
-
-    return groups.sort((left: ShapeGroup, right: ShapeGroup): number => left.levelIndex - right.levelIndex);
-  });
+  protected readonly shapeGroups: Signal<readonly ShapeGroup[]> = computed((): readonly ShapeGroup[] =>
+    this.catalogue.groups(this.filteredShapes()),
+  );
   protected readonly selected: Signal<ShapeEntry | undefined> = computed((): ShapeEntry | undefined =>
     this.shapes().find((item: ShapeEntry): boolean => item.shape.id === this.shapeId()),
   );
@@ -574,34 +503,12 @@ export class ShapeEditorComponent {
     if (!context || !nodeId || !count || !this.workspace.queries.isEditable() || this.dialogs.current() || !this.canLeave())
       return;
 
-    const options: ConfirmationOptions = {
-      title: this.translations.translate('editor.shapes.deleteAllTitle'),
-      note: this.translations.translate('editor.shapes.deleteAllNote'),
-      message: {
-        key: 'editor.shapes.deleteAllMessage',
-        params: {
-          annotations: this.translations.translate('editor.shapes.' + (count === 1 ? 'deleteOne' : 'deleteMany'), { count }),
-        },
-      },
-      buttons: [
-        [
-          { label: this.translations.translate('common.cancel') },
-          {
-            label: this.translations.translate('editor.shapes.transfer.deleteAll'),
-            severity: 'error',
-            click: async (): Promise<void> => {
-              if (!this.isCurrentNode(context, nodeId)) return;
-
-              await this.workspace.actions.removeNodeAnnotations(nodeId);
-
-              if (this.isCurrentNode(context, nodeId)) this.closeShape();
-            },
-          },
-        ],
-      ],
-    };
-
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.management.removeAll(
+      nodeId,
+      count,
+      (): boolean => this.isCurrentNode(context, nodeId),
+      (): void => this.closeShape(),
+    );
   }
 
   protected openTransfer(mode: unknown): void {
@@ -610,13 +517,7 @@ export class ShapeEditorComponent {
 
     const nodeId: string | null = this.workspace.store.currentNodeId();
 
-    if (!nodeId) return;
-
-    this.dialogs.open(AnnotationTransferDialog, {
-      width: '30rem',
-      headerKey: `editor.shapes.transfer.${mode}`,
-      inputValues: { nodeId, mode },
-    });
+    if (nodeId) this.management.openTransfer(mode, nodeId);
   }
 
   protected hasIssues(entry: ShapeEntry): boolean {
@@ -702,31 +603,6 @@ export class ShapeEditorComponent {
     this.showShape(entry.shape);
 
     return true;
-  }
-
-  private shapesForRepair(): readonly ShapeEntry[] {
-    const node: Node | null = this.workspace.queries.currentNode();
-    const modelId: string | undefined = this.workspace.queries.nodeOwner()?.gmodel.id;
-
-    if (!node || !modelId) return [];
-
-    const owners: readonly NodeDefinition[] = [{ modelId, node }, ...this.workspace.queries.currentNodeChain()];
-
-    return owners.flatMap((owner: NodeDefinition): ShapeEntry[] => {
-      const record: ModelRecord | undefined = this.projects.recordsByModelId().get(owner.modelId);
-      const model: Model | undefined = this.workspace.store.models().find((item: Model): boolean => item.id === owner.modelId);
-
-      if (!record || !model || !RamenModelFormat.isDocument(model)) return [];
-
-      return model.annotations
-        .filter((shape: AnnotationShape): boolean => shape.annotationId === owner.node.id)
-        .map((shape: AnnotationShape): ShapeEntry => ({
-          shape,
-          modelId: model.id,
-          modelName: model.name,
-          levelIndex: record.levelIndex,
-        }));
-    });
   }
 
   public captureSourceSelection(): AnnotationSourceSelection | undefined {
@@ -881,23 +757,17 @@ export class ShapeEditorComponent {
       return;
     }
 
-    const options: ConfirmationOptions = {
-      title: this.translations.translate('editor.shapes.removeTitles.' + removal),
-      message: { key: 'editor.shapes.remove.' + removal, params: { name: shape.type } },
-      note: removal === 'shape' ? this.translations.translate('editor.shapes.removeShapeNote') : undefined,
-      buttons: [
-        [
-          { label: this.translations.translate('common.cancel') },
-          {
-            label: this.translations.translate('editor.shapes.removeAction'),
-            severity: 'error',
-            click: (): Promise<void> => this.remove(removal, shape, context, nodeId),
-          },
-        ],
-      ],
-    };
-
-    this.dialogs.open(ConfirmationDialog, { size: 'compact', header: options.title, inputValues: { options } });
+    this.management.confirmRemoval(removal, {
+      shape,
+      propertyId: this.propertyId(),
+      relationIndex: this.relationIndex(),
+      isCurrent: (): boolean => this.isCurrentNode(context, nodeId),
+      completed: (): void => {
+        if (removal === 'shape') {
+          if (this.shapeId() === shape.id) this.closeShape();
+        } else this.clearDetail();
+      },
+    });
   }
 
   protected async duplicateShape(entry: ShapeEntry | undefined = this.selected()): Promise<void> {
@@ -910,20 +780,7 @@ export class ShapeEditorComponent {
     if (!shape || !nodeId || !context || !this.canLeave()) return;
 
     await this.run(async (): Promise<void> => {
-      const copy: AnnotationShape = await this.workspace.actions.createAnnotationShape({
-        nodeId,
-        type: this.availableCopyName(shape.type),
-        description: shape.description,
-        relations: shape.relations,
-        properties: shape.properties.map((property: Attribute): Attribute => ({
-          ...property,
-          id: ModelFactory.createIdentifier(),
-          constraints: property.constraints?.map((constraint: Constraint): Constraint => ({
-            ...constraint,
-            id: ModelFactory.createIdentifier(),
-          })),
-        })),
-      });
+      const copy: AnnotationShape = await this.management.duplicate(nodeId, shape, this.existingTypes(), this.nameMaxLength);
 
       if (this.isCurrentNode(context, nodeId)) this.showShape(copy);
     });
@@ -994,52 +851,8 @@ export class ShapeEditorComponent {
     this.discardDetail();
   }
 
-  private async remove(removal: ShapeRemoval, shape: AnnotationShape, context: WorkspaceContext, nodeId: string): Promise<void> {
-    if (!this.isCurrentNode(context, nodeId)) return;
-
-    if (removal === 'shape') await this.workspace.actions.removeAnnotationShape(shape.id);
-    else if (removal === 'property') await this.workspace.actions.removeShapeProperty(shape.id, this.propertyId() ?? '');
-    else {
-      const index: number = this.relationIndex();
-
-      await this.workspace.actions.updateAnnotationShape(shape.id, {
-        relations: shape.relations.filter((_item: AnnotationShapeRelation, position: number): boolean => position !== index),
-      });
-    }
-
-    if (!this.isCurrentNode(context, nodeId)) return;
-
-    if (removal === 'shape') {
-      if (this.shapeId() === shape.id) this.closeShape();
-    } else this.clearDetail();
-  }
-
-  private availableCopyName(type: string): string {
-    const names: ReadonlySet<string> = new Set(this.existingTypes());
-
-    return availableName(copyName(type, this.nameMaxLength), (name: string): boolean => names.has(name), this.nameMaxLength);
-  }
-
   protected ruleRelations(rule: AnnotationShapeRelation): readonly Relation[] {
-    const modelId: string = this.selected()?.modelId ?? '';
-
-    return rule.relationIds.flatMap((ref: string): Relation[] => {
-      const qualified: string = ModelRef.isQualified(ref) ? ref : ModelRef.qualify(modelId, ref);
-      const relation: Relation | undefined = this.workspace.store.getDraft().getRelation(qualified);
-
-      if (!relation) return [];
-
-      const ownerId: string = ModelRef.splitQualified(qualified).modelId;
-
-      return [
-        {
-          ...relation,
-          id: qualified,
-          from: { ...relation.from, nodeId: this.qualify(relation.from.nodeId, ownerId) },
-          to: { ...relation.to, nodeId: this.qualify(relation.to.nodeId, ownerId) },
-        },
-      ];
-    });
+    return this.catalogue.ruleRelations(this.selected()?.modelId ?? '', rule);
   }
 
   private qualify(ref: string, modelId: string): string {

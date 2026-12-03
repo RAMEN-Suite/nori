@@ -12,10 +12,10 @@ import {
   type OutputEmitterRef,
   type Signal,
   signal,
-  type WritableSignal,
   untracked,
   viewChild,
   ViewEncapsulation,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -23,33 +23,33 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ModelNames, type Node as ModelNode } from '@ramen-suite/core/model';
 import * as d3 from 'd3';
 
-import { exportFileName } from '../../../../../utils/model-names';
-import type { GraphData } from './model-graph';
-import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
-import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
 import { type GraphView, type ModelRecord } from '../../../../../models/model-record';
+import { OperationError } from '../../../../../models/operation-error';
 import { NavigationService } from '../../../../../services/interaction/navigation.service';
-import { ProjectService } from '../../../../../services/projects/project.service';
 import { ExportService } from '../../../../../services/persistence/export.service';
+import { ProjectService } from '../../../../../services/projects/project.service';
 import { type GraphTool, GraphToolsService } from '../../../../../services/workspace/editing/graph-tools.service';
 import { NodeEditingService } from '../../../../../services/workspace/editing/node-editing.service';
 import { WorkspaceService } from '../../../../../services/workspace/workspace.service';
 import { ApplicationState } from '../../../../../states/application.state';
+import { exportFileName } from '../../../../../utils/model-names';
+import { InlineNameInputComponent } from '../../../shared/inline-name-input/inline-name-input.component';
+import { InlineRename } from '../../../shared/inline-name-input/inline-rename';
 import { GraphModeHintComponent } from '../graph-mode-hint/graph-mode-hint.component';
 import { NodeActionsComponent } from '../node-actions/node-actions.component';
 import { RelationActionsComponent } from '../relation-actions/relation-actions.component';
-import { animateGraphLayout, GRAPH_FIT_DURATION } from './graph.layout-motion';
 import { GraphAutoLayout, type NodePosition } from './graph.auto-layout';
+import { GraphConnectionGesture } from './graph.connection-gesture';
 import { getLinkPath } from './graph.geometry';
+import { GraphImageExport, type GraphImageFormat } from './graph.image-export';
 import { positionLinkLabels } from './graph.labels';
 import { buildRenderModel, getViewportSize, placeNodes, placeRamenNodes, setNodePosition } from './graph.layout';
-import { GraphImageExport, type GraphImageFormat } from './graph.image-export';
-import { GraphViewport } from './graph.viewport';
+import { animateGraphLayout, GRAPH_FIT_DURATION } from './graph.layout-motion';
 import { GraphRenderer } from './graph.renderer';
 import {
   DEFAULT_GRAPH_LAYOUT_SETTINGS,
-  GRAPH_NODE_WIDTH,
   GRAPH_NODE_HEIGHT,
+  GRAPH_NODE_WIDTH,
   type GraphLayoutSettings,
   type GraphPadding,
   type LinkSelection,
@@ -62,9 +62,10 @@ import {
   type SVGSelection,
   type ViewportSize,
 } from './graph.types';
+import { GraphViewport } from './graph.viewport';
+import type { GraphData } from './model-graph';
 
 /** Wait before a single click connects nodes, so a double click can cancel it. */
-const DOUBLE_CLICK_WINDOW_MS: number = 350;
 
 /** Coordinates graph rendering, editing gestures and saved model views. */
 @Component({
@@ -111,10 +112,7 @@ export class GraphComponent implements AfterViewInit {
   private layoutRequest: number = 0;
   private readonly renderer: GraphRenderer = new GraphRenderer(this.translations);
 
-  private connectionTimer: number | null = null;
   private eraseTargetId: string | null = null;
-  private dragStart: { x: number; y: number } | null = null;
-  private dragMoved: boolean = false;
 
   private svgSelection?: SVGSelection;
   private rootGroupSelection?: RootSelection;
@@ -129,6 +127,14 @@ export class GraphComponent implements AfterViewInit {
   private previousSettings?: GraphLayoutSettings;
   private recordId: string | null = null;
 
+  private readonly connections: GraphConnectionGesture = new GraphConnectionGesture(this.graphTools, {
+    nodes: (): readonly PositionedNode[] => this.renderModel?.nodes ?? [],
+    draw: (start: NodePosition, end: NodePosition, source: PositionedNode): void => {
+      if (this.rootGroupSelection)
+        this.renderer.drawConnectionPreview(this.rootGroupSelection, start, end, this.getNodeColour(source));
+    },
+  });
+
   public constructor() {
     this.translations.langChanges$.pipe(takeUntilDestroyed()).subscribe((): void => {
       if (this.nodeSelection) this.renderer.updateNodeLabels(this.nodeSelection);
@@ -139,7 +145,7 @@ export class GraphComponent implements AfterViewInit {
     effect((): void => {
       const tool: GraphTool = this.graphTools.tool();
 
-      this.cancelScheduledConnection();
+      this.connections.cancelScheduled();
       const selected: string | null = untracked((): string | null => this.workspace.store.currentNodeId());
 
       if (tool === 'connect' && selected) this.graphTools.selectSource(selected);
@@ -154,7 +160,7 @@ export class GraphComponent implements AfterViewInit {
       if (this.graphTools.source()) return;
 
       this.rootGroupSelection?.selectAll('.connection-preview').remove();
-      this.cancelScheduledConnection();
+      this.connections.cancelScheduled();
     });
 
     effect((): void => {
@@ -570,13 +576,12 @@ export class GraphComponent implements AfterViewInit {
         this.rootGroupSelection?.interrupt('layout');
 
         if (this.graphTools.tool() === 'connect') {
-          this.cancelScheduledConnection();
+          this.connections.cancelScheduled();
         }
 
         const [x, y]: [number, number] = d3.pointer(event.sourceEvent, this.rootGroupSelection?.node());
 
-        this.dragStart = { x, y };
-        this.dragMoved = false;
+        this.connections.start({ x, y });
       })
       .on('drag', (event: d3.D3DragEvent<SVGGElement, PositionedNode, unknown>, node: PositionedNode): void => {
         if (this.graphTools.tool() === 'connect') {
@@ -595,45 +600,28 @@ export class GraphComponent implements AfterViewInit {
         if (this.graphTools.tool() === 'connect') this.finishConnection(event, node);
         else this.saveView();
 
-        this.dragStart = null;
+        this.connections.end();
       });
   }
 
   private drawConnectionPreview(event: d3.D3DragEvent<SVGGElement, PositionedNode, unknown>, node: PositionedNode): void {
     const root: SVGGElement | null | undefined = this.rootGroupSelection?.node();
 
-    if (!root || !this.rootGroupSelection || !this.dragStart) return;
+    if (!root) return;
 
     const [x, y]: [number, number] = d3.pointer(event.sourceEvent, root);
 
-    if (!this.dragMoved) {
-      if (Math.hypot(x - this.dragStart.x, y - this.dragStart.y) * this.viewTransform.k < 6) return;
-
-      this.dragMoved = true;
-      this.graphTools.selectSource(node.id);
-    }
-
-    if (this.graphTools.source() !== node.id) return;
-
-    this.renderer.drawConnectionPreview(this.rootGroupSelection, this.dragStart, { x, y }, this.getNodeColour(node));
+    this.connections.preview(node, { x, y }, this.viewTransform.k);
   }
 
   private finishConnection(event: d3.D3DragEvent<SVGGElement, PositionedNode, unknown>, source: PositionedNode): void {
-    if (!this.dragMoved || this.graphTools.source() !== source.id) return;
-
     const root: SVGGElement | null | undefined = this.rootGroupSelection?.node();
 
     if (!root) return;
 
     const [x, y]: [number, number] = d3.pointer(event.sourceEvent, root);
-    const target: PositionedNode | undefined = this.renderModel?.nodes.find(
-      (node: PositionedNode): boolean =>
-        Math.abs(node.x - x) <= GRAPH_NODE_WIDTH / 2 && Math.abs(node.y - y) <= GRAPH_NODE_HEIGHT / 2,
-    );
 
-    this.graphTools.cancel();
-
-    if (target) void this.graphTools.connect(source.id, target.id);
+    this.connections.finish(source, { x, y });
   }
 
   private handleNodeHover(_: MouseEvent, node: PositionedNode): void {
@@ -665,32 +653,12 @@ export class GraphComponent implements AfterViewInit {
       return;
     }
 
-    if (this.graphTools.tool() === 'connect' && this.handleConnectionClick(event, node)) return;
+    if (this.graphTools.tool() === 'connect' && this.connections.click(event, node)) return;
 
     void this.navigation
       .navigateToNode(this.workspace.store.currentLevelIndex(), node.id)
       .then((): void => this.nodeSelected.emit())
       .catch((error: unknown): void => this.projects.reportError(error));
-  }
-
-  private handleConnectionClick(event: MouseEvent | KeyboardEvent, node: PositionedNode): boolean {
-    const source: string | null = this.graphTools.source();
-
-    if (!source) {
-      this.graphTools.selectSource(node.id);
-
-      return false;
-    }
-
-    if (source === node.id && event instanceof MouseEvent) return false;
-
-    if (event instanceof MouseEvent) this.scheduleSingleClickConnection(source, node.id);
-    else {
-      this.graphTools.cancel();
-      void this.graphTools.connect(source, node.id);
-    }
-
-    return true;
   }
 
   private handleNodeDoubleClick(event: MouseEvent, node: PositionedNode): void {
@@ -712,9 +680,7 @@ export class GraphComponent implements AfterViewInit {
 
     event.preventDefault();
     event.stopPropagation();
-    this.cancelScheduledConnection();
-    this.graphTools.cancel();
-    void this.graphTools.connect(node.id, node.id);
+    this.connections.selfConnect(node);
   }
 
   protected handleCancelRename(restoreFocus: boolean = true): void {
@@ -833,24 +799,9 @@ export class GraphComponent implements AfterViewInit {
   private getHostElement(): HTMLDivElement {
     const element: HTMLDivElement | undefined = this.host()?.nativeElement;
 
-    if (!element) throw new Error('Cannot render graph without host element.');
+    if (!element) throw new OperationError('editor.operationErrors.graphUnavailable');
 
     return element;
-  }
-
-  private scheduleSingleClickConnection(source: string, target: string): void {
-    this.cancelScheduledConnection();
-    this.connectionTimer = window.setTimeout((): void => {
-      this.connectionTimer = null;
-      this.graphTools.cancel();
-      void this.graphTools.connect(source, target);
-    }, DOUBLE_CLICK_WINDOW_MS);
-  }
-
-  private cancelScheduledConnection(): void {
-    if (this.connectionTimer !== null) window.clearTimeout(this.connectionTimer);
-
-    this.connectionTimer = null;
   }
 
   private scheduleFrame(action: () => void): void {
@@ -867,7 +818,7 @@ export class GraphComponent implements AfterViewInit {
     this.autoLayout.destroy();
     this.layoutRequest++;
     this.rootGroupSelection?.interrupt('layout');
-    this.cancelScheduledConnection();
+    this.connections.cancelScheduled();
 
     for (const id of this.frames) window.cancelAnimationFrame(id);
 

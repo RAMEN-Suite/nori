@@ -2,17 +2,20 @@ import { inject, Injectable } from '@angular/core';
 
 import { TranslocoService } from '@jsverse/transloco';
 import {
-  type Attribute,
-  type AttributeInput,
-  type CreateNodeInput,
-  type CreateAttributeInput,
-  type CreateDataTypeInput,
-  type DataType,
-  type Diagnostic,
-  DiagnosticPath,
   ModelFactory,
   ModelNames,
   ModelRef,
+  type Attribute,
+  type AttributeInfo,
+  type AttributeInput,
+  type Classifier,
+  type CreateAttributeInput,
+  type CreateDataTypeInput,
+  type CreateNodeInput,
+  type DataType,
+  type DataTypeSuggestion,
+  type Diagnostic,
+  type Id,
   type Model,
   type ModelChange,
   type ModelInput,
@@ -27,9 +30,6 @@ import {
   type UpdateNodeInput,
   type UpdateRelationInput,
   type WorkspaceElement,
-  type AttributeInfo,
-  type Classifier,
-  type Id,
 } from '@ramen-suite/core/model';
 import {
   RamenModel,
@@ -38,40 +38,31 @@ import {
   type AnnotationShapeInput,
   type AnnotationShapeUpdate,
 } from '@ramen-suite/core/ramen';
-import { type DataTypeSuggestion } from '@ramen-suite/core/model';
 
-import { applyAnnotationImport, annotationTypeConflicts } from '../../../utils/annotations/import';
-import { yieldToBrowser } from '../../../utils/browser-tasks';
-import { type TransferAnnotation } from '../../../utils/annotations/definitions';
-import { type TransferDataType } from '../../../utils/annotations/data-types';
 import { FieldValidationError } from '../../../models/field-validation-error';
-import { NameConflictError } from '../../../models/name-conflict-error';
 import { type GraphView, type ModelRecord, type NodeColours, type ViewSettings } from '../../../models/model-record';
+import { WorkspaceStore } from '../../../states/workspace.store';
+import { type TransferDataType } from '../../../utils/annotations/data-types';
+import { type TransferAnnotation } from '../../../utils/annotations/definitions';
+import { annotationTypeConflicts, applyAnnotationImport } from '../../../utils/annotations/import';
+import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotations/property-sharing';
+import { yieldToBrowser } from '../../../utils/browser-tasks';
+import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
+import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
+import { introducedValidationIssues } from '../../../utils/validation-changes';
+import { builtinType, isValueRule } from '../../../utils/value-rules';
+import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { ProjectService } from '../../projects/project.service';
 import { ModelHistoryService, type HistorySnapshot, type NodeHistorySection } from './model-history.service';
-import { WorkspaceStore } from '../../../states/workspace.store';
-import { InteractionStateService } from '../../interaction/interaction-state.service';
-import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
-import { builtinType, isValueRule } from '../../../utils/value-rules';
-import { validationGuidance } from '../../../utils/validation-guidance';
-import { introducedValidationIssues } from '../../../utils/validation-changes';
-import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotations/property-sharing';
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
+import { WorkspaceValidationService } from './workspace-validation.service';
 
 export type CreateLevelInput = Required<Pick<ModelInput, 'name' | 'uri' | 'version'>> & Pick<ModelInput, 'description'>;
 export type UpdateLevelInput = CreateLevelInput;
 
-const CLASSIFIER_NAME_MESSAGES: Readonly<Record<string, string>> = {
-  CLASSIFIER_NAME_INVALID: 'editor.classifierNameInvalid',
-  CLASSIFIER_NAME_DUPLICATE: 'editor.classifierNameTaken',
-  NODE_NAME_DUPLICATE: 'editor.classifierNameTaken',
-  DATATYPE_NAME_DUPLICATE: 'editor.classifierNameTaken',
-  DATATYPE_NAME_RESERVED: 'editor.dataTypes.nameReserved',
-};
-
 /** Applies model changes through RAMEN Core and persists the resulting workspace. */
 @Injectable({ providedIn: 'root' })
 export class WorkspaceActionsService {
+  private readonly validation: WorkspaceValidationService = inject(WorkspaceValidationService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly store: WorkspaceStore = inject(WorkspaceStore);
   private readonly translations: TranslocoService = inject(TranslocoService);
@@ -83,7 +74,7 @@ export class WorkspaceActionsService {
 
   public async createNode(input: CreateNodeInput): Promise<Node> {
     this.interactions.assertCanMutate();
-    this.requireAvailableNodeName(input.name);
+    this.validation.requireAvailableNodeName(input.name);
 
     return this.persistValidatedChange((draft: RamenModel): ModelChange<Node> =>
       draft.createNode({ name: input.name, description: input.description, refines: input.baseNodeId }),
@@ -100,13 +91,13 @@ export class WorkspaceActionsService {
 
     const localId: string = ModelRef.localId(nodeId);
 
-    if (patch.name !== undefined) this.requireAvailableNodeName(patch.name, localId);
+    if (patch.name !== undefined) this.validation.requireAvailableNodeName(patch.name, localId);
 
     await this.persistValidatedChange((draft: RamenModel): ModelChange<Node> => draft.updateNode(localId, patch));
   }
 
   public getAvailableNodeName(preferred: string): string {
-    const names: ReadonlySet<string> = this.usedNodeNames();
+    const names: ReadonlySet<string> = this.validation.usedNodeNames();
 
     return availableName(preferred, (name: string): boolean => names.has(name), ModelNames.CLASSIFIER_MAX_LENGTH);
   }
@@ -244,7 +235,7 @@ export class WorkspaceActionsService {
     this.interactions.assertCanMutate();
     await this.mutate(async (): Promise<void> => {
       const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.store.getModels(), target, (issue: Diagnostic): string =>
-        this.validationReason(issue.code),
+        this.validation.validationReason(issue.code),
       );
 
       if (plan.errors.length) throw new Error(plan.errors.join('\n'));
@@ -602,7 +593,7 @@ export class WorkspaceActionsService {
 
     if (!node) throw new Error(this.translations.translate('editor.nodeUnavailable'));
 
-    this.requireAvailableNodeName(node.name);
+    this.validation.requireAvailableNodeName(node.name);
     await this.saveView(record.modelId, { visibleNodeRefs: [...(record.view?.visibleNodeRefs ?? []), reference] });
   }
 
@@ -762,171 +753,7 @@ export class WorkspaceActionsService {
 
     if (!issue) return;
 
-    throw this.validationError(issue, trial.getModels());
-  }
-
-  private validationError(issue: Diagnostic, models: readonly Model[]): Error {
-    if (issue.code === 'RAMEN_ANNOTATION_BOUNDS_INVALID') {
-      const shape: AnnotationShape | undefined = this.findAnnotationForRelationshipDiagnostic(issue, models);
-
-      if (shape) {
-        return new FieldValidationError(
-          'maximum',
-          this.translations.translate('editor.annotationRelationshipLimitsConflict', { name: shape.type }),
-        );
-      }
-    }
-
-    const messageKeys: Record<string, string> = {
-      RAMEN_ANNOTATION_TYPE_DUPLICATE: 'editor.shapes.nameTaken',
-      ...CLASSIFIER_NAME_MESSAGES,
-      ATTRIBUTE_NAME_DUPLICATE: 'editor.propertyNameTaken',
-      ATTRIBUTE_NAME_SHADOWS_SUPERTYPE: 'editor.propertyNameTaken',
-      ATTRIBUTE_MULTIPLE_KEYS: 'editor.propertyMultipleKeys',
-      ATTRIBUTE_BOUNDS_INVALID: 'editor.propertyInvalidBounds',
-      ATTRIBUTE_KEY_BOUNDS_INVALID: 'editor.propertyKeyBounds',
-    };
-    const key: string = messageKeys[issue.code] ?? 'editor.propertyChangeInvalid';
-    const message: string = this.translations.translate(key, { reason: this.validationReason(issue.code) });
-    const fields: Record<string, string> = {
-      RAMEN_ANNOTATION_TYPE_EMPTY: 'name',
-      RAMEN_ANNOTATION_TYPE_DUPLICATE: 'name',
-      NODE_NAME_DUPLICATE: 'name',
-      CLASSIFIER_NAME_INVALID: 'name',
-      CLASSIFIER_NAME_DUPLICATE: 'name',
-      DATATYPE_NAME_DUPLICATE: 'name',
-      DATATYPE_NAME_RESERVED: 'name',
-      ATTRIBUTE_NAME_DUPLICATE: 'name',
-      ATTRIBUTE_NAME_SHADOWS_SUPERTYPE: 'name',
-      ATTRIBUTE_MULTIPLE_KEYS: 'key',
-      ATTRIBUTE_KEY_BOUNDS_INVALID: 'key',
-      ATTRIBUTE_BOUNDS_INVALID: 'maximum',
-      RAMEN_ANNOTATION_BOUNDS_INVALID: 'maximum',
-      RAMEN_ANNOTATION_RELATION_INVALID: 'relations',
-    };
-    const field: string | undefined = fields[issue.code];
-
-    return field ? new FieldValidationError(field, message) : new Error(message);
-  }
-
-  private validationReason(code: string): string {
-    return this.translations.translate(`validation.guidance.${validationGuidance(code)}.description`);
-  }
-
-  private findAnnotationForRelationshipDiagnostic(
-    { ref, path }: Diagnostic,
-    models: readonly Model[],
-  ): AnnotationShape | undefined {
-    if (!ref) return undefined;
-
-    const model: Model | undefined = models.find(
-      (entry: Model): boolean =>
-        DiagnosticPath.root()
-          .property('models')
-          .property(entry.id)
-          .property('annotations')
-          .property(ref)
-          .property('relations')
-          .toString() === path,
-    );
-
-    return RamenModelFormat.isDocument(model)
-      ? model.annotations.find((entry: AnnotationShape): boolean => entry.id === ref)
-      : undefined;
-  }
-
-  private requireAvailableNodeName(name: string, excludedId?: string): void {
-    if (!ModelNames.isClassifierName(name)) {
-      throw new FieldValidationError('name', this.translations.translate('editor.classifierNameInvalid'));
-    }
-
-    if (this.usedNodeNames(excludedId).has(ModelNames.normaliseClassifierName(name))) {
-      throw (
-        this.nameConflict(name, excludedId) ??
-        new FieldValidationError('name', this.translations.translate('editor.classifierNameTaken'))
-      );
-    }
-  }
-
-  private nameConflict(name: string, excludedId?: string): NameConflictError | undefined {
-    const model: Model = this.store.getDraft().getModel();
-    let owner: string = model.id;
-    let classifier: Classifier | undefined = model.classifiers.find(
-      (item: Classifier): boolean =>
-        item.id !== excludedId && ModelNames.normaliseClassifierName(item.name) === ModelNames.normaliseClassifierName(name),
-    );
-
-    if (!classifier) {
-      for (const reference of this.visibleNodeReferences()) {
-        const node: Node | undefined = this.store.getDraft().getNode(reference);
-
-        if (
-          !node ||
-          node.id === excludedId ||
-          ModelNames.normaliseClassifierName(node.name) !== ModelNames.normaliseClassifierName(name)
-        )
-          continue;
-
-        classifier = node;
-        owner = ModelRef.isQualified(reference) ? ModelRef.splitQualified(reference).modelId : model.id;
-        break;
-      }
-    }
-
-    return classifier ? this.conflictError(classifier, owner) : undefined;
-  }
-
-  private conflictError(classifier: Classifier, modelId: string): NameConflictError | undefined {
-    const record: ModelRecord | undefined = this.projects.recordsByModelId().get(modelId);
-    const projectId: string | null = this.projects.loadedProjectId();
-
-    if (!record || !projectId) return undefined;
-
-    return new NameConflictError(this.translations.translate('editor.classifierNameTaken'), {
-      kind: classifier.kind,
-      name: classifier.name,
-      modelName: record.name,
-      modelId,
-      elementId: classifier.id,
-      location: {
-        projectId,
-        levelIndex: record.levelIndex,
-        ...(classifier.kind === 'Node' ? { nodeId: classifier.id } : {}),
-      },
-    });
-  }
-
-  private visibleNodeReferences(): readonly string[] {
-    const model: Model = this.store.getDraft().getModel();
-
-    return [
-      ...(this.store.currentModelRecord()?.view?.visibleNodeRefs ?? []),
-      ...model.relations.flatMap((relation: Relation): string[] => [relation.from.nodeId, relation.to.nodeId]),
-      ...this.store
-        .getDraft()
-        .getAnnotationShapes()
-        .map((annotation: AnnotationShape): string => annotation.annotationId),
-    ];
-  }
-
-  private usedNodeNames(excludedId?: string): ReadonlySet<string> {
-    const draft: RamenModel = this.store.getDraft();
-    const model: Model = draft.getModel();
-    const names: Set<string> = new Set(
-      model.classifiers
-        .filter((item: Classifier): boolean => item.id !== (excludedId ? ModelRef.localId(excludedId) : undefined))
-        .map((item: Classifier): string => ModelNames.normaliseClassifierName(item.name)),
-    );
-
-    const references: readonly string[] = this.visibleNodeReferences();
-
-    for (const reference of new Set(references)) {
-      const node: Node | undefined = draft.getNode(reference);
-
-      if (node && node.id !== excludedId) names.add(node.name);
-    }
-
-    return names;
+    throw this.validation.validationError(issue, trial.getModels());
   }
 
   private duplicateRelations(draft: RamenModel, source: Node, copy: Node): void {

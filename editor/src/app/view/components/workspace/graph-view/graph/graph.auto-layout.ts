@@ -1,8 +1,9 @@
-import type { ELK, ElkNode, ElkExtendedEdge } from 'elkjs/lib/elk-api';
 import type * as ElkApiModule from 'elkjs/lib/elk-api';
+import type { ELK, ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api';
 
+import { OperationError } from '../../../../../models/operation-error';
 import { placeRamenNodes } from './graph.layout';
-import { GRAPH_NODE_WIDTH, GRAPH_NODE_HEIGHT, type PositionedNode, type RenderModel, type ResolvedLink } from './graph.types';
+import { GRAPH_NODE_HEIGHT, GRAPH_NODE_WIDTH, type PositionedNode, type RenderModel, type ResolvedLink } from './graph.types';
 
 export type NodePosition = Readonly<{ x: number; y: number }>;
 
@@ -33,7 +34,7 @@ export class GraphAutoLayout {
     const positions: Map<string, NodePosition> = new Map();
 
     for (const node of graph.children ?? []) {
-      if (node.x === undefined || node.y === undefined) throw new Error('Graph layout returned an unpositioned node.');
+      if (node.x === undefined || node.y === undefined) throw new OperationError('editor.operationErrors.layoutFailed');
 
       positions.set(node.id, { x: node.x + GRAPH_NODE_WIDTH / 2, y: node.y + GRAPH_NODE_HEIGHT / 2 });
     }
@@ -45,7 +46,7 @@ export class GraphAutoLayout {
     try {
       const { default: Elk }: typeof ElkApiModule = await import('elkjs/lib/elk-api.js');
 
-      if (this.destroyed) throw new Error('The graph layout has been disposed.');
+      if (this.destroyed) throw new OperationError('editor.operationErrors.layoutUnavailable');
 
       const worker: Worker = new Worker(new URL('workers/elk-worker.min.js', document.baseURI));
 

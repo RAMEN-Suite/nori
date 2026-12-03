@@ -14,17 +14,18 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ModelNames, type Node } from '@ramen-suite/core/model';
 import { Input } from '@sushi-kit/angular';
 
-import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { NameConflictError } from '../../../../models/name-conflict-error';
+import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { NameConflictFeedbackService } from '../../../../services/interaction/name-conflict-feedback.service';
-import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ProjectService } from '../../../../services/projects/project.service';
-import { nameLength } from '../../../../utils/model-names';
+import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
+import { errorMessage } from '../../../../utils/error-message';
+import { nameLength } from '../../../../utils/model-names';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 
@@ -35,6 +36,7 @@ import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-
   templateUrl: './node-edit.dialog.html',
 })
 export class NodeEditDialog implements OnInit {
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly injector: Injector = inject(Injector);
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
@@ -120,7 +122,7 @@ export class NodeEditDialog implements OnInit {
       this.conflicts = this.injector.get(NameConflictFeedbackService);
       this.conflicts.show(error, (): void => this.dialogs.close());
     } else if (this.dialogs.current() === dialog) {
-      this.dialogs.error.set(error instanceof Error ? error.message : String(error));
+      this.dialogs.error.set(errorMessage(error, this.translations));
     } else this.projects.reportError(error);
   }
 }

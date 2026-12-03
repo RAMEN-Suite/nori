@@ -1,8 +1,10 @@
 import { computed, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 
+import { TranslocoService } from '@jsverse/transloco';
 import { type LucideIconData } from '@lucide/angular';
 
 import { type ActionFeedbackOwner, type FeedbackSeverity } from '../../models/feedback';
+import { errorMessage } from '../../utils/error-message';
 import { NotificationService } from './notification.service';
 
 export interface ActionFeedbackOptions {
@@ -24,6 +26,7 @@ export interface ActionFeedback extends ActionFeedbackOptions {
 /** One persistent bottom slot. Owners explicitly release actions; no action has a timer. */
 @Injectable({ providedIn: 'root' })
 export class ActionFeedbackService {
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly notifications: NotificationService = inject(NotificationService);
   private readonly entries: WritableSignal<ReadonlyMap<string, ActionFeedback>> = signal(new Map());
   private readonly running: WritableSignal<string | null> = signal(null);
@@ -77,7 +80,7 @@ export class ActionFeedbackService {
     try {
       await action.run();
     } catch (error: unknown) {
-      this.notifications.show({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+      this.notifications.show({ status: 'error', message: errorMessage(error, this.translations) });
     } finally {
       this.running.set(null);
     }

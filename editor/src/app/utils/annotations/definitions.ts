@@ -1,6 +1,7 @@
 import { ModelFactory, ModelNames, type Attribute, type DataType } from '@ramen-suite/core/model';
 import { type AnnotationShape } from '@ramen-suite/core/ramen';
 
+import { OperationError } from '../../models/operation-error';
 import {
   exportConstraints,
   exportDataType,
@@ -40,7 +41,7 @@ export function annotationDefinitions(
       const type: string | undefined = typeName(typeId);
       const definition: DataType | undefined = customType(typeId);
 
-      if (!type) throw new Error('editor.shapes.transfer.missingTypes');
+      if (!type) throw new OperationError('editor.shapes.transfer.missingTypes');
 
       if (definition) collectDataType(dataTypes, definition);
 
@@ -59,7 +60,7 @@ function collectDataType(types: Map<string, TransferDataType>, definition: DataT
   const key: string = ModelNames.foldClassifierName(type.name);
   const existing: TransferDataType | undefined = types.get(key);
 
-  if (existing && !sameDataType(existing, type)) throw new Error('editor.shapes.transfer.conflictingTypes');
+  if (existing && !sameDataType(existing, type)) throw new OperationError('editor.shapes.transfer.conflictingTypes');
 
   types.set(key, type);
 }
@@ -95,7 +96,7 @@ export function importAnnotationProperties(
     const { type, constraints, ...fields }: TransferProperty = property;
     const typeId: string | undefined = resolveType(type, types);
 
-    if (!typeId) throw new Error('editor.shapes.transfer.missingTypes');
+    if (!typeId) throw new OperationError('editor.shapes.transfer.missingTypes');
 
     return ModelFactory.createAttribute({
       ...structuredClone(fields),

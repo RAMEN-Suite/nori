@@ -1,40 +1,41 @@
+import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
 import {
   afterRenderEffect,
-  DestroyRef,
-  linkedSignal,
-  type ElementRef,
-  signal,
-  viewChild,
-  viewChildren,
-  type WritableSignal,
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
+  linkedSignal,
   output,
-  type InputSignal,
-  type Signal,
-  type OutputEmitterRef,
+  signal,
+  viewChild,
+  viewChildren,
   type EffectCleanupRegisterFn,
+  type ElementRef,
+  type InputSignal,
+  type OutputEmitterRef,
+  type Signal,
+  type WritableSignal,
 } from '@angular/core';
-import { FocusMonitor, InputModalityDetector } from '@angular/cdk/a11y';
 
-import { TranslocoDirective } from '@jsverse/transloco';
-import { LucideTrash, LucidePencil, LucideGitBranch } from '@lucide/angular';
-import { Button, Popover } from '@sushi-kit/angular';
-import { ModelRef, type Node, type Relation, type Bounds } from '@ramen-suite/core/model';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { LucideGitBranch, LucidePencil, LucideTrash } from '@lucide/angular';
+import { ModelRef, type Bounds, type Node, type Relation } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation } from '@ramen-suite/core/ramen';
+import { Button, Popover } from '@sushi-kit/angular';
 
-import {
-  CardinalityOptionsComponent,
-  formatCardinality,
-  equalCardinality,
-} from '../../../../shared/cardinality-options/cardinality-options.component';
-import { ShapeRelationFormComponent } from '../shape-relation-form/shape-relation-form.component';
-import { describeAnnotationRule } from '../annotation-rule-summary';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../../directives/tooltip.directive';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
+import { errorMessage } from '../../../../../../utils/error-message';
+import {
+  CardinalityOptionsComponent,
+  equalCardinality,
+  formatCardinality,
+} from '../../../../shared/cardinality-options/cardinality-options.component';
+import { describeAnnotationRule } from '../annotation-rule-summary';
+import { ShapeRelationFormComponent } from '../shape-relation-form/shape-relation-form.component';
 
 interface RuleTarget {
   readonly reference: string;
@@ -67,6 +68,7 @@ interface RuleGroup {
   styleUrl: './annotation-rule-row.component.scss',
 })
 export class AnnotationRuleRowComponent {
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   protected readonly countSaving: WritableSignal<boolean> = signal(false);
   protected readonly countError: WritableSignal<string | null> = linkedSignal({
@@ -226,7 +228,7 @@ export class AnnotationRuleRowComponent {
 
       return true;
     } catch (error: unknown) {
-      if (!this.destroyRef.destroyed) this.countError.set(error instanceof Error ? error.message : String(error));
+      if (!this.destroyRef.destroyed) this.countError.set(errorMessage(error, this.translations));
 
       return false;
     } finally {

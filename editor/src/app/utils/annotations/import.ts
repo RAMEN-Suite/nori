@@ -9,6 +9,7 @@ import {
 } from '@ramen-suite/core/model';
 import { type RamenModel, type AnnotationShape } from '@ramen-suite/core/ramen';
 
+import { OperationError } from '../../models/operation-error';
 import {
   dataTypeDefinition,
   exportDataType,
@@ -65,7 +66,7 @@ export function applyAnnotationImport(
   bundled: readonly TransferDataType[],
 ): ModelChange<AnnotationShape> {
   if (annotationTypeConflicts(annotation, bundled, draft.getModels(), draft.suggestDataTypes()).length)
-    throw new Error('editor.shapes.transfer.conflictingTypes');
+    throw new OperationError('editor.shapes.transfer.conflictingTypes');
 
   for (const type of requiredAnnotationTypes(annotation, bundled)) {
     if (!draft.suggestDataTypes().some((item: DataTypeSuggestion): boolean => sameName(item.name, type.name)))

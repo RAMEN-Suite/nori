@@ -1,5 +1,7 @@
 import { DataTypes, ModelFactory, RegexEvaluator, type BuiltinType, type Constraint } from '@ramen-suite/core/model';
 
+import { OperationError } from '../models/operation-error';
+
 export interface ValueRules {
   readonly hasRange: boolean;
   readonly minimum: number | null;
@@ -134,7 +136,7 @@ function valueSchema(values: ValueRules, type: BuiltinType): Record<string, unkn
 }
 
 export function writeValueRules(rules: readonly Constraint[], values: ValueRules, type: BuiltinType, name: string): Constraint[] {
-  if (valueRulesError(values, type)) throw new Error('Invalid value rules.');
+  if (valueRulesError(values, type)) throw new OperationError('editor.operationErrors.invalidValueRules');
 
   const expression: Record<string, unknown> = valueSchema(values, type);
   const existing: Constraint | undefined = rules.find(isValueRule);

@@ -3,6 +3,8 @@ import { filter, firstValueFrom, Subject } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
 
+import { errorMessage } from '../../utils/error-message';
+
 export type DialogSize = 'compact' | 'form' | 'settings';
 
 export interface DialogOptions {
@@ -115,7 +117,7 @@ export class DialogService {
 
       return true;
     } catch (error: unknown) {
-      this.error.set(error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'));
+      this.error.set(errorMessage(error, this.translations));
 
       return false;
     } finally {

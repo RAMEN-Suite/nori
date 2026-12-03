@@ -1,11 +1,12 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
-  DestroyRef,
   ChangeDetectionStrategy,
   Component,
   computed,
-  linkedSignal,
+  DestroyRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   type InputSignal,
@@ -13,20 +14,20 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LucideCheck } from '@lucide/angular';
-import { TranslocoDirective } from '@jsverse/transloco';
-import { ModelRef, type Node, type Bounds } from '@ramen-suite/core/model';
+import { ModelRef, type Bounds, type Node } from '@ramen-suite/core/model';
 import type { AnnotationShape, AnnotationShapeRelation, RelationOption } from '@ramen-suite/core/ramen';
-import { Button, Checkbox, Toggle, InputNumber } from '@sushi-kit/angular';
+import { Button, Checkbox, InputNumber, Toggle } from '@sushi-kit/angular';
 
 import { ScrollOverflowDirective } from '../../../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../../../shared/scroll-hints/scroll-hints.component';
-import { describeAnnotationRule } from '../annotation-rule-summary';
 import { FieldValidationError } from '../../../../../../models/field-validation-error';
 import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
+import { errorMessage } from '../../../../../../utils/error-message';
+import { ScrollHintsComponent } from '../../../../shared/scroll-hints/scroll-hints.component';
+import { describeAnnotationRule } from '../annotation-rule-summary';
 
 @Component({
   selector: 'nori-shape-relation-form',
@@ -47,6 +48,7 @@ import { WorkspaceService, type WorkspaceContext } from '../../../../../../servi
   styleUrl: './shape-relation-form.component.scss',
 })
 export class ShapeRelationFormComponent {
+  private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
   private readonly workspace: WorkspaceService = inject(WorkspaceService);
   public readonly shape: InputSignal<AnnotationShape> = input.required();
@@ -277,7 +279,7 @@ export class ShapeRelationFormComponent {
     if (this.destroyRef.destroyed) return;
 
     if (error instanceof FieldValidationError) this.error.set({ field: error.field, message: error.message });
-    else this.error.set({ field: 'form', message: error instanceof Error ? error.message : String(error) });
+    else this.error.set({ field: 'form', message: errorMessage(error, this.translations) });
   }
 
   private values(): AnnotationShapeRelation {

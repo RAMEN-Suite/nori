@@ -9,6 +9,7 @@ import { environment } from '../../../../environments/environment';
 import { ExternalLinkDirective } from '../../../directives/external-link.directive';
 import { NavigationService } from '../../../services/interaction/navigation.service';
 import { ProjectService } from '../../../services/projects/project.service';
+import { errorMessage } from '../../../utils/error-message';
 import { ProjectImportError } from '../../../utils/project-import';
 import { ApplicationState } from '../../../states/application.state';
 import { LogoIntroComponent } from '../../components/projects/logo-intro/logo-intro.component';
@@ -97,7 +98,7 @@ export class HomeScreen implements OnInit {
     } catch (error: unknown) {
       this.importError.set(
         error instanceof ProjectImportError
-          ? this.translations.translate('home.importFileError', { message: error.message })
+          ? this.translations.translate('home.importFileError', { message: errorMessage(error, this.translations) })
           : this.translations.translate('home.importError'),
       );
     } finally {

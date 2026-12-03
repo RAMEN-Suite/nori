@@ -1,5 +1,7 @@
-import { ModelRef, ModelFactory, DataTypes, type Attribute, type AttributeInput, type Node } from '@ramen-suite/core/model';
-import { type RamenModel, RamenModelFormat } from '@ramen-suite/core/ramen';
+import { DataTypes, ModelFactory, ModelRef, type Attribute, type AttributeInput, type Node } from '@ramen-suite/core/model';
+import { RamenModelFormat, type RamenModel } from '@ramen-suite/core/ramen';
+
+import { OperationError } from '../../models/operation-error';
 
 export interface SharedAnnotationProperty {
   readonly modelId: string;
@@ -55,7 +57,7 @@ function qualifiedProperty(attribute: Attribute, modelId: string): Attribute {
 
 /** Creates a shared property; requires a data type and defaults to optional single values. */
 export function sharedAttributeDefinition(input: AttributeInput): Attribute {
-  if (!input.typeId) throw new Error('Select a data type for the shared property.');
+  if (!input.typeId) throw new OperationError('editor.operationErrors.propertyTypeRequired');
 
   return ModelFactory.createAttribute({
     ...input,

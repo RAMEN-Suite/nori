@@ -1,44 +1,45 @@
 import {
-  ChangeDetectionStrategy,
   afterNextRender,
-  ElementRef,
-  Injector,
+  ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   output,
   signal,
   type InputSignal,
+  type OutputEmitterRef,
   type Signal,
   type WritableSignal,
-  type OutputEmitterRef,
-  DestroyRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LucidePlus, LucideSettings2, LucideTrash, LucideCopy, LucideGripVertical } from '@lucide/angular';
-import { Button, Input, OrderList, OrderListItemTemplate, type OrderListReorderEvent } from '@sushi-kit/angular';
+import { LucideCopy, LucideGripVertical, LucidePlus, LucideSettings2, LucideTrash } from '@lucide/angular';
 import {
   DataTypes,
   ModelFactory,
   type Attribute,
   type AttributeInput,
-  type Model,
   type Constraint,
+  type Model,
 } from '@ramen-suite/core/model';
+import { Button, Input, OrderList, OrderListItemTemplate, type OrderListReorderEvent } from '@sushi-kit/angular';
 
-import { FieldValidationError } from '../../../../../../models/field-validation-error';
-import { dataTypeOptions, type DataTypeOption } from '../../../../../../utils/data-type-options';
-import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
-import { DialogService } from '../../../../../../services/interaction/dialog.service';
 import { IconTooltipDirective } from '../../../../../../directives/tooltip.directive';
+import { FieldValidationError } from '../../../../../../models/field-validation-error';
+import { DialogService } from '../../../../../../services/interaction/dialog.service';
+import { WorkspaceService, type WorkspaceContext } from '../../../../../../services/workspace/workspace.service';
+import { dataTypeOptions, type DataTypeOption } from '../../../../../../utils/data-type-options';
+import { errorMessage } from '../../../../../../utils/error-message';
+import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../../../../utils/model-names';
 import { ConfirmationDialog, type ConfirmationOptions } from '../../../../dialogs/confirmation/confirmation.dialog';
 import { DataTypesDialog } from '../../../../dialogs/data-types/data-types.dialog';
 import { PropertyTypeComponent } from '../../property-list/property-type/property-type.component';
-import { availableName, copyName, PROPERTY_NAME_MAX_LENGTH } from '../../../../../../utils/model-names';
 
 interface ShapePropertyError {
   readonly id: string;
@@ -356,7 +357,7 @@ export class ShapePropertiesComponent {
           this.error.set({
             id,
             field: error instanceof FieldValidationError ? error.field : 'row',
-            message: error instanceof Error ? error.message : String(error),
+            message: errorMessage(error, this.translations),
           });
       } finally {
         this.isSaving.set(false);

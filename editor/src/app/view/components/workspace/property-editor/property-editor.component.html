@@ -127,7 +127,7 @@
                 <nori-shape-editor
                   [active]="true"
                   [canActivate]="guardProperties"
-                  [switchingNode]="isSwitchingNode()"
+                  [switchingNode]="navigator.isSwitching()"
                   (activated)="activateAnnotations()"
                   (inspectSource)="inspectNodeSource($event)"
                   (inspectNode)="inspectRelationshipEndpoint($event)"

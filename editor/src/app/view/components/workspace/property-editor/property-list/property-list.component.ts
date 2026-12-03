@@ -1,86 +1,74 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
-  Injector,
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
-  DestroyRef,
   computed,
+  DestroyRef,
+  ElementRef,
   inject,
+  Injector,
+  linkedSignal,
   output,
   signal,
-  linkedSignal,
+  type OutputEmitterRef,
   type Signal,
   type WritableSignal,
-  type OutputEmitterRef,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
+  LucideCopy,
+  LucideCornerUpRight,
+  LucideEye,
+  LucideGripVertical,
+  LucideKeyRound,
+  LucideLockKeyhole,
+  LucidePlus,
   LucideSettings2,
   LucideTrash,
-  LucideEye,
-  LucideCornerUpRight,
-  LucideCopy,
-  LucidePlus,
-  LucideGripVertical,
-  LucideLockKeyhole,
-  LucideKeyRound,
 } from '@lucide/angular';
+import { DataTypes, ModelRef, type Attribute, type Model, type UpdateAttributeInput } from '@ramen-suite/core/model';
 import {
-  Button,
   Accordion,
-  AccordionItem,
   AccordionHeaderTemplate,
-  type AccordionValue,
+  AccordionItem,
+  Button,
   Input,
   OrderList,
   OrderListItemTemplate,
+  type AccordionValue,
   type OrderListLabels,
   type OrderListReorderEvent,
 } from '@sushi-kit/angular';
-import {
-  ModelRef,
-  DataTypes,
-  type Diagnostic,
-  type Model,
-  type Attribute,
-  type UpdateAttributeInput,
-} from '@ramen-suite/core/model';
 
-import { validationGuidance } from '../../../../../utils/validation-guidance';
-import { nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
-import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
-import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
-import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
-import { ProjectService } from '../../../../../services/projects/project.service';
-import { DialogService } from '../../../../../services/interaction/dialog.service';
-import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
-import type { InheritedAttribute } from '../../../../../models/workspace-details';
-import { FieldValidationError } from '../../../../../models/field-validation-error';
-import { PropertyDetailsDialog } from '../../../dialogs/property-details/property-details.dialog';
-import { PropertyTypeComponent } from './property-type/property-type.component';
 import { ScrollOverflowDirective } from '../../../../../directives/scroll-overflow.directive';
-import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
 import { IconTooltipDirective, TooltipDirective } from '../../../../../directives/tooltip.directive';
+import { FieldValidationError } from '../../../../../models/field-validation-error';
+import type { InheritedAttribute } from '../../../../../models/workspace-details';
+import { DialogService } from '../../../../../services/interaction/dialog.service';
+import { ProjectService } from '../../../../../services/projects/project.service';
+import { PropertyEditingService } from '../../../../../services/workspace/editing/property-editing.service';
+import { AnnotationPropertySharingService } from '../../../../../services/workspace/workflows/annotation-property-sharing.service';
+import { WorkspaceService, type WorkspaceContext } from '../../../../../services/workspace/workspace.service';
 import { paintBeforeWork } from '../../../../../utils/browser-tasks';
+import { dataTypeOptions, type DataTypeOption } from '../../../../../utils/data-type-options';
+import { errorMessage } from '../../../../../utils/error-message';
+import { nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../../../utils/model-names';
+import { propertyIssues, type PropertyIssue } from '../../../../../utils/property-issues';
+import { validationGuidance } from '../../../../../utils/validation-guidance';
+import { PropertyDetailsDialog } from '../../../dialogs/property-details/property-details.dialog';
+import { ScrollHintsComponent } from '../../../shared/scroll-hints/scroll-hints.component';
+import { PropertyTypeComponent } from './property-type/property-type.component';
 
 type DiagnosticDescriptions = Readonly<Record<string, { readonly description: string }>>;
-
-const PROPERTY_DIAGNOSTIC_PATH_PATTERN: RegExp = /^\/models\/([^/]+)\/classifiers\/(\d+)\/attributes(?:\/(\d+))?(?:\/([^/]+))?/;
 
 interface PropertyListItem {
   readonly label: string;
   readonly value: string;
   readonly attribute: Attribute;
-}
-
-interface PropertyIssue {
-  readonly field: string;
-  readonly message: string;
 }
 
 /** Inline editor for a node's own properties, with inherited properties shown read-only. */
@@ -234,27 +222,16 @@ export class PropertyListComponent {
     source: this.nodeContext,
     computation: (): boolean => false,
   });
+
   private readonly importedIssues: Signal<ReadonlyMap<string, readonly PropertyIssue[]>> = computed(
-    (): Map<string, PropertyIssue[]> => {
-      const issues: Map<string, PropertyIssue[]> = new Map();
-      const models: readonly Model[] = this.workspace.store.getModels();
-
-      for (const finding of this.workspace.queries.validation()?.diagnostics ?? []) {
-        if (finding.severity !== 'error') continue;
-
-        const target: readonly [string, PropertyIssue] | undefined = this.resolvePropertyIssue(finding, models);
-
-        if (!target) continue;
-
-        const [key, issue]: readonly [string, PropertyIssue] = target;
-        const group: PropertyIssue[] = issues.get(key) ?? [];
-
-        group.push(issue);
-        issues.set(key, group);
-      }
-
-      return issues;
-    },
+    (): ReadonlyMap<string, readonly PropertyIssue[]> =>
+      propertyIssues(
+        this.workspace.queries.validation()?.diagnostics ?? [],
+        this.workspace.store.getModels(),
+        (code: string): string =>
+          this.diagnosticDescriptions()[validationGuidance(code)]?.description ??
+          this.translations.translate('validation.guidance.other.description'),
+      ),
   );
 
   protected readonly creationError: WritableSignal<string | null> = linkedSignal({
@@ -286,33 +263,6 @@ export class PropertyListComponent {
     const draft: ReturnType<typeof this.error> = this.error();
 
     return draft?.id === id && modelId === this.workspace.store.currentModel()?.id ? [draft, ...findings] : findings;
-  }
-
-  private resolvePropertyIssue(finding: Diagnostic, models: readonly Model[]): readonly [string, PropertyIssue] | undefined {
-    const match: RegExpMatchArray | null | undefined = finding.path?.match(PROPERTY_DIAGNOSTIC_PATH_PATTERN);
-
-    if (!match) return undefined;
-
-    const [, modelId, classifierIndex, attributeIndex, pathField]: RegExpMatchArray = match;
-    const classifier: Model['classifiers'][number] | undefined = models.find((model: Model): boolean => model.id === modelId)
-      ?.classifiers[Number(classifierIndex)];
-
-    if (classifier?.kind !== 'Node') return undefined;
-
-    const attribute: Attribute | undefined =
-      attributeIndex === undefined
-        ? classifier.attributes.find((item: Attribute): boolean => item.id === finding.ref)
-        : classifier.attributes[Number(attributeIndex)];
-
-    if (!attribute) return undefined;
-
-    const field: string = pathField ?? (finding.code.includes('ATTRIBUTE_NAME') ? 'name' : '');
-
-    const reason: string =
-      this.diagnosticDescriptions()[validationGuidance(finding.code)]?.description ??
-      this.translations.translate('validation.guidance.other.description');
-
-    return [JSON.stringify([modelId, attribute.id]), { field, message: reason }];
   }
 
   protected hasIssue(issues: readonly PropertyIssue[], field: string): boolean {
@@ -715,7 +665,7 @@ export class PropertyListComponent {
   }
 
   private reportCreationError(error: unknown): void {
-    this.creationError.set(error instanceof Error ? error.message : String(error));
+    this.creationError.set(errorMessage(error, this.translations));
   }
 
   protected async changeType(property: Attribute, value: unknown): Promise<void> {
@@ -786,7 +736,7 @@ export class PropertyListComponent {
         this.error.set({
           id: property.id,
           field: error instanceof FieldValidationError ? error.field : patch.name !== undefined ? 'name' : 'form',
-          message: error instanceof Error ? error.message : String(error),
+          message: errorMessage(error, this.translations),
         });
 
         return false;

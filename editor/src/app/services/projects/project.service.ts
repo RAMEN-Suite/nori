@@ -1,13 +1,15 @@
-import { computed, effect, inject, Injectable, type Signal, signal, type WritableSignal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
 import { Subject, type Observable } from 'rxjs';
 
 import { TranslocoService } from '@jsverse/transloco';
 import { type Model } from '@ramen-suite/core/model';
-import { RamenModel, RAMEN_MODEL } from '@ramen-suite/core/ramen';
+import { RAMEN_MODEL, RamenModel } from '@ramen-suite/core/ramen';
 
 import { type CreateManifest, type Manifest, type UpdateManifest } from '../../models/manifest';
 import { type ModelRecord, type ViewSettings } from '../../models/model-record';
+import { OperationError } from '../../models/operation-error';
 import { indexBy } from '../../utils/collections';
+import { errorMessage } from '../../utils/error-message';
 import { readProjectForEditing, type ImportedProject } from '../../utils/project-import';
 import { ProjectRepositoryService } from './project-repository.service';
 
@@ -59,7 +61,7 @@ export class ProjectService {
   }
 
   public reportError(error: unknown): void {
-    this.error.set(error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'));
+    this.error.set(errorMessage(error, this.translations));
   }
 
   public async projectExists(id: string): Promise<boolean> {
@@ -151,7 +153,7 @@ export class ProjectService {
 
     if (!this.isCurrentLoad(id, request)) return;
 
-    if (!manifest) throw new Error('Project not found.');
+    if (!manifest) throw new OperationError('editor.operationErrors.projectMissing');
 
     this.selectedManifest.set(manifest);
     this.records.set(records);

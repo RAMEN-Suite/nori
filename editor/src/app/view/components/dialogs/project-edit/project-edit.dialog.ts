@@ -4,9 +4,9 @@ import {
   inject,
   input,
   signal,
-  type WritableSignal,
   type InputSignal,
   type OnInit,
+  type WritableSignal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
@@ -17,8 +17,9 @@ import { type Manifest, type UpdateManifest } from '../../../../models/manifest'
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { isDescriptionValid } from '../../../../utils/descriptions';
-import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
+import { errorMessage } from '../../../../utils/error-message';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
+import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 
 @Component({
   selector: 'nori-project-edit-dialog',
@@ -70,9 +71,7 @@ export class ProjectEditDialog implements OnInit {
         if (this.dialogs.current() === dialog) this.dialogs.error.set(null);
       } catch (error: unknown) {
         if (this.dialogs.current() === dialog) {
-          this.dialogs.error.set(
-            error instanceof Error ? error.message : this.translations.translate('common.notificationTitles.error'),
-          );
+          this.dialogs.error.set(errorMessage(error, this.translations));
         } else {
           this.projects.reportError(error);
         }

@@ -3,6 +3,7 @@ import { DestroyRef, inject, Injectable, signal, type Signal, type WritableSigna
 import { TranslocoService } from '@jsverse/transloco';
 
 import { type FeedbackSeverity } from '../../models/feedback';
+import { errorMessage } from '../../utils/error-message';
 
 export type NotificationStatus = FeedbackSeverity;
 
@@ -72,7 +73,7 @@ export class NotificationService {
       await notification.link.open();
       this.dismiss(notification.id);
     } catch (error: unknown) {
-      this.show({ status: 'error', message: error instanceof Error ? error.message : String(error) });
+      this.show({ status: 'error', message: errorMessage(error, this.translations) });
     }
   }
 
