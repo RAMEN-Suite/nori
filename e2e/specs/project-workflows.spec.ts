@@ -91,3 +91,22 @@ for (const file of [
     await expect(page.getByRole('button', { name: 'Open Correspondence review', exact: true })).toBeVisible();
   });
 }
+
+test('explains a rejected project file in the selected language without raw technical messages', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await page.addInitScript((): void =>
+    localStorage.setItem('nori.application', JSON.stringify({ theme: 'light', language: 'de', animations: false })),
+  );
+  await page.goto('./#/');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'foreign.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"foreign":true}'),
+  });
+
+  await expect(page.getByRole('alert')).toContainText('Wähle eine aus RAMEN exportierte JSON-Datei.');
+  await expect(page.getByRole('alert')).not.toContainText('home.fileErrors');
+});
