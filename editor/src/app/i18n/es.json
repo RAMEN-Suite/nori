@@ -528,6 +528,7 @@
         "teiCatalogHint": "Elementos TEI con una pequeña selección de propiedades editoriales útiles.",
         "atagHint": "Tipos de anotación simples inspirados en Miso y la edición Hildegard.",
         "cidocHint": "Pequeña selección para personas, lugares, eventos y objetos.",
+        "searchResults": "Resultados de búsqueda",
         "search": "Buscar un tipo de anotación…",
         "properties": "Propiedades ({{count}})",
         "noProperties": "Sin propiedades adicionales.",

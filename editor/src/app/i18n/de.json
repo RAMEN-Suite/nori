@@ -528,6 +528,7 @@
         "teiCatalogHint": "TEI-Elemente mit wenigen, gezielt ausgewählten editorischen Eigenschaften.",
         "atagHint": "Einfache Annotationstypen nach Miso und der Hildegard-Edition.",
         "cidocHint": "Eine kleine Auswahl für Personen, Orte, Ereignisse und Objekte.",
+        "searchResults": "Suchergebnisse",
         "search": "Annotationstyp suchen…",
         "properties": "Eigenschaften ({{count}})",
         "noProperties": "Keine zusätzlichen Eigenschaften.",

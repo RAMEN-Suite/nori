@@ -1,35 +1,61 @@
 <ng-container *transloco="let t">
-  <nori-settings-layout menu="custom" [ariaLabel]="t('editor.shapes.vocabularies.title')" [(value)]="selectedCategory">
-    @for (category of categories; track category.id) {
-      <ng-template
-        noriSettingsTab
-        [value]="category.id"
-        [label]="t('editor.shapes.vocabularies.categories.' + category.id)"
-        [icon]="category.icon"
-      >
-        <nori-settings-page>
-          <div noriSettingsHeader class="vocabulary-header flex min-w-0 flex-col gap-3">
-            <h3 noriSettingsHeading>
+  <nori-settings-layout menu="custom" [ariaLabel]="t('editor.shapes.vocabularies.title')">
+    <ng-template noriSettingsSidebar>
+      <nori-settings-page [navigation]="true">
+        <nav class="vocabulary-categories" [attr.aria-label]="t('editor.shapes.vocabularies.title')">
+          @for (category of categories; track category.id) {
+            <button
+              suiButton
+              type="button"
+              variant="text"
+              severity="neutral"
+              class="vocabulary-category"
+              [attr.aria-pressed]="!search().trim() && selectedCategory() === category.id"
+              (click)="selectedCategory.set(category.id)"
+            >
+              <span
+                class="size-4 shrink-0 bg-current"
+                [style.mask]="category.mask + ' center / contain no-repeat'"
+                aria-hidden="true"
+              ></span>
+              {{ t('editor.shapes.vocabularies.categories.' + category.id) }}
+            </button>
+          }
+        </nav>
+      </nori-settings-page>
+    </ng-template>
+    @if (currentCategory(); as category) {
+      <nori-settings-page>
+        <div noriSettingsHeader class="vocabulary-header flex min-w-0 flex-col gap-3">
+          <h3 noriSettingsHeading>
+            @if (search().trim()) {
+              <svg lucideSearch class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
+              {{ t('editor.shapes.vocabularies.searchResults') }}
+            } @else {
               <span
                 class="size-4 shrink-0 bg-current opacity-60"
                 [style.mask]="category.mask + ' center / contain no-repeat'"
                 aria-hidden="true"
               ></span>
               {{ t('editor.shapes.vocabularies.categories.' + category.id) }}
-            </h3>
-            @if (error(); as message) {
-              <div suiMessage severity="error" variant="soft" role="alert">{{ message }}</div>
             }
-          </div>
-          @if (loading()) {
-            <p class="text-base-content/60 text-xs" role="status">{{ t('editor.shapes.vocabularies.loading') }}</p>
-          } @else {
+          </h3>
+          @if (error(); as message) {
+            <div suiMessage severity="error" variant="soft" role="alert">{{ message }}</div>
+          }
+        </div>
+        @if (loading()) {
+          <p class="text-base-content/60 text-xs" role="status">{{ t('editor.shapes.vocabularies.loading') }}</p>
+        } @else {
+          @if (filtered().length) {
             <sui-list
               size="xs"
               [items]="filtered()"
               [rowHover]="false"
               [dividers]="false"
-              [ariaLabel]="t('editor.shapes.vocabularies.categories.' + category.id)"
+              [ariaLabel]="
+                search().trim() ? t('editor.shapes.vocabularies.searchResults') : t('editor.shapes.vocabularies.categories.' + category.id)
+              "
             >
               <ng-template [suiListItem]="filtered()" let-annotation>
                 <div class="col-span-full min-w-0">
@@ -50,7 +76,14 @@
                   >
                     <svg lucideTags class="size-4 shrink-0 opacity-60" aria-hidden="true"></svg>
                     <span class="flex min-w-0 flex-1 flex-col gap-1 text-start">
-                      <span class="text-sm font-medium">{{ annotation.type }}</span>
+                      <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span class="text-sm font-medium">{{ annotation.type }}</span>
+                        @if (search().trim()) {
+                          <span class="text-base-content/60 text-xs font-normal">{{
+                            t('editor.shapes.vocabularies.categories.' + annotation.category)
+                          }}</span>
+                        }
+                      </span>
                       <span class="text-base-content/60 text-xs font-normal">
                         {{ describe(annotation.descriptions) }}
                         @if (annotation.properties.length) {
@@ -72,31 +105,33 @@
                 </div>
               </ng-template>
             </sui-list>
-            @if (!filtered().length) {
-              <p class="text-base-content/60 text-xs">{{ t('editor.shapes.vocabularies.noMatches') }}</p>
-            }
-          }
-          <div noriSettingsActions class="vocabulary-search">
-            <div class="relative">
-              <input
-                suiInput
-                fluid
-                size="sm"
-                class="pe-10"
-                [ngModel]="search()"
-                (ngModelChange)="search.set($event)"
-                [placeholder]="t('editor.shapes.vocabularies.search')"
-                [attr.aria-label]="t('editor.shapes.vocabularies.search')"
-              />
-              <svg
-                lucideSearch
-                class="text-base-content pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2"
-                aria-hidden="true"
-              ></svg>
+          } @else {
+            <div class="editor-list-empty" role="status">
+              <svg lucideTags class="text-base-content/30 size-6" aria-hidden="true"></svg>
+              <p class="text-base-content/60 max-w-64 text-sm">{{ t('editor.shapes.vocabularies.noMatches') }}</p>
             </div>
+          }
+        }
+        <div noriSettingsActions class="vocabulary-search">
+          <div class="relative">
+            <input
+              suiInput
+              fluid
+              size="sm"
+              class="pe-10"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+              [placeholder]="t('editor.shapes.vocabularies.search')"
+              [attr.aria-label]="t('editor.shapes.vocabularies.search')"
+            />
+            <svg
+              lucideSearch
+              class="text-base-content pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2"
+              aria-hidden="true"
+            ></svg>
           </div>
-        </nori-settings-page>
-      </ng-template>
+        </div>
+      </nori-settings-page>
     }
   </nori-settings-layout>
 </ng-container>

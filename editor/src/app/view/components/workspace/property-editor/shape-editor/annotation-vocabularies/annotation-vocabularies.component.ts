@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   DestroyRef,
   inject,
   input,
@@ -22,7 +21,7 @@ import { RamenModelFormat, type AnnotationShape, type AnnotationShapeSuggestion 
 import { type Model, type Attribute } from '@ramen-suite/core/model';
 
 import { annotationPresetInput } from './annotation-preset-input';
-import { SettingsLayoutComponent, SettingsTabDirective } from '../../../../shared/settings-layout/settings-layout.component';
+import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../../../shared/settings-layout/settings-page.component';
 import { SettingsHeadingDirective } from '../../../../shared/settings-layout/settings-heading.directive';
 import { WorkspaceService } from '../../../../../../services/workspace/workspace.service';
@@ -34,7 +33,7 @@ import {
   type VocabularyCategory,
   type VocabularySource,
 } from './vocabulary-categories';
-import { VOCABULARY_CATEGORIES } from './vocabulary-category-definitions';
+import { VOCABULARY_CATEGORIES, type VocabularyCategoryDefinition } from './vocabulary-category-definitions';
 import { type InheritedAttribute } from '../../../../../../models/workspace-details';
 
 interface AvailableShape {
@@ -58,7 +57,7 @@ interface AvailableShape {
     LucideTags,
     LucideSearch,
     SettingsLayoutComponent,
-    SettingsTabDirective,
+    SettingsSidebarDirective,
     SettingsPageComponent,
     SettingsHeadingDirective,
   ],
@@ -76,6 +75,10 @@ export class AnnotationVocabulariesComponent {
   protected readonly categories: typeof VOCABULARY_CATEGORIES = VOCABULARY_CATEGORIES;
   public readonly initialCategory: InputSignal<VocabularyCategory> = input<VocabularyCategory>('structure');
   protected readonly selectedCategory: WritableSignal<string> = linkedSignal((): VocabularyCategory => this.initialCategory());
+  protected readonly currentCategory: Signal<VocabularyCategoryDefinition | undefined> = computed(
+    (): VocabularyCategoryDefinition | undefined =>
+      this.categories.find((category: VocabularyCategoryDefinition): boolean => category.id === this.selectedCategory()),
+  );
   protected readonly annotations: WritableSignal<readonly CategorizedAnnotation[]> = signal([]);
   protected readonly search: WritableSignal<string> = signal('');
   protected readonly error: WritableSignal<string | null> = signal(null);
@@ -86,13 +89,14 @@ export class AnnotationVocabulariesComponent {
 
     return this.annotations().filter(
       (entry: CategorizedAnnotation): boolean =>
-        entry.category === this.selectedCategory() &&
-        (!query ||
+        (!query && entry.category === this.selectedCategory()) ||
+        (!!query &&
           [
             entry.type,
             entry.sourceType,
             ...entry.sources.map((source: VocabularySource): string => source.term),
             this.describe(entry.descriptions),
+            ...entry.properties.map((property: VocabularyProperty): string => property.name),
           ].some((value: string): boolean => value.toLocaleLowerCase().includes(query))),
     );
   });
@@ -118,10 +122,6 @@ export class AnnotationVocabulariesComponent {
   );
 
   public constructor() {
-    effect((): void => {
-      this.selectedCategory();
-      this.search.set('');
-    });
     void this.load();
   }
 
