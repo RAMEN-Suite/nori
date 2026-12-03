@@ -1,4 +1,6 @@
-import { type Locator, type Page, type Worker } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+import { type Download, type Locator, type Page, type Worker } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
 import { createExample } from '../support/workspace';
@@ -89,4 +91,136 @@ test('keeps canvas renaming centred on the node, supports Escape and persists a 
   await page.reload();
 
   await expect(graph.getByRole('button', { name: 'Agent, Entity', exact: true })).toBeVisible();
+});
+
+test('erases a relationship after confirmation and restores it with Undo', async ({ page }: { page: Page }): Promise<void> => {
+  const graph: Locator = page.getByRole('region', { name: 'Model graph', exact: true });
+  const person: Locator = graph.getByRole('button', { name: 'Select REFERS_TO from Annotation to Person', exact: true });
+  const place: Locator = graph.getByRole('button', { name: 'Select REFERS_TO from Annotation to Place', exact: true });
+
+  await page.getByRole('button', { name: 'Remove nodes & relationships', exact: true }).click();
+  // Erase targets share the relationship type name; the confirmation identifies the chosen endpoints.
+  await graph.getByRole('button', { name: 'Remove REFERS_TO', exact: true }).first().press('Enter');
+  const dialog: Locator = page.getByRole('dialog', { name: 'Remove relationship?', exact: true });
+
+  await expect(dialog).toContainText('Remove REFERS_TO from Annotation to Person?');
+  await dialog.getByRole('button', { name: 'Remove relationship', exact: true }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(graph.getByRole('button', { name: 'Remove REFERS_TO', exact: true })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+
+  await expect(person).toHaveCount(0);
+  await expect(place).toBeVisible();
+  await page.getByRole('button', { name: 'Undo change', exact: true }).click();
+
+  await expect(person).toBeVisible();
+  await expect(place).toBeVisible();
+  await page.reload();
+
+  await expect(person).toBeVisible();
+});
+
+/** Counts node controls whose bounds leave the visible graph surface. */
+async function nodesOutsideCanvas(graph: Locator): Promise<number> {
+  return graph.evaluate((surface: HTMLElement): number => {
+    const bounds: DOMRect = surface.getBoundingClientRect();
+
+    return [...surface.querySelectorAll('g.node [role="button"]')].filter((node: Element): boolean => {
+      const box: DOMRect = node.getBoundingClientRect();
+
+      return box.left < bounds.left || box.top < bounds.top || box.right > bounds.right || box.bottom > bounds.bottom;
+    }).length;
+  });
+}
+
+async function zoomIntoCanvas(page: Page, graph: Locator): Promise<void> {
+  const bounds: { x: number; y: number; width: number; height: number } | null = await graph.boundingBox();
+
+  if (!bounds) throw new Error('The graph surface is not rendered.');
+
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.wheel(0, -2000);
+  await expect.poll((): Promise<number> => nodesOutsideCanvas(graph)).toBeGreaterThan(0);
+}
+
+test('brings every node back into the canvas with Fit to screen and Reset layout', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  const graph: Locator = page.getByRole('region', { name: 'Model graph', exact: true });
+
+  await expect(graph.getByRole('button', { name: 'Person, Entity', exact: true })).toBeVisible();
+  await expect.poll((): Promise<number> => nodesOutsideCanvas(graph)).toBe(0);
+  await zoomIntoCanvas(page, graph);
+  await page.getByRole('button', { name: 'Fit to screen', exact: true }).click();
+
+  await expect.poll((): Promise<number> => nodesOutsideCanvas(graph)).toBe(0);
+  await zoomIntoCanvas(page, graph);
+  await page.getByRole('button', { name: 'Reset layout', exact: true }).click();
+
+  await expect.poll((): Promise<number> => nodesOutsideCanvas(graph)).toBe(0);
+});
+
+test('downloads the canvas as non-empty SVG and PNG files named after the level', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  // Native save pickers are outside Playwright; exercise the browser download path.
+  await page.evaluate((): void => {
+    Reflect.deleteProperty(window, 'showSaveFilePicker');
+  });
+
+  for (const format of [
+    { item: 'SVG', file: 'correspondence.svg', signature: Buffer.from('<svg') },
+    { item: 'PNG', file: 'correspondence.png', signature: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
+  ]) {
+    await page.getByRole('button', { name: 'Export as image', exact: true }).click();
+    const pending: Promise<Download> = page.waitForEvent('download');
+
+    await page.getByRole('menuitem', { name: format.item, exact: true }).click();
+    const download: Download = await pending;
+    const content: Buffer = await readFile(await download.path());
+
+    expect(download.suggestedFilename()).toBe(format.file);
+
+    expect(content.subarray(0, format.signature.length)).toEqual(format.signature);
+    expect(content.length).toBeGreaterThan(1000);
+  }
+});
+
+test('keeps chosen and shuffled node colours after reload', async ({ page }: { page: Page }): Promise<void> => {
+  const dialog: Locator = page.getByRole('dialog', { name: 'Adjust node colours', exact: true });
+  const colours: Locator = dialog.getByRole('button', { name: /^Colour for / });
+
+  await page.getByRole('button', { name: 'Node colours', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Colour for Entity', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Colour for Entity', exact: true })
+    .getByRole('button', { name: '#f4a2d1', exact: true })
+    .click();
+
+  await expect(dialog.getByRole('button', { name: 'Colour for Entity', exact: true })).toContainText('#f4a2d1');
+  await page.keyboard.press('Escape');
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Node colours', exact: true }).click();
+
+  await expect(dialog.getByRole('button', { name: 'Colour for Entity', exact: true })).toContainText('#f4a2d1');
+  const before: readonly string[] = await colours.allTextContents();
+
+  await dialog.getByRole('button', { name: 'Shuffle palette', exact: true }).click();
+
+  await expect.poll((): Promise<string[]> => colours.allTextContents()).not.toEqual(before);
+  const shuffled: readonly string[] = await colours.allTextContents();
+
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Node colours', exact: true }).click();
+
+  await expect(colours).toHaveText([...shuffled]);
 });

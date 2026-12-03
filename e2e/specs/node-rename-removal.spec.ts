@@ -42,3 +42,38 @@ for (const scenario of scenarios) {
     await expect(refinements.getByRole('button', { name: 'DraftLetter', exact: true })).toHaveCount(0);
   });
 }
+
+test('renames a node inline: Escape keeps the name, a used name is refused and Enter saves', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await createExample(page);
+  const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
+  const place: Locator = refinements.getByRole('button', { name: 'Place', exact: true });
+  const name: Locator = refinements.getByRole('textbox', { name: 'Node name', exact: true });
+
+  await place.dblclick();
+  await name.fill('Location');
+  await name.press('Escape');
+
+  await expect(name).toHaveCount(0);
+  await expect(place).toBeVisible();
+  await place.dblclick();
+  await name.fill('Person');
+  await name.press('Enter');
+
+  await expect(page.getByRole('alert').filter({ hasText: 'Name already in use' })).toContainText(
+    'Person is already a node in Correspondence.',
+  );
+  await expect(name).toHaveValue('Person');
+  await name.fill('Location');
+  await name.press('Enter');
+
+  await expect(name).toHaveCount(0);
+  await expect(refinements.getByRole('button', { name: 'Location', exact: true })).toBeVisible();
+  await page.reload();
+
+  await expect(refinements.getByRole('button', { name: 'Location', exact: true })).toBeVisible();
+  await expect(place).toHaveCount(0);
+});

@@ -30,6 +30,31 @@ export async function openNode(page: Page, name: string): Promise<Locator> {
   return editor;
 }
 
+/** Adds a property through the node editor's new-property field and waits until it is saved. */
+export async function addProperty(editor: Locator, name: string): Promise<void> {
+  const input: Locator = editor.getByRole('textbox', { name: 'New property…', exact: true });
+
+  await input.fill(name);
+  await input.press('Enter');
+  await expect(editor.getByRole('textbox', { name: `Property name: ${name}`, exact: true })).toBeVisible();
+  await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expect(input).toBeEmpty();
+  await expect(input).toBeFocused();
+}
+
+/** Creates a model level above the current one; the new level becomes current. */
+export async function createLevel(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Create level', exact: true }).click();
+  const dialog: Locator = page.getByRole('dialog', { name: 'Create level', exact: true });
+
+  await dialog.getByRole('textbox', { name: 'Level name', exact: true }).fill(name);
+  await dialog.getByRole('button', { name: 'Create level', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole('list', { name: 'Model levels', exact: true }).getByRole('button', { name, exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+}
+
 interface AppPreferences {
   readonly theme?: string;
   readonly language?: string;

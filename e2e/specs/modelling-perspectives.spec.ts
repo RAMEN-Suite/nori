@@ -4,7 +4,7 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { ambiguousRelations } from '../../testing/fixtures/ambiguous-relations';
 import { expect, test } from '../support/console-guard';
-import { chooseProjectFile, configureApp, createExample, openNode } from '../support/workspace';
+import { addProperty, chooseProjectFile, configureApp, createExample, createLevel, openNode } from '../support/workspace';
 
 async function refineText(page: Page, group: string): Promise<void> {
   const bases: Locator = page.getByRole('region', { name: 'Base nodes', exact: true });
@@ -18,17 +18,6 @@ async function refineText(page: Page, group: string): Promise<void> {
   await expect(
     page.getByRole('region', { name: 'Model graph', exact: true }).getByRole('button', { name: 'Paragraph, Text', exact: true }),
   ).toBeVisible();
-}
-
-async function addProperty(editor: Locator, name: string): Promise<void> {
-  const input: Locator = editor.getByRole('textbox', { name: 'New property…', exact: true });
-
-  await input.fill(name);
-  await input.press('Enter');
-  await expect(editor.getByRole('textbox', { name: `Property name: ${name}`, exact: true })).toBeVisible();
-  await expect(editor).toHaveAttribute('aria-busy', 'false');
-  await expect(input).toBeEmpty();
-  await expect(input).toBeFocused();
 }
 
 test('creates a higher model level and persists a refinement of the level below', async ({
@@ -213,4 +202,40 @@ test('blocks node-local undo for another node’s latest edit while global undo 
   const retained: Locator = await openNode(page, 'Person');
 
   await expect(retained.getByRole('textbox', { name: 'Property name: nickname', exact: true })).toBeVisible();
+});
+
+test('lists dependent levels before removing a level and keeps every level on cancel', async ({
+  page,
+}: {
+  page: Page;
+}): Promise<void> => {
+  await createExample(page);
+  await createLevel(page, 'Research');
+  await createLevel(page, 'Archive');
+  const levels: Locator = page.getByRole('list', { name: 'Model levels', exact: true });
+  const remove: Locator = levels.getByRole('button', { name: 'Remove Research', exact: true });
+  const dialog: Locator = page.getByRole('dialog', { name: 'Remove model level?', exact: true });
+
+  await remove.click();
+  await dialog.getByRole('button', { name: '1 model level will be removed', exact: true }).click();
+  const dependants: Locator = dialog.getByRole('complementary', { name: 'Dependent model levels', exact: true });
+
+  await expect(dependants.getByRole('listitem')).toHaveCount(1);
+  await expect(dependants.getByRole('button', { name: 'View Archive in the workspace', exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(levels.getByRole('button', { name: /^Remove / })).toHaveCount(3);
+  await remove.click();
+  await dialog.getByRole('button', { name: 'Remove level', exact: true }).click();
+
+  await expect(dialog).toHaveCount(0);
+  await expect(levels.getByRole('button', { name: 'Remove Correspondence', exact: true })).toBeVisible();
+  await expect(levels.getByRole('button', { name: 'Research', exact: true })).toHaveCount(0);
+  await expect(levels.getByRole('button', { name: 'Archive', exact: true })).toHaveCount(0);
+  await page.reload();
+
+  await expect(levels.getByRole('button', { name: 'Correspondence', exact: true })).toBeVisible();
+  await expect(levels.getByRole('button', { name: 'Research', exact: true })).toHaveCount(0);
+  await expect(levels.getByRole('button', { name: 'Archive', exact: true })).toHaveCount(0);
 });
