@@ -5,16 +5,13 @@ import { expect, test } from '../support/console-guard';
 import { createExample, openNode } from '../support/workspace';
 
 async function expectPropertyNames(properties: Locator, names: readonly string[]): Promise<void> {
-  await expect
-    .poll((): Promise<string[]> =>
-      properties
-        .getByRole('list', { name: 'Properties', exact: true })
-        .getByRole('textbox', { name: 'Property name', exact: true })
-        .evaluateAll((fields: Element[]): string[] =>
-          fields.map((field: Element): string => (field instanceof HTMLInputElement ? field.value : '')),
-        ),
-    )
-    .toEqual(names);
+  const fields: Locator = properties
+    .getByRole('list', { name: 'Properties', exact: true })
+    .getByRole('textbox', { name: 'Property name', exact: true });
+
+  await expect(fields).toHaveCount(names.length);
+
+  for (const [index, name] of names.entries()) await expect(fields.nth(index)).toHaveValue(name);
 }
 
 async function openParagraph(page: Page): Promise<Locator> {
