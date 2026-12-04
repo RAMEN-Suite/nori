@@ -527,6 +527,7 @@ export class GraphComponent implements AfterViewInit {
 
     if (!this.rootGroupSelection || !this.renderModel) return;
 
+    this.renderer.updateArrowColours(this.rootGroupSelection);
     const targetId: string | null =
       this.graphTools.tool() === 'select' ? (id ?? this.workspace.store.currentRelationId()) : this.eraseTargetId;
 

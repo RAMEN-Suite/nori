@@ -20,12 +20,23 @@ type LinkEnterSelection = Selection<EnterElement, ResolvedLink, SVGGElement, unk
 type LinkLabelSelection = Selection<SVGTextElement, ResolvedLink, SVGGElement, unknown>;
 type NodeEnterSelection = Selection<EnterElement, PositionedNode, SVGGElement, unknown>;
 
+interface ArrowVariant {
+  readonly name: 'default' | 'primary' | 'error';
+  readonly fill: string;
+}
+
+/** Safari cannot resolve `context-stroke`, so each stroke colour gets its own arrowhead. */
+const ARROW_VARIANTS: readonly ArrowVariant[] = [
+  { name: 'default', fill: 'var(--color-base-content)' },
+  { name: 'primary', fill: 'var(--color-primary)' },
+  { name: 'error', fill: 'var(--color-error)' },
+];
+
 let nextMarkerId: number = 0;
 
 /** Draws nodes, links, labels and the connection preview into the graph SVG with D3. */
 export class GraphRenderer {
   private readonly markerId: string = `g-arrow-${++nextMarkerId}`;
-  private readonly markerUrl: string = `url(#${this.markerId})`;
   public constructor(private readonly translations: TranslocoService) {}
 
   public drawConnectionPreview(root: RootSelection, start: NodePosition, end: NodePosition, colour: string): void {
@@ -58,7 +69,7 @@ export class GraphRenderer {
             .attr('fill', 'none')
             .style('--graph-arrival-delay', (_link: ResolvedLink, index: number): string => `${220 + Math.min(index, 8) * 25}ms`)
             .attr('data-nori-motion', '')
-            .attr('marker-end', this.markerUrl),
+            .attr('marker-end', this.arrowUrl('default')),
         (update: LinkSelection): LinkSelection => update,
         (exit: LinkSelection): LinkSelection => exit.remove(),
       );
@@ -121,25 +132,40 @@ export class GraphRenderer {
       .data([0])
       .join('defs');
 
-    const marker: Selection<SVGMarkerElement, number, SVGDefsElement, number> = defs
-      .selectAll<SVGMarkerElement, unknown>(`marker#${this.markerId}`)
-      .data([0])
+    defs
+      .selectAll<SVGMarkerElement, ArrowVariant>('marker')
+      .data(ARROW_VARIANTS, (variant: ArrowVariant): string => variant.name)
       .join('marker')
-      .attr('id', this.markerId)
+      .attr('id', (variant: ArrowVariant): string => `${this.markerId}-${variant.name}`)
       .attr('viewBox', '0 0 10 10')
       .attr('refX', 5.5)
       .attr('refY', 5)
       .attr('markerUnits', 'userSpaceOnUse')
       .attr('markerWidth', 10)
       .attr('markerHeight', 10)
-      .attr('orient', 'auto');
-
-    marker
-      .selectAll<SVGPathElement, unknown>('path')
-      .data([0])
+      .attr('orient', 'auto')
+      .selectAll<SVGPathElement, ArrowVariant>('path')
+      .data((variant: ArrowVariant): ArrowVariant[] => [variant])
       .join('path')
       .attr('d', 'M 0 0 L 10 5 L 0 10 z')
-      .attr('fill', 'context-stroke');
+      .style('fill', (variant: ArrowVariant): string => variant.fill);
+  }
+
+  /** Points each edge at the arrowhead matching its current stroke colour. */
+  public updateArrowColours(root: RootSelection): void {
+    root
+      .selectAll<SVGPathElement, ResolvedLink>('path.link')
+      .attr('marker-end', (_link: ResolvedLink, index: number, paths: ArrayLike<SVGPathElement>): string => {
+        const classes: DOMTokenList | undefined = paths[index]?.classList;
+
+        return this.arrowUrl(
+          classes?.contains('is-erase-target') ? 'error' : classes?.contains('is-selected') ? 'primary' : 'default',
+        );
+      });
+  }
+
+  private arrowUrl(name: ArrowVariant['name']): string {
+    return `url(#${this.markerId}-${name})`;
   }
 
   public updateNodeLabels(merged: NodeSelection): void {
@@ -204,7 +230,9 @@ export class GraphRenderer {
       .join('path')
       .attr('class', (kind: string): string => `link-feedback-${kind}`)
       .attr('fill', 'none')
-      .attr('marker-end', (kind: string): string | null => (kind === 'stroke' ? this.markerUrl : null))
+      .attr('marker-end', (kind: string): string | null =>
+        kind === 'stroke' ? this.arrowUrl(selecting ? 'primary' : 'error') : null,
+      )
       .attr('d', target ? getLinkPath(target, model.nodes) : '');
   }
 
