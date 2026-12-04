@@ -1,39 +1,59 @@
-<div
-  *transloco="let t"
-  class="nori-field-region nori-field-block flex min-w-0 flex-col gap-1.5 text-xs"
-  [class.has-field-error]="isTooLong()"
->
-  <label [for]="inputId()" noriSettingsHeading>
-    @if (showIcon()) {
-      <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
-    }
-    <span
-      >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
+<ng-container *transloco="let t">
+  @if (layout() === 'row') {
+    <label
+      class="property-option-row property-option-row-stacked nori-field-region"
+      [class.has-field-error]="isTooLong()"
+      [for]="inputId()"
+      [attr.aria-disabled]="disabled() ? 'true' : null"
     >
-  </label>
-  <textarea
-    suiTextarea
-    fluid
-    size="sm"
-    rows="3"
-    [class.opacity-50]="disabled()"
-    data-description-input
-    [id]="inputId()"
-    [ngModel]="value()"
-    (ngModelChange)="value.set($event)"
-    [ngModelOptions]="{ standalone: true }"
-    [disabled]="disabled()"
-    [invalid]="isTooLong()"
-    [touched]="isTooLong()"
-    [attr.aria-invalid]="isTooLong() ? 'true' : null"
-    [attr.aria-describedby]="inputId() + '-count' + (isTooLong() ? ' ' + inputId() + '-error' : '')"
-  ></textarea>
-  @if (isTooLong()) {
-    <span [id]="inputId() + '-error'" class="nori-field-error" role="alert">{{ t('editor.description.tooLong', { maximum: limit }) }}</span>
+      <span class="property-option-text">
+        <span class="property-option-label"
+          >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
+        >
+      </span>
+      <ng-container [ngTemplateOutlet]="field" />
+    </label>
+  } @else {
+    <div class="nori-field-region nori-field-block flex min-w-0 flex-col gap-1.5 text-xs" [class.has-field-error]="isTooLong()">
+      <label [for]="inputId()" noriSettingsHeading>
+        @if (showIcon()) {
+          <svg lucideTextAlignStart class="size-4 opacity-60" aria-hidden="true"></svg>
+        }
+        <span
+          >{{ t('editor.description.label') }} <span class="nori-field-optional">{{ t('create.optional') }}</span></span
+        >
+      </label>
+      <ng-container [ngTemplateOutlet]="field" />
+    </div>
   }
-  <div class="flex items-start justify-between gap-3 font-normal" [class.opacity-50]="disabled()">
-    <span [id]="inputId() + '-count'" class="ml-auto shrink-0 text-(--sui-color-subtle) tabular-nums" [class.text-error]="isTooLong()"
-      >{{ length() }} / {{ limit }}</span
-    >
-  </div>
-</div>
+  <ng-template #field>
+    <textarea
+      suiTextarea
+      fluid
+      size="sm"
+      rows="3"
+      [class.opacity-50]="disabled()"
+      data-description-input
+      [id]="inputId()"
+      [attr.aria-label]="layout() === 'row' ? t('editor.description.label') : null"
+      [ngModel]="value()"
+      (ngModelChange)="value.set($event)"
+      [ngModelOptions]="{ standalone: true }"
+      [disabled]="disabled()"
+      [invalid]="isTooLong()"
+      [touched]="isTooLong()"
+      [attr.aria-invalid]="isTooLong() ? 'true' : null"
+      [attr.aria-describedby]="inputId() + '-count' + (isTooLong() ? ' ' + inputId() + '-error' : '')"
+    ></textarea>
+    @if (isTooLong()) {
+      <span [id]="inputId() + '-error'" class="nori-field-error" role="alert">{{
+        t('editor.description.tooLong', { maximum: limit })
+      }}</span>
+    }
+    <div class="flex items-start justify-between gap-3 text-xs font-normal" [class.opacity-50]="disabled()">
+      <span [id]="inputId() + '-count'" class="ml-auto shrink-0 text-(--sui-color-subtle) tabular-nums" [class.text-error]="isTooLong()"
+        >{{ length() }} / {{ limit }}</span
+      >
+    </div>
+  </ng-template>
+</ng-container>
