@@ -4,7 +4,15 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { ambiguousRelations } from '../../testing/fixtures/ambiguous-relations';
 import { expect, test } from '../support/console-guard';
-import { addProperty, chooseProjectFile, configureApp, createExample, createLevel, openNode } from '../support/workspace';
+import {
+  addProperty,
+  chooseProjectFile,
+  configureApp,
+  createExample,
+  createLevel,
+  expectSaved,
+  openNode,
+} from '../support/workspace';
 
 async function refineText(page: Page, group: string): Promise<void> {
   const bases: Locator = page.getByRole('region', { name: 'Base nodes', exact: true });
@@ -35,6 +43,7 @@ test('creates a higher model level and persists a refinement of the level below'
 
   await expect(levels.getByRole('button', { name: 'Research', exact: true })).toHaveAttribute('aria-current', 'page');
   await refineText(page, 'Correspondence');
+  await expectSaved(page);
   await page.reload();
 
   await expect(levels.getByRole('button', { name: 'Research', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -76,6 +85,7 @@ test('keeps renamed, retyped and reordered properties after reload', async ({ pa
 
   await expectPropertyOrder(editor, ['sequence', 'displayName']);
   await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expectSaved(page);
   await page.reload();
   const restored: Locator = await openNode(page, 'Person');
 
@@ -165,6 +175,7 @@ test('cancels an ambiguous relationship choice and persists only the chosen defi
 
   await expect(edge).toBeVisible();
   await expect(graph.getByRole('button', { name: 'Select PART_OF from Passage to Witness', exact: true })).toHaveCount(0);
+  await expectSaved(page);
   await page.reload();
 
   await expect(edge).toBeVisible();

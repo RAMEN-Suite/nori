@@ -2,7 +2,7 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { tab } from '../support/keyboard';
 import { expect, test } from '../support/console-guard';
-import { createExample, openNode } from '../support/workspace';
+import { createExample, expectSaved, openNode } from '../support/workspace';
 
 async function expectPropertyNames(properties: Locator, names: readonly string[]): Promise<void> {
   const fields: Locator = properties
@@ -73,6 +73,7 @@ test('adds and edits a relationship rule and keeps the last target of another ru
   await expect(targets.getByRole('button', { name: 'Text', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expectEditable(references);
+  await expectSaved(page);
   await page.reload();
   const reopened: Locator = await openParagraph(page);
 
@@ -173,6 +174,7 @@ test('creates, renames, reorders and duplicates annotation properties and refuse
   );
   await source.getByRole('textbox', { name: 'Property name', exact: true }).press('Escape');
   await expectEditable(properties);
+  await expectSaved(page);
   await page.reload();
   const reopened: Locator = await openParagraph(page);
 
@@ -212,9 +214,11 @@ test(
 
     await expect(search).toBeFocused();
     await page.keyboard.type('watermark');
-    await expect(dialog.getByRole('list', { name: 'Search results', exact: true }).getByRole('button')).toHaveAccessibleName(
-      'Create: watermark',
-    );
+    const results: Locator = dialog.getByRole('list', { name: 'Search results', exact: true }).getByRole('button');
+
+    await expect(search).toHaveValue('watermark');
+    await expect(results).toHaveCount(1);
+    await expect(results).toHaveAccessibleName('Create: watermark');
     await tab(page, 'backward');
 
     await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeFocused();

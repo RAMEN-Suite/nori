@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { addProperty, createExample, openNode } from '../support/workspace';
+import { addProperty, createExample, expectSaved, openNode } from '../support/workspace';
 
 async function propertySettings(page: Page, editor: Locator, name: string): Promise<Locator> {
   await editor.getByRole('button', { name: `Settings for ${name}`, exact: true }).click();
@@ -64,6 +64,7 @@ test('keeps the last valid value rules when limits or allowed values are invalid
   await expect(dialog.getByRole('alert')).toHaveText('Enter valid values matching these rules.');
   await closeSettings(dialog);
   await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expectSaved(page);
   await page.reload();
   const reopened: Locator = await propertySettings(page, await openNode(page, 'Person'), 'age');
 
@@ -104,6 +105,7 @@ test('adds allowed values of a data type by name and keeps them after a reload',
   await name.press('Escape');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expectSaved(page);
   await page.reload();
   await page.getByRole('button', { name: 'Edit data types', exact: true }).click();
   await dialog.getByRole('button', { name: 'Status', exact: true }).click();
@@ -187,6 +189,7 @@ test('marks a required read-only property in the list and explains why another I
   );
   await closeSettings(settings);
   await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expectSaved(page);
   await page.reload();
   const row: Locator = (await openNode(page, 'Person'))
     .getByRole('list', { name: 'Properties', exact: true })

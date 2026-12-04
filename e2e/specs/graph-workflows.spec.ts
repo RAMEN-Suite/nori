@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { type Download, type Locator, type Page, type Worker } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createExample } from '../support/workspace';
+import { createExample, expectSaved } from '../support/workspace';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -87,6 +87,7 @@ test(
     await name.press('Enter');
 
     await expect(name).toHaveCount(0);
+    await expectSaved(page);
     await page.reload();
 
     await expect(graph.getByRole('button', { name: 'Agent, Entity', exact: true })).toBeVisible();
@@ -212,11 +213,12 @@ test('keeps chosen and shuffled node colours after reload', async ({ page }: { p
   await page.getByRole('button', { name: 'Node colours', exact: true }).click();
 
   await expect(dialog.getByRole('button', { name: 'Colour for Entity', exact: true })).toContainText('#f4a2d1');
+  await expect(colours).not.toHaveCount(0);
   const before: readonly string[] = await colours.allTextContents();
 
   await dialog.getByRole('button', { name: 'Shuffle palette', exact: true }).click();
 
-  await expect.poll((): Promise<string[]> => colours.allTextContents()).not.toEqual(before);
+  await expect(colours).not.toHaveText([...before]);
   const shuffled: readonly string[] = await colours.allTextContents();
 
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();

@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { addProperty, createExample, openNode } from '../support/workspace';
+import { addProperty, createExample, expectSaved, openNode } from '../support/workspace';
 
 test('refines a node from the current level through the base-node catalogue', async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -60,6 +60,7 @@ test('duplicates a node with a free copy name and its local properties', async (
   await duplicate.click();
 
   await expect(entities.getByRole('button', { name: 'PersonCopy2', exact: true })).toBeVisible();
+  await expectSaved(page);
   await page.reload();
   await entities.getByRole('button', { name: 'PersonCopy', exact: true }).click();
   const details: Locator = page.getByRole('list', { name: 'From Correspondence', exact: true });

@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createExample } from '../support/workspace';
+import { createExample, expectSaved } from '../support/workspace';
 
 const scenarios: readonly { readonly name: string; readonly draft: string; readonly invalid: boolean }[] = [
   { name: 'unsaved', draft: 'DraftLetter', invalid: false },
@@ -72,6 +72,7 @@ test('renames a node inline: Escape keeps the name, a used name is refused and E
 
   await expect(name).toHaveCount(0);
   await expect(refinements.getByRole('button', { name: 'Location', exact: true })).toBeVisible();
+  await expectSaved(page);
   await page.reload();
 
   await expect(refinements.getByRole('button', { name: 'Location', exact: true })).toBeVisible();

@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createExample, openNode } from '../support/workspace';
+import { createExample, expectSaved, openNode } from '../support/workspace';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -23,6 +23,7 @@ test(
     await editor.getByRole('button', { name: 'Close', exact: true }).click();
 
     await expect(editor).toHaveCount(0);
+    await expectSaved(page);
     await page.reload();
     const reopened: Locator = await openNode(page, 'Person');
 

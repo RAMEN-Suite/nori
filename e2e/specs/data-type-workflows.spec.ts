@@ -2,7 +2,7 @@ import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
 import { createShelfmark, useShelfmark } from '../support/data-types';
-import { createExample, openNode } from '../support/workspace';
+import { createExample, expectSaved, openNode } from '../support/workspace';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -16,6 +16,7 @@ test('keeps a custom data type, its pattern and its property usage after reload'
 }): Promise<void> => {
   await useShelfmark(page);
 
+  await expectSaved(page);
   await page.reload();
   const editor: Locator = await openNode(page, 'Person');
 

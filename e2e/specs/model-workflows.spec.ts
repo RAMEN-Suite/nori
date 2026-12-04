@@ -1,7 +1,7 @@
 import { type Locator, type Page } from '@playwright/test';
 
 import { expect, test } from '../support/console-guard';
-import { createExample, openNode } from '../support/workspace';
+import { createExample, expectSaved, openNode } from '../support/workspace';
 
 test.beforeEach(async ({ page }: { page: Page }): Promise<void> => {
   await createExample(page);
@@ -18,7 +18,7 @@ test('keeps a renamed node after reloading the project', async ({ page }: { page
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
 
   await expect(editor.getByRole('button', { name: 'Rename node' })).toHaveText('Witness');
-
+  await expect(editor).toHaveAttribute('aria-busy', 'false');
   await page.reload();
   const refinements: Locator = page.getByRole('region', { name: 'Refinements', exact: true });
 
@@ -164,6 +164,7 @@ test('adds a vocabulary annotation with its properties and keeps it after reload
   await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(0)).toHaveValue('reason');
   await expect(editor.getByRole('textbox', { name: 'Property name', exact: true }).nth(1)).toHaveValue('certainty');
   await editor.getByRole('button', { name: 'Close', exact: true }).click();
+  await expectSaved(page);
   await page.reload();
   const reopened: Locator = await openNode(page, 'Annotation');
 

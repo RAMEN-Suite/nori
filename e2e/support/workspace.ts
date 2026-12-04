@@ -30,6 +30,11 @@ export async function openNode(page: Page, name: string): Promise<Locator> {
   return editor;
 }
 
+/** Waits until the latest model change is recorded in history, which means it has been committed and saved. */
+export async function expectSaved(page: Page): Promise<void> {
+  await expect(page.getByRole('button', { name: 'Undo change', exact: true }).first()).toBeEnabled();
+}
+
 /** Adds a property through the node editor's new-property field and waits until it is saved. */
 export async function addProperty(editor: Locator, name: string): Promise<void> {
   const input: Locator = editor.getByRole('textbox', { name: 'New property…', exact: true });
