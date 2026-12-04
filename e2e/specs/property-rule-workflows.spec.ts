@@ -142,7 +142,7 @@ test('saves cardinality presets and custom bounds on a property and a relationsh
   await bounds.getByRole('spinbutton', { name: 'Max', exact: true }).press('Enter');
 
   await expect(editor.getByRole('button', { name: 'Target · Corpus · Count: 1…4', exact: true })).toBeVisible();
-  await expect(editor).toHaveAttribute('aria-busy', 'false');
+  await expect(editor.getByRole('button', { name: 'Undo change', exact: true })).toBeEnabled();
   await page.reload();
   const reopened: Locator = await openNode(page, 'Letter');
   const reopenedSettings: Locator = await propertySettings(page, reopened, 'recipient');
