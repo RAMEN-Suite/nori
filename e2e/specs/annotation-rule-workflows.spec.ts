@@ -215,7 +215,9 @@ test(
 
     await expect(search).toBeFocused();
     await page.keyboard.type('watermark');
-    await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('list', { name: 'Search results', exact: true }).getByRole('button')).toHaveAccessibleName(
+      'Create: watermark',
+    );
     await tab(page, 'backward');
 
     await expect(dialog.getByRole('button', { name: 'Create: watermark', exact: true })).toBeFocused();
