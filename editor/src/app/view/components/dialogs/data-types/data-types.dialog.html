@@ -197,7 +197,10 @@
           [disabled]="!canEdit() || dialogs.isPending()"
           (rulesChange)="update({ constraints: $event })"
         />
-        @if (draft().baseType === 'String' || draft().baseType === 'Integer' || draft().baseType === 'Float') {
+        @if (
+          (canEdit() || draft().literals.length) &&
+          (draft().baseType === 'String' || draft().baseType === 'Integer' || draft().baseType === 'Float')
+        ) {
           <nori-literal-list
             [baseType]="draft().baseType"
             [rules]="draft().constraints"

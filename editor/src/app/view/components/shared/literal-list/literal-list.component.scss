@@ -19,16 +19,9 @@ sui-order-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2rem;
 }
-.literal-columns,
 .new-literal-row {
   @include surface-list.editor-handle-row;
   padding-inline: 0.25rem;
-}
-.literal-columns .literal-row {
-  min-height: 0;
-  padding-block: 0 0.125rem;
-  font-size: var(--text-xs);
-  color: var(--sui-color-muted);
 }
 .new-literal-row:is(:hover, :focus-within),
 :host ::ng-deep .sui-order-list__row:focus-within {
