@@ -8,7 +8,14 @@ import { RAMEN_ELEMENT, RamenModel, type AnnotationShape, type RamenFile } from 
 import { afterEach, beforeEach, expect, it, vi, type MockInstance } from 'vitest';
 
 import { deferred, type Deferred } from '../../../../../testing/deferred';
-import { fixtureHost, requireElement, stubResizeObserver, typeInto } from '../../../../../testing/dom';
+import {
+  fixtureHost,
+  requireElement,
+  restoreNativeDialog,
+  stubNativeDialog,
+  stubResizeObserver,
+  typeInto,
+} from '../../../../../testing/dom';
 import { createTestWorkspace } from '../../../../../testing/workspace';
 import { DialogService } from '../../../../services/interaction/dialog.service';
 import { ExportService } from '../../../../services/persistence/export.service';
@@ -32,22 +39,6 @@ class TransferHost {
 let workspace: WorkspaceService;
 let owner: Node;
 let shape: AnnotationShape;
-
-function stubNativeDialog(): void {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
-    value: function (this: HTMLDialogElement): void {
-      this.open = true;
-    },
-  });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true,
-    value: function (this: HTMLDialogElement): void {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    },
-  });
-}
 
 beforeEach((): void => {
   stubResizeObserver();
@@ -84,8 +75,7 @@ beforeEach((): void => {
 
 afterEach((): void => {
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
-  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
-  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  restoreNativeDialog();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

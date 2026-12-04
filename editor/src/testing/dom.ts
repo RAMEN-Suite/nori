@@ -49,3 +49,25 @@ export function fixtureHost(fixture: { readonly nativeElement: unknown }): HTMLE
 
   return element;
 }
+
+/** Replaces the native modal methods jsdom lacks. Call `restoreNativeDialog()` in `afterEach`. */
+export function stubNativeDialog(): void {
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value: function (this: HTMLDialogElement): void {
+      this.open = true;
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value: function (this: HTMLDialogElement): void {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    },
+  });
+}
+
+export function restoreNativeDialog(): void {
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+}

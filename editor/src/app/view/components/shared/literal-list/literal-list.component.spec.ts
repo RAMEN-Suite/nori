@@ -8,7 +8,7 @@ import { LiteralListComponent } from './literal-list.component';
 import { ApplicationState } from '../../../../states/application.state';
 import { provideTestConfirmation } from '../../../../../testing/dialogs';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
-import { requireElement, stubResizeObserver } from '../../../../../testing/dom';
+import { requireElement, restoreNativeDialog, stubNativeDialog, stubResizeObserver } from '../../../../../testing/dom';
 
 const draft: Literal = { id: 'draft00000000001', name: 'Draft', literal: 'draft' };
 const review: Literal = { id: 'review0000000001', name: 'In review', literal: 'in_review' };
@@ -33,8 +33,7 @@ beforeEach(async (): Promise<void> => {
 
 afterEach((): void => {
   vi.unstubAllGlobals();
-  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
-  Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  restoreNativeDialog();
 });
 
 async function fill(input: HTMLInputElement, value: string): Promise<void> {
@@ -58,22 +57,6 @@ function newName(): HTMLInputElement {
 
 function newValue(): HTMLInputElement {
   return requireElement(host, 'input[aria-label="Stored value"]', HTMLInputElement);
-}
-
-function stubNativeDialog(): void {
-  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
-    configurable: true,
-    value: function (this: HTMLDialogElement): void {
-      this.open = true;
-    },
-  });
-  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
-    configurable: true,
-    value: function (this: HTMLDialogElement): void {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    },
-  });
 }
 
 function buttonByText(container: HTMLElement, text: string): HTMLButtonElement {
