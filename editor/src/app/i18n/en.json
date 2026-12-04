@@ -673,7 +673,14 @@
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes",
-      "nameReserved": "This name is reserved for a built-in data type. Choose another name."
+      "nameReserved": "This name is reserved for a built-in data type. Choose another name.",
+      "changeBase": "Change stored type",
+      "changeBaseConfirm": "Change type",
+      "confirmBaseChange": "Change {{name}} to {{type}}? The value rules and allowed values of this data type will be removed.",
+      "confirmBaseChangeProperties": "Change {{name}} to {{type}}? Value rules of properties using this data type will be removed.",
+      "ruleProperty": "1 property loses its value rules",
+      "ruleProperties": "{{count}} properties lose their value rules",
+      "removedRules": "Removed value rules"
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",
     "sharedAnnotationProperty": {

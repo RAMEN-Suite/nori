@@ -673,7 +673,14 @@
       "affectedProperty": "1 Eigenschaft ändert den Typ",
       "affectedProperties": "{{count}} Eigenschaften ändern den Typ",
       "changedProperties": "Geänderte Eigenschaften",
-      "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen."
+      "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen.",
+      "changeBase": "Werttyp ändern",
+      "changeBaseConfirm": "Umstellen",
+      "confirmBaseChange": "{{name}} auf {{type}} umstellen? Wertregeln und erlaubte Werte dieses Datentyps werden entfernt.",
+      "confirmBaseChangeProperties": "{{name}} auf {{type}} umstellen? Wertregeln von Eigenschaften mit diesem Datentyp werden entfernt.",
+      "ruleProperty": "1 Eigenschaft verliert Wertregeln",
+      "ruleProperties": "{{count}} Eigenschaften verlieren Wertregeln",
+      "removedRules": "Entfernte Wertregeln"
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",
     "sharedAnnotationProperty": {

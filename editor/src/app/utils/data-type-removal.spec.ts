@@ -11,8 +11,14 @@ import {
 import { RAMEN_ELEMENT, RamenModel, type AnnotationShape } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from './data-type-removal';
-import { EMPTY_VALUE_RULES, writeValueRules } from './value-rules';
+import {
+  planDataTypeBaseChange,
+  planDataTypeRemoval,
+  type DataTypeBaseChangePlan,
+  type DataTypeRemovalPlan,
+} from './data-type-removal';
+import { type AffectedProperty } from './removal-summary';
+import { EMPTY_VALUE_RULES, hasValueRules, writeValueRules } from './value-rules';
 
 it('previews exact property replacements and lost rules without changing the original models', (): void => {
   const base: RamenModel = RamenModel.create('Base');
@@ -59,6 +65,87 @@ it('previews exact property replacements and lost rules without changing the ori
   expect(updated.getNode(node.id)?.attributes.map((attribute: Attribute): string => attribute.typeId)).toEqual([
     'String',
     localType.id,
+  ]);
+});
+
+interface RuleFixture {
+  readonly base: RamenModel;
+  readonly child: RamenModel;
+  readonly type: DataType;
+  readonly node: Node;
+}
+
+function ruleFixture(): RuleFixture {
+  const base: RamenModel = RamenModel.create('Base');
+  const type: DataType = base.createDataType({
+    name: 'Code',
+    baseType: 'String',
+    constraints: writeValueRules([], { ...EMPTY_VALUE_RULES, hasRange: true, maximum: 20 }, 'String', 'Length'),
+  }).element;
+
+  base.createLiteral(type.id, { name: 'Draft', literal: 'draft' });
+  const child: RamenModel = base.createNextLevel('Edition');
+  const node: Node = child.createNode({ name: 'Text', refines: RAMEN_ELEMENT.CONTENT }).element;
+  const reference: string = ModelRef.qualify(base.getModel().id, type.id);
+
+  child.createAttribute(node, {
+    name: 'limited',
+    typeId: reference,
+    constraints: writeValueRules([], { ...EMPTY_VALUE_RULES, pattern: '^[A-Z]+$' }, 'String', 'Pattern'),
+  });
+  child.createAttribute(node, { name: 'plain', typeId: reference });
+  child.createAnnotationShape({
+    node: child.createNode({ name: 'Note', refines: RAMEN_ELEMENT.ANNOTATION }).element,
+    type: 'Comment',
+    properties: [
+      {
+        name: 'code',
+        typeId: reference,
+        constraints: writeValueRules([], { ...EMPTY_VALUE_RULES, hasRange: true, minimum: 2 }, 'String', 'Length'),
+      },
+    ],
+  });
+
+  return { base, child, type, node };
+}
+
+it('changes the stored type and removes the value rules of the type and of every property using it', (): void => {
+  const { base, child, type, node }: RuleFixture = ruleFixture();
+  const models: readonly Model[] = child.getModels();
+  const plan: DataTypeBaseChangePlan = planDataTypeBaseChange(
+    models,
+    typeReference(base, type),
+    'Integer',
+    (issue: Diagnostic): string => issue.code,
+  );
+
+  expect(plan.errors).toEqual([]);
+  expect(plan.properties.map((property: AffectedProperty): string => `${property.name}.${property.property}`)).toEqual([
+    'Text.limited',
+    'Note.code',
+  ]);
+  expect(child.getModels()).toEqual(models);
+
+  const changedType: Classifier | undefined = plan.models
+    .find((model: Model): boolean => model.id === base.getModel().id)
+    ?.classifiers.find((item: Classifier): boolean => item.id === type.id);
+
+  expect(changedType).toEqual(expect.objectContaining({ baseType: 'Integer', constraints: [] }));
+  expect(changedType?.kind === 'DataType' ? changedType.literals : 'missing').toBeUndefined();
+
+  const updated: RamenModel = RamenModel.load(
+    plan.models.find((model: Model): boolean => model.id === child.getModel().id) ?? child.getModel(),
+    plan.models.filter((model: Model): boolean => model.id !== child.getModel().id),
+  );
+  const properties: readonly Attribute[] = [
+    ...(updated.getNode(node.id)?.attributes ?? []),
+    ...updated.getModel().annotations.flatMap((shape: AnnotationShape): readonly Attribute[] => shape.properties),
+  ];
+
+  expect(properties.map((attribute: Attribute): boolean => hasValueRules(attribute.constraints ?? []))).toEqual([
+    false,
+    false,
+    false,
   ]);
 });
 

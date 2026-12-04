@@ -8,6 +8,7 @@ import {
   type Attribute,
   type AttributeInfo,
   type AttributeInput,
+  type BuiltinType,
   type Classifier,
   type CreateAttributeInput,
   type CreateDataTypeInput,
@@ -47,7 +48,12 @@ import { type TransferAnnotation } from '../../../utils/annotations/definitions'
 import { annotationTypeConflicts, applyAnnotationImport } from '../../../utils/annotations/import';
 import { planAnnotationPropertySharing, type AnnotationPropertySharingPlan } from '../../../utils/annotations/property-sharing';
 import { yieldToBrowser } from '../../../utils/browser-tasks';
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
+import {
+  planDataTypeBaseChange,
+  planDataTypeRemoval,
+  type DataTypeBaseChangePlan,
+  type DataTypeRemovalPlan,
+} from '../../../utils/data-type-removal';
 import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { introducedValidationIssues } from '../../../utils/validation-changes';
 import { builtinType, hasValueRules } from '../../../utils/value-rules';
@@ -238,6 +244,23 @@ export class WorkspaceActionsService {
     await this.mutate(async (): Promise<void> => {
       const plan: DataTypeRemovalPlan = planDataTypeRemoval(this.store.getModels(), target, (issue: Diagnostic): string =>
         this.validation.validationReason(issue.code),
+      );
+
+      if (plan.errors.length) throw new Error(plan.errors.join('\n'));
+
+      this.store.restoreModels(plan.models);
+      await this.saveWorkspace();
+    });
+  }
+
+  public async changeDataTypeBase(target: DataTypeSuggestion, baseType: BuiltinType): Promise<void> {
+    this.interactions.assertCanMutate();
+    await this.mutate(async (): Promise<void> => {
+      const plan: DataTypeBaseChangePlan = planDataTypeBaseChange(
+        this.store.getModels(),
+        target,
+        baseType,
+        (issue: Diagnostic): string => this.validation.validationReason(issue.code),
       );
 
       if (plan.errors.length) throw new Error(plan.errors.join('\n'));

@@ -20,6 +20,7 @@ import { FormsModule } from '@angular/forms';
 
 import { translateSignal, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
+  LucideArrowRightLeft,
   LucideChevronRight,
   LucideEraser,
   LucideLayers,
@@ -48,7 +49,6 @@ import {
   AccordionHeaderTemplate,
   AccordionIndicatorTemplate,
   AccordionItem,
-  Autocomplete,
   Button,
   Card,
   Dialog,
@@ -57,16 +57,23 @@ import {
   Input,
   List,
   ListItemTemplate,
-  type AutocompleteOption,
+  Select,
+  type SelectOption,
 } from '@sushi-kit/angular';
 
+import { type ConfirmationMessage } from '../../../../models/confirmation-message';
 import { FieldValidationError } from '../../../../models/field-validation-error';
 import { DialogService, type OpenDialog } from '../../../../services/interaction/dialog.service';
 import { ProjectService } from '../../../../services/projects/project.service';
 import { WorkspaceService, type WorkspaceContext } from '../../../../services/workspace/workspace.service';
 import { ApplicationState } from '../../../../states/application.state';
-import { catalogueDataTypes, dataTypeUsages } from '../../../../utils/data-type-catalogue';
-import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../../utils/data-type-removal';
+import { catalogueDataTypes } from '../../../../utils/data-type-catalogue';
+import {
+  planDataTypeBaseChange,
+  planDataTypeRemoval,
+  type DataTypeBaseChangePlan,
+  type DataTypeRemovalPlan,
+} from '../../../../utils/data-type-removal';
 import { descriptionValue, isDescriptionValid } from '../../../../utils/descriptions';
 import { errorMessage } from '../../../../utils/error-message';
 import { availableName } from '../../../../utils/model-names';
@@ -115,6 +122,7 @@ interface DataTypeDraft {
     DialogHeader,
     DialogBody,
     DataTypeIconComponent,
+    LucideArrowRightLeft,
     LucideChevronRight,
     FormsModule,
     TranslocoDirective,
@@ -122,7 +130,7 @@ interface DataTypeDraft {
     Input,
     List,
     ListItemTemplate,
-    Autocomplete,
+    Select,
     FormatRulesComponent,
     Card,
     LucideLayers,
@@ -156,7 +164,7 @@ export class DataTypesDialog implements OnDestroy {
   protected readonly workspace: WorkspaceService = inject(WorkspaceService);
   protected readonly dialogs: DialogService = inject(DialogService);
   private readonly context: WorkspaceContext | null = this.workspace.context();
-  protected readonly removalPositionReady: WritableSignal<boolean> = signal(false);
+  protected readonly confirmationPositionReady: WritableSignal<boolean> = signal(false);
   public readonly typeRef: InputSignal<string | undefined> = input<string>();
   public readonly modelId: InputSignal<string | undefined> = input<string>();
   private readonly initialModel: Signal<Model | undefined | null> = computed((): Model | null | undefined =>
@@ -176,24 +184,8 @@ export class DataTypesDialog implements OnDestroy {
     if (!target || !this.suggestions().some((type: DataTypeSuggestion): boolean => type.ref === target.ref)) return null;
 
     const plan: DataTypeRemovalPlan = this.previewRemoval(target);
-    const projectId: string | undefined = this.context?.projectId;
 
-    return {
-      ...plan,
-      properties: plan.properties.map((property: AffectedProperty): AffectedProperty => ({
-        ...property,
-        location:
-          projectId && property.modelLevelIndex !== null
-            ? {
-                projectId,
-                levelIndex: property.modelLevelIndex,
-                nodeId: property.nodeId,
-                attributeId: property.attributeId,
-                shapeId: property.shapeId,
-              }
-            : undefined,
-      })),
-    };
+    return { ...plan, properties: this.withLocations(plan.properties) };
   });
   protected readonly selection: WritableSignal<DataTypeSuggestion | null> = linkedSignal({
     source: (): { types: readonly DataTypeSuggestion[]; modelId: string | undefined; typeRef: string | undefined } => ({
@@ -301,9 +293,10 @@ export class DataTypesDialog implements OnDestroy {
   });
 
   protected readonly definitionFields: readonly string[] = ['name', 'baseType', 'description'];
-  protected readonly baseTypes: readonly AutocompleteOption[] = Object.values(DataTypes).map(
-    (type: BuiltinType): AutocompleteOption => ({ label: type, value: type }),
-  );
+  protected readonly baseTypes: readonly SelectOption[] = Object.values(DataTypes).map((type: BuiltinType): SelectOption => ({
+    label: type,
+    value: type,
+  }));
   protected readonly nameError: Signal<string | null> = computed((): string | null => {
     if (!this.canEdit()) return null;
 
@@ -333,31 +326,38 @@ export class DataTypesDialog implements OnDestroy {
 
     return issue?.ref === this.selection()?.ref && issue?.name === this.draft().name.trim() ? issue.message : null;
   });
-  private readonly modelValid: Signal<boolean> = computed((): boolean => {
-    return this.workspace.store
-      .models()
-      .every(
-        (model: Model): boolean =>
-          !RamenModelFormat.isDocument(model) || this.workspace.store.getDraft(model.id).validate().valid,
-      );
-  });
-
   protected readonly isValid: Signal<boolean> = computed(
     (): boolean => this.canEdit() && !this.nameError() && isDescriptionValid(this.draft().description) && this.valueRulesValid(),
   );
 
-  protected readonly canChangeBase: Signal<boolean> = computed((): boolean => {
-    const type: DataTypeSuggestion | null = this.selection();
+  protected readonly canChangeBase: Signal<boolean> = computed(
+    (): boolean => this.canEdit() && !!this.selection()?.modelId && !this.dialogs.isPending(),
+  );
+  protected readonly baseChange: WritableSignal<BuiltinType | null> = signal(null);
+  protected readonly baseValue: WritableSignal<BuiltinType> = linkedSignal((): BuiltinType => this.draft().baseType);
+  protected readonly baseChangePlan: Signal<DataTypeBaseChangePlan | null> = computed((): DataTypeBaseChangePlan | null => {
+    const baseType: BuiltinType | null = this.baseChange();
+    const target: DataTypeSuggestion | null = this.selection();
 
-    return (
-      this.canEdit() &&
-      this.modelValid() &&
-      !!type?.modelId &&
-      !this.selectedType()?.literals?.length &&
-      !this.draft().constraints.length &&
-      this.valueRulesValid() &&
-      !dataTypeUsages(this.workspace.store.models(), type, this.describeDiagnostic).length
-    );
+    if (!baseType || !target?.modelId) return null;
+
+    const plan: DataTypeBaseChangePlan = this.previewBaseChange(target, baseType);
+
+    return { ...plan, properties: this.withLocations(plan.properties) };
+  });
+  protected readonly baseChangeMessage: Signal<ConfirmationMessage | null> = computed((): ConfirmationMessage | null => {
+    const type: BuiltinType | null = this.baseChange();
+    const draft: DataTypeDraft = this.draft();
+
+    if (!type) return null;
+
+    return {
+      key:
+        draft.constraints.length || draft.literals.length
+          ? 'editor.dataTypes.confirmBaseChange'
+          : 'editor.dataTypes.confirmBaseChangeProperties',
+      params: { name: draft.name.trim(), type },
+    };
   });
   private readonly describeDiagnostic: DiagnosticFormatter = (issue: Diagnostic): string =>
     this.translations.translate(`validation.guidance.${validationGuidance(issue.code)}.description`);
@@ -368,19 +368,25 @@ export class DataTypesDialog implements OnDestroy {
 
   public constructor() {
     effect((): void => {
-      const target: DataTypeSuggestion | null = this.removalTarget();
+      const key: string | null = this.confirmationKey();
 
-      this.removalPositionReady.set(false);
+      this.confirmationPositionReady.set(false);
 
-      if (!target) return;
+      if (!key) return;
 
       afterNextRender(
         (): void => {
-          if (this.removalTarget()?.ref === target.ref) this.removalPositionReady.set(true);
+          if (this.confirmationKey() === key) this.confirmationPositionReady.set(true);
         },
         { injector: this.injector },
       );
     });
+  }
+
+  private confirmationKey(): string | null {
+    const base: BuiltinType | null = this.baseChange();
+
+    return this.removalTarget()?.ref ?? (base ? `base:${base}` : null);
   }
 
   public ngOnDestroy(): void {
@@ -483,11 +489,44 @@ export class DataTypesDialog implements OnDestroy {
   }
 
   protected changeBase(value: unknown): void {
-    if (!this.canChangeBase() || typeof value !== 'string') return;
+    const baseType: BuiltinType | undefined = typeof value === 'string' ? builtinType(value) : undefined;
+    const draft: DataTypeDraft = this.draft();
+    const target: DataTypeSuggestion | null = this.selection();
 
-    const baseType: BuiltinType | undefined = builtinType(value);
+    if (!this.canChangeBase() || !baseType || !target || baseType === draft.baseType) return;
 
-    if (baseType) this.update({ baseType });
+    this.baseValue.set(baseType);
+
+    if (draft.constraints.length || draft.literals.length || this.previewBaseChange(target, baseType).properties.length) {
+      this.flushChanges();
+      this.dialogs.isDetailsOpen.set(false);
+      this.baseChange.set(baseType);
+    } else this.update({ baseType });
+  }
+
+  protected cancelBaseChange(): void {
+    this.baseChange.set(null);
+    this.baseValue.set(this.draft().baseType);
+  }
+
+  protected async confirmBaseChange(): Promise<void> {
+    const baseType: BuiltinType | null = this.baseChange();
+    const target: DataTypeSuggestion | null = this.selection();
+
+    if (!baseType || !target?.modelId || this.baseChangePlan()?.errors.length) return;
+
+    if (!this.context || !this.workspace.isCurrent(this.context)) return;
+
+    this.flushChanges();
+    await this.dialogs.run(
+      async (): Promise<void> => {
+        await this.saveQueue;
+        await this.workspace.actions.changeDataTypeBase(target, baseType);
+        this.valueRulesValid.set(true);
+        this.baseChange.set(null);
+      },
+      { closeOnSuccess: false },
+    );
   }
 
   protected setRuleValidity(valid: boolean): void {
@@ -551,6 +590,34 @@ export class DataTypesDialog implements OnDestroy {
       } else if (this.dialogs.current() === dialog) this.dialogs.error.set(errorMessage(error, this.translations));
       else this.projects.reportError(error);
     }
+  }
+
+  private previewBaseChange(type: DataTypeSuggestion, baseType: BuiltinType): DataTypeBaseChangePlan {
+    const models: readonly Model[] = this.workspace.store.models();
+
+    try {
+      return planDataTypeBaseChange(models, type, baseType, this.describeDiagnostic);
+    } catch (error: unknown) {
+      return { models, properties: [], errors: [errorMessage(error, this.translations)] };
+    }
+  }
+
+  private withLocations(properties: readonly AffectedProperty[]): readonly AffectedProperty[] {
+    const projectId: string | undefined = this.context?.projectId;
+
+    return properties.map((property: AffectedProperty): AffectedProperty => ({
+      ...property,
+      location:
+        projectId && property.modelLevelIndex !== null
+          ? {
+              projectId,
+              levelIndex: property.modelLevelIndex,
+              nodeId: property.nodeId,
+              attributeId: property.attributeId,
+              shapeId: property.shapeId,
+            }
+          : undefined,
+    }));
   }
 
   private previewRemoval(type: DataTypeSuggestion): DataTypeRemovalPlan {

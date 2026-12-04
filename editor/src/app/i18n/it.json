@@ -673,7 +673,14 @@
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà",
-      "nameReserved": "Questo nome è riservato a un tipo di dato integrato. Scegli un altro nome."
+      "nameReserved": "Questo nome è riservato a un tipo di dato integrato. Scegli un altro nome.",
+      "changeBase": "Cambia tipo valore",
+      "changeBaseConfirm": "Cambia",
+      "confirmBaseChange": "Cambiare {{name}} in {{type}}? Le regole dei valori e i valori consentiti di questo tipo verranno rimossi.",
+      "confirmBaseChangeProperties": "Cambiare {{name}} in {{type}}? Le regole dei valori delle proprietà con questo tipo verranno rimosse.",
+      "ruleProperty": "1 proprietà perde le regole",
+      "ruleProperties": "{{count}} proprietà perdono le regole",
+      "removedRules": "Regole dei valori rimosse"
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",
     "sharedAnnotationProperty": {

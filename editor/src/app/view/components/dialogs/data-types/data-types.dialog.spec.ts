@@ -9,9 +9,10 @@ import {
   type Model,
   type Classifier,
   type Literal,
+  type DataTypeSuggestion,
+  type Node,
 } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_MODEL, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
-import { Autocomplete } from '@sushi-kit/angular';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { provideTestConfirmation } from '../../../../../testing/dialogs';
@@ -21,7 +22,7 @@ import { DialogService } from '../../../../services/interaction/dialog.service';
 import { RemovalReviewService } from '../../../../services/workspace/workflows/removal-review.service';
 import { ApplicationState } from '../../../../states/application.state';
 import { DataTypesDialog } from './data-types.dialog';
-import { stubResizeObserver } from '../../../../../testing/dom';
+import { requireElement, restoreNativeDialog, stubNativeDialog, stubResizeObserver } from '../../../../../testing/dom';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 
 let level: RamenModel;
@@ -30,6 +31,9 @@ const createType: ReturnType<typeof vi.fn<(input: CreateDataTypeInput, modelId?:
   vi.fn<(input: CreateDataTypeInput, modelId?: string) => Promise<DataType>>();
 const updateType: ReturnType<typeof vi.fn<(id: string, input: UpdateDataTypeInput, modelId?: string) => Promise<void>>> =
   vi.fn<(id: string, input: UpdateDataTypeInput, modelId?: string) => Promise<void>>();
+
+const changeBase: ReturnType<typeof vi.fn<(target: DataTypeSuggestion, baseType: string) => Promise<void>>> =
+  vi.fn<(target: DataTypeSuggestion, baseType: string) => Promise<void>>();
 
 function refreshModels(target: RamenModel): void {
   models.update((current: readonly Model[]): readonly Model[] => {
@@ -63,6 +67,7 @@ beforeEach((): void => {
     return Promise.resolve(created);
   });
   updateType.mockReset().mockImplementation(applyUpdate);
+  changeBase.mockReset().mockResolvedValue(undefined);
   TestBed.configureTestingModule({
     providers: [
       provideTestConfirmation(),
@@ -80,7 +85,7 @@ beforeEach((): void => {
             models,
             getDraft: (id?: string): RamenModel => level.openLevel(id ?? level.getModel().id),
           },
-          actions: { createDataType: createType, updateDataType: updateType },
+          actions: { createDataType: createType, updateDataType: updateType, changeDataTypeBase: changeBase },
         },
       },
     ],
@@ -89,7 +94,7 @@ beforeEach((): void => {
 
 afterEach((): void => {
   vi.unstubAllGlobals();
-  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+  restoreNativeDialog();
 });
 
 async function enter(fixture: ComponentFixture<DataTypesDialog>, selector: string, value: string): Promise<void> {
@@ -210,6 +215,23 @@ it('preserves newer typing while an earlier save is still in flight', async (): 
   expect(host.querySelector<HTMLInputElement>('input[name=typeName]')?.value).toBe('LatestName');
 });
 
+async function chooseBase(fixture: ComponentFixture<DataTypesDialog>, type: string): Promise<void> {
+  fixture.debugElement
+    .query(By.css('sui-select[arialabelledby="data-type-base-label"]'))
+    .triggerEventHandler('valueChange', type);
+  await fixture.whenStable();
+}
+
+function buttonByText(host: ParentNode, text: string): HTMLButtonElement {
+  const button: HTMLButtonElement | undefined = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+    (entry: HTMLButtonElement): boolean => entry.textContent.trim() === text,
+  );
+
+  if (!button) throw new Error('Missing button: ' + text);
+
+  return button;
+}
+
 async function press(fixture: ComponentFixture<DataTypesDialog>, field: HTMLInputElement, key: string): Promise<void> {
   field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
   await fixture.whenStable();
@@ -264,7 +286,7 @@ it('edits imported literals in place and keeps their ids', async (): Promise<voi
   expect(level.getDataType(type.id)?.literals?.[0]).toEqual(expect.objectContaining({ id: kept.id, name: 'Gold' }));
 });
 
-it('can configure the builtin of a newly created unused type', async (): Promise<void> => {
+it('changes the stored type of a type without rules directly', async (): Promise<void> => {
   const fixture: ComponentFixture<DataTypesDialog> = TestBed.createComponent(DataTypesDialog);
 
   await fixture.whenStable();
@@ -275,14 +297,71 @@ it('can configure the builtin of a newly created unused type', async (): Promise
 
   await vi.waitFor((): void => expect(createType).toHaveBeenCalledTimes(1));
 
-  fixture.debugElement.query(By.directive(Autocomplete)).triggerEventHandler('valueChange', 'Integer');
-  await fixture.whenStable();
+  await chooseBase(fixture, 'Integer');
 
   await vi.waitFor((): void =>
     expect(
       level.getModel().classifiers.some((type: Classifier): boolean => type.kind === 'DataType' && type.baseType === 'Integer'),
     ).toBe(true),
   );
+});
+
+it('asks before a new stored type removes value rules and allowed values, then clears them in one save', async (): Promise<void> => {
+  const { fixture, type, host }: { fixture: ComponentFixture<DataTypesDialog>; type: DataType; host: HTMLElement } =
+    await existingType();
+
+  level.updateDataType(type.id, {
+    constraints: [{ id: 'minimumRule00001', name: 'limits', language: 'json-schema', expression: { minLength: 2 } }],
+  });
+  level.createLiteral(type.id, { name: 'Draft', literal: 'draft' });
+  models.set(level.getModels());
+  await fixture.whenStable();
+  stubNativeDialog();
+
+  await chooseBase(fixture, 'Integer');
+  expect(requireElement(host, 'dialog[open]', HTMLDialogElement).textContent).toContain(
+    'Change EditorialStatus to Integer? The value rules and allowed values of this data type will be removed.',
+  );
+
+  buttonByText(requireElement(host, 'dialog[open]', HTMLDialogElement), 'Cancel').click();
+  await fixture.whenStable();
+
+  expect(host.querySelector('dialog[open]')).toBeNull();
+  expect(updateType).not.toHaveBeenCalled();
+  expect(level.getDataType(type.id)?.literals).toHaveLength(1);
+
+  await chooseBase(fixture, 'Integer');
+  buttonByText(requireElement(host, 'dialog[open]', HTMLDialogElement), 'Change type').click();
+  await fixture.whenStable();
+
+  await vi.waitFor((): void =>
+    expect(changeBase).toHaveBeenCalledWith(expect.objectContaining({ dataTypeId: type.id }), 'Integer'),
+  );
+  expect(updateType).not.toHaveBeenCalled();
+});
+
+it('lists properties whose value rules a new stored type removes', async (): Promise<void> => {
+  const { fixture, type, host }: { fixture: ComponentFixture<DataTypesDialog>; type: DataType; host: HTMLElement } =
+    await existingType();
+  const node: Node = level.createNode({ name: 'Letter', refines: RAMEN_ELEMENT.CONTENT }).element;
+
+  level.createAttribute(node, {
+    name: 'status',
+    typeId: type.id,
+    constraints: [{ id: 'minimumRule00002', name: 'limits', language: 'json-schema', expression: { minLength: 2 } }],
+  });
+  models.set(level.getModels());
+  await fixture.whenStable();
+  stubNativeDialog();
+
+  await chooseBase(fixture, 'Integer');
+  const dialog: HTMLDialogElement = requireElement(host, 'dialog[open]', HTMLDialogElement);
+
+  expect(dialog.textContent).toContain(
+    'Change EditorialStatus to Integer? Value rules of properties using this data type will be removed.',
+  );
+  expect(dialog.textContent).toContain('1 property loses its value rules');
+  expect(updateType).not.toHaveBeenCalled();
 });
 
 it('keeps imported definitions read-only', async (): Promise<void> => {
