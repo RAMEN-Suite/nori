@@ -658,8 +658,8 @@
       "confirmUnused": "{{name}} entfernen? Keine Eigenschaften verwenden diesen Datentyp. Eigenschaften und ihre Werte bleiben erhalten.",
       "unnamed": "Unbenannt",
       "confirmReplacement": "{{name}} entfernen? Eigenschaften werden nach Möglichkeit dem zugrunde liegenden Werttyp zugeordnet.",
-      "affectedProperty": "1 Eigenschaft erhält einen neuen Typ",
-      "affectedProperties": "{{count}} Eigenschaften erhalten einen neuen Typ",
+      "affectedProperty": "1 Eigenschaft ändert den Typ",
+      "affectedProperties": "{{count}} Eigenschaften ändern den Typ",
       "changedProperties": "Geänderte Eigenschaften",
       "schemaExamples": "Beispiele & Dokumentation",
       "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen."

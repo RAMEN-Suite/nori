@@ -658,8 +658,8 @@
       "confirmUnused": "¿Eliminar {{name}}? Ninguna propiedad usa este tipo. Las propiedades y sus valores no cambian.",
       "unnamed": "Sin nombre",
       "confirmReplacement": "¿Eliminar {{name}}? Las propiedades pasan al tipo integrado subyacente cuando es posible.",
-      "affectedProperty": "1 propiedad cambiará de tipo",
-      "affectedProperties": "{{count}} propiedades cambiarán de tipo",
+      "affectedProperty": "1 propiedad cambia de tipo",
+      "affectedProperties": "{{count}} propiedades cambian de tipo",
       "changedProperties": "Cambios en propiedades",
       "schemaExamples": "Ejemplos & documentación",
       "nameReserved": "Este nombre está reservado para un tipo integrado. Elige otro nombre."
