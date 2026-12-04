@@ -394,7 +394,7 @@ html[data-motion="off"] .nori-dialog-motion dialog[data-motion="fade"][open][dat
 }
 .nori-dialog-scroll {
   padding: 0.375rem;
-  padding-inline-end: var(--nori-dialog-scroll-gap);
+  padding-inline-end: var(--sui-dialog-padding);
   margin: -0.375rem;
   margin-inline-end: calc(-1 * var(--sui-dialog-padding));
 }

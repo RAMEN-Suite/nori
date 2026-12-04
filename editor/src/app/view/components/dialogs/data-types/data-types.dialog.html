@@ -258,28 +258,26 @@
               <p class="text-error text-sm">{{ error }}</p>
             }
           </div>
+          <footer class="nori-dialog-actions">
+            <button suiButton type="button" severity="neutral" variant="text" size="sm" (click)="removalTarget.set(null)">
+              <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('common.cancel') }}
+            </button>
+            @if (!removalPlan()?.errors?.length) {
+              <button
+                suiButton
+                type="button"
+                severity="error"
+                size="sm"
+                [disabled]="dialogs.isPending()"
+                [loading]="dialogs.isPending()"
+                (click)="confirmRemoval()"
+              >
+                <svg lucideEraser class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.dataTypes.remove') }}
+              </button>
+            }
+          </footer>
         </section>
       }
     </div>
-    <footer class="nori-dialog-actions">
-      @if (removalTarget()) {
-        <button suiButton type="button" severity="neutral" variant="text" size="sm" (click)="removalTarget.set(null)">
-          <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('common.cancel') }}
-        </button>
-        @if (!removalPlan()?.errors?.length) {
-          <button
-            suiButton
-            type="button"
-            severity="error"
-            size="sm"
-            [disabled]="dialogs.isPending()"
-            [loading]="dialogs.isPending()"
-            (click)="confirmRemoval()"
-          >
-            <svg lucideEraser class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.dataTypes.remove') }}
-          </button>
-        }
-      }
-    </footer>
   </sui-dialog>
 </form>
