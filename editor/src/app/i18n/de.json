@@ -31,6 +31,7 @@
     "import": "Modell importieren",
     "importError": "Das Modell konnte nicht importiert werden.",
     "importFileError": "Diese Datei kann nicht geöffnet werden: {{message}}",
+    "droppedRules": "Diese Regeln kann Nori nicht bearbeiten und hat sie beim Import entfernt: {{rules}}",
     "fileErrors": {
       "format": "Wähle eine aus RAMEN exportierte JSON-Datei.",
       "structure": "Erforderliche Modelldaten fehlen oder haben ein ungültiges Format.",
@@ -603,6 +604,23 @@
       "forwardTo": "Vorwärts zu {{name}}"
     },
     "connectSelfHint": "Doppelklicke auf einen Knoten, um ihn mit sich selbst zu verbinden.",
+    "literals": {
+      "name": "Name",
+      "value": "Wert",
+      "newName": "Neuer Wert",
+      "newValue": "Gespeicherter Wert",
+      "add": "Wert hinzufügen",
+      "remove": "Wert entfernen",
+      "reorder": "{{name}} umsortieren",
+      "removeNamed": "{{name}} entfernen",
+      "confirmRemove": "{{name}} entfernen? Eigenschaften dieses Datentyps akzeptieren den Wert danach nicht mehr.",
+      "confirmRemoveWithValue": "{{name}} ({{value}}) entfernen? Eigenschaften dieses Datentyps akzeptieren den Wert danach nicht mehr.",
+      "nameRequired": "Gib einen Namen ein.",
+      "nameTaken": "Dieser Name ist schon vergeben.",
+      "valueInvalid": "Gib eine passende Zahl ein.",
+      "valueTaken": "Dieser Wert ist schon vergeben.",
+      "valueRules": "Der Wert erfüllt die Wertregeln nicht."
+    },
     "valueRules": {
       "pattern": "Textmuster",
       "patternHint": "Regex; leer erlaubt jeden Text.",
@@ -627,15 +645,9 @@
     },
     "dataTypes": {
       "nameRequired": "Gib einen Datentypnamen ein.",
-      "advanced": "Erweitert",
       "nameHint": "1–40 Zeichen, beginnend mit einem Buchstaben.",
       "baseTypeHint": "Zugrunde liegender eingebauter Typ.",
       "formatHint": "Erwartetes Wertformat.",
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; leer lassen für kein zusätzliches Schema.",
-      "schemaObject": "Ein JSON-Schema-Objekt eingeben.",
-      "schemaJson": "Gültiges JSON eingeben.",
-      "schemaInvalid": "Ungültiges Schema: {{reason}}",
       "edit": "Datentypen bearbeiten",
       "label": "Datentypen",
       "builtins": "Werttypen",
@@ -643,7 +655,7 @@
       "baseType": "Werttyp",
       "remove": "Datentyp entfernen",
       "settings": "Datentyp-Einstellungen",
-      "formatRules": "Formatregeln",
+      "formatRules": "Erweiterte Formatregeln",
       "format": "Werteformat",
       "noFormat": "Beliebiges Format",
       "formats": {
@@ -661,7 +673,6 @@
       "affectedProperty": "1 Eigenschaft ändert den Typ",
       "affectedProperties": "{{count}} Eigenschaften ändern den Typ",
       "changedProperties": "Geänderte Eigenschaften",
-      "schemaExamples": "Beispiele & Dokumentation",
       "nameReserved": "Dieser Name ist für einen eingebauten Datentyp reserviert. Wähle einen anderen Namen."
     },
     "inspectRemovalProperty": "{{property}} von {{name}} öffnen",

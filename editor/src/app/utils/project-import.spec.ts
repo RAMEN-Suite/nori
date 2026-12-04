@@ -1,4 +1,13 @@
-import { DataTypes, type Node, type Owned, type Classifier, type Model } from '@ramen-suite/core/model';
+import {
+  DataTypes,
+  type Node,
+  type Owned,
+  type Attribute,
+  type Classifier,
+  type DataType,
+  type Literal,
+  type Model,
+} from '@ramen-suite/core/model';
 import { RAMEN_ELEMENT, RamenModel, type RamenFile } from '@ramen-suite/core/ramen';
 import { expect, it } from 'vitest';
 
@@ -84,3 +93,73 @@ it.each(CORRUPTIONS)(
     expect((): ImportedProject => readProjectForEditing(corrupt(makeImportFile()))).toThrow(message);
   },
 );
+
+it('turns allowed values of data types into literals and keeps existing literals and their names', (): void => {
+  const model: RamenModel = RamenModel.create('Letter Edition');
+  const status: DataType = model.createDataType({
+    name: 'Status',
+    baseType: 'String',
+    constraints: [
+      { id: 'statusRule000001', name: 'Rules', language: 'json-schema', expression: { enum: ['draft', 'final copy'] } },
+    ],
+  }).element;
+  const level: DataType = model.createDataType({
+    name: 'Level',
+    baseType: 'Integer',
+    constraints: [{ id: 'levelRule0000001', name: 'Rules', language: 'json-schema', expression: { const: 3 } }],
+  }).element;
+  const text: DataType = model.createDataType({
+    name: 'TextType',
+    baseType: 'String',
+    constraints: [{ id: 'textRule00000001', name: 'Rules', language: 'json-schema', expression: { enum: ['other'] } }],
+  }).element;
+
+  model.createLiteral(text.id, { name: 'final copy', literal: 'final_copy' });
+  const project: ImportedProject = readProjectForEditing(model.export({ name: 'Literals', description: 'Allowed values.' }));
+  const type: (id: string) => DataType | undefined = (id: string): DataType | undefined =>
+    project.root.classifiers.find((entry: Classifier): entry is DataType => entry.kind === 'DataType' && entry.id === id);
+
+  expect(type(status.id)?.literals?.map((literal: Literal): string | undefined => literal.literal)).toEqual([
+    'draft',
+    'final copy',
+  ]);
+  expect(type(status.id)?.constraints).toEqual([]);
+  expect(type(level.id)?.literals?.map((literal: Literal): number | undefined => literal.value)).toEqual([3]);
+  expect(type(text.id)?.literals?.map((literal: Literal): string => literal.name)).toEqual(['final copy']);
+  expect(project.droppedRules).toEqual([{ owner: 'TextType', keyword: 'enum' }]);
+});
+
+it('keeps limits, moves patterns to regex and drops what Nori cannot edit', (): void => {
+  const model: RamenModel = RamenModel.create('Letter Edition');
+  const node: Node = model.createNode({ name: 'Letter', refines: RAMEN_ELEMENT.CONTENT }).element;
+
+  model.createAttribute(node, {
+    name: 'pages',
+    typeId: DataTypes.Integer,
+    constraints: [
+      {
+        id: 'pagesRule0000001',
+        name: 'Rules',
+        language: 'json-schema',
+        expression: { type: 'integer', minimum: 1, multipleOf: 2, enum: [2, 4] },
+        ext: { noriValueRules: 1 },
+      },
+    ],
+  });
+  model.createAttribute(node, {
+    name: 'signature',
+    typeId: DataTypes.String,
+    constraints: [{ id: 'signatureRule001', name: 'Rules', language: 'json-schema', expression: { pattern: '^[A-Z]+$' } }],
+  });
+  const project: ImportedProject = readProjectForEditing(model.export({ name: 'Rules', description: 'Rule import.' }));
+  const letter: Classifier | undefined = project.root.classifiers.find((entry: Classifier): boolean => entry.id === node.id);
+  const attributes: readonly Attribute[] = letter?.kind === 'Node' ? letter.attributes : [];
+
+  expect(attributes[0]?.constraints).toEqual([
+    { id: 'pagesRule0000001', name: 'Rules', language: 'json-schema', expression: { minimum: 1, enum: [2, 4] } },
+  ]);
+  expect(attributes[1]?.constraints).toEqual([
+    expect.objectContaining({ name: 'Rules', language: 'regex', expression: '^[A-Z]+$' }),
+  ]);
+  expect(project.droppedRules).toEqual([{ owner: 'Letter.pages', keyword: 'multipleOf' }]);
+});

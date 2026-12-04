@@ -31,6 +31,7 @@
     "import": "Import model",
     "importError": "The model could not be imported.",
     "importFileError": "This file cannot be opened: {{message}}",
+    "droppedRules": "Nori can't edit these rules and removed them during import: {{rules}}",
     "fileErrors": {
       "format": "Choose a JSON file exported from RAMEN.",
       "structure": "Required model data is missing or has an invalid format.",
@@ -603,6 +604,23 @@
       "forwardTo": "Forward to {{name}}"
     },
     "connectSelfHint": "Double-click a node to connect it to itself.",
+    "literals": {
+      "name": "Name",
+      "value": "Value",
+      "newName": "New value",
+      "newValue": "Stored value",
+      "add": "Add value",
+      "remove": "Remove value",
+      "reorder": "Reorder {{name}}",
+      "removeNamed": "Remove {{name}}",
+      "confirmRemove": "Remove {{name}}? Properties of this data type will no longer accept this value.",
+      "confirmRemoveWithValue": "Remove {{name}} ({{value}})? Properties of this data type will no longer accept this value.",
+      "nameRequired": "Enter a name.",
+      "nameTaken": "This name is already used.",
+      "valueInvalid": "Enter a matching number.",
+      "valueTaken": "This value is already used.",
+      "valueRules": "The value does not meet the value rules."
+    },
     "valueRules": {
       "pattern": "Text pattern",
       "patternHint": "Regex; empty allows any text.",
@@ -627,15 +645,9 @@
     },
     "dataTypes": {
       "nameRequired": "Enter a data type name.",
-      "advanced": "Advanced",
       "nameHint": "1–40 characters, starting with a letter.",
       "baseTypeHint": "Underlying built-in type.",
       "formatHint": "Expected value format.",
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; leave empty for no additional schema.",
-      "schemaObject": "Enter a JSON Schema object.",
-      "schemaJson": "Enter valid JSON.",
-      "schemaInvalid": "Invalid schema: {{reason}}",
       "edit": "Edit data types",
       "label": "Data types",
       "builtins": "Built-in types",
@@ -643,7 +655,7 @@
       "baseType": "Stored as",
       "remove": "Remove data type",
       "settings": "Data type settings",
-      "formatRules": "Format rules",
+      "formatRules": "Advanced format rules",
       "format": "Value format",
       "noFormat": "Any format",
       "formats": {
@@ -661,7 +673,6 @@
       "affectedProperty": "1 property will change type",
       "affectedProperties": "{{count}} properties will change type",
       "changedProperties": "Property changes",
-      "schemaExamples": "Examples & documentation",
       "nameReserved": "This name is reserved for a built-in data type. Choose another name."
     },
     "inspectRemovalProperty": "Open {{property}} on {{name}}",

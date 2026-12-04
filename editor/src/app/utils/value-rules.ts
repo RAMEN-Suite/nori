@@ -28,19 +28,36 @@ export function builtinType(reference: string): BuiltinType | undefined {
   return Object.values(DataTypes).find((type: BuiltinType): boolean => type === reference);
 }
 
-/** Only edits rules created by this form; imported rules retain their identity and metadata. */
-export function isValueRule(rule: Constraint): boolean {
-  return rule.ext?.['noriValueRules'] === 1;
+const GUIDED_KEYWORDS: ReadonlySet<string> = new Set(['minLength', 'maxLength', 'minimum', 'maximum', 'enum', 'pattern']);
+
+const LEGACY_MARKER: string = 'noriValueRules';
+
+type Schema = Record<string, unknown>;
+
+function schemaRule(rules: readonly Constraint[]): (Constraint & { expression: Schema }) | undefined {
+  return rules.find(
+    (rule: Constraint): rule is Constraint & { expression: Schema } =>
+      rule.language === 'json-schema' && typeof rule.expression !== 'string' && !Array.isArray(rule.expression),
+  );
+}
+
+function patternRule(rules: readonly Constraint[]): (Constraint & { expression: string }) | undefined {
+  return rules.find(
+    (rule: Constraint): rule is Constraint & { expression: string } =>
+      rule.language === 'regex' && typeof rule.expression === 'string',
+  );
+}
+
+export function hasValueRules(rules: readonly Constraint[]): boolean {
+  return rules.some((rule: Constraint): boolean => rule.language === 'json-schema' || rule.language === 'regex');
 }
 
 export function readValueRules(rules: readonly Constraint[]): ValueRules {
-  const expression: Constraint['expression'] | undefined = rules.find(isValueRule)?.expression;
-
-  if (!expression || typeof expression === 'string') return EMPTY_VALUE_RULES;
-
-  const minimum: unknown = expression['minLength'] ?? expression['minimum'];
-  const maximum: unknown = expression['maxLength'] ?? expression['maximum'];
-  const choices: unknown = expression['enum'];
+  const schema: Schema = schemaRule(rules)?.expression ?? {};
+  const minimum: unknown = schema['minLength'] ?? schema['minimum'];
+  const maximum: unknown = schema['maxLength'] ?? schema['maximum'];
+  const choices: unknown = schema['enum'];
+  const pattern: unknown = patternRule(rules)?.expression ?? schema['pattern'];
 
   return {
     hasRange: minimum !== undefined || maximum !== undefined,
@@ -48,7 +65,7 @@ export function readValueRules(rules: readonly Constraint[]): ValueRules {
     maximum: typeof maximum === 'number' ? maximum : null,
     hasChoices: Array.isArray(choices),
     choices: Array.isArray(choices) ? choices.map(String).join('\n') : '',
-    pattern: typeof expression['pattern'] === 'string' ? expression['pattern'] : '',
+    pattern: typeof pattern === 'string' ? pattern : '',
   };
 }
 
@@ -119,8 +136,8 @@ export function valueRulesError(values: ValueRules, type: BuiltinType): ValueRul
   return null;
 }
 
-function valueSchema(values: ValueRules, type: BuiltinType): Record<string, unknown> {
-  const expression: Record<string, unknown> = {};
+function guidedSchema(values: ValueRules, type: BuiltinType): Schema {
+  const expression: Schema = {};
 
   if (values.hasRange) {
     if (values.minimum !== null) expression[type === 'String' ? 'minLength' : 'minimum'] = values.minimum;
@@ -130,29 +147,49 @@ function valueSchema(values: ValueRules, type: BuiltinType): Record<string, unkn
 
   if (values.hasChoices) expression['enum'] = choiceValues(values, type);
 
-  if (values.pattern && type === 'String') expression['pattern'] = values.pattern;
-
   return expression;
 }
 
+function mergeSchema(current: Schema, guided: Schema): Schema {
+  const merged: Schema = {};
+
+  for (const [keyword, value] of Object.entries(current)) {
+    if (!GUIDED_KEYWORDS.has(keyword)) merged[keyword] = value;
+    else if (keyword in guided) merged[keyword] = guided[keyword];
+  }
+
+  return { ...merged, ...guided };
+}
+
+function withoutLegacyMarker(rule: Constraint): Constraint {
+  if (!rule.ext || !(LEGACY_MARKER in rule.ext)) return rule;
+
+  const { ext, ...plain }: Constraint = rule;
+  const { [LEGACY_MARKER]: _marker, ...kept }: Record<string, unknown> = ext;
+
+  return Object.keys(kept).length ? { ...plain, ext: kept } : plain;
+}
+
+/** Edits the first JSON Schema and regex rule in place, so every other keyword and rule stays as it is. */
 export function writeValueRules(rules: readonly Constraint[], values: ValueRules, type: BuiltinType, name: string): Constraint[] {
   if (valueRulesError(values, type)) throw new OperationError('editor.operationErrors.invalidValueRules');
 
-  const expression: Record<string, unknown> = valueSchema(values, type);
-  const existing: Constraint | undefined = rules.find(isValueRule);
-  const retained: Constraint[] = rules.filter((rule: Constraint): boolean => !isValueRule(rule));
+  const schema: (Constraint & { expression: Schema }) | undefined = schemaRule(rules);
+  const pattern: Constraint | undefined = patternRule(rules);
+  const expression: Schema = mergeSchema(schema?.expression ?? {}, guidedSchema(values, type));
+  const text: string = type === 'String' ? values.pattern : '';
+  const next: Constraint[] = rules.flatMap((rule: Constraint): Constraint[] => {
+    if (rule === schema) return Object.keys(expression).length ? [{ ...withoutLegacyMarker(rule), expression }] : [];
 
-  if (!Object.keys(expression).length) return retained;
+    if (rule === pattern) return text ? [{ ...rule, expression: text }] : [];
 
-  return [
-    ...retained,
-    {
-      ...existing,
-      id: existing?.id ?? ModelFactory.createIdentifier(),
-      name: existing?.name ?? name,
-      language: 'json-schema',
-      expression,
-      ext: { ...existing?.ext, noriValueRules: 1 },
-    },
-  ];
+    return [rule];
+  });
+
+  if (!schema && Object.keys(expression).length)
+    next.push({ id: ModelFactory.createIdentifier(), name, language: 'json-schema', expression });
+
+  if (!pattern && text) next.push({ id: ModelFactory.createIdentifier(), name, language: 'regex', expression: text });
+
+  return next;
 }

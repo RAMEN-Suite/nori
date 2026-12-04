@@ -12,7 +12,7 @@ export async function createShelfmark(page: Page): Promise<void> {
   await dialog.getByRole('button', { name: 'New data type in Correspondence', exact: true }).click();
   await dialog.getByRole('textbox', { name: TYPE_NAME_LABEL }).fill('Shelfmark');
   await dialog.getByRole('textbox', { name: 'Text pattern', exact: true }).fill('^[A-Z]+$');
-  await dialog.getByRole('textbox', { name: 'Allowed values', exact: true }).focus();
+  await dialog.getByRole('textbox', { name: 'New value', exact: true }).focus();
 
   await expect(dialog.getByRole('button', { name: 'Shelfmark', exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();

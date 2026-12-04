@@ -31,6 +31,9 @@ import {
   type ValueRulesError,
 } from '../../../../utils/value-rules';
 
+const MIN_CHOICE_ROWS: number = 3;
+const MAX_CHOICE_ROWS: number = 12;
+
 /** Guided value constraints shared by properties and named data types. */
 @Component({
   selector: 'nori-value-rules',
@@ -58,11 +61,15 @@ export class ValueRulesComponent {
   public readonly validityChange: OutputEmitterRef<boolean> = output<boolean>();
   public readonly baseType: InputSignal<BuiltinType> = input.required();
   public readonly rules: ModelSignal<readonly Constraint[]> = model<readonly Constraint[]>([]);
+  public readonly allowChoices: InputSignal<boolean> = input(true);
   public readonly disabled: InputSignal<boolean> = input(false);
   public readonly inputId: InputSignal<string> = input('value-rules');
-  protected readonly options: Signal<readonly string[]> = computed((): readonly string[] =>
-    this.baseType() === 'String' ? ['minimum', 'maximum', 'pattern', 'choices'] : ['minimum', 'maximum', 'choices'],
-  );
+  protected readonly options: Signal<readonly string[]> = computed((): readonly string[] => [
+    'minimum',
+    'maximum',
+    ...(this.baseType() === 'String' ? ['pattern'] : []),
+    ...(this.allowChoices() ? ['choices'] : []),
+  ]);
   protected readonly draft: WritableSignal<ValueRules> = linkedSignal({
     source: (): { rules: readonly Constraint[]; context: string; baseType: BuiltinType } => ({
       rules: this.rules(),
@@ -78,7 +85,8 @@ export class ValueRulesComponent {
           }
         | undefined,
     ): ValueRules => {
-      const next: ValueRules = readValueRules(source.rules);
+      const read: ValueRules = readValueRules(source.rules);
+      const next: ValueRules = this.allowChoices() ? read : { ...read, hasChoices: false, choices: '' };
 
       if (
         this.autoCommit() &&
@@ -98,6 +106,9 @@ export class ValueRulesComponent {
     valueRulesError(this.draft(), this.baseType()),
   );
   public readonly isValid: Signal<boolean> = computed((): boolean => !this.error());
+  protected readonly choiceRows: Signal<number> = computed((): number =>
+    Math.min(Math.max(this.draft().choices.split('\n').length, MIN_CHOICE_ROWS), MAX_CHOICE_ROWS),
+  );
   protected readonly trackOption: ListTrackBy<string> = (_index: number, option: string): string => option;
 
   public constructor() {

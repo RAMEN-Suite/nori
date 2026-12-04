@@ -23,12 +23,10 @@ import {
   LucideChevronRight,
   LucideEraser,
   LucideLayers,
-  LucideList,
   LucidePlus,
   LucideShapes,
   LucideSlidersHorizontal,
   LucideTrash,
-  LucideWrench,
   LucideX,
 } from '@lucide/angular';
 import {
@@ -40,6 +38,7 @@ import {
   type DataType,
   type DataTypeSuggestion,
   type Diagnostic,
+  type Literal,
   type Model,
 } from '@ramen-suite/core/model';
 import { RamenModelFormat } from '@ramen-suite/core/ramen';
@@ -77,10 +76,10 @@ import { builtinType } from '../../../../utils/value-rules';
 import { DataTypeIconComponent } from '../../shared/data-type-icon/data-type-icon.component';
 import { DescriptionFieldComponent } from '../../shared/description-field/description-field.component';
 import { FormatRulesComponent } from '../../shared/format-rules/format-rules.component';
-import { JsonSchemaRulesComponent } from '../../shared/json-schema-rules/json-schema-rules.component';
 import { SettingsHeadingDirective } from '../../shared/settings-layout/settings-heading.directive';
 import { SettingsLayoutComponent, SettingsSidebarDirective } from '../../shared/settings-layout/settings-layout.component';
 import { SettingsPageComponent } from '../../shared/settings-layout/settings-page.component';
+import { LiteralListComponent } from '../../shared/literal-list/literal-list.component';
 import { ValueRulesComponent } from '../../shared/value-rules/value-rules.component';
 import { ConfirmationContentComponent } from '../confirmation/confirmation-content/confirmation-content.component';
 
@@ -99,6 +98,7 @@ interface DataTypeDraft {
   readonly description: string;
   readonly baseType: BuiltinType;
   readonly constraints: readonly Constraint[];
+  readonly literals: readonly Literal[];
 }
 
 /** Manages a level's data types, their value rules and removals. */
@@ -128,19 +128,17 @@ interface DataTypeDraft {
     LucideLayers,
     LucideShapes,
     LucideSlidersHorizontal,
-    LucideList,
-    LucideWrench,
     LucidePlus,
     LucideTrash,
     LucideEraser,
     LucideX,
     DescriptionFieldComponent,
     ValueRulesComponent,
+    LiteralListComponent,
     SettingsLayoutComponent,
     SettingsSidebarDirective,
     SettingsPageComponent,
     SettingsHeadingDirective,
-    JsonSchemaRulesComponent,
     ConfirmationContentComponent,
   ],
   templateUrl: './data-types.dialog.html',
@@ -245,7 +243,6 @@ export class DataTypesDialog implements OnDestroy {
     return this.workspace.store.models().find((model: Model): boolean => model.id === id);
   });
   protected readonly isModelEditable: Signal<boolean> = computed((): boolean => RamenModelFormat.isDocument(this.model()));
-  protected readonly schemaValid: WritableSignal<boolean> = signal(true);
   protected readonly valueRulesValid: WritableSignal<boolean> = signal(true);
   private readonly nameInput: Signal<ElementRef<HTMLInputElement> | undefined> =
     viewChild<ElementRef<HTMLInputElement>>('typeName');
@@ -346,12 +343,7 @@ export class DataTypesDialog implements OnDestroy {
   });
 
   protected readonly isValid: Signal<boolean> = computed(
-    (): boolean =>
-      this.canEdit() &&
-      !this.nameError() &&
-      isDescriptionValid(this.draft().description) &&
-      this.valueRulesValid() &&
-      this.schemaValid(),
+    (): boolean => this.canEdit() && !this.nameError() && isDescriptionValid(this.draft().description) && this.valueRulesValid(),
   );
 
   protected readonly canChangeBase: Signal<boolean> = computed((): boolean => {
@@ -363,7 +355,6 @@ export class DataTypesDialog implements OnDestroy {
       !!type?.modelId &&
       !this.selectedType()?.literals?.length &&
       !this.draft().constraints.length &&
-      this.schemaValid() &&
       this.valueRulesValid() &&
       !dataTypeUsages(this.workspace.store.models(), type, this.describeDiagnostic).length
     );
@@ -402,6 +393,7 @@ export class DataTypesDialog implements OnDestroy {
       description: type?.description ?? '',
       baseType: selected?.baseType ?? 'String',
       constraints: type?.constraints ?? [],
+      literals: type?.literals ?? [],
     };
   }
 
@@ -462,7 +454,6 @@ export class DataTypesDialog implements OnDestroy {
 
   protected choose(type: DataTypeSuggestion): void {
     this.flushChanges();
-    this.schemaValid.set(true);
     this.valueRulesValid.set(true);
     this.selection.set(type);
   }
@@ -499,8 +490,8 @@ export class DataTypesDialog implements OnDestroy {
     if (baseType) this.update({ baseType });
   }
 
-  protected setRuleValidity(kind: 'schema' | 'values', valid: boolean): void {
-    (kind === 'schema' ? this.schemaValid : this.valueRulesValid).set(valid);
+  protected setRuleValidity(valid: boolean): void {
+    this.valueRulesValid.set(valid);
     this.scheduleSave();
   }
 
@@ -544,10 +535,12 @@ export class DataTypesDialog implements OnDestroy {
     )
       return;
 
+    const [first, ...rest]: readonly Literal[] = input.literals;
+
     try {
       await this.workspace.actions.updateDataType(
         selected.dataTypeId,
-        { ...input, constraints: [...input.constraints] },
+        { ...input, constraints: [...input.constraints], literals: first ? [first, ...rest] : undefined },
         selected.modelId,
       );
 

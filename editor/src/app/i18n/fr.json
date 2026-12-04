@@ -31,6 +31,7 @@
     "import": "Importer un modèle",
     "importError": "Le modèle n’a pas pu être importé.",
     "importFileError": "Impossible d’ouvrir ce fichier : {{message}}",
+    "droppedRules": "Nori ne peut pas modifier ces règles et les a supprimées lors de l'import : {{rules}}",
     "fileErrors": {
       "format": "Choisis un fichier JSON exporté depuis RAMEN.",
       "structure": "Des données nécessaires au modèle sont absentes ou leur format est invalide.",
@@ -603,6 +604,23 @@
       "forwardTo": "Aller à {{name}}"
     },
     "connectSelfHint": "Double-cliquez sur un nœud pour le relier à lui-même.",
+    "literals": {
+      "name": "Nom",
+      "value": "Valeur",
+      "newName": "Nouvelle valeur",
+      "newValue": "Valeur enregistrée",
+      "add": "Ajouter une valeur",
+      "remove": "Retirer la valeur",
+      "reorder": "Déplacer {{name}}",
+      "removeNamed": "Retirer {{name}}",
+      "confirmRemove": "Retirer {{name}} ? Les propriétés de ce type n’accepteront plus cette valeur.",
+      "confirmRemoveWithValue": "Retirer {{name}} ({{value}}) ? Les propriétés de ce type n’accepteront plus cette valeur.",
+      "nameRequired": "Saisis un nom.",
+      "nameTaken": "Ce nom est déjà utilisé.",
+      "valueInvalid": "Saisis un nombre valide.",
+      "valueTaken": "Cette valeur est déjà utilisée.",
+      "valueRules": "La valeur ne respecte pas les règles de valeur."
+    },
     "valueRules": {
       "pattern": "Motif de texte",
       "patternHint": "Regex ; vide : tout texte.",
@@ -627,15 +645,9 @@
     },
     "dataTypes": {
       "nameRequired": "Saisissez un nom de type.",
-      "advanced": "Avancé",
       "nameHint": "1 à 40 caractères, commençant par une lettre.",
       "baseTypeHint": "Type intégré sous-jacent.",
       "formatHint": "Format attendu.",
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12 ; vide : aucun schéma supplémentaire.",
-      "schemaObject": "Saisissez un objet JSON Schema.",
-      "schemaJson": "JSON invalide.",
-      "schemaInvalid": "Schéma invalide : {{reason}}",
       "edit": "Modifier les types",
       "label": "Types de données",
       "builtins": "Types intégrés",
@@ -643,7 +655,7 @@
       "baseType": "Type valeur",
       "remove": "Supprimer le type",
       "settings": "Paramètres du type",
-      "formatRules": "Règles de format",
+      "formatRules": "Règles de format avancées",
       "format": "Format de valeur",
       "noFormat": "Format libre",
       "formats": {
@@ -661,7 +673,6 @@
       "affectedProperty": "1 propriété change de type",
       "affectedProperties": "{{count}} propriétés changent de type",
       "changedProperties": "Propriétés modifiées",
-      "schemaExamples": "Exemples & documentation",
       "nameReserved": "Ce nom est réservé à un type intégré. Choisissez un autre nom."
     },
     "inspectRemovalProperty": "Ouvrir {{property}} sur {{name}}",

@@ -1,0 +1,188 @@
+<section *transloco="let t" class="flex min-w-0 flex-col gap-3" aria-labelledby="literal-list-heading">
+  <h3 noriSettingsHeading id="literal-list-heading">
+    <svg lucideList class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.valueRules.allowedValues') }}
+  </h3>
+  <sui-card size="xs" variant="border">
+    <div class="literal-list">
+      <div class="literal-columns" aria-hidden="true">
+        <span></span>
+        <div class="literal-row">
+          <span>{{ t('editor.literals.name') }}</span>
+          <span>{{ t('editor.literals.value') }}</span>
+        </div>
+      </div>
+      @if (items().length) {
+        <sui-order-list
+          size="sm"
+          [value]="items()"
+          [labels]="orderLabels()"
+          [ariaLabel]="t('editor.valueRules.allowedValues')"
+          [reorderable]="reorderable()"
+          (reordered)="reorder($event)"
+        >
+          <ng-template [suiOrderListItem]="items()" let-item>
+            @let literal = item.literal;
+            @let row = draft(literal.id, literal);
+            @let issue = message(literal.id);
+            <div class="literal-row" [attr.data-literal-row]="literal.id" [class.has-literal-issue]="!!issue">
+              <input
+                suiInput
+                fluid
+                size="sm"
+                class="text-sm"
+                [attr.aria-label]="t('editor.literals.name')"
+                [ngModel]="row.name"
+                (ngModelChange)="changeName(literal.id, $event, literal)"
+                [disabled]="disabled()"
+                [invalid]="!!issue"
+                [attr.aria-invalid]="issue ? 'true' : null"
+                [attr.aria-describedby]="issue ? 'literal-error-' + literal.id : null"
+                (blur)="leave($event, literal)"
+                (keydown.enter)="save(literal, $event)"
+                (keydown.escape)="cancel(literal.id, $event, literal)"
+              />
+              <input
+                suiInput
+                fluid
+                size="sm"
+                class="font-mono text-sm"
+                [attr.aria-label]="t('editor.literals.value')"
+                [placeholder]="placeholder(literal.id, literal)"
+                [ngModel]="row.value"
+                (ngModelChange)="changeValue(literal.id, $event, literal)"
+                [disabled]="disabled()"
+                [invalid]="!!issue"
+                [attr.aria-invalid]="issue ? 'true' : null"
+                [attr.aria-describedby]="issue ? 'literal-error-' + literal.id : null"
+                (blur)="leave($event, literal)"
+                (keydown.enter)="save(literal, $event)"
+                (keydown.escape)="cancel(literal.id, $event, literal)"
+              />
+              <div class="row-actions">
+                @if (!disabled()) {
+                  <button
+                    suiButton
+                    type="button"
+                    size="sm"
+                    shape="circle"
+                    severity="error"
+                    variant="text"
+                    [attr.aria-label]="t('editor.literals.removeNamed', { name: literal.name })"
+                    [noriTooltip]="t('editor.literals.remove')"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="requestRemoval(literal)"
+                  >
+                    <svg lucideTrash class="size-4" aria-hidden="true"></svg>
+                  </button>
+                }
+              </div>
+              @if (issue) {
+                <p class="literal-error" role="alert" [id]="'literal-error-' + literal.id">{{ issue }}</p>
+              }
+            </div>
+          </ng-template>
+        </sui-order-list>
+      }
+      @if (!disabled()) {
+        @let row = draft(NEW_ROW);
+        @let issue = message(NEW_ROW);
+        <div
+          class="new-literal-row"
+          role="group"
+          data-literal-row="new"
+          [attr.aria-label]="t('editor.literals.newName')"
+          [class.has-literal-issue]="!!issue"
+        >
+          <span class="disabled-literal-grip" aria-hidden="true">
+            <svg lucideGripVertical class="size-4"></svg>
+          </span>
+          <div class="literal-row">
+            <input
+              #newName
+              suiInput
+              fluid
+              size="sm"
+              class="text-sm"
+              [attr.aria-label]="t('editor.literals.newName')"
+              [placeholder]="t('editor.literals.newName')"
+              [ngModel]="row.name"
+              (ngModelChange)="changeName(NEW_ROW, $event)"
+              [invalid]="!!issue"
+              [attr.aria-invalid]="issue ? 'true' : null"
+              [attr.aria-describedby]="issue ? 'literal-error-new' : null"
+              (blur)="leave($event)"
+              (keydown.enter)="add(true, $event)"
+              (keydown.escape)="cancel(NEW_ROW, $event)"
+            />
+            <input
+              suiInput
+              fluid
+              size="sm"
+              class="font-mono text-sm"
+              [attr.aria-label]="t('editor.literals.newValue')"
+              [placeholder]="placeholder(NEW_ROW) || t('editor.literals.value')"
+              [ngModel]="row.value"
+              (ngModelChange)="changeValue(NEW_ROW, $event)"
+              [invalid]="!!issue"
+              [attr.aria-invalid]="issue ? 'true' : null"
+              [attr.aria-describedby]="issue ? 'literal-error-new' : null"
+              (blur)="leave($event)"
+              (keydown.enter)="add(true, $event)"
+              (keydown.escape)="cancel(NEW_ROW, $event)"
+            />
+            <div class="row-actions">
+              <button
+                suiButton
+                type="button"
+                size="sm"
+                shape="circle"
+                severity="success"
+                variant="text"
+                [disabled]="!row.name.trim()"
+                [noriIconTooltip]="t('editor.literals.add')"
+                (mousedown)="$event.preventDefault()"
+                (click)="add()"
+              >
+                <svg lucidePlus class="create-literal-icon size-4" aria-hidden="true"></svg>
+              </button>
+            </div>
+            @if (issue) {
+              <p class="literal-error" role="alert" id="literal-error-new">{{ issue }}</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </sui-card>
+  <sui-dialog
+    class="nori-dialog-enter-ready nori-dialog-surface nori-dialog-compact"
+    [class.nori-dialog-motion]="appearance.isMotionEnabled()"
+    [open]="!!removalMessage()"
+    [draggable]="false"
+    [closeOnBackdrop]="true"
+    [ariaLabel]="t('editor.literals.remove')"
+    [closeLabel]="t('common.close')"
+    [motion]="appearance.isMotionEnabled() ? 'fade' : 'none'"
+    (keydown.escape)="$event.stopPropagation()"
+    (closed)="removalId.set(null)"
+  >
+    <header suiDialogHeader class="min-h-14">{{ t('editor.literals.remove') }}</header>
+    <div suiDialogBody>
+      @if (removalMessage(); as message) {
+        <section class="nori-dialog-content">
+          <div class="nori-dialog-scroll">
+            <nori-confirmation-content [message]="message" />
+          </div>
+          <footer class="nori-dialog-actions">
+            <button suiButton type="button" severity="neutral" variant="text" size="sm" (click)="removalId.set(null)">
+              <svg lucideX class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('common.cancel') }}
+            </button>
+            <button suiButton type="button" severity="error" size="sm" (click)="confirmRemoval()">
+              <svg lucideEraser class="size-4 shrink-0" aria-hidden="true"></svg>{{ t('editor.literals.remove') }}
+            </button>
+          </footer>
+        </section>
+      }
+    </div>
+  </sui-dialog>
+</section>

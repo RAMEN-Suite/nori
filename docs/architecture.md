@@ -81,7 +81,8 @@ Keep a component's template, styles and spec beside it in its own folder.
 - Node and data type names follow Core's NFC-normalised Unicode identifier rules (1–40 code points); use `ModelNames` from Core. Property names are limited to `PROPERTY_NAME_MAX_LENGTH`. `utils/model-names.ts` adds suffixing, copy names and export file names on top.
 - Built-in data type names are reserved. Distinct classifiers cannot share a canonical name within one scope; case and compatibility clashes remain Core warnings and are shown at the edited field.
 - Data types are declared on a model level and shared through imports. The data type dialog edits local declarations and shows imported ones read-only.
-- Property and data type value rules share one form. Generated rules are standard JSON Schema tagged with `ext.noriValueRules` and leave unrelated imported constraints intact.
+- Property and data type value rules share one form. The constraint language decides where a rule is edited: limits and a property's allowed values are keywords of the first `json-schema` rule; the text pattern is the first `regex` rule; `format` rules have their own section. NORI writes nothing to `ext`.
+- A data type's allowed values are literals with a name and a stored value, which follows the name (spaces become underscores) until it is overwritten. On import, `utils/rule-import.ts` turns `enum` and `const` of a data type into literals, moves `pattern` to a `regex` rule and drops the keywords NORI cannot edit; the home screen lists what was dropped.
 
 ## Put a change in the right layer
 

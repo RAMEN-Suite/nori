@@ -8,6 +8,7 @@ import {
   type DataType,
   type Model,
   type Classifier,
+  type Literal,
 } from '@ramen-suite/core/model';
 import { RamenModel, RAMEN_MODEL, RAMEN_ELEMENT } from '@ramen-suite/core/ramen';
 import { Autocomplete } from '@sushi-kit/angular';
@@ -209,41 +210,58 @@ it('preserves newer typing while an earlier save is still in flight', async (): 
   expect(host.querySelector<HTMLInputElement>('input[name=typeName]')?.value).toBe('LatestName');
 });
 
-it('saves valid JSON while typing without reformatting it, and retains the last saved schema for invalid input', async (): Promise<void> => {
+async function press(fixture: ComponentFixture<DataTypesDialog>, field: HTMLInputElement, key: string): Promise<void> {
+  field.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+  await fixture.whenStable();
+}
+
+it('adds allowed values from their name, keeps focus in the new row and saves them as literals', async (): Promise<void> => {
   const { fixture, type, host }: { fixture: ComponentFixture<DataTypesDialog>; type: DataType; host: HTMLElement } =
     await existingType();
-  const text: string = '{"type":"string","minLength":2}';
+  const name: HTMLInputElement | null = host.querySelector('input[aria-label="New value"]');
 
-  await enter(fixture, 'textarea[aria-label="JSON Schema"]', text);
+  if (!name) throw new Error('New value field missing');
+
+  name.focus();
+  await enter(fixture, 'input[aria-label="New value"]', 'final copy');
+  expect(host.querySelector<HTMLInputElement>('input[aria-label="Stored value"]')?.value).toBe('final_copy');
+  await press(fixture, name, 'Enter');
 
   await vi.waitFor((): void =>
-    expect(level.getDataType(type.id)?.constraints?.[0]?.expression).toEqual({ type: 'string', minLength: 2 }),
+    expect(level.getDataType(type.id)?.literals).toEqual([
+      expect.objectContaining({ name: 'final copy', literal: 'final_copy' }),
+    ]),
   );
-  expect(host.querySelector<HTMLTextAreaElement>('textarea[aria-label="JSON Schema"]')?.value).toBe(text);
-
-  const calls: number = updateType.mock.calls.length;
-
-  await enter(fixture, 'textarea[aria-label="JSON Schema"]', '{');
-  await new Promise<void>((resolve: (value: void | PromiseLike<void>) => void): void => {
-    setTimeout(resolve, 400);
-  });
-
-  expect(updateType).toHaveBeenCalledTimes(calls);
-  expect(host.querySelector('textarea[aria-label="JSON Schema"]')?.getAttribute('aria-invalid')).toBe('true');
-
-  fixture.destroy();
+  expect(name.value).toBe('');
+  expect(document.activeElement).toBe(name);
+  expect(level.getDataType(type.id)?.constraints ?? []).toEqual([]);
 });
 
-it('saves list choices without a blur and preserves the unfinished trailing line', async (): Promise<void> => {
+it('edits imported literals in place and keeps their ids', async (): Promise<void> => {
   const { fixture, type, host }: { fixture: ComponentFixture<DataTypesDialog>; type: DataType; host: HTMLElement } =
     await existingType();
 
-  await enter(fixture, '#data-type-rules-choices', 'draft\nfinal\n');
+  level.updateDataType(type.id, { baseType: 'Integer' });
+  const kept: Literal = level.createLiteral(type.id, { name: 'Gold', value: 100 }).element;
+
+  level.createLiteral(type.id, { name: 'Silver', value: 70 });
+  models.set(level.getModels());
+  await fixture.whenStable();
+
+  const values: HTMLInputElement[] = [...host.querySelectorAll<HTMLInputElement>('input[aria-label="Value"]')];
+  const [first]: HTMLInputElement[] = values;
+
+  if (!first) throw new Error('Value field missing');
+
+  expect(values.map((field: HTMLInputElement): string => field.value)).toEqual(['100', '70']);
+
+  await enter(fixture, 'input[aria-label="Value"]', '90');
+  await press(fixture, first, 'Enter');
 
   await vi.waitFor((): void =>
-    expect(level.getDataType(type.id)?.constraints?.[0]?.expression).toEqual({ enum: ['draft', 'final'] }),
+    expect(level.getDataType(type.id)?.literals?.map((literal: Literal): number | undefined => literal.value)).toEqual([90, 70]),
   );
-  expect(host.querySelector<HTMLTextAreaElement>('#data-type-rules-choices')?.value).toBe('draft\nfinal\n');
+  expect(level.getDataType(type.id)?.literals?.[0]).toEqual(expect.objectContaining({ id: kept.id, name: 'Gold' }));
 });
 
 it('can configure the builtin of a newly created unused type', async (): Promise<void> => {

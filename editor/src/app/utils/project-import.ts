@@ -5,11 +5,13 @@ import { compileSchema, type SchemaNode } from 'json-schema-library';
 
 import { OperationError } from '../models/operation-error';
 import { orderModelsByImports } from './model-order';
+import { normaliseClassifier, normaliseRelation, normaliseShape, type DroppedRule } from './rule-import';
 
 export interface ImportedProject {
   readonly root: Model;
   readonly models: readonly Model[];
   readonly project: ProjectMetadata | undefined;
+  readonly droppedRules: readonly DroppedRule[];
 }
 
 /** File errors prevent safe reconstruction; semantic findings belong to the editor's validation UI. */
@@ -29,7 +31,7 @@ function assertFile(input: unknown): asserts input is RamenFile {
   }
 }
 
-function restoreModels(file: RamenFile): Map<string, Model> {
+function restoreModels(file: RamenFile, dropped: DroppedRule[]): Map<string, Model> {
   const models: Map<string, Model> = new Map();
 
   for (const header of file.models) {
@@ -45,13 +47,13 @@ function restoreModels(file: RamenFile): Map<string, Model> {
   for (const entry of file.classifiers) {
     const { modelId, ...classifier }: Owned<Classifier> = entry;
 
-    requireOwner(models, modelId).classifiers.push(classifier);
+    requireOwner(models, modelId).classifiers.push(normaliseClassifier(classifier, dropped));
   }
 
   for (const entry of file.relations) {
     const { modelId, ...relation }: Owned<Relation> = entry;
 
-    requireOwner(models, modelId).relations.push(relation);
+    requireOwner(models, modelId).relations.push(normaliseRelation(relation, dropped));
   }
 
   for (const entry of file.annotations) {
@@ -60,7 +62,7 @@ function restoreModels(file: RamenFile): Map<string, Model> {
 
     if (!RamenModelFormat.isDocument(owner)) throw new ProjectImportError('home.fileErrors.annotationOwner');
 
-    owner.annotations = [...owner.annotations, annotation];
+    owner.annotations = [...owner.annotations, normaliseShape(annotation, dropped)];
   }
 
   return models;
@@ -78,7 +80,8 @@ function requireOwner(models: ReadonlyMap<string, Model>, id: string): Model {
 export function readProjectForEditing(input: unknown): ImportedProject {
   assertFile(input);
   const file: RamenFile = structuredClone(input);
-  const models: Map<string, Model> = restoreModels(file);
+  const droppedRules: DroppedRule[] = [];
+  const models: Map<string, Model> = restoreModels(file, droppedRules);
   const root: Model = requireOwner(models, file.id);
 
   if (!RamenModelFormat.isDocument(root)) throw new ProjectImportError('home.fileErrors.projectRequired');
@@ -91,5 +94,5 @@ export function readProjectForEditing(input: unknown): ImportedProject {
     throw new ProjectImportError('home.fileErrors.cycle');
   }
 
-  return { root, models: ordered, project: file.project };
+  return { root, models: ordered, project: file.project, droppedRules };
 }

@@ -181,49 +181,28 @@
           inputId="data-type-rules"
           [autoCommit]="true"
           [context]="selection()?.ref ?? ''"
-          (validityChange)="setRuleValidity('values', $event)"
+          (validityChange)="setRuleValidity($event)"
           [baseType]="draft().baseType"
           [rules]="draft().constraints"
+          [allowChoices]="false"
           [disabled]="!canEdit() || dialogs.isPending()"
           (rulesChange)="update({ constraints: $event })"
         />
+        @if (draft().baseType === 'String' || draft().baseType === 'Integer' || draft().baseType === 'Float') {
+          <nori-literal-list
+            [baseType]="draft().baseType"
+            [rules]="draft().constraints"
+            [literals]="draft().literals"
+            [disabled]="!canEdit() || dialogs.isPending()"
+            (literalsChange)="update({ literals: $event })"
+          />
+        }
         @if (draft().baseType === 'String') {
           <nori-format-rules
             [rules]="draft().constraints"
             [disabled]="!canEdit() || dialogs.isPending()"
             (rulesChange)="update({ constraints: $event })"
           />
-        }
-        <section class="flex min-w-0 flex-col gap-3" aria-labelledby="data-type-advanced-heading">
-          <h3 noriSettingsHeading id="data-type-advanced-heading">
-            <svg lucideWrench class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.dataTypes.advanced') }}
-          </h3>
-          <sui-card size="xs" variant="border">
-            <div class="px-3 py-1.5">
-              <nori-json-schema-rules
-                [baseType]="draft().baseType"
-                [sectionHeading]="false"
-                [autoCommit]="true"
-                (validityChange)="setRuleValidity('schema', $event)"
-                [context]="selection()?.ref ?? 'new:' + draft().baseType"
-                [rules]="draft().constraints"
-                [disabled]="!canEdit() || dialogs.isPending()"
-                (rulesChange)="update({ constraints: $event })"
-              />
-            </div>
-          </sui-card>
-        </section>
-        @if (selectedType()?.literals; as literals) {
-          <div class="flex flex-col gap-2">
-            <h3 noriSettingsHeading>
-              <svg lucideList class="size-4 opacity-60" aria-hidden="true"></svg>{{ t('editor.valueRules.allowedValues') }}
-            </h3>
-            <p class="text-sm">
-              @for (literal of literals; track literal.id; let last = $last) {
-                {{ literal.literal ?? literal.value ?? literal.name }}{{ last ? '' : ', ' }}
-              }
-            </p>
-          </div>
         }
       </fieldset>
     </nori-settings-page>

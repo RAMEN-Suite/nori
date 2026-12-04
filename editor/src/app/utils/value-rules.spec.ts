@@ -15,7 +15,7 @@ it('applies a text limit to every list entry and preserves imported rules', (): 
   };
   const rules: Constraint[] = writeValueRules(
     [imported],
-    { ...EMPTY_VALUE_RULES, hasRange: true, maximum: 3 },
+    { ...readValueRules([imported]), hasRange: true, maximum: 3 },
     'String',
     'Value rules',
   );
@@ -103,4 +103,29 @@ it('rejects malformed patterns, non-text patterns and allowed values that violat
   expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^a$', hasChoices: true, choices: 'b' }, 'String')).toBe('choices');
   expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^a$', hasChoices: true, choices: 'a' }, 'String')).toBeNull();
   expect(valueRulesError({ ...EMPTY_VALUE_RULES, pattern: '^\\p{L}+$' }, 'String')).toBeNull();
+});
+
+it('keeps other schema keywords, moves a legacy pattern to regex and writes no ext', (): void => {
+  const legacy: Constraint = {
+    id: 'guidedRule000001',
+    name: 'Value rules',
+    language: 'json-schema',
+    expression: { format: 'date', maxLength: 5, pattern: '^[0-9-]+$' },
+    ext: { noriValueRules: 1 },
+  };
+
+  expect(readValueRules([legacy])).toMatchObject({ maximum: 5, pattern: '^[0-9-]+$' });
+
+  const rules: Constraint[] = writeValueRules([legacy], { ...readValueRules([legacy]), maximum: 10 }, 'String', 'Value rules');
+
+  expect(rules[0]).toEqual({
+    id: 'guidedRule000001',
+    name: 'Value rules',
+    language: 'json-schema',
+    expression: { format: 'date', maxLength: 10 },
+  });
+  expect(rules[1]).toMatchObject({ language: 'regex', expression: '^[0-9-]+$' });
+  expect(writeValueRules(rules, EMPTY_VALUE_RULES, 'String', 'Value rules')).toEqual([
+    { ...rules[0], expression: { format: 'date' } },
+  ]);
 });

@@ -11,6 +11,7 @@ import { OperationError } from '../../models/operation-error';
 import { indexBy } from '../../utils/collections';
 import { errorMessage } from '../../utils/error-message';
 import { readProjectForEditing, type ImportedProject } from '../../utils/project-import';
+import { type DroppedRule } from '../../utils/rule-import';
 import { ProjectRepositoryService } from './project-repository.service';
 
 /** Coordinates project loading and mutations, exposing the selected project’s reactive state. */
@@ -131,8 +132,8 @@ export class ProjectService {
     );
   }
 
-  public async importProject(input: unknown): Promise<string> {
-    const { root: model, models, project }: ImportedProject = readProjectForEditing(input);
+  public async importProject(input: unknown): Promise<{ projectId: string; droppedRules: readonly DroppedRule[] }> {
+    const { root: model, models, project, droppedRules }: ImportedProject = readProjectForEditing(input);
     const inputManifest: CreateManifest = {
       name: project?.name ?? model.name,
       description: project?.description ?? '',
@@ -142,7 +143,7 @@ export class ProjectService {
     };
     const manifest: Manifest = await this.persistProject(inputManifest, models);
 
-    return manifest.projectId;
+    return { projectId: manifest.projectId, droppedRules };
   }
 
   private async loadProject(id: string, request: number): Promise<void> {

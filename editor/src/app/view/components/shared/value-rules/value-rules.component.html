@@ -103,7 +103,7 @@
                   suiTextarea
                   fluid
                   size="sm"
-                  rows="3"
+                  [rows]="choiceRows()"
                   [id]="inputId() + '-choices'"
                   [attr.aria-label]="t('editor.valueRules.allowedValues')"
                   [attr.aria-describedby]="inputId() + '-choices-hint' + (error() === 'choices' ? ' ' + inputId() + '-choices-error' : '')"

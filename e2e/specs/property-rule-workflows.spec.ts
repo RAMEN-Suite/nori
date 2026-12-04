@@ -75,36 +75,47 @@ test('keeps the last valid value rules when limits or allowed values are invalid
   await expect(reopened.getByRole('alert')).toHaveCount(0);
 });
 
-test('rejects malformed JSON Schema at the field and keeps the last valid schema', async ({
+test('adds allowed values of a data type by name and keeps them after a reload', async ({
   page,
 }: {
   page: Page;
 }): Promise<void> => {
   const dialog: Locator = page.getByRole('dialog', { name: 'Data type settings', exact: true });
-  const schema: Locator = dialog.getByRole('textbox', { name: 'JSON Schema', exact: true });
+  const name: Locator = dialog.getByRole('textbox', { name: 'New value', exact: true });
+  const stored: Locator = dialog.getByRole('textbox', { name: 'Stored value', exact: true });
 
   await page.getByRole('button', { name: 'Edit data types', exact: true }).click();
   await dialog.getByRole('button', { name: 'New data type in Correspondence', exact: true }).click();
-  await dialog.getByRole('textbox', { name: /^Type name/ }).fill('Metadata');
-  await dialog.getByRole('combobox', { name: 'Stored as', exact: true }).click();
-  await page.getByRole('option', { name: 'Object', exact: true }).click();
-  await schema.fill('{ "required": ["label"] }');
-  await schema.press('Tab');
+  await dialog.getByRole('textbox', { name: /^Type name/ }).fill('Status');
+  await name.fill('final copy');
 
-  await expect(schema).not.toHaveAttribute('aria-invalid', 'true');
-  await schema.fill('{ "required": [');
-  await schema.press('Tab');
+  await expect(stored).toHaveAttribute('placeholder', 'final_copy');
+  await name.press('Enter');
 
-  await expect(schema).toHaveAttribute('aria-invalid', 'true');
-  await expect(dialog.getByRole('region', { name: 'Advanced', exact: true }).getByRole('alert')).toHaveText('Enter valid JSON.');
+  await expect(name).toBeFocused();
+  await expect(name).toHaveValue('');
+  await name.fill('Draft');
+  await stored.fill('draft');
+  await stored.press('Enter');
+  await name.fill('Draft');
+  await name.press('Enter');
+
+  await expect(dialog.getByRole('alert')).toHaveText('This name is already used.');
+  await name.press('Escape');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await page.reload();
   await page.getByRole('button', { name: 'Edit data types', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Metadata', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Status', exact: true }).click();
 
-  await expect(schema).not.toHaveAttribute('aria-invalid', 'true');
-  expect(JSON.parse(await schema.inputValue()) as unknown).toEqual({ required: ['label'] });
+  const names: Locator = dialog.getByRole('textbox', { name: 'Name', exact: true });
+  const values: Locator = dialog.getByRole('textbox', { name: 'Value', exact: true });
+
+  await expect(names).toHaveCount(2);
+  await expect(names.nth(0)).toHaveValue('final copy');
+  await expect(values.nth(0)).toHaveValue('final_copy');
+  await expect(names.nth(1)).toHaveValue('Draft');
+  await expect(values.nth(1)).toHaveValue('draft');
 });
 
 test('saves cardinality presets and custom bounds on a property and a relationship end', async ({

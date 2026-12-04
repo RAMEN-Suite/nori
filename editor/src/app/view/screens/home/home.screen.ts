@@ -9,12 +9,14 @@ import { LogoMaskDirective } from '../../../directives/logo-mask.directive';
 import { environment } from '../../../../environments/environment';
 import { ExternalLinkDirective } from '../../../directives/external-link.directive';
 import { NavigationService } from '../../../services/interaction/navigation.service';
+import { NotificationService } from '../../../services/interaction/notification.service';
 import { ProjectService } from '../../../services/projects/project.service';
 import { ApplicationState } from '../../../states/application.state';
 import { WindowState } from '../../../states/window.state';
 import { errorMessage } from '../../../utils/error-message';
 import { readJsonFile, takeChosenFile } from '../../../utils/file-input';
 import { ProjectImportError } from '../../../utils/project-import';
+import { type DroppedRule } from '../../../utils/rule-import';
 import { BrandIllustrationComponent } from '../../components/projects/brand-illustration/brand-illustration.component';
 import { EntryBackdropComponent } from '../../components/projects/entry-backdrop/entry-backdrop.component';
 import { LogoIntroComponent } from '../../components/projects/logo-intro/logo-intro.component';
@@ -52,6 +54,7 @@ export class HomeScreen implements OnInit {
   private readonly translations: TranslocoService = inject(TranslocoService);
   private readonly projects: ProjectService = inject(ProjectService);
   private readonly navigation: NavigationService = inject(NavigationService);
+  private readonly notifications: NotificationService = inject(NotificationService);
 
   protected readonly isIntroVisible: WritableSignal<boolean> = signal(
     this.router.lastSuccessfulNavigation() === null && this.application.isMotionEnabled(),
@@ -94,9 +97,18 @@ export class HomeScreen implements OnInit {
 
     try {
       const contents: unknown = await readJsonFile(file);
-      const projectId: string = await this.projects.importProject(contents);
+      const { projectId, droppedRules }: { projectId: string; droppedRules: readonly DroppedRule[] } =
+        await this.projects.importProject(contents);
 
       await this.navigation.navigateToProject(projectId);
+
+      if (droppedRules.length)
+        this.notifications.show({
+          status: 'warning',
+          message: this.translations.translate('home.droppedRules', {
+            rules: droppedRules.map((rule: DroppedRule): string => `${rule.owner} (${rule.keyword})`).join(', '),
+          }),
+        });
     } catch (error: unknown) {
       this.importError.set(
         error instanceof ProjectImportError

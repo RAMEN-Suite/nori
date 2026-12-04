@@ -31,6 +31,7 @@
     "import": "Importa modello",
     "importError": "Impossibile importare il modello.",
     "importFileError": "Impossibile aprire questo file: {{message}}",
+    "droppedRules": "Nori non può modificare queste regole e le ha rimosse durante l'importazione: {{rules}}",
     "fileErrors": {
       "format": "Scegli un file JSON esportato da RAMEN.",
       "structure": "Mancano dati necessari del modello oppure il loro formato non è valido.",
@@ -603,6 +604,23 @@
       "forwardTo": "Avanti a {{name}}"
     },
     "connectSelfHint": "Fai doppio clic su un nodo per collegarlo a sé stesso.",
+    "literals": {
+      "name": "Nome",
+      "value": "Valore",
+      "newName": "Nuovo valore",
+      "newValue": "Valore salvato",
+      "add": "Aggiungi valore",
+      "remove": "Rimuovi valore",
+      "reorder": "Riordina {{name}}",
+      "removeNamed": "Rimuovi {{name}}",
+      "confirmRemove": "Rimuovere {{name}}? Le proprietà di questo tipo di dati non accetteranno più questo valore.",
+      "confirmRemoveWithValue": "Rimuovere {{name}} ({{value}})? Le proprietà di questo tipo di dati non accetteranno più questo valore.",
+      "nameRequired": "Inserisci un nome.",
+      "nameTaken": "Questo nome è già in uso.",
+      "valueInvalid": "Inserisci un numero valido.",
+      "valueTaken": "Questo valore è già in uso.",
+      "valueRules": "Il valore non rispetta le regole di valore."
+    },
     "valueRules": {
       "pattern": "Pattern di testo",
       "patternHint": "Regex; vuoto consente ogni testo.",
@@ -627,15 +645,9 @@
     },
     "dataTypes": {
       "nameRequired": "Inserisci un nome di tipo.",
-      "advanced": "Avanzate",
       "nameHint": "1–40 caratteri, iniziando con una lettera.",
       "baseTypeHint": "Tipo incorporato sottostante.",
       "formatHint": "Formato dei valori.",
-      "jsonSchema": "JSON Schema",
-      "schemaHint": "Draft 2020-12; lascia vuoto senza schema aggiuntivo.",
-      "schemaObject": "Inserisci un oggetto JSON Schema.",
-      "schemaJson": "Inserisci JSON valido.",
-      "schemaInvalid": "Schema non valido: {{reason}}",
       "edit": "Modifica tipi di dati",
       "label": "Tipi di dato",
       "builtins": "Tipi valore",
@@ -643,7 +655,7 @@
       "baseType": "Tipo valore",
       "remove": "Rimuovi tipo di dato",
       "settings": "Impostazioni dei tipi di dati",
-      "formatRules": "Regole di formato",
+      "formatRules": "Regole di formato avanzate",
       "format": "Formato del valore",
       "noFormat": "Qualsiasi formato",
       "formats": {
@@ -661,7 +673,6 @@
       "affectedProperty": "1 proprietà cambierà tipo",
       "affectedProperties": "{{count}} proprietà cambieranno tipo",
       "changedProperties": "Modifiche alle proprietà",
-      "schemaExamples": "Esempi & documentazione",
       "nameReserved": "Questo nome è riservato a un tipo di dato integrato. Scegli un altro nome."
     },
     "inspectRemovalProperty": "Apri {{property}} di {{name}}",

@@ -50,7 +50,7 @@ import { yieldToBrowser } from '../../../utils/browser-tasks';
 import { planDataTypeRemoval, type DataTypeRemovalPlan } from '../../../utils/data-type-removal';
 import { availableName, copyName, nameLength, PROPERTY_NAME_MAX_LENGTH } from '../../../utils/model-names';
 import { introducedValidationIssues } from '../../../utils/validation-changes';
-import { builtinType, isValueRule } from '../../../utils/value-rules';
+import { builtinType, hasValueRules } from '../../../utils/value-rules';
 import { InteractionStateService } from '../../interaction/interaction-state.service';
 import { ProjectService } from '../../projects/project.service';
 import { ClassifierNamesService } from './classifier-names.service';
@@ -256,7 +256,7 @@ export class WorkspaceActionsService {
       ?.attributes.find((attribute: Attribute): boolean => attribute.id === attributeId);
     const currentName: string | undefined = current?.name;
 
-    if (current && patch.typeId && current.constraints?.some(isValueRule)) {
+    if (current && patch.typeId && hasValueRules(current.constraints ?? [])) {
       const base: (reference: string) => string | undefined = (reference: string): string | undefined =>
         builtinType(reference) ?? this.store.getDraft().getDataType(reference)?.baseType;
 

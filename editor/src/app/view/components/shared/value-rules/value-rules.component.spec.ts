@@ -7,7 +7,7 @@ import { ValueRulesComponent } from './value-rules.component';
 import { provideEnglishTranslations } from '../../../../../testing/translations';
 import { requireElement, stubResizeObserver } from '../../../../../testing/dom';
 
-const imported: Constraint = { id: 'existing', name: 'Existing rule', language: 'regex', expression: '^[A-Z]+$' };
+const imported: Constraint = { id: 'existing', name: 'Existing rule', language: 'format', expression: 'uri' };
 let fixture: ComponentFixture<ValueRulesComponent>;
 let host: HTMLElement;
 
@@ -83,7 +83,7 @@ it('saves patterns on blur, keeps the last valid rule on errors and removes clea
   await fixture.whenStable();
   const saved: readonly Constraint[] = fixture.componentInstance.rules();
 
-  expect(saved[1]?.expression).toEqual({ pattern: '^[A-Z]{2}-[0-9]+$' });
+  expect(saved[1]).toMatchObject({ language: 'regex', expression: '^[A-Z]{2}-[0-9]+$' });
   expect(saved[0]).toEqual(imported);
 
   fill(pattern, '[');
@@ -115,4 +115,20 @@ it('does not offer a pattern input for numeric or Boolean values', async (): Pro
   await fixture.whenStable();
 
   expect(host.querySelector('input[aria-label="Text pattern"]')).toBeNull();
+});
+
+it('shows an existing regex rule as the pattern and edits it in place', async (): Promise<void> => {
+  const rule: Constraint = { id: 'regexRule', name: 'Signature', language: 'regex', expression: '^[A-Z]+$', severity: 'warn' };
+
+  fixture.componentRef.setInput('rules', [rule]);
+  await fixture.whenStable();
+  const pattern: HTMLInputElement = requireElement(host, 'input[aria-label="Text pattern"]', HTMLInputElement);
+
+  expect(pattern.value).toBe('^[A-Z]+$');
+
+  fill(pattern, '^[A-Z]{2}$');
+  pattern.dispatchEvent(new FocusEvent('blur'));
+  await fixture.whenStable();
+
+  expect(fixture.componentInstance.rules()).toEqual([{ ...rule, expression: '^[A-Z]{2}$' }]);
 });

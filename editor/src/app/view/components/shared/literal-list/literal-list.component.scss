@@ -1,0 +1,63 @@
+@use "../../../../../styles/surface-list";
+
+:host {
+  @include surface-list.editor-field-list-host;
+  display: block;
+  min-width: 0;
+}
+.literal-list {
+  display: flex;
+  flex-direction: column;
+}
+sui-order-list {
+  @include surface-list.editor-order-list;
+  --sui-order-list-row-padding: 0 0.25rem;
+}
+.literal-row {
+  @include surface-list.editor-field-row;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2rem;
+}
+.literal-columns,
+.new-literal-row {
+  @include surface-list.editor-handle-row;
+  padding-inline: 0.25rem;
+}
+.literal-columns .literal-row {
+  min-height: 0;
+  padding-block: 0 0.125rem;
+  font-size: var(--text-xs);
+  color: var(--sui-color-muted);
+}
+.new-literal-row:is(:hover, :focus-within),
+:host ::ng-deep .sui-order-list__row:focus-within {
+  background: var(--sui-color-hover);
+}
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+button:disabled .create-literal-icon {
+  color: color-mix(in oklab, var(--color-success) 45%, transparent);
+}
+.disabled-literal-grip {
+  @include surface-list.disabled-grip;
+  cursor: not-allowed;
+}
+.literal-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.new-literal-row.has-literal-issue,
+:host ::ng-deep .sui-order-list__row:has(.has-literal-issue) {
+  background: var(--nori-field-error-background);
+  border-radius: var(--radius-field);
+}
+.new-literal-row.has-literal-issue > .disabled-literal-grip,
+:host ::ng-deep .sui-order-list__row:has(.has-literal-issue) > .sui-order-list__handle {
+  align-self: start;
+  margin-block-start: 0.625rem;
+}
