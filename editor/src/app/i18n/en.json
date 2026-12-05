@@ -277,7 +277,7 @@
     "showFindings": "View issues",
     "noProperties": "No properties yet.",
     "keyProperty": "ID",
-    "readOnlyProperty": "Read-only",
+    "readOnlyProperty": "Assigned automatically",
     "orderedValues": "Ordered",
     "uniqueValues": "No duplicates",
     "duplicateValues": "Duplicates allowed",
@@ -389,8 +389,8 @@
         "hint": "Allow the same value again."
       },
       "readonly": {
-        "label": "Read-only values",
-        "hint": "Cannot change once set."
+        "label": "Assigned automatically",
+        "hint": "Tools set the value, not people."
       },
       "key": {
         "label": "Use as ID",

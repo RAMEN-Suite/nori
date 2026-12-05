@@ -277,7 +277,7 @@
     "showFindings": "Visualizza problemi",
     "noProperties": "Nessuna proprietà.",
     "keyProperty": "ID",
-    "readOnlyProperty": "Sola lettura",
+    "readOnlyProperty": "Assegnato automaticamente",
     "orderedValues": "Ordinati",
     "uniqueValues": "Senza duplicati",
     "duplicateValues": "Duplicati consentiti",
@@ -389,8 +389,8 @@
         "hint": "Consenti valori ripetuti."
       },
       "readonly": {
-        "label": "Valori di sola lettura",
-        "hint": "Non modificabile dopo l’inserimento."
+        "label": "Assegnato automaticamente",
+        "hint": "Lo impostano gli strumenti, non le persone."
       },
       "key": {
         "label": "Usa come ID",

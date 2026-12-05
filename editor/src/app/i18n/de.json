@@ -277,7 +277,7 @@
     "showFindings": "Probleme ansehen",
     "noProperties": "Noch keine Eigenschaften.",
     "keyProperty": "Kennung",
-    "readOnlyProperty": "Schreibgeschützt",
+    "readOnlyProperty": "Automatisch vergeben",
     "orderedValues": "Geordnet",
     "uniqueValues": "Keine Duplikate",
     "duplicateValues": "Duplikate erlaubt",
@@ -389,8 +389,8 @@
         "hint": "Gleiche Werte mehrfach erlauben."
       },
       "readonly": {
-        "label": "Werte schreibschützen",
-        "hint": "Nach dem Setzen unveränderbar."
+        "label": "Automatisch vergeben",
+        "hint": "Tools setzen den Wert, nicht Personen."
       },
       "key": {
         "label": "Als Kennung verwenden",

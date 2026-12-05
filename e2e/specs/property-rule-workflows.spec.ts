@@ -170,7 +170,7 @@ test('saves cardinality presets and custom bounds on a property and a relationsh
   await expect(reopened.getByRole('button', { name: 'Target · Corpus · Count: 1…4', exact: true })).toBeVisible();
 });
 
-test('marks a required read-only property in the list and explains why another ID is unavailable', async ({
+test('marks a required property assigned automatically in the list and explains why another ID is unavailable', async ({
   page,
 }: {
   page: Page;
@@ -181,7 +181,7 @@ test('marks a required read-only property in the list and explains why another I
   const settings: Locator = await propertySettings(page, editor, 'gnd');
 
   await settings.getByRole('switch', { name: 'Require a value', exact: true }).click();
-  await settings.getByRole('switch', { name: 'Read-only values', exact: true }).click();
+  await settings.getByRole('switch', { name: 'Assigned automatically', exact: true }).click();
 
   await expect(settings.getByRole('switch', { name: 'Use as ID', exact: true })).toBeDisabled();
   await expect(settings.getByRole('list', { name: 'Usage', exact: true })).toContainText(
@@ -196,7 +196,7 @@ test('marks a required read-only property in the list and explains why another I
     .getByRole('listitem')
     .filter({ has: page.getByRole('textbox', { name: 'Property name: gnd, Required', exact: true }) });
 
-  await expect(row.getByRole('img', { name: 'Read-only', exact: true })).toBeVisible();
+  await expect(row.getByRole('img', { name: 'Assigned automatically', exact: true })).toBeVisible();
   await expect(row.getByRole('img', { name: 'ID', exact: true })).toHaveCount(0);
 });
 
