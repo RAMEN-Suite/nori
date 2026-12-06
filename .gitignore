@@ -1,57 +1,44 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
+# Build output: editor, web and Electron builds, Electron Forge packages
 /dist
-/tmp
-/out-tsc
-/bazel-out
 /out
+/.angular/
+*.tsbuildinfo
 
-# Node
+# Test output: coverage, Playwright reports and traces
+/coverage
+/playwright-report
+/test-results
+
+# Node and tools
 /node_modules
-npm-debug.log
-yarn-error.log
+*.log
+.eslintcache
 
-# Local build configuration
-.env*
+# Environment and signing files
+.env
+.env.*
 !.env.example
 *.p12
 *.p8
 *.key
 
-# IDEs and editors
-.idea/
-.vscode/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
+# Local assistant settings
 .claude/
 
-# Visual Studio Code
+# IDEs and editors
+.idea/
 .vscode/*
 !.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
 .history/*
-
-# Miscellaneous
-/.angular/
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+*.sublime-workspace
+*.swp
+*~
 
 # System files
 .DS_Store
+._*
 Thumbs.db
-
-# Playwright browser reports and traces
-/playwright-report
-/test-results
+[Dd]esktop.ini
